@@ -5,7 +5,7 @@ Shared `ScorecardExporter` contract used by the per-vendor scorecard-exporter pa
 
 This package has zero vendor dependencies. It defines the Protocol every concrete exporter implements + a tiny `export_all()` helper that fans a single `Scorecard` out to multiple backends.
 
-Not on PyPI yet; install from a source checkout.
+Install with `pip install safety-engineer-scorecard-exporters`.
 
 See [the design doc](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/2026-05-24-scorecard-interpretability-design.md) for context.
 

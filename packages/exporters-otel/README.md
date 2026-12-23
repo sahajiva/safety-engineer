@@ -6,16 +6,6 @@ Tempo, Datadog APM, etc.) renders the result.
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
-
-```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
-uv sync --frozen --all-packages --all-extras
-```
-
-After release:
-
 ```bash
 pip install safety-engineer-exporters-otel
 ```
@@ -23,6 +13,16 @@ pip install safety-engineer-exporters-otel
 This pulls `opentelemetry-api` as a hard dependency. You also need an OTel
 SDK (`opentelemetry-sdk`) configured with a TracerProvider + exporter in your
 application to actually ship spans to a backend.
+
+### From source
+
+For contributors, from a clone of the repository:
+
+```bash
+git clone https://github.com/sahajiva/safety-engineer.git
+cd safety-engineer
+uv sync --frozen --all-packages --all-extras
+```
 
 ## Usage
 

@@ -10,21 +10,21 @@
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
+```bash
+pip install safety-engineer-judges-rule
+```
+
+`safety-engineer-core` is a transitive dependency.
+
+### From source
+
+For contributors, from a clone of the repository:
 
 ```bash
 git clone https://github.com/sahajiva/safety-engineer.git
 cd safety-engineer
 uv sync --frozen --all-packages --all-extras
 ```
-
-After release:
-
-```bash
-pip install safety-engineer-judges-rule
-```
-
-`safety-engineer-core` is a transitive dependency.
 
 ## Quick examples
 

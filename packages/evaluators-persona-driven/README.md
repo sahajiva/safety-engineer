@@ -5,7 +5,11 @@ your agent, judges each session with rule judges, and aggregates them into an
 `AggregatedScorecard`. The one cross-session pattern detected today is filter
 narrowing (`A02`).
 
-**Not on PyPI yet.** Use it from a source checkout, through the Python API
+```bash
+pip install safety-engineer-evaluators-persona-driven
+```
+
+Use it through the Python API
 (see the [persona-driven quickstart](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/quickstart-recosafe.md))
 or `safety-engineer eval persona-driven`
 (see the [reference](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/reference/evaluators-persona-driven.md)).

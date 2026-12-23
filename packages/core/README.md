@@ -72,16 +72,6 @@ you are writing your own adapter, judge, or other framework extension.
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
-
-```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
-uv sync --frozen --all-packages --all-extras
-```
-
-After release:
-
 ```bash
 pip install safety-engineer-core
 ```
@@ -94,6 +84,16 @@ No pre-release flag is needed: while only alphas exist, installers pick the
 newest one. Requires
 Python 3.12+. Runtime dependencies: `pydantic`, `pydantic-settings`,
 `typing-extensions`.
+
+### From source
+
+For contributors, from a clone of the repository:
+
+```bash
+git clone https://github.com/sahajiva/safety-engineer.git
+cd safety-engineer
+uv sync --frozen --all-packages --all-extras
+```
 
 ## Quick example
 

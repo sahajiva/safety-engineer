@@ -13,16 +13,6 @@ linkage preserved.
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
-
-```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
-uv sync --frozen --all-packages --all-extras
-```
-
-After release:
-
 The base package has zero framework dependencies; pull in only the
 extras you actually need:
 
@@ -35,6 +25,16 @@ pip install "safety-engineer-adapters-text[anthropic]"      # + Anthropic Claude
 
 The package ships PEP-561 type information (`py.typed`); editors and
 type-checkers see fully-typed imports out of the box.
+
+### From source
+
+For contributors, from a clone of the repository:
+
+```bash
+git clone https://github.com/sahajiva/safety-engineer.git
+cd safety-engineer
+uv sync --frozen --all-packages --all-extras
+```
 
 ## Quick examples
 

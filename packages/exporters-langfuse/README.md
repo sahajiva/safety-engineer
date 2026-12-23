@@ -4,21 +4,21 @@ Exports `safety-engineer` scorecards into Langfuse for visualization, comparison
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
+```bash
+pip install safety-engineer-exporters-langfuse
+```
+
+This pulls `langfuse>=4.0` as a hard dependency.
+
+### From source
+
+For contributors, from a clone of the repository:
 
 ```bash
 git clone https://github.com/sahajiva/safety-engineer.git
 cd safety-engineer
 uv sync --frozen --all-packages --all-extras
 ```
-
-After release:
-
-```bash
-pip install safety-engineer-exporters-langfuse
-```
-
-This pulls `langfuse>=4.0` as a hard dependency.
 
 ## Usage
 

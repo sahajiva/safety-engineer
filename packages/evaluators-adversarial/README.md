@@ -14,22 +14,25 @@ Ships the `safety-engineer` CLI: `safety-engineer eval adversarial`.
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
+```bash
+pip install safety-engineer-evaluators-adversarial
+pip install 'safety-engineer-evaluators-adversarial[llm]'        # + LLM judges
+pip install 'safety-engineer-evaluators-adversarial[langgraph]'  # + LangGraph adapter
+pip install 'safety-engineer-evaluators-adversarial[pyrit]'      # + PyRIT
+```
+
+The install registers the unified `safety-engineer` command on your
+PATH.
+
+### From source
+
+For contributors, from a clone of the repository:
 
 ```bash
 git clone https://github.com/sahajiva/safety-engineer.git
 cd safety-engineer
 uv sync --frozen --all-packages --all-extras
 ```
-
-After release:
-
-```bash
-pip install safety-engineer-evaluators-adversarial
-```
-
-The install registers the unified `safety-engineer` command on your
-PATH.
 
 ## Run your first adversarial eval
 

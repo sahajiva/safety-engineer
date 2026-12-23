@@ -32,16 +32,6 @@ the extras for sources you actually live-resolve from.
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
-
-```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
-uv sync --frozen --all-packages --all-extras
-```
-
-After release:
-
 ```bash
 pip install safety-engineer-adapters-replay
 ```
@@ -56,6 +46,16 @@ pip install 'safety-engineer-adapters-replay[otel]'
 ```
 
 Requires Python 3.12+.
+
+### From source
+
+For contributors, from a clone of the repository:
+
+```bash
+git clone https://github.com/sahajiva/safety-engineer.git
+cd safety-engineer
+uv sync --frozen --all-packages --all-extras
+```
 
 ## Quick start
 

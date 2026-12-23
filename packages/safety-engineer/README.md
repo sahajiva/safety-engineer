@@ -8,9 +8,8 @@ severity, evidence and a stable taxonomy ID.
 This distribution has no code of its own. It is the one command that installs a
 working setup; the pieces live in the `safety-engineer-*` packages.
 
-Not on PyPI yet; install from a source checkout (see the
-[quickstart](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/quickstart.md)).
-Once published:
+Install from PyPI (see the
+[quickstart](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/quickstart.md)):
 
 ```bash
 pip install safety-engineer                 # evaluators, rule judges, scenario tooling, scorecard
