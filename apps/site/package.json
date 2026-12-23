@@ -1,0 +1,16 @@
+{
+  "name": "@safety-engineer/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "lint": "biome check",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9",
+    "@types/node": "^24",
+    "typescript": "^5.6",
+    "vitest": "^2.1"
+  }
+}

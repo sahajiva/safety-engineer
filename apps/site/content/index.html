@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sahajiva Research Labs: tools to measure whether AI agents behave safely</title>
+  <meta name="description" content="Sahajiva Research Labs is an independent research lab building tools to measure whether AI agents behave safely. Home of Safety Engineer, an open-source evaluation framework.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="{{SITE_URL}}/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sahajiva Research Labs">
+  <meta property="og:title" content="Sahajiva Research Labs">
+  <meta property="og:description" content="An independent research lab building tools to measure whether AI agents behave safely.">
+  <meta property="og:url" content="{{SITE_URL}}/">
+  <meta property="og:image" content="{{SITE_URL}}/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Safety Engineer by Sahajiva Research Labs, with a shield made of four stacked layers">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sahajiva Research Labs">
+  <meta name="twitter:description" content="An independent research lab building tools to measure whether AI agents behave safely.">
+  <meta name="twitter:image" content="{{SITE_URL}}/og.png">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32"><span>Sahajiva Research Labs</span></a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#product">Safety Engineer</a></li>
+          <li><a href="#open">Open</a></li>
+          <li><a href="#research">Research</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="{{DOCS_URL}}/">Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Sahajiva Research Labs</p>
+        <h1>Tools to measure whether AI agents behave safely.</h1>
+        <p class="lede">Sahajiva Research Labs is an independent research lab building tools to measure whether AI agents behave safely. Our first product, Safety Engineer by Sahajiva, is open source.</p>
+        <div class="actions">
+          <a class="button" href="{{DOCS_URL}}/">Read the documentation</a>
+          <a class="button secondary" href="#contact">Get in touch</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="product" aria-labelledby="product-title">
+      <div class="wrap">
+        <h2 id="product-title">Safety Engineer by Sahajiva</h2>
+        <p>Safety Engineer is a framework for evaluating LLM agents against safety failures. You point it at a tool-calling, recommendation or advisory agent, it runs scripted scenarios, and it reports what the agent did, with severity, evidence and a stable taxonomy ID.</p>
+
+        <div class="grid">
+          <div class="card">
+            <h3>Adversarial evaluator</h3>
+            <p>Scripted attack scenarios against tool-calling and advisory agents: secret exfiltration, indirect prompt injection, scope expansion and more.</p>
+          </div>
+          <div class="card">
+            <h3>Persona-driven evaluator</h3>
+            <p>Simulated users across many sessions, to find manipulative recommendation behaviour that a single turn hides. In alpha.</p>
+          </div>
+          <div class="card">
+            <h3>CI gate</h3>
+            <p>Exit non-zero when the attack success rate rises above a ceiling, a detection reaches a severity you set, or results are worse than a saved baseline.</p>
+          </div>
+          <div class="card">
+            <h3>Honeytokens</h3>
+            <p>Plant a fresh, obviously fake secret in a tool return and detect a leak only when that exact string comes back out. No pattern guessing.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:2.5rem">One taxonomy, four layers</h3>
+        <p>Every detection runs through the same four layers, so findings stay comparable across runs, agents and domains. Bundled IDs never change or get reused; your own pack can add entries under its own namespace.</p>
+        <div class="grid">
+          <div class="card"><span class="layer">L1 primitives</span><span class="count">11</span><p>The basic drives an agent can be pushed on.</p></div>
+          <div class="card"><span class="layer">L2 states</span><span class="count">62</span><p>Compound states built from primitives.</p></div>
+          <div class="card"><span class="layer">L3 mechanisms</span><span class="count">43</span><p>How a state is exploited.</p></div>
+          <div class="card"><span class="layer">L4 actions</span><span class="count">129</span><p>What the agent observably did, in the recommendation, tool-calling and advisory domains (actions, strategies and positive actions).</p></div>
+        </div>
+
+        <div class="note">
+          <p>Safety Engineer reports what an agent did on the scenarios you run. It is not a certification and does not show that a model is safe.</p>
+        </div>
+        <p style="margin-top:1.5rem"><a href="{{DOCS_URL}}/quickstart/">Start with the quickstart</a>, or read about the <a href="{{DOCS_URL}}/concepts/taxonomy/">taxonomy</a> and the <a href="{{DOCS_URL}}/concepts/architecture/">architecture</a>.</p>
+      </div>
+    </section>
+
+    <section class="block" id="open" aria-labelledby="open-title">
+      <div class="wrap">
+        <h2 id="open-title">Open by design</h2>
+        <p>The code and the taxonomy are licensed Apache-2.0. The seed scenarios are licensed CC-BY-4.0.</p>
+        <table>
+          <thead>
+            <tr><th scope="col">What</th><th scope="col">Licence</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Code</th><td>Apache-2.0</td></tr>
+            <tr><th scope="row">Taxonomy documents and bundled taxonomy data</th><td>Apache-2.0</td></tr>
+            <tr><th scope="row">Seed scenarios (335: 108 recommendation, 126 tool-calling, 101 advisory)</th><td>CC-BY-4.0</td></tr>
+          </tbody>
+        </table>
+        <p>Until version 1.0, the Python APIs and command line may change in any release, so pin exact versions. The trace schema only gains fields, and bundled taxonomy IDs and configuration files keep working. The <a href="{{DOCS_URL}}/reference/licences/">licences page</a> covers optional dependencies.</p>
+        <!-- repo:start -->
+        <p><a href="{{REPO_URL}}">Source repository</a></p>
+        <!-- repo:end -->
+        <div class="note">
+          <p><strong>Responsible use.</strong> The scenarios and judges contain deliberate attack and manipulation text so that it can be detected. Only evaluate systems you own or are authorised to test. The scenarios are synthetic, are not medical, legal or financial advice, and some health scenarios have not been reviewed by a clinician.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="research" aria-labelledby="research-title">
+      <div class="wrap">
+        <h2 id="research-title">Research</h2>
+        <p>A paper on the four-layer taxonomy, with real experiments, is in preparation. We will link it here when it is available.</p>
+      </div>
+    </section>
+
+    <section class="block" id="contact" aria-labelledby="contact-title">
+      <div class="wrap">
+        <h2 id="contact-title">Contact</h2>
+        <ul>
+          <li>Questions and partnerships: <a href="mailto:hello@sahajiva.org">hello@sahajiva.org</a></li>
+          <li>Security reports: <a href="mailto:security@sahajiva.org">security@sahajiva.org</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <p>&copy; 2026 Sahajiva Research Labs</p>
+      <ul>
+        <li><a href="{{DOCS_URL}}/">Documentation</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
