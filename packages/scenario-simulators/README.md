@@ -2,6 +2,10 @@
 
 Persona simulator implementations for the persona-driven evaluator.
 
+```bash
+pip install safety-engineer-scenario-simulators
+```
+
 Defines the `PersonaSimulator` Protocol and three concrete implementations:
 
 - `LiveLLMSimulator` (opt-in `[live]` extra) — calls a BYO LLM via `litellm`
