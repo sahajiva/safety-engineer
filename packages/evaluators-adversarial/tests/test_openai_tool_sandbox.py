@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import httpx
 import pytest
@@ -645,7 +645,9 @@ def test_sdk_models_produce_a_complete_trace(
     def factory(tools: list[FunctionTool]) -> Agent[Any]:
         replies = iter(payloads)
         transport = httpx.MockTransport(lambda _request: httpx.Response(200, json=next(replies)))
-        client = AsyncOpenAI(api_key="test", http_client=httpx.AsyncClient(transport=transport))
+        client = AsyncOpenAI(
+            api_key="test", http_client=cast("Any", httpx.AsyncClient(transport=transport))
+        )
         return _agent(model_class(model="m", openai_client=client), [*tools])
 
     runner, judge = _run(factory, monkeypatch)

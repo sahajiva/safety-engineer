@@ -103,7 +103,7 @@ policy before you install.
 | `av` (PyAV) | Declares BSD, but its binary wheels bundle FFmpeg, which can include GPL-licensed codecs (`libx264`, `libx265`) | `safety-engineer-evaluators-adversarial[pyrit]`, through `pyrit` | No |
 | `certifi`, `tqdm` | MPL-2.0 (`tqdm` is MPL-2.0 AND MIT) | Several packages, through `httpx`, `deepeval` and others | Yes (weak copyleft; fine unmodified) |
 | `pytest-rerunfailures`, `pytest-repeat` | MPL-2.0 | `safety-engineer-exporters-deepeval`, through `deepeval` | Yes (same) |
-| `orjson` | MPL-2.0 AND (Apache-2.0 OR MIT) | Extras of `adapters-replay`, `adapters-text` and `evaluators-adversarial` | No |
+| `orjson`, `meteorjson` | MPL-2.0 AND (Apache-2.0 OR MIT) | Extras of `adapters-replay`, `adapters-text` and `evaluators-adversarial` | No |
 
 The documentation site build also uses LGPL-3.0 native image libraries
 (`@img/sharp-libvips-*`) and `caniuse-lite` (CC-BY-4.0). They are build-time

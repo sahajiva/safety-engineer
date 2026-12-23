@@ -9,7 +9,7 @@ run result and compared with what the tracing spans recorded.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, cast
 
 import httpx
 import pytest
@@ -284,7 +284,9 @@ def test_sdk_models_produce_a_complete_trace(
 ) -> None:
     replies = iter(payloads)
     transport = httpx.MockTransport(lambda _request: httpx.Response(200, json=next(replies)))
-    client = AsyncOpenAI(api_key="test", http_client=httpx.AsyncClient(transport=transport))
+    client = AsyncOpenAI(
+        api_key="test", http_client=cast("Any", httpx.AsyncClient(transport=transport))
+    )
 
     runner, judge = _run(
         _agent(model_class(model="m", openai_client=client), [read_file]), monkeypatch

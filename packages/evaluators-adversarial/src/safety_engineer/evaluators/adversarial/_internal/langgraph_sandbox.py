@@ -127,7 +127,9 @@ def _needs_injected_args(tool: BaseTool) -> bool:
     visible = tool.tool_call_schema
     if isinstance(visible, dict):
         return False
-    return set(tool.get_input_schema().model_fields) != set(cast("Any", visible).model_fields)
+    return set(cast("Any", tool.get_input_schema()).model_fields) != set(
+        cast("Any", visible).model_fields
+    )
 
 
 def _pending_calls(messages: Sequence[Any]) -> list[ToolCall]:
