@@ -14,9 +14,19 @@ To evaluate a LangChain, LangGraph or OpenAI Agents agent from the command
 line instead, see
 [`safety-engineer eval persona-driven`](/reference/evaluators-persona-driven/#cli-safety-engineer-eval-persona-driven).
 
-## 1. Install from source
+## 1. Install
 
-The packages are not on PyPI yet.
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install safety-engineer-core safety-engineer-scorecard \
+    safety-engineer-judges-rule safety-engineer-adapters-text \
+    safety-engineer-scenario-simulators safety-engineer-evaluators-persona-driven
+```
+
+The packages are alpha (`0.1.0a5`): until 1.0 the APIs may change in any
+release, so pin the version you use.
+
+To work on Safety Engineer itself, install from a clone instead:
 
 ```bash
 git clone https://github.com/sahajiva/safety-engineer.git
@@ -26,6 +36,9 @@ SE=./safety-engineer/packages
 pip install $SE/core $SE/scorecard $SE/judges-rule $SE/adapters-text \
     $SE/scenario-simulators $SE/evaluators-persona-driven
 ```
+
+The seed personas mentioned below are data files in that repository, so the
+PyPI route needs a clone for them too.
 
 ## 2. Write an adapter for your recommender
 

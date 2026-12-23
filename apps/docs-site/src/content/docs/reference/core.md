@@ -20,15 +20,16 @@ for navigability; the README documents end-to-end usage.
 
 ## Install
 
-Not on PyPI yet. From a clone of the repository:
+```bash
+pip install safety-engineer-core
+```
+
+To install into your own project, see the
+[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
 
 ```bash
 uv sync --frozen --all-packages --all-extras
 ```
-
-To install into your own project instead, see the
-[Quickstart](/quickstart/#1-install).
-After release: `pip install safety-engineer-core`.
 
 Requires Python 3.12+. Runtime dependencies: `pydantic`, `pydantic-settings`,
 `typing-extensions`. The package depends on no other `safety_engineer.*`

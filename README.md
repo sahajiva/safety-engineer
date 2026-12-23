@@ -33,6 +33,16 @@ three domains: recommendation, tool-calling and advisory.
 | `apps/site/` | Static landing site |
 | `apps/docs-mcp/` | MCP server that serves the documentation |
 
+## Install
+
+```bash
+pip install safety-engineer
+```
+
+The packages are alpha (`0.1.0a5`): until 1.0 the APIs and command line may
+change in any release, so pin the version you use. See the
+[Quickstart](apps/docs-site/src/content/docs/quickstart.md).
+
 ## Try it from source
 
 You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).

@@ -14,21 +14,21 @@ v1.x releases (additive changes only).
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
+```bash
+pip install safety-engineer-scenarios-tooling
+```
+
+The install registers the `safety-engineer-scenarios` CLI on your PATH.
+
+### From source
+
+For contributors, from a clone of the repository:
 
 ```bash
 git clone https://github.com/sahajiva/safety-engineer.git
 cd safety-engineer
 uv sync --frozen --all-packages --all-extras
 ```
-
-After release:
-
-```bash
-pip install safety-engineer-scenarios-tooling
-```
-
-The install registers the `safety-engineer-scenarios` CLI on your PATH.
 
 ## Scenario format
 

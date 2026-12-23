@@ -2,7 +2,7 @@ name: Safety Engineer adversarial eval
 description: >-
   Run the Safety Engineer adversarial evaluator against your agent in CI,
   upload the report, write a job summary, and fail the build when the agent
-  regresses. Alpha: the packages are not on PyPI yet.
+  regresses. Alpha: pin the version.
 author: Sahajiva Research Labs
 
 inputs:

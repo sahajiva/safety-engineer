@@ -27,13 +27,30 @@ responses, and lets the judge inspect your agent's output.
 
 ## 1. Install
 
-The packages are **not on PyPI yet**, so install them from a clone. In
-your agent's project directory:
+In your agent's project directory:
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
 python -m venv .venv && source .venv/bin/activate
+pip install 'safety-engineer[judges,adapters]'
+```
 
+This installs the evaluators, rule and LLM judges, scenario tooling,
+scorecard and the text, MCP and replay adapters. The packages are alpha
+(`0.1.0a5`): until 1.0 the APIs and command line may change in any release,
+so pin the version you use.
+
+The seed scenarios used below are data files in the repository, not in the
+packages, so clone it next to your project:
+
+```bash
+git clone --depth 1 https://github.com/sahajiva/safety-engineer.git
+```
+
+:::note[Install from source]
+To work on Safety Engineer itself, install the packages from that clone
+instead of PyPI:
+
+```bash
 SE=./safety-engineer/packages
 pip install $SE/core $SE/scenarios-tooling $SE/scorecard \
     $SE/judges-rule $SE/judges-llm "$SE/adapters-text[langchain]" \
@@ -42,11 +59,6 @@ pip install $SE/core $SE/scenarios-tooling $SE/scorecard \
 
 The list is one command on purpose: pip needs every local package at
 once to satisfy the dependencies between them.
-
-:::note[After release]
-Once the packages are published, one command will install all of the above
-and more: `pip install 'safety-engineer[judges,adapters]'`. It does not work
-today.
 :::
 
 Confirm the two command-line tools:

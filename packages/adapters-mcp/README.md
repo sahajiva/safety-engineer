@@ -49,16 +49,6 @@ The full v0.1.0 public surface is enumerated in [`CHANGELOG.md`](https://github.
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
-
-```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
-uv sync --frozen --all-packages --all-extras
-```
-
-After release:
-
 ```bash
 pip install safety-engineer-adapters-mcp                  # config + types only
 pip install 'safety-engineer-adapters-mcp[server]'        # + MCP SDK + uvicorn
@@ -78,6 +68,16 @@ transports, and the `serve` subcommand of the CLI). Without the extra,
 you can still import `MCPEvalServerConfig`, `ToolPolicy`, the executor
 classes, and `safety-engineer-mcp --help` -- everything except the
 SDK-touching surface.
+
+### From source
+
+For contributors, from a clone of the repository:
+
+```bash
+git clone https://github.com/sahajiva/safety-engineer.git
+cd safety-engineer
+uv sync --frozen --all-packages --all-extras
+```
 
 ## Quickstart -- stdio (Claude Desktop / Cursor / Continue)
 
@@ -242,7 +242,7 @@ exists):
   ["safety-engineer-mcp", "serve"]`. Tune `SAFETY_ENGINEER_MCP_HOST=0.0.0.0`
   via `fly.toml` env.
 - **Docker** -- a minimal `Dockerfile` is `FROM python:3.12-slim`,
-  `pip install safety-engineer-adapters-mcp[server]` (after release),
+  `pip install safety-engineer-adapters-mcp[server]`,
   `EXPOSE 8000`, `CMD ["safety-engineer-mcp", "serve"]`. Build, push,
   run with the env vars above.
 - **Authentication** -- not in scope for v0.1.0. The HTTP / SSE

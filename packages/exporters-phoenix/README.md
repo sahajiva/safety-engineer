@@ -6,7 +6,7 @@ Exports `safety-engineer` scorecards into Phoenix (Arize) for visualization, com
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
+**Not published to PyPI.** Install from a clone of the repository:
 
 ```bash
 git clone https://github.com/sahajiva/safety-engineer.git
@@ -14,11 +14,7 @@ cd safety-engineer
 uv sync --frozen --all-packages --all-extras
 ```
 
-After release:
-
-```bash
-pip install safety-engineer-exporters-phoenix
-```
+This package is not published, so there is no `pip install` command for it.
 
 This pulls `arize-phoenix-client>=2.7` as a hard dependency.
 

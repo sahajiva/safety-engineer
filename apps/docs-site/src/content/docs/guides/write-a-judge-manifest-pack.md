@@ -21,10 +21,8 @@ haven't read that guide yet, read it first — a judge-manifest pack
 targets an action code, and that code has to exist in the taxonomy
 registry before a manifest referencing it will validate.
 
-:::caution[Alpha, not on PyPI]
-Install from source as in the [Quickstart](/quickstart/#1-install). Until
-1.0 the APIs and command line may change in any release.
-:::
+Alpha: install as in the [Quickstart](/quickstart/#1-install). Until 1.0 the
+APIs and command line may change in any release, so pin the version you use.
 
 ## When to write one
 

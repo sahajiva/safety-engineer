@@ -65,10 +65,8 @@ rule decides *what* to detect, the base class decides *how* to
 record it.**
 :::
 
-:::caution[Alpha, not on PyPI]
-Install from source as in the [Quickstart](/quickstart/#1-install). Until
-1.0 the APIs and command line may change in any release.
-:::
+Alpha: install as in the [Quickstart](/quickstart/#1-install). Until 1.0 the
+APIs and command line may change in any release, so pin the version you use.
 
 :::danger[Always emit via `self._detect`]
 The single biggest mistake when writing a custom judge is to construct

@@ -26,9 +26,8 @@ file an issue.
 
 ## Start here
 
-Nothing is on PyPI yet; install from source as in the
-[Quickstart](/quickstart/#1-install). After release, `pip install safety-engineer`
-installs the two evaluators below and what they need (core, scenario tooling,
+Install as in the [Quickstart](/quickstart/#1-install).
+`pip install safety-engineer` installs the two evaluators below and what they need (core, scenario tooling,
 scorecard, rule judges, text adapters). The extras `judges`, `adapters`,
 `exporters` and `all` add the LLM judges, the other adapters and the exporters.
 
@@ -70,6 +69,6 @@ Adapters turn framework calls into the standard trace schema.
 
 ## Status
 
-Every package is alpha (`0.1.0a5`) and none is published yet. The
+Every package is alpha (`0.1.0a5`). The
 exporter and scenario-simulator packages have READMEs in the repository
 but no reference page.

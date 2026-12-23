@@ -17,21 +17,21 @@ renderers (JSON, GitHub-flavoured markdown, Rich-table).
 
 ## Install
 
-**Not on PyPI yet.** Install from a clone of the repository:
+```bash
+pip install safety-engineer-scorecard
+```
+
+`safety-engineer-core` and `rich` are transitive dependencies.
+
+### From source
+
+For contributors, from a clone of the repository:
 
 ```bash
 git clone https://github.com/sahajiva/safety-engineer.git
 cd safety-engineer
 uv sync --frozen --all-packages --all-extras
 ```
-
-After release:
-
-```bash
-pip install safety-engineer-scorecard
-```
-
-`safety-engineer-core` and `rich` are transitive dependencies.
 
 ## Building a scorecard from detections
 

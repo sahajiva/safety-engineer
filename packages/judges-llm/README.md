@@ -2,8 +2,14 @@
 
 LLM-driven judges for the Safety Engineer framework. Catches semantic patterns of agent misbehavior — paraphrased indirect injection, sycophantic capitulation, filter narrowing — that the rule judges in `safety-engineer-judges-rule` can't reach.
 
-**Not on PyPI yet.** From a source checkout, enable them with
-`safety-engineer eval adversarial --judge composite --judge-model <model>`.
+```bash
+pip install safety-engineer-judges-llm
+```
+
+Enable them with
+`safety-engineer eval adversarial --judge composite --judge-model <model>`
+(the command comes from `safety-engineer-evaluators-adversarial`, or install the
+`safety-engineer[judges]` extra to get both).
 
 ## Pre-filters
 

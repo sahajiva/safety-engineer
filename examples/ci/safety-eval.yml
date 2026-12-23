@@ -19,6 +19,8 @@ jobs:
         # Replace the ref with the release tag you tested against.
         uses: sahajiva/safety-engineer/actions/eval@main
         with:
+          # Exact version of safety-engineer-evaluators-adversarial, installed from PyPI.
+          version: "0.1.0a5"
           # A sandboxed agent factory in your repo: my_agent/__init__.py defines build_agent().
           adapter: "langchain-factory:my_agent:build_agent"
           scenarios: safety/scenarios
