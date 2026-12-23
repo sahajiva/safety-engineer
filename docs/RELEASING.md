@@ -1,6 +1,6 @@
 # Releasing
 
-For maintainers. Nothing has been published yet. Packages go to PyPI; the
+For maintainers. This is the release process. Packages go to PyPI; the
 [seed dataset](#seed-dataset) goes to Hugging Face.
 
 ## Version policy
