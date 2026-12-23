@@ -1,0 +1,6 @@
+# Cloudflare Pages settings for the landing site (direct upload from CI).
+# `wrangler pages deploy` reads this file from apps/site/. The public URL is
+# not set here; it comes from src/site.config.mjs at build time.
+name = "sahajiva-site"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-01-01"

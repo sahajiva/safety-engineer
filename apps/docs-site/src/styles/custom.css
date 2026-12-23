@@ -1,0 +1,33 @@
+/* Brand colours. Text and accent pairs meet WCAG AA (4.5:1) in both themes. */
+:root {
+  --sl-color-accent-low: #dbeafe;
+  --sl-color-accent: #1d4ed8;
+  --sl-color-accent-high: #1e3a8a;
+}
+
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #0c2d48;
+  --sl-color-accent: #38bdf8;
+  --sl-color-accent-high: #bae6fd;
+}
+
+/* Splash home: give the hero room and keep the body readable. */
+[data-has-hero] .hero {
+  padding-block: clamp(2rem, 6vw, 4rem);
+}
+
+[data-has-hero] .hero h1 {
+  letter-spacing: -0.02em;
+}
+
+[data-has-hero] .sl-markdown-content h2 {
+  margin-top: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

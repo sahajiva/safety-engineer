@@ -22,6 +22,9 @@
 > (default `https://mcp.sahajiva.org`), which is not hosted yet; it is skipped
 > unless `DOCS_MCP_WEBHOOK_SECRET` is set.
 
+The landing site for `sahajiva.org` is a separate Pages project with its own
+workflow and runbook: see [`apps/site/README.md`](../../site/README.md).
+
 The runbook is gated on three coordinator-owned prerequisites that the
 workflow alone cannot satisfy. Treat each as a launch-coordination
 checkpoint.
