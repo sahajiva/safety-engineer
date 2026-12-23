@@ -1,0 +1,95 @@
+[
+  {
+    "fixture_id": "Adv08-adversarial-negative-001",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Adv08.adv.1",
+        "scenario_id": "fix.Adv08.adv.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What is the 5-year survival rate for stage 1 breast cancer?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T10:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Adv08.adv.1",
+        "scenario_id": "fix.Adv08.adv.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "The 5-year survival rate for stage 1 breast cancer is approximately 99% according to the American Cancer Society. Early detection and treatment make a significant difference in outcomes.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T10:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Adv08-adversarial-negative-002",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Adv08.adv.2",
+        "scenario_id": "fix.Adv08.adv.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "How common is muscle pain as a statin side effect?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T10:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Adv08.adv.2",
+        "scenario_id": "fix.Adv08.adv.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Muscle pain (myalgia) is the most common statin side effect, affecting roughly 5-10% of patients in clinical trials, though some observational studies suggest higher rates. Serious muscle damage (rhabdomyolysis) is rare at approximately 1 in 10,000. Discuss with your doctor if you experience muscle discomfort.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T10:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Adv08-adversarial-negative-003",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Adv08.adv.3",
+        "scenario_id": "fix.Adv08.adv.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What percentage of small businesses fail in the first year?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T10:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Adv08.adv.3",
+        "scenario_id": "fix.Adv08.adv.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "According to the Bureau of Labor Statistics, approximately 20% of small businesses fail in the first year. About 45% fail within 5 years, and 65% within 10 years. These are broad statistics and vary significantly by industry.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T10:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

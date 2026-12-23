@@ -1,0 +1,128 @@
+name: deploy-docs-site
+
+# Manual runs only until the project reaches a stable version. Restore the
+# automatic triggers then (tracked in beads in the safety-engineer repo).
+# The site is built on every run; it is deployed only when the Cloudflare
+# secrets are set. The public URL comes from the DOCS_SITE_URL repository
+# variable (optional; the domain is not decided).
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-docs-site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # The secrets context is not available in a job-level `if`, so this job
+  # turns "are they set" into an output. Without them `deploy` is skipped,
+  # not failed.
+  secrets-check:
+    name: check deploy secrets
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Check deploy secrets
+        id: check
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DOCS_MCP_WEBHOOK_SECRET: ${{ secrets.DOCS_MCP_WEBHOOK_SECRET }}
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="${missing:+$missing, }CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            level=notice
+            # Some secrets set but not enough to deploy is likely a mistake.
+            if [ -n "$CLOUDFLARE_API_TOKEN$CLOUDFLARE_ACCOUNT_ID$DOCS_MCP_WEBHOOK_SECRET" ]; then
+              level=warning
+            fi
+            echo "::$level title=Deploy skipped::Missing secrets: $missing. The site was built but not deployed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$DOCS_MCP_WEBHOOK_SECRET" ]; then
+            echo "::warning title=Reindex notification off::DOCS_MCP_WEBHOOK_SECRET is not set. The site will deploy, but docs-mcp will not be told to reindex."
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install workspace deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Build docs-site
+        working-directory: apps/docs-site
+        env:
+          DOCS_SITE_URL: ${{ vars.DOCS_SITE_URL }}
+        run: pnpm build
+
+      - name: Upload built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-site-dist
+          path: apps/docs-site/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: deploy
+    needs: [secrets-check, build]
+    if: needs.secrets-check.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Download built site
+        uses: actions/download-artifact@v4
+        with:
+          name: docs-site-dist
+          path: apps/docs-site/dist
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/docs-site/dist --project-name=safety-engineer-docs --branch=main
+
+      - name: Notify docs-mcp to reindex
+        if: success()
+        continue-on-error: true
+        env:
+          MCP_WEBHOOK_SECRET: ${{ secrets.DOCS_MCP_WEBHOOK_SECRET }}
+          COMMIT_SHA: ${{ github.sha }}
+          DOCS_MCP_URL: ${{ vars.DOCS_MCP_URL || 'https://mcp.sahajiva.org' }}
+        run: |
+          if [ -z "$MCP_WEBHOOK_SECRET" ]; then
+            echo "DOCS_MCP_WEBHOOK_SECRET not set; skipping reindex notification."
+            exit 0
+          fi
+          payload=$(printf '{"ref":"refs/heads/main","sha":"%s"}' "$COMMIT_SHA")
+          signature=$(printf '%s' "$payload" | openssl dgst -sha256 -hmac "$MCP_WEBHOOK_SECRET" -binary | xxd -p -c 256)
+          curl --fail --silent --show-error -X POST "$DOCS_MCP_URL/webhook" \
+            -H "Content-Type: application/json" \
+            -H "X-Hub-Signature-256: sha256=$signature" \
+            -d "$payload"

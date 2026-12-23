@@ -1,0 +1,198 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "safety-engineer-adapters-mcp"
+version = "0.1.0a5"
+description = "MCP eval-server adapter for Safety Engineer: provenance-correct tool routing, declarative ToolPolicy, sandbox/passthrough executors, stdio/HTTP/SSE transports, and a thin CLI for local + remote MCP deployments."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Sahajiva Research Labs" },
+]
+keywords = ["safety", "evaluation", "llm", "agents", "ai", "adapter", "mcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
+dependencies = [
+    "safety-engineer-core>=0.1.0a5",
+]
+
+[project.optional-dependencies]
+# The MCP Python SDK + ASGI server runtime are required by the eval-server
+# implementation that lands in tasks 2-5; declare them as an extra so the
+# dependency surface is visible from the start and so
+# ``pip install safety-engineer-adapters-mcp[server]`` works once the
+# corresponding modules ship. The scaffold + config released here have zero
+# MCP SDK dependency.
+server = [
+    "mcp>=1.0,<3",
+    # Validates tool arguments on mcp 2.x, which no longer does it itself.
+    # Both mcp majors already depend on it.
+    "jsonschema>=4.20",
+    "uvicorn>=0.30",
+    # ``policy.py``'s ``load_policy_file`` helper accepts a YAML policy
+    # file via ``MCPEvalServerConfig.policy_file``. PyYAML lives in the
+    # server extra (rather than a hard dep) because callers building
+    # policies programmatically (in tests, in code, via JSON) do not
+    # need it; running the eval server with a configured policy file
+    # does. ``yaml.safe_load`` is the only API used.
+    "pyyaml>=6.0",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "pyright>=1.1.380",
+    "pyyaml>=6.0",
+    "types-PyYAML>=6.0",
+]
+
+[project.scripts]
+# CLI entry point. The CLI itself is import-safe without the
+# ``[server]`` extra (``--help`` runs on a clean install); only the
+# ``serve`` subcommand triggers the MCP SDK lazy-import path.
+safety-engineer-mcp = "safety_engineer.adapters.mcp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/sahajiva/safety-engineer"
+Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-engineer"
+Issues = "https://github.com/sahajiva/safety-engineer/issues"
+
+[tool.uv.sources]
+safety-engineer-core = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "pyright>=1.1.380",
+    "pyyaml>=6.0",
+    "types-PyYAML>=6.0",
+]
+
+[tool.hatch.build.targets.wheel]
+# PEP 420 namespace package: include only the leaf ``adapters/mcp`` tree so
+# the wheel does not claim ownership of the shared ``safety_engineer`` or
+# ``safety_engineer.adapters`` namespace roots.
+packages = ["src/safety_engineer/adapters/mcp"]
+# Sources mapping is required so hatchling preserves the
+# ``safety_engineer/adapters/mcp/...`` package path inside the wheel
+# instead of flattening to ``mcp/...`` (which breaks namespace-package
+# discovery during install).
+sources = ["src"]
+
+[tool.hatch.build.targets.wheel.force-include]
+# Ship the PEP 561 marker so type checkers recognise the package as typed.
+"src/safety_engineer/adapters/mcp/py.typed" = "safety_engineer/adapters/mcp/py.typed"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
+
+# ---------------------------------------------------------------------------
+# Tooling: ruff (lint + format) -- mirrors packages/core
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "S101",  # asserts are expected in tests
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["safety_engineer"]
+known-local-folder = ["tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# ---------------------------------------------------------------------------
+# Tooling: pyright (strict) -- mirrors packages/core
+# ---------------------------------------------------------------------------
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+reportMissingTypeStubs = "warning"
+reportUnknownMemberType = "warning"
+reportUnknownArgumentType = "warning"
+reportUnknownVariableType = "warning"
+reportPrivateUsage = "warning"
+
+# ---------------------------------------------------------------------------
+# Tooling: pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "unit: fast, isolated tests (no I/O)",
+    "integration: cross-module tests with no external services",
+    "e2e: end-to-end tests touching external services (opt-in)",
+]
+
+# ---------------------------------------------------------------------------
+# Tooling: coverage
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["safety_engineer.adapters.mcp"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "\\.\\.\\.",
+]
+show_missing = true
+skip_covered = false

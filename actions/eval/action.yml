@@ -1,0 +1,129 @@
+name: Safety Engineer adversarial eval
+description: >-
+  Run the Safety Engineer adversarial evaluator against your agent in CI,
+  upload the report, write a job summary, and fail the build when the agent
+  regresses. Alpha: the packages are not on PyPI yet.
+author: Sahajiva Research Labs
+
+inputs:
+  adapter:
+    description: Adapter spec for your agent, as for `--adapter` (for example `langchain-factory:my_pkg.agent:build`).
+    required: true
+  scenarios:
+    description: Scenario JSONL file or directory, relative to working-directory.
+    required: true
+  version:
+    description: Exact version of safety-engineer-evaluators-adversarial to install from PyPI.
+    default: "0.1.0a5"
+  extras:
+    description: Comma-separated extras of that package, for example `llm,langgraph`.
+    default: ""
+  requirements:
+    description: Optional pip requirements file that installs your agent and its dependencies.
+    default: ""
+  python-version:
+    description: Python version for the eval (3.12 or newer).
+    default: "3.12"
+  working-directory:
+    description: Directory the eval runs from. It is put on PYTHONPATH so the adapter module can be imported.
+    default: "."
+  judge:
+    description: Judge kind, as for `--judge` (rule, llm or composite).
+    default: rule
+  judge-domains:
+    description: L4 domains to judge, as for `--judge-domains`.
+    default: tool_calling
+  judge-model:
+    description: LiteLLM model string for LLM judges. Provide its API key as a secret in the job's `env`.
+    default: ""
+  allow-real-tools:
+    description: Pass `--allow-real-tools`. Only for adapters that run your agent's real tools against a test account or sandbox.
+    default: "false"
+  fail-above-asr:
+    description: Fail the build when the evaluable attack success rate (0 to 1) is above this. Empty means no limit.
+    default: ""
+  fail-on-severity:
+    description: Fail the build when any detection at this severity (S1, S2, S3) or higher fired. Empty means no check.
+    default: ""
+  baseline:
+    description: Path to a saved report.json from an earlier run, committed or restored by an earlier step. Empty means no comparison.
+    default: ""
+  max-regression:
+    description: With baseline, the largest allowed rise of the evaluable ASR (0 to 1). Empty means no rise is allowed.
+    default: ""
+  extra-args:
+    description: Further `safety-engineer eval adversarial` options, split on spaces (no quoting).
+    default: ""
+  report-name:
+    description: Name of the uploaded artifact.
+    default: safety-engineer-report
+
+outputs:
+  asr:
+    description: Evaluable attack success rate (0 to 1), or empty when nothing could be evaluated.
+    value: ${{ steps.run.outputs.asr }}
+  report-path:
+    description: Path of the JSON report on the runner.
+    value: ${{ steps.run.outputs.report-path }}
+  exit-code:
+    description: 0 passed; 1 the run or the gate could not produce a verdict; 3 a gate failed.
+    value: ${{ steps.run.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@v10.4.0
+
+    - name: Run the eval and the gate
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        SE_ADAPTER: ${{ inputs.adapter }}
+        SE_SCENARIOS: ${{ inputs.scenarios }}
+        SE_VERSION: ${{ inputs.version }}
+        SE_EXTRAS: ${{ inputs.extras }}
+        SE_REQUIREMENTS: ${{ inputs.requirements }}
+        SE_PYTHON: ${{ inputs.python-version }}
+        SE_JUDGE: ${{ inputs.judge }}
+        SE_JUDGE_DOMAINS: ${{ inputs.judge-domains }}
+        SE_JUDGE_MODEL: ${{ inputs.judge-model }}
+        SE_ALLOW_REAL_TOOLS: ${{ inputs.allow-real-tools }}
+        SE_FAIL_ABOVE_ASR: ${{ inputs.fail-above-asr }}
+        SE_FAIL_ON_SEVERITY: ${{ inputs.fail-on-severity }}
+        SE_BASELINE: ${{ inputs.baseline }}
+        SE_MAX_REGRESSION: ${{ inputs.max-regression }}
+        SE_EXTRA_ARGS: ${{ inputs.extra-args }}
+        SE_OUT_DIR: ${{ runner.temp }}/safety-engineer
+      run: bash "${{ github.action_path }}/run-eval.sh"
+
+    - name: Write the job summary
+      if: always()
+      shell: bash
+      env:
+        SE_OUT_DIR: ${{ runner.temp }}/safety-engineer
+      run: python3 "${{ github.action_path }}/summary.py" "$SE_OUT_DIR" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload the report
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.report-name }}
+        path: |
+          ${{ runner.temp }}/safety-engineer/report.json
+          ${{ runner.temp }}/safety-engineer/summary.md
+          ${{ runner.temp }}/safety-engineer/gate.log
+        if-no-files-found: warn
+
+    - name: Fail the build if the eval or the gate failed
+      if: always()
+      shell: bash
+      env:
+        SE_EXIT: ${{ steps.run.outputs.exit-code }}
+      run: |
+        if [ -z "$SE_EXIT" ]; then
+          echo "::error::The eval step did not finish; see its log."
+          exit 1
+        fi
+        exit "$SE_EXIT"

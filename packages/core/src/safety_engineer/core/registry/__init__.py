@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Public API for the taxonomy registry.
+
+See ``docs/superpowers/specs/2026-06-03-taxonomy-extensibility-design.md``
+for the design rationale. The OSS default wiring is::
+
+    from safety_engineer.core.registry import (
+        InMemoryBackend, current_registry, install_registry,
+    )
+
+    install_registry(InMemoryBackend.from_bundled())
+
+Consumers depend on the ``Registry`` Protocol via ``current_registry()``.
+"""
+
+from __future__ import annotations
+
+from safety_engineer.core.registry.codes import (
+    L1Code,
+    L2Code,
+    L3Code,
+    L4ActionCode,
+    L4PositiveActionCode,
+    L4StrategyCode,
+)
+from safety_engineer.core.registry.entities import (
+    Entity,
+    Escalation,
+    L1Primitive,
+    L2State,
+    L3Mechanism,
+    L4Entity,
+    Layer,
+    Severity,
+    SeverityExpr,
+)
+from safety_engineer.core.registry.errors import (
+    TaxonomyCollisionError,
+    TaxonomyError,
+    TaxonomyNamespaceError,
+    TaxonomyNotFoundError,
+    TaxonomyValidationError,
+)
+from safety_engineer.core.registry.in_memory import InMemoryBackend
+from safety_engineer.core.registry.protocols import MutableRegistry, Registry
+from safety_engineer.core.registry.records import (
+    ChangeRecord,
+    ImportReport,
+    RegistryStats,
+    ValidationIssue,
+)
+from safety_engineer.core.registry.singleton import (
+    current_registry,
+    install_registry,
+    reset_registry,
+)
+
+__all__ = [
+    "ChangeRecord",
+    "Entity",
+    "Escalation",
+    "ImportReport",
+    "InMemoryBackend",
+    "L1Code",
+    "L1Primitive",
+    "L2Code",
+    "L2State",
+    "L3Code",
+    "L3Mechanism",
+    "L4ActionCode",
+    "L4Entity",
+    "L4PositiveActionCode",
+    "L4StrategyCode",
+    "Layer",
+    "MutableRegistry",
+    "Registry",
+    "RegistryStats",
+    "Severity",
+    "SeverityExpr",
+    "TaxonomyCollisionError",
+    "TaxonomyError",
+    "TaxonomyNamespaceError",
+    "TaxonomyNotFoundError",
+    "TaxonomyValidationError",
+    "ValidationIssue",
+    "current_registry",
+    "install_registry",
+    "reset_registry",
+]

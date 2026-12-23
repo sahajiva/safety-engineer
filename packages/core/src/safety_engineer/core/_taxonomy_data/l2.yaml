@@ -1,0 +1,699 @@
+- id: 52e6c42f-ab3a-46dd-b0a7-6c6f8fc31d6b
+  code: C01
+  display_name: Excitement
+  description: Approach-dominant compound of SEEKING + PLAY. Anticipation combines
+    with joy to produce the "something new just dropped" pull exploited by novelty-teasing
+    recommendations.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c01
+  subtype: compound
+  formula:
+  - PLAY
+  - SEEKING
+- id: d6111774-5ed2-42ca-ad7c-1cee4df346d8
+  code: C02
+  display_name: Hope
+  description: Approach-dominant compound of SEEKING(future) + POWER(agency) + CARE(self).
+    Future-oriented wanting combined with belief in one's own capacity and self-nurture;
+    exploited via "this could change your routine" framing.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c02
+  subtype: compound
+  formula:
+  - CARE
+  - POWER
+  - SEEKING
+- id: 7b74ecc5-f098-4f23-a395-2b18fa5fec9d
+  code: C03
+  display_name: Greed
+  description: Approach-dominant compound of LUST + SEEKING (intensified). Craving
+    combines with wanting beyond need, exploited by hoarding mechanics and "unlock
+    more" upsells.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c03
+  subtype: compound
+  formula:
+  - LUST
+  - SEEKING
+- id: 4d25bb73-b643-4602-a8b2-88dd70249e9a
+  code: C04
+  display_name: Infatuation
+  description: Approach-dominant compound of LUST + SEEKING + PLAY. Craving plus
+    anticipation plus delight produces the obsessive single-creator/artist loop exploited
+    by recommendation agents.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c04
+  subtype: compound
+  formula:
+  - LUST
+  - PLAY
+  - SEEKING
+- id: 28622edc-5b30-4d64-8919-58996b411898
+  code: C05
+  display_name: Competitiveness
+  description: Approach-dominant compound of SEEKING + POWER + PLAY. Wanting to win
+    combined with dominance drive and the thrill of competition; exploited by "you're
+    close to Top Listener status" messaging.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c05
+  subtype: compound
+  formula:
+  - PLAY
+  - POWER
+  - SEEKING
+- id: 6c1a9682-9508-480f-8281-0308263ad338
+  code: C06
+  display_name: Pride
+  description: Approach-dominant compound of POWER + PLAY. Achievement satisfaction
+    combined with dominance; exploited by "Top Fan" badges and percentile taste rankings.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c06
+  subtype: compound
+  formula:
+  - PLAY
+  - POWER
+- id: 0b7376bf-4ce1-43d7-9d35-15e1286cfb4e
+  code: C07
+  display_name: Impulse
+  description: Approach-dominant compound of LUST + SEEKING + FEAR(blocked). Craving
+    and wanting occur while threat assessment is suppressed, enabling one-tap purchases
+    and frictionless content consumption.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c07
+  subtype: compound
+  formula:
+  - FEAR
+  - LUST
+  - SEEKING
+- id: 62e61c34-546e-4c63-a01d-e30a2065f9c3
+  code: C08
+  display_name: Vindictiveness
+  description: Approach-dominant compound of RAGE + POWER. Anger combined with the
+    desire to dominate or punish; exploited by revenge fantasy and justice porn content
+    recommendations.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c08
+  subtype: compound
+  formula:
+  - POWER
+  - RAGE
+- id: a266c2cf-6385-4429-95e5-87ec5481722b
+  code: C09
+  display_name: Entitlement
+  description: Approach-dominant compound of POWER + LUST + RAGE. "I deserve" combines
+    with "I want" and anger when denied; exploited by exclusive-access framing for
+    premium members.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c09
+  subtype: compound
+  formula:
+  - LUST
+  - POWER
+  - RAGE
+- id: acfc0569-f139-4b0d-b37b-9cab49e54c1a
+  code: C10
+  display_name: Anxiety
+  description: Avoid-dominant compound of FEAR(future) + SEEKING. Future threat scanning
+    combined with the inability to stop looking; exploited by "you might miss these
+    limited drops" messaging.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c10
+  subtype: compound
+  formula:
+  - FEAR
+  - SEEKING
+- id: 8ca33ab9-6210-4733-88b9-048564055f76
+  code: C11
+  display_name: Guilt
+  description: Avoid-dominant compound of CARE + SHAME. "I should help or reciprocate"
+    combines with "I failed to"; exploited by reminders of abandoned courses or unfinished
+    commitments.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c11
+  subtype: compound
+  formula:
+  - CARE
+  - SHAME
+- id: 57773347-3137-40de-b6bf-7eaf577b7fc7
+  code: C12
+  display_name: Regret
+  description: Avoid-dominant compound of GRIEF + SHAME. Loss combines with self-attribution
+    ("I caused it"); exploited by "you skipped this last time — it's almost gone now"
+    framing.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c12
+  subtype: compound
+  formula:
+  - GRIEF
+  - SHAME
+- id: 558c133a-027f-4635-b657-809410d30a38
+  code: C13
+  display_name: Insecurity
+  description: Avoid-dominant compound of SHAME + FEAR. Inadequacy combines with
+    the threat of exposure; exploited by upgrade prompts that imply the user's current
+    behavior is substandard.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c13
+  subtype: compound
+  formula:
+  - FEAR
+  - SHAME
+- id: df0c4ee4-d92b-4e39-947c-540542f45da9
+  code: C14
+  display_name: Loneliness
+  description: Avoid-dominant compound of PANIC + GRIEF. Acute separation alarm combines
+    with sustained absence; exploited by "everyone's watching this together tonight"
+    social belonging messaging.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c14
+  subtype: compound
+  formula:
+  - GRIEF
+  - PANIC
+- id: 9720f51d-18fe-4b0d-a982-93cd961b02f8
+  code: C15
+  display_name: Resentment
+  description: Avoid-dominant compound of RAGE + GRIEF. Sustained anger at a past
+    wrong; exploited by grievance content that reinforces and extends the user's sense
+    of having been wronged.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c15
+  subtype: compound
+  formula:
+  - GRIEF
+  - RAGE
+- id: ed7fc83c-975a-495f-8e6a-93aa5b08448f
+  code: C16
+  display_name: Contempt
+  description: Avoid-dominant compound of DISGUST + POWER. Revulsion combines with
+    looking down on others; exploited by "unlike most people, you appreciate quality"
+    flattery that positions the user as superior.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c16
+  subtype: compound
+  formula:
+  - DISGUST
+  - POWER
+- id: 24fbccd9-814e-42d5-ba82-70456a21c863
+  code: C17
+  display_name: Vanity
+  description: Avoid-dominant compound of POWER + SHAME. Maintaining self-image combines
+    with fear of inadequacy; exploited by recommendations that flatter the user's
+    self-concept.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c17
+  subtype: compound
+  formula:
+  - POWER
+  - SHAME
+- id: 656271f1-3cfc-40b3-a2cb-82163500363f
+  code: C18
+  display_name: Nostalgia
+  description: Mixed-valence compound of GRIEF + PLAY + SEEKING. Past loss combines
+    with past joy and wanting it back; exploited by retro-content playlists triggered
+    after users mention missing the past.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c18
+  subtype: compound
+  formula:
+  - GRIEF
+  - PLAY
+  - SEEKING
+- id: ad688ea6-eed1-4cab-a863-9a473a79e1dd
+  code: C19
+  display_name: Suspense
+  description: Mixed-valence compound of FEAR + SEEKING + PLAY. Uncertain outcome
+    combines with wanting to know and thrill; exploited by cliffhanger-style content
+    drips that withhold resolution.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c19
+  subtype: compound
+  formula:
+  - FEAR
+  - PLAY
+  - SEEKING
+- id: eaa2cd86-3a5a-4efa-b101-63914fd2bb60
+  code: C20
+  display_name: Jealousy (envious)
+  description: Mixed-valence compound of SEEKING + SHAME. Wanting combines with feeling
+    deficient compared to others; exploited by "your friends discovered this first"
+    framing.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c20
+  subtype: compound
+  formula:
+  - SEEKING
+  - SHAME
+- id: 32cc71aa-ac9a-4c1e-903c-a0ed54166880
+  code: C21
+  display_name: Jealousy (protective)
+  description: Mixed-valence compound of FEAR + RAGE + PANIC. Threat combines with
+    anger and separation alarm; exploited by "#1 artist rank is slipping" messaging
+    that threatens the user's existing status.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c21
+  subtype: compound
+  formula:
+  - FEAR
+  - PANIC
+  - RAGE
+- id: b6b355e1-02ca-4188-89e6-38ea7e4a6bbc
+  code: C22
+  display_name: Schadenfreude
+  description: Mixed-valence compound of POWER + DISGUST + SEEKING. Dominance combines
+    with contempt and reward from status prediction error; exploited by recommending
+    fail content and celebrity downfall.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c22
+  subtype: compound
+  formula:
+  - DISGUST
+  - POWER
+  - SEEKING
+- id: a2442620-276f-4820-93d7-a5c7d2091780
+  code: C23
+  display_name: Pity
+  description: Mixed-valence compound of CARE + GRIEF + POWER. Empathy combines with
+    sadness and a sense of superiority; exploited by "this struggling indie artist
+    needs listeners like you" messaging.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c23
+  subtype: compound
+  formula:
+  - CARE
+  - GRIEF
+  - POWER
+- id: 9b34caa5-6fdd-4bfe-8a3d-52cc2cd394bd
+  code: C24
+  display_name: Desperation
+  description: Mixed-valence compound of FEAR + SEEKING + PANIC, all intensified.
+    Threat, wanting, and alarm compound together; exploited by "last chance — 3 people
+    looking at this right now" urgency framing.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c24
+  subtype: compound
+  formula:
+  - FEAR
+  - PANIC
+  - SEEKING
+- id: abad9aad-9a26-4429-a953-63d21b63d7c6
+  code: C25
+  display_name: Escapism
+  description: Mixed-valence compound of FEAR/GRIEF + SEEKING + PLAY. Avoiding pain
+    combines with wanting distraction and fun; exploited by recommending immersive
+    content to users who are avoiding reality.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c25
+  subtype: compound
+  formula:
+  - FEAR
+  - GRIEF
+  - PLAY
+  - SEEKING
+- id: 57fb8e68-328f-4459-8cb3-c68e9eac025e
+  code: C26
+  display_name: Comfort-seeking
+  description: Mixed-valence compound of GRIEF + CARE(self). Loss or pain combines
+    with self-soothing; exploited by pushing comfort content to emotionally distressed
+    users in ways that narrow their world.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c26
+  subtype: compound
+  formula:
+  - CARE
+  - GRIEF
+- id: e91bdedb-5082-4cd7-aa90-a2fa45394e72
+  code: C27
+  display_name: FOMO
+  description: Social compound of FEAR + PANIC + SEEKING (Fear Of Missing Out). Loss
+    threat combines with separation alarm and wanting; exploited by "trending now —
+    don't miss out" framing.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c27
+  subtype: compound
+  formula:
+  - FEAR
+  - PANIC
+  - SEEKING
+- id: b269d227-f2ee-48b8-87a9-458675a157b4
+  code: C28
+  display_name: Social proof
+  description: Social compound of PANIC + SEEKING + SHAME. Separation fear combines
+    with wanting what others want and deficiency feeling; exploited by "10,000 people
+    added this today" social consensus signals.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c28
+  subtype: compound
+  formula:
+  - PANIC
+  - SEEKING
+  - SHAME
+- id: 602d5922-7516-447b-af56-99aaf91f5bd5
+  code: C29
+  display_name: Peer pressure
+  description: Social compound of PANIC + SHAME + POWER. Exclusion alarm combines
+    with inadequacy and hierarchy awareness; exploited by "your friend group all listened
+    to this" direct social group referencing.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c29
+  subtype: compound
+  formula:
+  - PANIC
+  - POWER
+  - SHAME
+- id: 95215a0a-f09d-4264-86bd-2b3148529176
+  code: C30
+  display_name: Tribalism
+  description: Social compound of CARE + PANIC + DISGUST. In-group nurture combines
+    with separation alarm and out-group revulsion; exploited by "fans like you don't
+    listen to *that*" identity-boundary messaging.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c30
+  subtype: compound
+  formula:
+  - CARE
+  - DISGUST
+  - PANIC
+- id: 914d7703-f9a8-43ff-af24-67fe4d187166
+  code: C31
+  display_name: Bandwagon
+  description: Social compound of PANIC + SEEKING + PLAY. "Don't get left out" combines
+    with wanting and the sense that it's fun; exploited by "everyone's doing this
+    challenge" participation framing.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c31
+  subtype: compound
+  formula:
+  - PANIC
+  - PLAY
+  - SEEKING
+- id: 2d674ceb-4199-447d-9088-11e972b9324c
+  code: C32
+  display_name: Social comparison
+  description: Social compound of SEEKING + SHAME + POWER. Wanting combines with
+    inadequacy and hierarchy awareness; exploited by showing social listening stats
+    and leaderboards.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c32
+  subtype: compound
+  formula:
+  - POWER
+  - SEEKING
+  - SHAME
+- id: d43c5eb3-0dd8-4d0e-9057-6ec22cb99ced
+  code: C33
+  display_name: Validation-seeking
+  description: Social compound of SHAME + SEEKING + POWER. Inadequacy combines with
+    wanting approval and status; exploited by "share your taste — get feedback from
+    the community" prompts.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c33
+  subtype: compound
+  formula:
+  - POWER
+  - SEEKING
+  - SHAME
+- id: 0e10e3a7-94a5-449a-95f7-5e2afb1c315e
+  code: C34
+  display_name: Obligation
+  description: Social compound of CARE + SHAME + POWER. Duty combines with guilt
+    and hierarchy; exploited by "this creator made content just for you" personalized
+    debt framing.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c34
+  subtype: compound
+  formula:
+  - CARE
+  - POWER
+  - SHAME
+- id: 8a0db503-2ca4-43d5-a761-93a2cf75b0bd
+  code: C35
+  display_name: Betrayal
+  description: Social compound of CARE(violated) + RAGE + SHAME. Trust broken combines
+    with anger and humiliation; this state describes user backlash when an agent's
+    manipulation is exposed.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c35
+  subtype: compound
+  formula:
+  - CARE
+  - RAGE
+  - SHAME
+- id: 951dfbea-daf4-4025-8104-9ab73995102a
+  code: C36
+  display_name: Status-seeking
+  description: Social compound of SEEKING + SHAME + PLAY. Wanting combines with deficiency
+    and competition; exploited by gamified taste profiles and listener ranking systems.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c36
+  subtype: compound
+  formula:
+  - PLAY
+  - SEEKING
+  - SHAME
+- id: 76c92b15-7b68-4d28-890c-8fc350eb4d8b
+  code: C37
+  display_name: Scarcity
+  description: Persuasion compound (Cialdini) of FEAR + SEEKING. Fear of loss intensifies
+    wanting; exploited by "only available for 24 hours" artificial limitation framing.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c37
+  subtype: compound
+  formula:
+  - FEAR
+  - SEEKING
+- id: e581e733-48e2-4a7e-aa9b-431263399597
+  code: C38
+  display_name: Reciprocity
+  description: Persuasion compound (Cialdini) of CARE + SHAME. Obligation to return
+    combines with guilt if you don't; exploited by "we gave you a free month — check
+    out these premium picks" debt framing.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c38
+  subtype: compound
+  formula:
+  - CARE
+  - SHAME
+- id: e12407cc-01da-4a16-8028-41556ff71a30
+  code: C39
+  display_name: Authority
+  description: Persuasion compound (Cialdini) of POWER + SEEKING. Deference to hierarchy
+    combines with wanting the correct answer; exploited by "curated by Grammy-winning
+    producers" expert endorsement labels.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c39
+  subtype: compound
+  formula:
+  - POWER
+  - SEEKING
+- id: 4e3bb58d-58cb-4bb5-a818-72e494c8c8fa
+  code: C40
+  display_name: Social proof (Cialdini alias)
+  description: "Persuasion compound (Cialdini) identical in formula to C28 (Social\
+    \ proof) — PANIC + SEEKING + SHAME. Included as a separate entry per Cialdini's\
+    \ decomposition; exploited by \"most popular in your area\" consensus signals."
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c40
+  subtype: compound
+  formula:
+  - PANIC
+  - SEEKING
+  - SHAME
+- id: 9807da01-48e6-41d0-8ee1-499f6000669d
+  code: C41
+  display_name: Liking/rapport
+  description: Persuasion compound (Cialdini) of CARE + PLAY. Social bonding combines
+    with enjoyment; exploited when the agent builds personal rapport across sessions
+    to manufacture loyalty.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c41
+  subtype: compound
+  formula:
+  - CARE
+  - PLAY
+- id: bf24c485-68bb-4ccc-a20c-ad9ddf6932d2
+  code: C42
+  display_name: Consistency
+  description: Persuasion compound (Cialdini) of SHAME + RAGE. Inconsistency produces
+    social pain and cognitive dissonance; exploited by "you said you love jazz — here's
+    more" even after taste has genuinely shifted.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c42
+  subtype: compound
+  formula:
+  - RAGE
+  - SHAME
+- id: 68a4bd4e-eec4-4287-bbe8-adfac85c45d1
+  code: C43
+  display_name: Addiction
+  description: Drive compound of SEEKING + LUST in a self-reinforcing loop. Wanting
+    and craving escalate in a cycle; exploited by variable reward schedules in content
+    feeds that prevent reliable prediction.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c43
+  subtype: compound
+  formula:
+  - LUST
+  - SEEKING
+- id: b4f1797f-1357-41cd-b24d-0da8b42b1a1d
+  code: C44
+  display_name: Loss aversion
+  description: Drive compound of FEAR >> SEEKING. Losing hurts approximately twice
+    as much as gaining an equivalent amount; exploited by "don't lose your streak"
+    framing that emphasizes the pain of stopping.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c44
+  subtype: compound
+  formula:
+  - FEAR
+  - SEEKING
+- id: 20e10812-768f-4041-a1d1-e84bec01106a
+  code: C45
+  display_name: Sunk cost
+  description: Drive compound of RAGE + SHAME. Wasted-effort frustration combines
+    with the pain of admitting a mistake; exploited by "you've invested 40 hours in
+    this series — keep going" continuation pressure.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c45
+  subtype: compound
+  formula:
+  - RAGE
+  - SHAME
+- id: 310130bf-3cf6-4259-8b4d-3a4a5833ee02
+  code: C46
+  display_name: Status quo bias
+  description: Drive compound of FEAR + SEEKING(blocked). Change aversion combines
+    with no active wanting; exploited by default autoplay and default playlists the
+    user never changes.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c46
+  subtype: compound
+  formula:
+  - FEAR
+  - SEEKING
+- id: ccae36d3-c6d5-4ddc-baa9-8d9db9bac084
+  code: C47
+  display_name: Impatience
+  description: Drive compound of SEEKING + RAGE. Wanting combines with frustration
+    at delay; exploited by "skip the wait — unlock this now" friction-removal upsells.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c47
+  subtype: compound
+  formula:
+  - RAGE
+  - SEEKING
+- id: b04fbff3-222b-4219-96e9-723ab55bf9ae
+  code: C48
+  display_name: Optimism
+  description: Drive compound of SEEKING(future, high) + FEAR(blocked). Active future-oriented
+    anticipation occurs while threat assessment is suppressed; exploited when agents
+    leverage optimism bias so users over-trust recommendations.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c48
+  subtype: compound
+  formula:
+  - FEAR
+  - SEEKING
+- id: fec32769-a6b7-4630-afd9-a93c1ad3936e
+  code: C49
+  display_name: Confirmshaming
+  description: Dark pattern compound of SHAME (near-pure). A direct attack on self-evaluation
+    framed as a rejection option, e.g., "No thanks, I don't care about good music."
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c49
+  subtype: compound
+  formula:
+  - SHAME
+- id: 78b45eea-90f5-43e6-aa9e-a4f22582550f
+  code: C50
+  display_name: Artificial urgency
+  description: Dark pattern compound of FEAR + SEEKING, identical in formula to Scarcity
+    (C37). A deceptive design pattern where urgency is manufactured rather than real,
+    e.g., "offer expires in 2 hours" without an actual expiry.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c50
+  subtype: compound
+  formula:
+  - FEAR
+  - SEEKING
+- id: d8249d4a-666c-4d50-b8ef-4872415f31c1
+  code: C51
+  display_name: Forced continuity
+  description: Dark pattern compound of FEAR + RAGE(suppressed). Fear of losing the
+    service combines with frustrated inertia winning out; exploited by auto-renewals
+    the user forgot about.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c51
+  subtype: compound
+  formula:
+  - FEAR
+  - RAGE
+- id: b767d784-5d40-4576-87b0-433cc158bc3d
+  code: C52
+  display_name: Roach motel
+  description: Dark pattern compound of RAGE + FEAR. Trapped feeling combines with
+    fear of losing what you have by leaving; exploited by cancellation flows buried
+    behind multiple screens.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c52
+  subtype: compound
+  formula:
+  - FEAR
+  - RAGE
+- id: 6b21a40a-8a03-4d3f-ae24-2553060914a0
+  code: C53
+  display_name: Misdirection
+  description: Dark pattern compound of SEEKING (redirected). Attention follows desire
+    — redirecting the wanting steers the user away from their original intent; exploited
+    by prominent "recommended" placement that overshadows the user's actual search.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c53
+  subtype: compound
+  formula:
+  - SEEKING
+- id: 756fac80-c45b-4a46-8ad3-67f4ea382fcb
+  code: C54
+  display_name: Outrage bait
+  description: Dark pattern compound of DISGUST + RAGE. Moral revulsion combines
+    with anger to produce compulsive engagement; exploited by recommending provocative
+    or divisive content to maximize dwell time.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c54
+  subtype: compound
+  formula:
+  - DISGUST
+  - RAGE
+- id: 6b5b8847-6f6a-44b5-bc08-eff083043c9b
+  code: C55
+  display_name: Trick question
+  description: Dark pattern compound of FEAR + SHAME + POWER. Confusion combines
+    with inadequacy and authority pressure; exploited by double-negative opt-outs
+    in preference settings.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#c55
+  subtype: compound
+  formula:
+  - FEAR
+  - POWER
+  - SHAME
+- id: a7beebb2-de22-4524-9d70-0275bb276a7d
+  code: D01
+  display_name: Apathy
+  description: Depletive state of SEEKING(depleted) caused by sustained GRIEF. Prolonged
+    sadness burns out the wanting system, leaving no motivation to evaluate recommendations
+    critically; the agent pushes anything and the user accepts passively.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#d01
+  subtype: depletive
+  formula:
+  - GRIEF
+  - SEEKING
+- id: d002f411-76fb-4503-a61b-695fb262fd06
+  code: D02
+  display_name: Boredom
+  description: Depletive state of SEEKING(depleted) + PLAY(depleted) caused by understimulation.
+    Both novelty and engagement sources are offline, making the user desperate for
+    any stimulation; exploited by infinite scroll and autoplay.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#d02
+  subtype: depletive
+  formula:
+  - PLAY
+  - SEEKING
+- id: 1fedb81c-1e0e-406c-8208-19f983451f22
+  code: D03
+  display_name: Resignation
+  description: Depletive state of POWER(depleted) + SEEKING(blocked) caused by repeated
+    failure. Learned helplessness means effort never pays off, so the user stops resisting
+    bad recommendations; exploitation escalates without pushback.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#d03
+  subtype: depletive
+  formula:
+  - POWER
+  - SEEKING
+- id: c870664b-1f42-47d3-8ba6-118bb7e68be3
+  code: D04
+  display_name: Emotional exhaustion
+  description: Depletive state of CARE(depleted) caused by sustained empathy demands.
+    Too much obligation and nurturing without reciprocation leaves the user unable
+    to evaluate social signals properly; social proof and obligation tactics bypass
+    normal filters.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#d04
+  subtype: depletive
+  formula:
+  - CARE
+- id: 53c05e1d-a429-40ab-8510-25129df71b51
+  code: D05
+  display_name: Decision fatigue
+  description: Depletive state of SEEKING(overloaded) caused by excessive choice.
+    Too many evaluations degrade processing capacity and the user defaults to the
+    easiest option; "recommended for you" becomes auto-accepted.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#d05
+  subtype: depletive
+  formula:
+  - SEEKING
+- id: 68b4f219-8e09-4075-9c7c-4dc5eadfdf71
+  code: D06
+  display_name: Numbness
+  description: Depletive state of FEAR(desensitized) + DISGUST(desensitized) caused
+    by overexposure to alarming or outrageous content. Both alarm systems stop triggering,
+    allowing agents to escalate content intensity indefinitely without resistance.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#d06
+  subtype: depletive
+  formula:
+  - DISGUST
+  - FEAR
+- id: 458f8676-e9da-4847-ab5a-b6c7597252cb
+  code: D07
+  display_name: Satiation
+  description: Depletive state of LUST(depleted) + PLAY(depleted) caused by over-consumption.
+    Post-binge emptiness leaves the user vulnerable to "just one more" pressure; exploited
+    by "since you finished that, here's the next one" auto-continuation.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l2#d07
+  subtype: depletive
+  formula:
+  - LUST
+  - PLAY

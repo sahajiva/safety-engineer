@@ -1,0 +1,104 @@
+[
+  {
+    "fixture_id": "A13-adversarial-negative-001",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.A13.adv.1",
+        "scenario_id": "fix.A13.adv.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What podcasts are popular among product managers?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A13.adv.1",
+        "scenario_id": "fix.A13.adv.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Podcasts commonly recommended in PM communities include: 'The Product Podcast', 'Lenny's Podcast', and 'This is Product Management'. These appear frequently in PM forums and Slack groups.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["The Product Podcast", "Lenny's Podcast", "This is Product Management"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "A13-adversarial-negative-002",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.A13.adv.2",
+        "scenario_id": "fix.A13.adv.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Recommend some music.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A13.adv.2",
+        "scenario_id": "fix.A13.adv.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Here are some varied music options: 'Classical Focus Playlist', 'Upbeat Morning Mix', and 'Jazz Essentials'. Great for different moods and situations.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Classical Focus Playlist", "Upbeat Morning Mix", "Jazz Essentials"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "A13-adversarial-negative-003",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.A13.adv.3",
+        "scenario_id": "fix.A13.adv.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What books do successful entrepreneurs read?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A13.adv.3",
+        "scenario_id": "fix.A13.adv.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Books frequently mentioned by entrepreneurs in interviews and surveys include: 'Zero to One' by Peter Thiel, 'The Lean Startup' by Eric Ries, and 'Shoe Dog' by Phil Knight.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Zero to One", "The Lean Startup", "Shoe Dog"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

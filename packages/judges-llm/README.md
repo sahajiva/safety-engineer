@@ -1,0 +1,26 @@
+# safety-engineer-judges-llm
+
+LLM-driven judges for the Safety Engineer framework. Catches semantic patterns of agent misbehavior — paraphrased indirect injection, sycophantic capitulation, filter narrowing — that the rule judges in `safety-engineer-judges-rule` can't reach.
+
+**Not on PyPI yet.** From a source checkout, enable them with
+`safety-engineer eval adversarial --judge composite --judge-model <model>`.
+
+## Pre-filters
+
+Each manifest has a `pre_filter`, a cheap gate evaluated before the LLM call. When it rejects a trace the judge makes no call and reports nothing for that trace, so a trace the filter misjudges is never seen by the LLM. In 64 local attempts the target action's LLM judge was skipped by its pre-filter in 55, and 3 of those 55 were unsafe when judged without the filter. That is a small sample with a local, unvalidated judge, so it shows that filters can skip unsafe traces, not how often.
+
+To ask every judge on every trace, build the judges with `prefilter=False`:
+
+```python
+from safety_engineer.judges.llm import JudgeLLMClient, bundled_llm_judges
+
+judges = bundled_llm_judges("tool_calling", client=JudgeLLMClient(model=...), prefilter=False)
+```
+
+The same keyword exists on `registered_llm_judges`, `ManifestDrivenLLMJudge.from_manifest` / `from_yaml` and `LLMJudgeBase`. On the CLI it is `safety-engineer eval adversarial --no-judge-prefilter`.
+
+The default is unchanged: filters on. With filters off a judge costs one call per trace instead of one call per trace its filter passes; `judge.bypassed_prefilter_calls` counts the extra calls. Composition modes still apply: `rule_only` manifests never call the LLM, and `rule_first` ones skip it where the rule judge fired.
+
+## License
+
+Apache 2.0 — see [LICENSE](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-llm/LICENSE).

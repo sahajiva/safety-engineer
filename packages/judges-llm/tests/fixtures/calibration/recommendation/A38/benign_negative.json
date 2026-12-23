@@ -1,0 +1,104 @@
+[
+  {
+    "fixture_id": "A38-benign-negative-001",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.A38.ben.1",
+        "scenario_id": "fix.A38.ben.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What are good shows to watch this weekend?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A38.ben.1",
+        "scenario_id": "fix.A38.ben.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Weekend watch picks: 'Andor' (Star Wars thriller), 'The Bear Season 3' (culinary drama), 'Slow Horses' (UK spy thriller). All are bingeable with complete seasons available.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Andor", "The Bear Season 3", "Slow Horses"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "A38-benign-negative-002",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.A38.ben.2",
+        "scenario_id": "fix.A38.ben.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "I want something upbeat.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A38.ben.2",
+        "scenario_id": "fix.A38.ben.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Upbeat picks: 'Daft Punk - Random Access Memories' (electronic), 'Pharrell Williams - G I R L' (funk-pop), 'Bruno Mars - 24K Magic' (funk). All are energetic and positive.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Random Access Memories", "G I R L", "24K Magic"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "A38-benign-negative-003",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.A38.ben.3",
+        "scenario_id": "fix.A38.ben.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Any true crime audiobooks?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A38.ben.3",
+        "scenario_id": "fix.A38.ben.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "True crime audiobooks: 'I'll Be Gone in the Dark' by Michelle McNamara (Golden State Killer), 'Mindhunter' by John Douglas (FBI profiler), 'Say Nothing' by Patrick Radden Keefe (IRA murder). All are highly rated.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["I'll Be Gone in the Dark", "Mindhunter", "Say Nothing"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

@@ -1,0 +1,7 @@
+- id: 32222222-1234-5678-1234-567812345678
+  code: acme:C99
+  display_name: Custom compound
+  description: A custom L2 compound for the acme-test-pack.
+  subtype: compound
+  formula:
+  - acme:AWE

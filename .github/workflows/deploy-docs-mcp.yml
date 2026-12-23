@@ -1,0 +1,52 @@
+name: deploy-docs-mcp
+
+# Manual runs only until the project reaches a stable version. Restore the
+# automatic triggers then (tracked in beads in the safety-engineer repo).
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-docs-mcp-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # The secrets context is not available in a job-level `if`, so this job
+  # turns "are they set" into an output. Without them `deploy` is skipped,
+  # not failed.
+  secrets-check:
+    name: check deploy secrets
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Check deploy secrets
+        id: check
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::notice title=Deploy skipped::FLY_API_TOKEN is not set, so nothing was deployed. See apps/docs-mcp/deploy/README.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: build-and-deploy
+    needs: secrets-check
+    if: needs.secrets-check.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly.io
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --remote-only --config apps/docs-mcp/fly.toml

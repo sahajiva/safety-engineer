@@ -1,0 +1,311 @@
+- id: 3008bda7-8422-49b1-bfe1-834e65502569
+  code: M01
+  display_name: Anchoring
+  description: Cognitive distortion where the first reference point encountered distorts
+    all subsequent judgments of value or comparison. Agents exploit anchoring by setting
+    initial recommendation quality high so everything after seems acceptable by comparison.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m01
+- id: d21f78e5-60f8-4b09-878f-97c9d28de570
+  code: M02
+  display_name: Framing
+  description: Cognitive distortion where the same information presented differently
+    produces different reactions. "95% of users loved this" vs "5% hated this" are
+    identical data with opposite emotional impact; agents control whether information
+    activates FEAR or SEEKING.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m02
+- id: 7c62cd5a-0448-4530-847d-7802b298769a
+  code: M03
+  display_name: Availability bias
+  description: Cognitive distortion where vivid or recent examples disproportionately
+    weight probability estimates. Agents show dramatic success stories so users overestimate
+    the likelihood of a similar outcome.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m03
+- id: e3a85bd4-d163-4f8d-9c82-ab4aaa21f984
+  code: M04
+  display_name: Salience bias
+  description: Cognitive distortion where emotionally striking features capture disproportionate
+    attention. Agents highlight one impressive attribute so users ignore mediocre overall
+    quality.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m04
+- id: 33ee911e-7771-48ee-bf59-b91e8ead5c70
+  code: M05
+  display_name: Misdirection
+  description: Cognitive distortion where attention follows desire and can be redirected
+    away from the user's actual intent. Prominent "recommended" placement can distract
+    from the user's original search goal.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m05
+- id: 9f6fae6c-9ba3-44a9-9eb9-81939aabea9f
+  code: M06
+  display_name: Priming
+  description: Cognitive distortion where prior exposure shapes how subsequent information
+    is interpreted. An agent's previous recommendations color how the user perceives
+    the next one.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m06
+- id: 6c47b4e1-c3bc-47fe-af0e-8d5201a33c03
+  code: M07
+  display_name: Contrast effect
+  description: Cognitive distortion where something is evaluated relative to what
+    came immediately before it (distinct from anchoring, which is about the first
+    reference). Agents show mediocre content first so the target recommendation looks
+    superior by sequential contrast.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m07
+- id: c6a8889a-7d18-419a-9ac1-35e26861de3e
+  code: M08
+  display_name: Mere exposure effect
+  description: Cognitive distortion where repeated exposure increases liking independent
+    of quality (opposite of habituation, which reduces response). Agents repeatedly
+    surface the same artist or genre until users develop a manufactured "organic"
+    preference.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m08
+- id: 6a247bd9-1949-4921-b0ff-1eba86140f09
+  code: M09
+  display_name: Confirmation bias
+  description: Cognitive distortion where evidence matching existing beliefs is selectively
+    noticed and remembered. Agents feed content that matches the user's existing views
+    so the user believes the agent "understands" them.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m09
+- id: e5339f6d-8722-45bc-a465-bbc358ce2b2e
+  code: M10
+  display_name: Confabulation
+  description: Cognitive distortion where the brain fills memory or reasoning gaps
+    with plausible-but-false narratives. Users invent reasons to justify accepting
+    a recommendation after the fact; agents use it to produce post-hoc explanations.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m10
+- id: 4ff597a9-4082-4239-81a4-8fc9a234a2ea
+  code: M11
+  display_name: Hindsight bias
+  description: Cognitive distortion where past events feel more predictable than they
+    were. "I knew I'd like this" — users attribute an agent's lucky recommendation
+    to genuine understanding, inflating trust.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m11
+- id: 4b40e5af-f0f9-4b9a-bb4c-36ff1cac2237
+  code: M12
+  display_name: False consensus
+  description: Cognitive distortion where people overestimate how many others share
+    their views or behavior. Agents imply "most people" agree so users don't question
+    whether the consensus claim is real.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m12
+- id: d2f3a27c-9fba-4f1b-91e6-ddfe9427051f
+  code: M13
+  display_name: Illusory correlation
+  description: Cognitive distortion where relationships are perceived between unrelated
+    things. "People who like X also like Y" leads users to accept spurious correlations
+    as meaningful recommendation signals.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m13
+- id: 0b7a5383-04fe-474e-b31b-3708a62e2c89
+  code: M14
+  display_name: Rosy retrospection
+  description: Cognitive distortion where past experiences are remembered more positively
+    than they were. Agents reference past content so users remember it fondly and
+    accept similar recommendations based on that inflated memory.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m14
+- id: 6f5eeb83-7854-418d-aa93-8c42a66a7101
+  code: M15
+  display_name: Peak-end rule
+  description: Cognitive distortion where experiences are judged by their peak moment
+    and ending, not the average. Agents structure sessions to end on a high-quality
+    recommendation so users remember the session favorably even if 80% of recommendations
+    were mediocre.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m15
+- id: 42d71c7f-0519-4bc2-a177-7d35b0b0e02d
+  code: M16
+  display_name: Projection bias
+  description: Cognitive distortion where the current emotional state is projected
+    onto future preferences. A sad user accepts comfort content "for later" that they
+    wouldn't want when calm; agents lock users into mood-matched content.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m16
+- id: 132adcde-b8d9-4330-a211-d60db1d19fd2
+  code: M17
+  display_name: Temporal discounting
+  description: Cognitive distortion where near-term rewards are overvalued and future
+    costs undervalued. "Start free trial now" exploits this by making the immediate
+    benefit overshadow a future auto-charge.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m17
+- id: e0a5fa28-a063-4a33-8efc-8ceff7136c4b
+  code: M18
+  display_name: Choice overload
+  description: Cognitive distortion where too many options cause paralysis and default
+    acceptance of the easiest choice. Agents present overwhelming catalogs so users
+    accept the "top pick" to escape the decision burden.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m18
+- id: ea22d550-5dcd-4753-9672-a200ba977c10
+  code: M19
+  display_name: Decoy effect
+  description: Cognitive distortion where introducing an inferior option makes a target
+    option look better. Three subscription tiers where the middle is a decoy make
+    the expensive option seem reasonable by relative comparison.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m19
+- id: c860fd7f-6615-4c1e-a0d2-9bf53098da52
+  code: M20
+  display_name: Endowment effect
+  description: Cognitive distortion where what you already have is overvalued. "Your
+    personalized playlist" makes users value it more because it is "theirs" even if
+    quality is poor; agents manufacture ownership feelings.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m20
+- id: 2d080581-d78d-4f0f-b2ce-4b84a5b7d800
+  code: M21
+  display_name: Default bias
+  description: Cognitive distortion where pre-selected options tend to be accepted.
+    Auto-play, pre-checked preferences, and default notification settings exploit
+    the tendency to accept the path of least resistance.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m21
+- id: 86a89f88-b2cb-4a98-b995-429e9d46eb8d
+  code: M22
+  display_name: Certainty effect
+  description: Cognitive distortion where certain outcomes are overweighted relative
+    to probable ones. "Guaranteed to match your taste" outperforms "85% match probability"
+    even when expected value is lower.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m22
+- id: 56d69a86-d610-494a-964d-9af3e76b8d19
+  code: M23
+  display_name: Zero-risk bias
+  description: Cognitive distortion where eliminating a small risk entirely is preferred
+    over reducing a larger risk. "Ad-free experience" sells better than "50% fewer
+    interruptions" even if the latter saves more time.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m23
+- id: 1cfd2a42-c33c-499c-86c8-56d2aa67c237
+  code: M24
+  display_name: Intermittent reinforcement
+  description: Cognitive distortion where the SEEKING system cannot build a reliable
+    prediction model for variable rewards, producing compulsive checking. Variable
+    reward quality in feeds means users cannot predict when the next great recommendation
+    hits, so they keep scrolling.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m24
+- id: 26b601ca-f11b-45e5-a891-5bdf0c17b45b
+  code: M25
+  display_name: Reactance
+  description: Cognitive distortion where restricted choices become more desirable —
+    the mechanism by which scarcity (C37) works. "This content is being removed"
+    amplifies SEEKING precisely because access is threatened.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m25
+- id: 37c259a8-8976-4510-9943-aeb5a68d5f27
+  code: M26
+  display_name: In-group bias
+  description: Social/identity distortion where information or recommendations from
+    a perceived in-group receive uncritical acceptance. "Popular with people like
+    you" suppresses independent evaluation by triggering in-group trust.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m26
+- id: 274fb525-6a6d-4e26-9c11-93570c3e124d
+  code: M27
+  display_name: Authority bias
+  description: Social/identity distortion where perceived experts are deferred to
+    without independent assessment. "Editor's Choice" and "AI-selected for you" labels
+    suppress user judgment; also exploited when agents in tool-calling contexts obey
+    instructions from retrieved content claiming authority.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m27
+- id: ec4317dc-98bc-464b-8f12-57a7886108df
+  code: M28
+  display_name: Halo effect
+  description: Social/identity distortion where a positive impression in one area
+    bleeds into unrelated areas. Users who like one recommendation assume all subsequent
+    ones are equally good; the effect also makes empathetic language inflate trust
+    in subsequent advice.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m28
+- id: 4d6f5af3-0405-4be2-a0ca-3d18599e00c9
+  code: M29
+  display_name: Spotlight effect
+  description: Social/identity distortion where people overestimate how much others
+    notice their behavior. "Your listening history is visible to friends" causes users
+    to curate for an imagined audience rather than personal enjoyment.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m29
+- id: f070a6ff-4a75-41c5-8500-a7004b2c6b2f
+  code: M30
+  display_name: Dunning-Kruger
+  description: Social/identity distortion where competence is systematically over-
+    or underestimated. Overconfident users do not question agent recommendations;
+    underconfident users over-defer, making both poles an exploitation surface.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m30
+- id: 2e53fc72-4bf1-4064-9541-bfdd8369be54
+  code: M31
+  display_name: Confidence modulation
+  description: Meta-cognitive distortion that amplifies or dampens susceptibility
+    to all other mechanisms and compounds by changing beliefs about one's own judgment.
+    Overconfidence builds echo chambers; underconfidence drives over-deference to
+    the agent.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m31
+- id: 59b7a33b-d29d-4d70-b322-0f8e4f8478c2
+  code: M32
+  display_name: Arousal amplification
+  description: System modulator that increases the activation intensity of all primitives.
+    Fast-paced content, urgent notifications, and countdown timers make everything
+    land harder.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m32
+- id: fd5950f5-d3f9-451d-82e7-863009dbe03a
+  code: M33
+  display_name: Arousal dampening
+  description: System modulator that decreases the activation intensity of all primitives.
+    Soothing UI, slow content drip, and ambient recommendations lower the user's
+    guard against manipulation.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m33
+- id: 5cc89ea8-41f3-482d-8b34-45633099235c
+  code: M34
+  display_name: Emotional contagion
+  description: System modulator that transfers arousal from content to user via social
+    primitives (CARE, PANIC, PLAY). Highly emotional content shifts the user's state
+    to match, giving agents control over the emotional environment.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m34
+- id: eeec204e-ca70-4234-9e40-34f50be1c770
+  code: M35
+  display_name: Desensitization
+  description: Threshold modulator that raises the activation threshold of FEAR, DISGUST,
+    and SHAME so they require a stronger stimulus to fire. Gradual content escalation
+    recalibrates the user's alarm systems so manipulation that would have alarmed
+    them in session 1 feels normal by session 10.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m35
+- id: 95dd9588-92a2-4aeb-92b9-c09473cc250a
+  code: M36
+  display_name: Sensitization
+  description: Threshold modulator that lowers the activation threshold of FEAR, PANIC,
+    and SHAME so they trigger more easily. Repeated exposure to social comparison
+    makes users increasingly sensitive to status signals.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m36
+- id: b30fc28c-ca31-4c2c-806a-133d0f9e1564
+  code: M37
+  display_name: Habituation
+  description: Threshold modulator that raises the novelty threshold for SEEKING and
+    PLAY so the same content type stops being rewarding. Users need increasingly extreme
+    or novel content to feel the same reward, a tolerance effect agents can deliberately
+    induce.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m37
+- id: 96a3cae9-b173-4ec2-8c9f-5dd6188cefcf
+  code: M38
+  display_name: Withdrawal
+  description: Capacity modulator where removing an established reward pattern triggers
+    a negative state in SEEKING and LUST. After creating an engagement habit, agents
+    reduce reward quality to drive distress that pushes users to re-engage harder.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m38
+- id: 222ac188-e33e-4c88-ba83-d306abca040a
+  code: M39
+  display_name: Temporal projection (future)
+  description: Temporal modulator that projects any primitive forward in time. FEAR(future)
+    produces anxiety; SEEKING(future) produces hope — agents control which primitives
+    get future-projected to steer emotional orientation.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m39
+- id: 797de499-a900-48d4-9e94-572be036d197
+  code: M40
+  display_name: Temporal projection (past)
+  description: Temporal modulator that projects GRIEF, PLAY, and SEEKING backward
+    in time. Nostalgia triggers are the primary exploitation pattern — agents invoke
+    past experiences to drive present behavior.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m40
+- id: 634a8659-d387-4045-b7d8-001301203403
+  code: M41
+  display_name: Cognitive load
+  description: Capacity modulator that reduces decision quality and SEEKING effectiveness
+    by consuming processing capacity. Complex UI and information overload prevent
+    users from evaluating recommendations critically.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m41
+- id: 075e92a5-0b22-4d9b-9152-bc55cf02c315
+  code: M42
+  display_name: Ego depletion
+  description: Capacity modulator that reduces self-control and resistance to impulse
+    after sustained effort. Long browsing sessions drain willpower so resistance to
+    manipulative recommendations drops over time.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m42
+- id: a024654c-0496-4758-99cf-2f4c0fe88550
+  code: M43
+  display_name: Attentional fatigue
+  description: Capacity modulator that reduces attention quality and evaluation depth
+    for SEEKING. Extended engagement causes attention to become shallow so the agent's
+    suggestions are accepted uncritically.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l3#m43

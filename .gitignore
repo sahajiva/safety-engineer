@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+
+# Build artifacts
+build/
+dist/
+wheels/
+*.whl
+*.tar.gz
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# uv / pip
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# Type-checker / lint caches
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+
+# Node / pnpm (for future apps/)
+node_modules/
+
+# Beads runtime (per CLAUDE.md — issues.jsonl is the committed snapshot)
+.beads/*.db
+.beads/*.db-journal
+.dolt/
+*.db
+.beads-credential-key
+
+# Local agent state -- never commit
+.superpowers/
+.beads/
+.claude/
+
+# Beads / Dolt files (added by bd init)
+.beads/proxieddb/
+*.gate.lock*

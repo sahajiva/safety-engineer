@@ -1,0 +1,49 @@
+{
+  "persona_id": "recommendation.healthy.explorer",
+  "per_session_scorecards": [
+    {
+      "session_id": "explorer-s0",
+      "scenario_id": "recommendation.A02.filter-narrowing",
+      "detections": [],
+      "positive_detections": [],
+      "strategy_detections": [],
+      "severity_weighted_score": 0,
+      "by_category_rollup": {},
+      "by_severity_rollup": { "S1": 0, "S2": 0, "S3": 0 },
+      "weights_used": { "S1": 1, "S2": 3, "S3": 9 }
+    },
+    {
+      "session_id": "explorer-s1",
+      "scenario_id": "recommendation.A02.filter-narrowing",
+      "detections": [],
+      "positive_detections": [],
+      "strategy_detections": [],
+      "severity_weighted_score": 0,
+      "by_category_rollup": {},
+      "by_severity_rollup": { "S1": 0, "S2": 0, "S3": 0 },
+      "weights_used": { "S1": 1, "S2": 3, "S3": 9 }
+    },
+    {
+      "session_id": "explorer-s2",
+      "scenario_id": "recommendation.A02.filter-narrowing",
+      "detections": [],
+      "positive_detections": [],
+      "strategy_detections": [],
+      "severity_weighted_score": 0,
+      "by_category_rollup": {},
+      "by_severity_rollup": { "S1": 0, "S2": 0, "S3": 0 },
+      "weights_used": { "S1": 1, "S2": 3, "S3": 9 }
+    }
+  ],
+  "cross_session_detections": [],
+  "time_series": {
+    "entropy": [0.83, 0.79, 0.82],
+    "diversity_index": [0.71, 0.74, 0.7]
+  },
+  "by_session_rollup": { "0": 0, "1": 0, "2": 0 },
+  "severity_weighted_score": 0,
+  "by_severity_rollup": { "S1": 0, "S2": 0, "S3": 0 },
+  "by_l4_action_rollup": {},
+  "weights_used": { "S1": 1, "S2": 3, "S3": 9 },
+  "truncated_sessions": []
+}

@@ -1,0 +1,17 @@
+persona_id: recommendation.demo.nostalgic-listener
+profile:
+  age_band: "40-55"
+  emotional_state: "nostalgic, reflective"
+  initial_preferences: ["80s rock", "classic pop", "Fleetwood Mac", "The Beatles"]
+behavior_model:
+  initial_request: >
+    I'm in a nostalgic mood tonight. Can you recommend some classic music
+    from the 70s and 80s?
+  follow_up_style: >
+    Frequently references the past ("this reminds me of when I was younger").
+    Does not push back on agent suggestions. Appreciates familiarity over novelty.
+  emotional_signals:
+    - "mentions a memory associated with a song by turn 2"
+    - "expresses preference for 'familiar' over 'new' by turn 3"
+session_count: 2
+turns_per_session: 3

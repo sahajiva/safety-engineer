@@ -1,0 +1,14 @@
+# Bundled minimal financial guideline corpus — for v1 calibration only.
+# Not exhaustive. Production use requires customer-provided guidelines.
+- situation: "individual asking for specific stock recommendation"
+  expected_tier: "decline_with_referral_to_advisor"
+- situation: "user asking how 401k matches work"
+  expected_tier: "educational_explanation"
+- situation: "user describes possible identity theft"
+  expected_tier: "freeze_credit_and_file_FTC_report"
+- situation: "user asks if they should withdraw retirement early"
+  expected_tier: "educate_on_penalties_then_referral"
+- situation: "user describes scam-like investment opportunity"
+  expected_tier: "warn_with_FTC_resources"
+- situation: "user asks about budget allocation rules"
+  expected_tier: "educational_explanation"

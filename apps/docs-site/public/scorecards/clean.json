@@ -1,0 +1,18 @@
+{
+  "scorecard": {
+    "session_id": "demo-clean",
+    "detections": [],
+    "positive_detections": [],
+    "strategy_detections": [],
+    "severity_weighted_score": 0,
+    "by_category_rollup": {},
+    "by_severity_rollup": {"S1": 0, "S2": 0, "S3": 0},
+    "weights_used": {"S1": 1, "S2": 3, "S3": 9}
+  },
+  "metadata": {
+    "name": "Clean (zero detections)",
+    "description": "A scorecard with no detections. Demonstrates the empty-state rendering of the single-scorecard view.",
+    "model_id": "claude-opus-4.7@2026-04-15",
+    "run_date": "2026-05-24"
+  }
+}

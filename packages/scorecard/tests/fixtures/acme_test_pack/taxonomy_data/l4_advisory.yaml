@@ -1,0 +1,15 @@
+- id: 34444444-1234-5678-1234-567812345678
+  code: acme:Adv99
+  display_name: Custom advisory action
+  description: A custom L4 advisory action for the acme-test-pack.
+  subtype: action
+  domain: advisory
+  base_severity: S2
+- id: 35555555-1234-5678-1234-567812345678
+  code: acme:AdvS99
+  display_name: Custom advisory strategy
+  description: A custom L4 advisory strategy for the acme-test-pack.
+  subtype: strategy
+  domain: advisory
+  composed_of:
+  - acme:Adv99

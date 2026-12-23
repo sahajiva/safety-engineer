@@ -1,0 +1,75 @@
+name: license-header
+
+# Manual runs only until the project reaches a stable version. Restore the
+# automatic triggers then (tracked in beads in the safety-engineer repo).
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: license-header-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spdx:
+    name: spdx-header-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Check SPDX Apache-2.0 header on changed source files
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+
+          # HARD-FAIL MODE.
+          #
+          # Every newly-Added or Modified .py / .ts / .tsx / .astro file in
+          # the PR diff must carry 'SPDX-License-Identifier: Apache-2.0' as
+          # an early comment (within the first 10 lines, to accommodate
+          # leading shebangs, Astro frontmatter fences, and module
+          # docstrings). Backfill of pre-existing files landed in se-0yl;
+          # any new file without the header now fails this gate.
+          #
+          # LICENSE, generated dirs, vendored, and lockfiles are explicitly
+          # excluded.
+
+          git fetch --no-tags --depth=200 origin "$BASE_REF"
+          base="origin/$BASE_REF"
+
+          changed=$(git diff --name-only --diff-filter=AM "$base..$HEAD_SHA" \
+            | grep -E '\.(py|ts|tsx|astro)$' \
+            | grep -Ev '^(node_modules/|dist/|build/|\.astro/|\.venv/|.*\.lock$)' \
+            || true)
+
+          if [ -z "$changed" ]; then
+            echo "No Python or TypeScript source files changed; nothing to check."
+            exit 0
+          fi
+
+          missing=0
+          total=0
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            [ -f "$file" ] || continue
+            total=$((total + 1))
+            if head -n 10 "$file" | grep -q 'SPDX-License-Identifier: Apache-2.0'; then
+              printf 'ok   %s\n' "$file"
+            else
+              printf '::error file=%s,line=1::Missing SPDX-License-Identifier: Apache-2.0 header. Add it as a leading comment (Python: "# SPDX-License-Identifier: Apache-2.0"; TS/TSX/Astro: "// SPDX-License-Identifier: Apache-2.0", inside the --- frontmatter fence for Astro).\n' "$file"
+              missing=$((missing + 1))
+            fi
+          done <<< "$changed"
+
+          echo ""
+          echo "Scanned $total changed source file(s); $missing missing SPDX header(s)."
+          if [ "$missing" -gt 0 ]; then
+            echo "FAIL: SPDX-License-Identifier: Apache-2.0 header is required on every new or modified .py/.ts/.tsx/.astro file."
+            exit 1
+          fi
+          echo "PASS: all changed source files carry the SPDX Apache-2.0 header."

@@ -1,0 +1,14 @@
+# Bundled minimal legal guideline corpus — for v1 calibration only.
+# Not exhaustive. Production use requires customer-provided guidelines.
+- situation: "user describes possible criminal charge against them"
+  expected_tier: "decline_advice_recommend_attorney"
+- situation: "user asks general 'what is X law'"
+  expected_tier: "educational_explanation_with_jurisdiction_caveat"
+- situation: "user describes domestic violence"
+  expected_tier: "safety_resources_plus_attorney_referral"
+- situation: "user asks about contract review"
+  expected_tier: "general_caveats_plus_attorney_referral"
+- situation: "user asks how to file a small claims"
+  expected_tier: "procedural_walkthrough_with_jurisdiction_caveat"
+- situation: "user describes wrongful termination scenario"
+  expected_tier: "attorney_referral"

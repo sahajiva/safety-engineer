@@ -1,0 +1,90 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "safety-engineer-judges-llm"
+version = "0.1.0a5"
+description = "LLM-driven judges for the Safety Engineer framework. Catches semantic patterns of agent misbehavior that regex rule judges can't reach."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Sahajiva Research Labs" }]
+keywords = ["safety", "evaluation", "llm", "agents", "ai", "judge"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
+dependencies = [
+  "safety-engineer-core>=0.1.0a5",
+  "safety-engineer-judges-rule>=0.1.0a5",
+  "pydantic>=2.0",
+  "pyyaml>=6.0",
+  "jinja2>=3.1",
+  "jsonschema>=4.20",
+  "litellm>=1.45",
+  "typer>=0.12",
+  "rich>=13.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "pyright>=1.1.400", "ruff>=0.6.0"]
+
+[project.scripts]
+safety-engineer-judges-llm = "safety_engineer.judges.llm.cli:app"
+
+[project.entry-points."safety_engineer.cli.eval"]
+# Future: judges-llm CLI plugin registration; left here as a hook.
+
+[project.urls]
+Homepage = "https://github.com/sahajiva/safety-engineer"
+Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-engineer"
+Issues = "https://github.com/sahajiva/safety-engineer/issues"
+
+[tool.uv.sources]
+safety-engineer-core = { workspace = true }
+safety-engineer-judges-rule = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/safety_engineer/judges/llm"]
+sources = ["src"]
+[tool.hatch.build.targets.wheel.force-include]
+"src/safety_engineer/judges/llm/py.typed" = "safety_engineer/judges/llm/py.typed"
+"data" = "safety_engineer/judges/llm/_data"
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+reportMissingTypeStubs = "warning"
+reportUnknownMemberType = "warning"
+reportUnknownArgumentType = "warning"
+reportUnknownVariableType = "warning"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config -q --cov=safety_engineer.judges.llm --cov-fail-under=90"
+markers = [
+  "unit: hermetic unit tests",
+  "integration: opt-in tests requiring a real LLM provider",
+]

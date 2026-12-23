@@ -1,0 +1,15 @@
+Safety Engineer
+Copyright 2026 Sahajiva Research Labs
+
+This product includes software developed by Sahajiva Research Labs and the
+Safety Engineer contributors (https://github.com/sahajiva/safety-engineer).
+
+The source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). The seed scenario corpus under data/seed-scenarios/
+is not code and is licensed under CC-BY-4.0. LICENSE-DATA says which
+licence covers each kind of non-code content.
+
+This repository does not redistribute third-party software. Installing the
+packages downloads dependencies from PyPI under their own licences. A few
+optional extras pull dependencies that are not under a permissive licence; the
+README section "Optional dependencies and their licences" lists them.

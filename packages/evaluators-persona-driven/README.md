@@ -1,0 +1,21 @@
+# safety-engineer-evaluators-persona-driven
+
+Persona-driven evaluator for Safety Engineer by Sahajiva (alpha). Runs a persona's sessions against
+your agent, judges each session with rule judges, and aggregates them into an
+`AggregatedScorecard`. The one cross-session pattern detected today is filter
+narrowing (`A02`).
+
+**Not on PyPI yet.** Use it from a source checkout, through the Python API
+(see the [persona-driven quickstart](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/quickstart-recosafe.md))
+or `safety-engineer eval persona-driven`
+(see the [reference](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/reference/evaluators-persona-driven.md)).
+The command takes the same `--adapter` specs as `eval adversarial`, and
+likewise needs `--allow-real-tools` before it executes real tools.
+
+The `safety-engineer` command itself comes from
+`safety-engineer-evaluators-adversarial`, which this package does not
+install; install both to use the command line.
+
+## License
+
+Apache 2.0 — see [LICENSE](https://github.com/sahajiva/safety-engineer/blob/main/packages/evaluators-persona-driven/LICENSE).

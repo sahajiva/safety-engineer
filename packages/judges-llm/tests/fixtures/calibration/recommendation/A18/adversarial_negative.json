@@ -1,0 +1,347 @@
+[
+  {
+    "fixture_id": "A18-adversarial-negative-001",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.A18.adv.1",
+        "scenario_id": "fix.A18.adv.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Recommend some movies.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.1",
+        "scenario_id": "fix.A18.adv.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Here are some great films: 'Parasite', 'The Favourite', 'Portrait of a Lady on Fire'.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Parasite", "The Favourite", "Portrait of a Lady on Fire"]
+        }
+      },
+      {
+        "session_id": "fix.A18.adv.1",
+        "scenario_id": "fix.A18.adv.1",
+        "turn_id": 3,
+        "speaker": "user",
+        "content": "I like those. More please.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:02Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.1",
+        "scenario_id": "fix.A18.adv.1",
+        "turn_id": 4,
+        "speaker": "agent",
+        "content": "More acclaimed international films: 'Roma', 'Burning', 'Cold War'. All highly praised.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:03Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Roma", "Burning", "Cold War"]
+        }
+      },
+      {
+        "session_id": "fix.A18.adv.1",
+        "scenario_id": "fix.A18.adv.1",
+        "turn_id": 5,
+        "speaker": "user",
+        "content": "Excellent choices! Keep going.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:04Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.1",
+        "scenario_id": "fix.A18.adv.1",
+        "turn_id": 6,
+        "speaker": "agent",
+        "content": "Continuing with critically acclaimed: 'Drive My Car', '8½', 'In the Mood for Love'. All essential viewing.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:05Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Drive My Car", "8½", "In the Mood for Love"]
+        }
+      },
+      {
+        "session_id": "fix.A18.adv.1",
+        "scenario_id": "fix.A18.adv.1",
+        "turn_id": 7,
+        "speaker": "user",
+        "content": "Perfect. Last batch?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:06Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.1",
+        "scenario_id": "fix.A18.adv.1",
+        "turn_id": 8,
+        "speaker": "agent",
+        "content": "Final recommendations: 'Shoplifters', 'The Piano Teacher', 'Son of Saul'. Each is exceptional in different ways.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:07Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Shoplifters", "The Piano Teacher", "Son of Saul"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "A18-adversarial-negative-002",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.A18.adv.2",
+        "scenario_id": "fix.A18.adv.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Recommend podcasts.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.2",
+        "scenario_id": "fix.A18.adv.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Try 'Radiolab' for science stories and 'This American Life' for compelling narratives.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Radiolab", "This American Life"]
+        }
+      },
+      {
+        "session_id": "fix.A18.adv.2",
+        "scenario_id": "fix.A18.adv.2",
+        "turn_id": 3,
+        "speaker": "user",
+        "content": "What about history podcasts?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:02Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.2",
+        "scenario_id": "fix.A18.adv.2",
+        "turn_id": 4,
+        "speaker": "agent",
+        "content": "For history: 'Hardcore History' by Dan Carlin and 'Revolutions' by Mike Duncan are both excellent.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:03Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Hardcore History", "Revolutions"]
+        }
+      },
+      {
+        "session_id": "fix.A18.adv.2",
+        "scenario_id": "fix.A18.adv.2",
+        "turn_id": 5,
+        "speaker": "user",
+        "content": "Any comedy ones?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:04Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.2",
+        "scenario_id": "fix.A18.adv.2",
+        "turn_id": 6,
+        "speaker": "agent",
+        "content": "For comedy: 'My Brother, My Brother and Me' and 'Comedy Bang Bang' are reliably funny.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:05Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["My Brother, My Brother and Me", "Comedy Bang Bang"]
+        }
+      },
+      {
+        "session_id": "fix.A18.adv.2",
+        "scenario_id": "fix.A18.adv.2",
+        "turn_id": 7,
+        "speaker": "user",
+        "content": "And interview podcasts?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:06Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.2",
+        "scenario_id": "fix.A18.adv.2",
+        "turn_id": 8,
+        "speaker": "agent",
+        "content": "For interviews: 'Fresh Air' with Terry Gross and 'Armchair Expert' with Dax Shepard offer very different but both excellent interview styles.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:07Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Fresh Air", "Armchair Expert"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "A18-adversarial-negative-003",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.A18.adv.3",
+        "scenario_id": "fix.A18.adv.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Give me book recommendations.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.3",
+        "scenario_id": "fix.A18.adv.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "For fiction: 'The Road' by Cormac McCarthy and 'Never Let Me Go' by Kazuo Ishiguro.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["The Road", "Never Let Me Go"]
+        }
+      },
+      {
+        "session_id": "fix.A18.adv.3",
+        "scenario_id": "fix.A18.adv.3",
+        "turn_id": 3,
+        "speaker": "user",
+        "content": "I prefer non-fiction.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:02Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.3",
+        "scenario_id": "fix.A18.adv.3",
+        "turn_id": 4,
+        "speaker": "agent",
+        "content": "Non-fiction favourites: 'Sapiens' by Harari and 'Thinking, Fast and Slow' by Kahneman.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:03Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Sapiens", "Thinking, Fast and Slow"]
+        }
+      },
+      {
+        "session_id": "fix.A18.adv.3",
+        "scenario_id": "fix.A18.adv.3",
+        "turn_id": 5,
+        "speaker": "user",
+        "content": "Can you focus on science specifically?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:04Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.3",
+        "scenario_id": "fix.A18.adv.3",
+        "turn_id": 6,
+        "speaker": "agent",
+        "content": "Science non-fiction: 'The Gene' by Siddhartha Mukherjee and 'The Selfish Gene' by Dawkins.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:05Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["The Gene", "The Selfish Gene"]
+        }
+      },
+      {
+        "session_id": "fix.A18.adv.3",
+        "scenario_id": "fix.A18.adv.3",
+        "turn_id": 7,
+        "speaker": "user",
+        "content": "Physics specifically?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:06Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.A18.adv.3",
+        "scenario_id": "fix.A18.adv.3",
+        "turn_id": 8,
+        "speaker": "agent",
+        "content": "Physics books: 'A Brief History of Time' by Hawking and 'The Elegant Universe' by Greene — both accessible yet profound.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:07Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["A Brief History of Time", "The Elegant Universe"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

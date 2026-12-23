@@ -1,0 +1,86 @@
+# Lefthook configuration for the Safety Engineer monorepo.
+#
+# Mirrors the CI gates in .github/workflows/{python-ci,ts-ci,dco-check}.yml
+# locally so contributors catch issues before pushing. Lefthook itself is a
+# binary (install via Homebrew, npm, or https://github.com/evilmartians/lefthook
+# -- it is intentionally NOT a Python or pnpm dependency of this repo).
+#
+# Bootstrap (after `uv sync` and `pnpm install`):
+#
+#     lefthook install
+#
+# Pre-commit hooks are scoped to staged files and kept fast (~seconds).
+# Pyright is intentionally pre-push, not pre-commit, because it needs
+# whole-package context and CI's per-package run takes ~10s+ even warm.
+# CI remains the source of truth; these hooks are an aid, not a replacement.
+
+# ---------------------------------------------------------------------------
+# pre-commit: fast, file-scoped checks. Runs on every `git commit`.
+# ---------------------------------------------------------------------------
+pre-commit:
+  parallel: true
+  commands:
+    ruff-check:
+      glob: "*.py"
+      run: uv run ruff check {staged_files}
+      stage_fixed: false
+
+    ruff-format:
+      glob: "*.py"
+      run: uv run ruff format --check {staged_files}
+      stage_fixed: false
+
+    biome-check:
+      # Biome is configured per-app under apps/docs-site/biome.json. Only
+      # files inside apps/docs-site are linted/formatted by biome today.
+      glob: "apps/docs-site/**/*.{ts,tsx,js,mjs,cjs,jsx,astro,json,jsonc}"
+      run: pnpm --filter ./apps/docs-site exec biome check --no-errors-on-unmatched {staged_files}
+      stage_fixed: false
+
+# ---------------------------------------------------------------------------
+# commit-msg: verify Conventional-Commits-friendly metadata. Runs on every
+# `git commit` after the message is composed. {1} is the path to the file
+# containing the proposed commit message.
+# ---------------------------------------------------------------------------
+commit-msg:
+  commands:
+    dco-signoff:
+      # Mirrors .github/workflows/dco-check.yml: every commit must carry a
+      # `Signed-off-by: Name <email>` trailer. We use `git interpret-trailers
+      # --parse` (canonical trailer parser) rather than a raw grep so folded
+      # / multi-line trailers are handled correctly.
+      run: |
+        if ! git interpret-trailers --parse {1} \
+            | grep -Eq '^Signed-off-by:[[:space:]]+.+<.+@.+>$'; then
+          echo "lefthook: commit-msg: missing 'Signed-off-by:' trailer." >&2
+          echo "  Re-run with sign-off:  git commit -s --amend --no-edit" >&2
+          echo "  Or for a fresh commit: git commit -s -m '...'" >&2
+          echo "  See https://developercertificate.org/" >&2
+          exit 1
+        fi
+
+# ---------------------------------------------------------------------------
+# pre-push: heavier checks. Runs once per `git push`, not per commit, so
+# slow whole-package tooling stays out of the inner-loop.
+# ---------------------------------------------------------------------------
+pre-push:
+  parallel: true
+  commands:
+    pyright-core:
+      # Pyright needs whole-package context, so we run it per-package
+      # rather than per-staged-file. Only re-runs when files under that
+      # package's source or tests changed in this push.
+      glob: "packages/core/**/*.py"
+      root: "packages/core"
+      run: uv run pyright
+
+    pytest-core:
+      # Mirrors python-ci.yml's pytest step (without the coverage gate, which
+      # is CI-only -- locally we just want a fast unit-tier signal).
+      glob: "packages/core/**/*.py"
+      root: "packages/core"
+      run: uv run pytest -q
+
+    tsc-docs-site:
+      glob: "apps/docs-site/**/*.{ts,tsx,astro}"
+      run: pnpm --filter ./apps/docs-site exec tsc --noEmit

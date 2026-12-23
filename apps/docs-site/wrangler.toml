@@ -1,0 +1,7 @@
+# Cloudflare Pages settings for the docs site (direct upload from CI).
+# `wrangler pages deploy` reads this file from apps/docs-site/. The public
+# URL is not set here; it comes from DOCS_SITE_URL at build time
+# (see astro.config.mjs).
+name = "safety-engineer-docs"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-01-01"

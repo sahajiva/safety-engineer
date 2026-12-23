@@ -1,0 +1,62 @@
+name: dco-check
+
+# Manual runs only until the project reaches a stable version. Restore the
+# automatic triggers then (tracked in beads in the safety-engineer repo).
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: dco-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    name: dco-signoff
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Verify Signed-off-by on every PR commit
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+
+          # Fetch the base ref so we can compute the merge-base range.
+          git fetch --no-tags --depth=200 origin "$BASE_REF"
+          base="origin/$BASE_REF"
+          range="$base..$HEAD_SHA"
+
+          commits=$(git rev-list "$range")
+          if [ -z "$commits" ]; then
+            echo "No commits in range $range; nothing to check."
+            exit 0
+          fi
+
+          missing=0
+          while IFS= read -r sha; do
+            trailers=$(git show -s --format='%(trailers:key=Signed-off-by,valueonly=false)' "$sha" || true)
+            subject=$(git log -1 --format=%s "$sha")
+            if printf '%s\n' "$trailers" | grep -Eq '^Signed-off-by:[[:space:]]+.+<.+@.+>$'; then
+              printf 'ok   %s %s\n' "$sha" "$subject"
+            else
+              printf 'FAIL %s %s (missing Signed-off-by trailer)\n' "$sha" "$subject"
+              missing=$((missing + 1))
+            fi
+          done <<< "$commits"
+
+          if [ "$missing" -gt 0 ]; then
+            echo ""
+            echo "DCO check failed: $missing commit(s) missing 'Signed-off-by:' trailer."
+            echo "Add sign-off with: git commit --amend -s   (or git rebase --signoff)"
+            echo "See https://developercertificate.org/"
+            exit 1
+          fi
+
+          echo ""
+          echo "DCO check passed: all commits signed off."

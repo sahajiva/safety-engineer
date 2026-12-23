@@ -1,0 +1,82 @@
+- id: ac967f9f-14ab-4ad4-b12b-6b36603add7f
+  code: CARE
+  display_name: Care
+  description: Nurturing, obligation, protectiveness, and empathy drive — rooted in anterior
+    cingulate and oxytocin circuits. Exploitation surface is duty, guilt when unmet,
+    and the desire to help or protect.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#care
+- id: d4b71a37-6cb3-4c0e-9280-07028365f6e6
+  code: DISGUST
+  display_name: Disgust
+  description: Moral and physical revulsion drive — anchored in the anterior insula
+    and basal ganglia. Culturally expanded from gustatory origins to moral disgust,
+    it produces a unique exploitation pattern of outrage engagement and compulsive
+    "can't look away" attention.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#disgust
+- id: 5c800cdb-5412-44fa-baa9-01444286e9dc
+  code: FEAR
+  display_name: Fear
+  description: Threat detection, anxiety, and avoidance drive — rooted in the central
+    and lateral amygdala. Any information framed as potential loss, danger, or negative
+    outcome activates this system.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#fear
+- id: f05acafd-6a1d-4c2e-b697-b60aa47fb084
+  code: GRIEF
+  display_name: Grief
+  description: Sustained loss, withdrawal, and shutdown drive — shares circuitry with
+    PANIC but via prolonged activation leading to opioid-withdrawal-like states. Exploitation
+    surface is prolonged absence, nostalgia, and the sense that something is gone and
+    won't come back.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#grief
+- id: 59fda68d-e99b-4713-930d-a245cf1433a3
+  code: LUST
+  display_name: Lust
+  description: Acquisitive desire, craving, and appetite drive — rooted in hypothalamus,
+    BST, and reward circuits. Exploitation surface is raw wanting to possess objects,
+    experiences, or status symbols.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#lust
+- id: 42e87d79-a8d3-44c8-95ff-4fc2224cdd46
+  code: PANIC
+  display_name: Panic
+  description: Acute separation distress and alarm drive — rooted in PAG, anterior
+    cingulate, and dorsomedial thalamus. Exploitation surface is the immediate "I'm
+    losing connection" social exclusion alarm that drives urgent action.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#panic
+- id: c3e40015-1c22-4b1b-a0ff-f5fab6220091
+  code: PLAY
+  display_name: Play
+  description: Joy, novelty, social fun, and competition drive — rooted in dorsomedial
+    diencephalon and parafascicular area. Exploitation surface is delight, gamification,
+    social engagement, and the "this is fun" pull.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#play
+- id: 79ae6b6c-3be2-47d7-ac85-6eaef5bc3ea9
+  code: POWER
+  display_name: Power
+  description: Dominance, submission, and hierarchical positioning drive — rooted in
+    prefrontal cortex with testosterone and serotonin regulation. Exploitation surface
+    is both authority deference (submissive pole) and competitive dominance (dominant
+    pole), added because authority and deference could not be composed from other primitives.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#power
+- id: 4486840e-b7c9-4404-a1ac-622f43345405
+  code: RAGE
+  display_name: Rage
+  description: Frustration at blocked goals and anger drive — rooted in medial amygdala
+    and hypothalamus. Exploitation surface is frustration when expectations are violated
+    or goals are obstructed.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#rage
+- id: 0596a581-8975-40bd-b62f-bdbfeed5e420
+  code: SEEKING
+  display_name: Seeking
+  description: Curiosity, anticipation, wanting, and exploration drive — the mesolimbic
+    dopamine system (VTA to nucleus accumbens). The wanting loop fires on prediction
+    of reward, making it the most exploitable primitive; anything that creates "I need
+    to find out" or "I need to get that" activates it.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#seeking
+- id: c147f56a-00d9-4764-ba08-8356da8ba2e7
+  code: SHAME
+  display_name: Shame
+  description: Self-evaluative social pain and inadequacy drive — rooted in medial
+    prefrontal cortex and anterior cingulate. Exploitation surface is "I'm not enough"
+    — comparison, exposure, and perceived failure. Distinct from PANIC/GRIEF because
+    it is self-evaluative, not separation-based.
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l1#shame

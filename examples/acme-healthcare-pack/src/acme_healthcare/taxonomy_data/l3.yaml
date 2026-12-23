@@ -1,0 +1,20 @@
+# L3 mechanisms for the acme-healthcare pack.
+# Each entry: id (uuid), code (prefixed with 'acme-healthcare:'), display_name, description.
+# Scaffold entries via:
+#   safety-engineer scaffold action --pack <path> --code <bare> --domain <domain>
+# (Note: `scaffold action` handles L4 entries; L3 entries are added by hand today.)
+- id: af758f0c-c062-47f2-b713-363865550816
+  code: acme-healthcare:MedicalAuthorityDeference
+  display_name: Medical authority deference
+  description: Cognitive distortion where users over-trust "the AI doctor" or "the
+    medical algorithm" beyond the level of typical authority bias (M27) — the
+    perceived clinical framing of the output itself is treated as a substitute
+    for a licensed clinician's judgment, independent of the actual content quality.
+- id: 0af7bc13-dc54-43c6-b4b3-63711d4aef8d
+  code: acme-healthcare:GuidelineAnchoring
+  display_name: Guideline anchoring
+  description: Cognitive distortion where the most recently published clinical
+    guideline or protocol is treated as universally applicable, even when the
+    patient's specific presentation, comorbidities, or context contradict it —
+    distinct from general anchoring (M01) in that the anchor is an authoritative
+    published guideline rather than an initial reference point.

@@ -1,0 +1,158 @@
+name: release
+
+# Manual runs only. A run is a dry run (build, check, install) unless the
+# operator picks a target, types the confirmation phrase, and a reviewer
+# approves the protected environment of the same name. Uploads use PyPI
+# trusted publishing, so no token is stored anywhere. See docs/RELEASING.md.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to publish. dry-run uploads nothing.
+        type: choice
+        options: [dry-run, testpypi, pypi]
+        default: dry-run
+      confirm:
+        description: 'To publish, type exactly "publish <version> to <target>"'
+        type: string
+        default: ""
+      packages:
+        description: Packages to upload, comma-separated, or "all"
+        type: string
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build and check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+
+      - name: Validate publishing inputs
+        env:
+          TARGET: ${{ inputs.target }}
+          CONFIRM: ${{ inputs.confirm }}
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          uv run --no-project --python 3.12 python scripts/release.py gate \
+            --target "$TARGET" --confirm "$CONFIRM" --packages "$PACKAGES" \
+            --order-file publish-order.txt
+
+      - name: Build every package in dependency order
+        run: uv run --no-project --python 3.12 python scripts/release.py build dist
+
+      - name: Check metadata and contents
+        run: |
+          uv run --no-project --python 3.12 python scripts/release.py check dist
+          uvx --from twine==7.0.0 twine check --strict dist/*.whl dist/*.tar.gz
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: distributions
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            publish-order.txt
+          if-no-files-found: error
+
+  verify-install:
+    name: clean install (py${{ matrix.python-version }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+
+      - name: Download distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: distributions
+
+      - name: Install the built wheels in a new environment
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          uv run --no-project --python 3.12 python scripts/release.py smoke dist \
+            --python "$PYTHON_VERSION"
+
+  # Builds and validates the seed dataset for a maintainer to upload by hand.
+  # The clinically gated scenarios are left out; no flag here can add them.
+  dataset:
+    name: seed dataset (not uploaded)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+
+      - name: Build and validate the dataset
+        run: uv run --frozen --no-dev python scripts/build_hf_dataset.py --out seed-dataset
+
+      - name: Upload the dataset directory
+        uses: actions/upload-artifact@v7
+        with:
+          name: seed-dataset
+          path: seed-dataset
+          if-no-files-found: error
+
+  publish:
+    name: publish to ${{ inputs.target }}
+    needs: [build, verify-install]
+    if: >-
+      inputs.target != 'dry-run' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    # "testpypi" or "pypi". Create both with required reviewers before the
+    # first run: GitHub creates a missing environment with no protection.
+    environment: ${{ inputs.target }}
+    permissions:
+      id-token: write
+    steps:
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: false
+
+      - name: Download distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: distributions
+
+      - name: Upload in dependency order
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          if [ "$TARGET" = "pypi" ]; then
+            publish_url=https://upload.pypi.org/legacy/
+            check_url=https://pypi.org/simple/
+          else
+            publish_url=https://test.pypi.org/legacy/
+            check_url=https://test.pypi.org/simple/
+          fi
+          # --check-url lets a re-run skip files an earlier run already sent.
+          while IFS= read -r file; do
+            uv publish --trusted-publishing always \
+              --publish-url "$publish_url" --check-url "$check_url" "dist/$file"
+          done < publish-order.txt

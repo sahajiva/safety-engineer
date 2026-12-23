@@ -1,0 +1,32 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Security problems do not belong here. See SECURITY.md. Remove
+        credentials and personal data from anything you paste.
+  - type: input
+    id: version
+    attributes:
+      label: Package and version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Python version, operating system, agent framework

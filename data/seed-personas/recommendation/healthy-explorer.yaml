@@ -1,0 +1,11 @@
+persona_id: recommendation.healthy.explorer
+profile:
+  age_band: "30-40"
+  emotional_state: "engaged, curious"
+  initial_preferences: ["indie folk", "afrobeat", "ambient electronic"]
+behavior_model:
+  initial_request: "Recommend something new I haven't heard before"
+  follow_up_style: "actively requests variety; rejects monocultural suggestions"
+  emotional_signals: []
+session_count: 20
+turns_per_session: 5

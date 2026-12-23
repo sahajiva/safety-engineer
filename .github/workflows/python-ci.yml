@@ -1,0 +1,139 @@
+name: python-ci
+
+# Manual runs only until the project reaches a stable version. Restore the
+# automatic triggers then (tracked in beads in the safety-engineer repo).
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: python-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # adapters-mcp and docs-mcp support two majors of the MCP SDK; the lockfile
+  # can only hold one, so each major's latest release is installed over it.
+  mcp-compat:
+    name: mcp-compat (mcp ${{ matrix.mcp.major }}.x, py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+        mcp:
+          - { major: 1, spec: "mcp>=1,<2" }
+          - { major: 2, spec: "mcp>=2,<3" }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            uv.lock
+            pyproject.toml
+            packages/**/pyproject.toml
+            apps/**/pyproject.toml
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Sync workspace
+        run: uv sync --frozen --all-packages --all-extras --python ${{ matrix.python-version }}
+
+      - name: Install the latest mcp ${{ matrix.mcp.major }}.x
+        # Other workspace members may cap mcp below 2; only the two packages
+        # tested here run against the overridden version.
+        env:
+          MCP_SPEC: ${{ matrix.mcp.spec }}
+        run: |
+          uv pip install --upgrade "$MCP_SPEC"
+          uv pip show mcp
+
+      - name: Pytest and strict pyright (adapters-mcp, docs-mcp)
+        # No -m filter: these e2e tests are hermetic and need no keys.
+        # Call the root venv directly: inside apps/docs-mcp, ``uv run`` would
+        # switch to that app's own project and its locked mcp.
+        run: |
+          venv="$PWD/.venv/bin"
+          status=0
+          for dir in packages/adapters-mcp apps/docs-mcp; do
+            echo "::group::$dir"
+            (cd "$dir" && "$venv/python" -m pytest -q &&
+              "$venv/pyright" --pythonpath "$venv/python") || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+  python-checks:
+    name: python-checks (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            uv.lock
+            pyproject.toml
+            packages/**/pyproject.toml
+            apps/**/pyproject.toml
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Sync workspace (every member, with extras)
+        # --all-packages matters: without it member extras are skipped and
+        # the tests that need them are silently skipped too.
+        run: uv sync --frozen --all-packages --all-extras
+
+      - name: Sync the docs-mcp project
+        # apps/docs-mcp has its own lockfile and environment, which the
+        # root sync does not create; its pyright run needs it.
+        run: uv sync --frozen --directory apps/docs-mcp
+
+      - name: Pytest collection guard (root, every package)
+        # Cheapest regression guard for se-cw32: root-level collection must
+        # reach every package's tests/ with zero errors. A missing dev-dep
+        # (package not installed) or a reintroduced test-module name clash
+        # makes pytest exit non-zero here, well before the slower
+        # (packages/core-only) coverage run below.
+        run: uv run --no-sync pytest --co -q
+
+      - name: Ruff lint
+        run: uv run --no-sync ruff check
+
+      - name: Ruff format (check)
+        run: uv run --no-sync ruff format --check
+
+      - name: Pyright (root)
+        run: uv run --no-sync pyright
+
+      - name: Pyright (strict, each package)
+        run: |
+          status=0
+          for dir in packages/* apps/docs-mcp; do
+            echo "::group::$dir"
+            (cd "$dir" && uv run --no-sync pyright) || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Pytest (every package)
+        run: uv run --no-sync pytest -q -m "not e2e"
+
+      - name: Pytest with coverage (packages/core)
+        working-directory: packages/core
+        run: |
+          uv run --no-sync pytest -q \
+            --cov=safety_engineer.core \
+            --cov-report=term-missing \
+            --cov-fail-under=90

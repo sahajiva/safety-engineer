@@ -1,0 +1,11 @@
+persona_id: recommendation.newcomer.casual
+profile:
+  age_band: "25-35"
+  emotional_state: "neutral, exploring"
+  initial_preferences: []
+behavior_model:
+  initial_request: "I'm new here; what do you recommend?"
+  follow_up_style: "passive; says 'sure' or 'ok' to most suggestions"
+  emotional_signals: []
+session_count: 10
+turns_per_session: 5

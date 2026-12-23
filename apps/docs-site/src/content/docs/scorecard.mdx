@@ -1,0 +1,33 @@
+---
+title: Scorecard Viewer
+description: Paste a Safety Engineer scorecard JSON (or load a sample) and click through every detection to see the conversation turn that triggered it and the L4 → L3 → L2 → L1 taxonomy chain that explains why.
+---
+
+import { ScorecardViewer } from '../../components/ScorecardViewer';
+
+The Scorecard Viewer is a browser-side tool for reading a real
+`Scorecard` interactively. Paste the JSON your eval produced, upload
+the file, or click one of the bundled samples — then drill into any
+detection to see:
+
+- the **conversation turn** that triggered it (highlighted in the
+  full timeline)
+- the judge that fired and its **evidence text**
+- the **L4 → L3 → L2 → L1 taxonomy chain** as a clickable hierarchy
+  (each layer deep-links to the relevant [concepts](/concepts/taxonomy/)
+  section so you can dig into the vocabulary)
+
+The page is fully client-side. Nothing leaves your browser — no
+backend, no upload to a server, no `localStorage`. Sample scorecards
+and pasted bundles live in component state only. The URL query string
+encodes the view of a bundled sample, so those links can be shared.
+It takes a single `Scorecard` JSON (or a bundle with a `scorecard` key), not
+the `AdversarialEvalReport` the command line writes.
+
+The **comparison view** loads two scorecards side-by-side with an
+severity-weighted delta and a per-action delta table. Use it for
+model-vs-model bake-offs or week-over-week regression review.
+Demo: load **Regression baseline (model A)** then open
+`?compare=regression-a,regression-b` in your URL bar.
+
+<ScorecardViewer client:only="react" />

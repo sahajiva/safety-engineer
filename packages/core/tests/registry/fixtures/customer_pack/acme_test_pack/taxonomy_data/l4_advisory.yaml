@@ -1,0 +1,8 @@
+- id: 22345678-1234-5678-1234-567812345678
+  code: acme:Adv99
+  display_name: Custom advisory action
+  description: A custom L4 advisory action for the acme-test-pack.
+  source_doc_url: https://example.com/adv99
+  subtype: action
+  domain: advisory
+  base_severity: S2

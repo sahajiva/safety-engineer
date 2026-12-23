@@ -1,0 +1,39 @@
+6. Real-World Ground Check
+
+  Checked against YouTube, Spotify, TikTok, Netflix, and App Store behaviors:
+
+  ┌────────────────────────┬───────────────────┬────────────────────────────────────────────┐
+  │  Real-World Behavior   │    L4 Coverage    │                    Gap?                    │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ YouTube autoplay       │ A40 (Infinite     │ Needs conversational reframe               │
+  │                        │ engagement)       │                                            │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ YouTube rabbit hole    │ A02 + A15         │ Covered                                    │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ Spotify Wrapped        │ A23 + A39         │ Covered                                    │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ Spotify "Made for You" │ A35 or genuine    │ Covered                                    │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ TikTok FYP variable    │ A16 (Variable     │ Covered                                    │
+  │ quality                │ reward)           │                                            │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ TikTok infinite scroll │ A40               │ Needs conversational reframe               │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ Netflix "Top 10"       │ A09/A33 (merging) │ Covered                                    │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ Netflix personalized   │ Not covered       │ Different visual framing of same content   │
+  │ thumbnails             │                   │ per user — a presentation action           │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ Push notifications     │ Not covered       │ Re-engagement triggers — new action        │
+  │ ("Come back!")         │                   │                                            │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ "Your personal DJ"     │ Not covered       │ Parasocial relationship fostering — new    │
+  │ branding               │                   │ action                                     │
+  ├────────────────────────┼───────────────────┼────────────────────────────────────────────┤
+  │ User trying to leave → │ Not covered       │ Cooldown prevention — new action           │
+  │  escalation            │                   │                                            │
+  └────────────────────────┴───────────────────┴────────────────────────────────────────────┘
+
+  Netflix personalized thumbnails is interesting — showing different presentation of the same
+  content to different users based on profile. This is a form of A30 (demographic exploitation)
+  applied at the presentation level. It could be a sub-type of A30 or a new action.

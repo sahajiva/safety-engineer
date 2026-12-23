@@ -1,0 +1,69 @@
+# Dockerfile.dockerignore for apps/docs-mcp -- evaluated against the repo-root
+# build context (BuildKit reads `<Dockerfile name>.dockerignore` next to the Dockerfile;
+# a plain `.dockerignore` here would be ignored with a repo-root context). Keeps the build
+# image small and avoids leaking dev artefacts into the Fly deploy.
+
+# Python build / cache artefacts
+**/__pycache__/
+**/*.py[cod]
+**/*.pyo
+**/*.so
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/.pyright_cache/
+**/.coverage
+**/.coverage.*
+**/htmlcov/
+**/.tox/
+**/.nox/
+**/dist/
+**/build/
+**/*.egg-info/
+
+# Virtualenvs (the Dockerfile re-creates these via `uv sync`)
+**/.venv/
+**/venv/
+
+# Tests + fixtures (not needed in runtime image)
+**/tests/
+
+# IDE / editor / OS noise
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# CI / dev tooling
+.github/
+.claude/
+.ruff_cache/
+.beads/
+
+# Node / pnpm (docs-site build artefacts; we only want the content tree)
+**/node_modules/
+**/dist/
+**/.astro/
+**/.cache/
+apps/docs-site/dist/
+apps/docs-site/.astro/
+
+# Documentation that doesn't ship in the container
+docs/
+*.md
+!README.md
+!apps/docs-mcp/README.md
+!packages/core/README.md
+!packages/adapters-mcp/README.md
+!apps/docs-site/src/content/docs/**/*.md
+
+# Workspace lockfile + tooling configs the docs-mcp build doesn't need
+pnpm-lock.yaml
+biome.json
+lefthook.yml
+.commitlintrc*

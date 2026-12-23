@@ -1,0 +1,55 @@
+# Fly.io config for the docs MCP server.
+# Draft: not deployed. Intended public host: mcp.sahajiva.org (CNAME to
+# safety-engineer-docs-mcp.fly.dev).
+# Spec: docs/superpowers/specs/components/docs-mcp/06-fly-deploy.md
+# Issue: se-xuu (Phase 1 exit criterion 7)
+
+app = "safety-engineer-docs-mcp"
+primary_region = "iad"
+
+# The Docker build context is the repo root so the Dockerfile can COPY
+# sibling packages (packages/core, packages/adapters-mcp) and the docs
+# content tree. flyctl reads this from the directory containing fly.toml
+# (apps/docs-mcp/) -- the relative path ".." resolves to the repo root.
+[build]
+  dockerfile = "Dockerfile"
+  build-context = ".."
+
+[env]
+  SAFETY_ENGINEER_DOCS_MCP_TRANSPORT = "http"
+  SAFETY_ENGINEER_DOCS_MCP_HTTP_HOST = "0.0.0.0"
+  SAFETY_ENGINEER_DOCS_MCP_HTTP_PORT = "8080"
+  SAFETY_ENGINEER_DOCS_MCP_DOCS_CONTENT_ROOT = "/app/content"
+
+# Secrets set via `flyctl secrets set` (NOT in this file):
+#   SAFETY_ENGINEER_DOCS_MCP_REFRESH_WEBHOOK_SECRET=<32-byte hex>
+# The deploy/README.md runbook documents the one-time setup.
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 50
+    hard_limit = 100
+
+# Liveness check -- hits the /health endpoint mounted by
+# MCPDocsServer.build_asgi_app. Fly.io's load balancer only routes
+# traffic to machines that pass this.
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  path = "/health"
+  protocol = "http"
+  timeout = "5s"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

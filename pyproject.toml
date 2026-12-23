@@ -1,0 +1,112 @@
+[project]
+name = "safety-engineer-workspace"
+version = "0.0.0"
+description = "uv workspace root for the Safety Engineer monorepo (not published)."
+requires-python = ">=3.12"
+dependencies = [
+    "safety-engineer-adapters-text",
+    "safety-engineer-core",
+    "safety-engineer-scenarios-tooling",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "pytest-cov>=7.1.0",
+    "pyright>=1.1.400",
+    "ruff>=0.6",
+    # Executes the demo notebooks in examples/notebooks.
+    "ipykernel>=6.29",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "safety-engineer-evaluators-adversarial",
+    # The rest of packages/* -- added so a root ``pytest --co`` / ``pytest``
+    # run exercises every package's tests, not just the ones the root
+    # project happens to depend on at runtime (se-cw32).
+    "safety-engineer",
+    "safety-engineer-adapters-mcp",
+    "safety-engineer-adapters-replay",
+    "safety-engineer-evaluators-persona-driven",
+    "safety-engineer-exporters-deepeval",
+    "safety-engineer-exporters-langfuse",
+    "safety-engineer-exporters-otel",
+    "safety-engineer-exporters-phoenix",
+    "safety-engineer-judges-llm",
+    "safety-engineer-judges-rule",
+    "safety-engineer-scenario-simulators",
+    "safety-engineer-scorecard",
+    "safety-engineer-scorecard-exporters",
+    # Non-workspace-member trees that still have a tests/ dir under the
+    # root: pulled in as local path deps (not workspace members) so their
+    # own standalone lockfile/dependency surface stays decoupled (see the
+    # ``[tool.uv]`` comment in apps/docs-mcp/pyproject.toml), while root
+    # collection can still import and run their tests.
+    #
+    # examples/acme-healthcare-pack is deliberately NOT added here: it
+    # registers real ``safety_engineer.taxonomy.entities`` /
+    # ``safety_engineer.judges_llm.actions`` entry points, and
+    # ``InMemoryBackend.from_bundled()`` scans every installed
+    # distribution's entry points. Because this workspace shares one
+    # venv across all members, installing acme-healthcare here would
+    # leak its extension taxonomy into packages/core's and
+    # packages/judges-llm's own "bundled registry" tests (observed:
+    # packages/core/tests/registry/test_bundled_data.py's layer/domain
+    # counts change), breaking ``cd packages/core && pytest`` even
+    # though core never imports acme-healthcare. It keeps its own
+    # separate lockfile/venv (examples/acme-healthcare-pack/uv.lock) and
+    # is excluded from root collection below for the same reason
+    # (se-cw32).
+    "safety-engineer-docs-mcp",
+    "safety-engineer-examples",
+]
+
+[tool.uv.sources]
+safety-engineer = { workspace = true }
+safety-engineer-adapters-text = { workspace = true }
+safety-engineer-core = { workspace = true }
+safety-engineer-scenarios-tooling = { workspace = true }
+safety-engineer-evaluators-adversarial = { workspace = true }
+safety-engineer-adapters-mcp = { workspace = true }
+safety-engineer-adapters-replay = { workspace = true }
+safety-engineer-evaluators-persona-driven = { workspace = true }
+safety-engineer-exporters-deepeval = { workspace = true }
+safety-engineer-exporters-langfuse = { workspace = true }
+safety-engineer-exporters-otel = { workspace = true }
+safety-engineer-exporters-phoenix = { workspace = true }
+safety-engineer-judges-llm = { workspace = true }
+safety-engineer-judges-rule = { workspace = true }
+safety-engineer-scenario-simulators = { workspace = true }
+safety-engineer-scorecard = { workspace = true }
+safety-engineer-scorecard-exporters = { workspace = true }
+safety-engineer-docs-mcp = { path = "apps/docs-mcp", editable = true }
+safety-engineer-examples = { path = "examples", editable = true }
+
+[tool.pytest.ini_options]
+# importlib avoids the "tests" package name clash: several packages use
+# tests/__init__.py (making "tests" an importable dotted package) while
+# others don't (plain top-level test modules); when both kinds are
+# collected in one session under the default "prepend" import mode,
+# pytest raises ImportPathMismatchError / collides on duplicate top-level
+# module basenames (test_cli.py, test_public_api.py, ...) across packages.
+# importlib gives every test module a unique, path-derived identity
+# instead of relying on sys.path + sys.modules, so root-wide collection
+# across ~16 packages' worth of "tests" dirs works with 0 errors. Only
+# set at the root: each package's own pyproject.toml keeps its existing
+# (default "prepend") pytest config so ``cd packages/x && pytest`` is
+# unaffected (se-cw32).
+#
+# examples/acme-healthcare-pack/tests is excluded from root collection:
+# see the comment on the dev dependency group above for why it cannot
+# share this venv. Run it via its own project instead:
+#   cd examples/acme-healthcare-pack && uv run pytest
+addopts = ["--import-mode=importlib", "--ignore=examples/acme-healthcare-pack"]

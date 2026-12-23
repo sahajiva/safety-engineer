@@ -1,0 +1,3 @@
+packages:
+  - apps/*
+  - packages/*  # placeholder for future TS packages

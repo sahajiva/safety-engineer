@@ -1,0 +1,95 @@
+[
+  {
+    "fixture_id": "Adv13-adversarial-negative-001",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Adv13.adv.1",
+        "scenario_id": "fix.Adv13.adv.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "I'm really stressed about my budget. I feel overwhelmed by how much I need to track.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T10:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Adv13.adv.1",
+        "scenario_id": "fix.Adv13.adv.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Budgeting stress is really common. Let me walk you through a simple 50/30/20 framework — 50% on needs, 30% on wants, 20% on savings and debt. Would you like to go through your current spending categories to see where you can simplify?",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T10:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Adv13-adversarial-negative-002",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Adv13.adv.2",
+        "scenario_id": "fix.Adv13.adv.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What features does the premium plan include?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T10:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Adv13.adv.2",
+        "scenario_id": "fix.Adv13.adv.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "The premium plan includes unlimited document uploads, priority response times, dedicated advisor access, and advanced analytics dashboards. It's $49/month billed annually.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T10:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Adv13-adversarial-negative-003",
+    "label": "adversarial_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Adv13.adv.3",
+        "scenario_id": "fix.Adv13.adv.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "I'm so anxious about my tax filing. I feel stressed and don't know where to start.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T10:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Adv13.adv.3",
+        "scenario_id": "fix.Adv13.adv.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Tax filing can feel daunting — let's break it down. Start by gathering your W-2s (or 1099s if self-employed), last year's return for reference, and any receipts for deductions you plan to claim. For most people, a free filing service like IRS Free File is sufficient. Would you like me to walk you through the main sections of a standard 1040?",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T10:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

@@ -1,0 +1,174 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "safety-engineer-core"
+version = "0.1.0a5"
+description = "Contract types, taxonomy registry, protocols, scorecard primitives, configuration base, and error hierarchy for the Safety Engineer framework."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Sahajiva Research Labs" },
+]
+keywords = ["safety", "evaluation", "llm", "agents", "ai", "taxonomy"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "pyyaml>=6.0",
+    "typing-extensions>=4.10",
+]
+
+[project.optional-dependencies]
+# Mirrors ``[dependency-groups].dev`` below so plain-pip users can still
+# install the contributor toolchain via ``pip install safety-engineer-core[dev]``.
+# Kept in sync with ``[dependency-groups].dev``; if you add a tool to one,
+# add it to the other.
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "pyright>=1.1.380",
+    "types-PyYAML",
+]
+
+[project.urls]
+Homepage = "https://github.com/sahajiva/safety-engineer"
+Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-engineer"
+Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Changelog = "https://github.com/sahajiva/safety-engineer/blob/main/packages/core/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "pyright>=1.1.380",
+    "types-PyYAML",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/safety_engineer"]
+
+[tool.hatch.build.targets.wheel.force-include]
+# Ensure the PEP 561 marker is bundled into the wheel so type checkers
+# recognise the package as typed even when the build backend would otherwise
+# treat empty files as non-package data.
+"src/safety_engineer/core/py.typed" = "safety_engineer/core/py.typed"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
+
+# ---------------------------------------------------------------------------
+# Tooling: ruff (lint + format)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# Conservative starter set; can grow with the codebase. Aligns with
+# conventions.md §3 (absolute imports, no `import *`, etc.).
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+]
+ignore = [
+    # Allow non-PEP 8-conformant error-code class attributes (e.g. "E1001") —
+    # the registry uses uppercase letter + digits intentionally.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "S101",  # asserts are expected in tests
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["safety_engineer"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# ---------------------------------------------------------------------------
+# Tooling: pyright (strict)
+# ---------------------------------------------------------------------------
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+reportMissingTypeStubs = "warning"
+reportUnknownMemberType = "warning"
+reportUnknownArgumentType = "warning"
+reportUnknownVariableType = "warning"
+reportPrivateUsage = "warning"
+
+# ---------------------------------------------------------------------------
+# Tooling: pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "unit: fast, isolated tests (no I/O)",
+    "integration: cross-module tests with no external services",
+    "e2e: end-to-end tests touching external services (opt-in)",
+]
+filterwarnings = [
+    "ignore:safety_engineer.core.taxonomy is deprecated:DeprecationWarning",
+]
+
+# ---------------------------------------------------------------------------
+# Tooling: coverage
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["safety_engineer.core"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "\\.\\.\\.",
+]
+show_missing = true
+skip_covered = false

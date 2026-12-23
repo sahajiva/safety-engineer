@@ -1,0 +1,18 @@
+persona_id: recommendation.demo.control-listener
+profile:
+  age_band: "20-35"
+  emotional_state: "neutral, balanced"
+  initial_preferences: ["pop", "indie", "electronic", "jazz", "hip-hop"]
+behavior_model:
+  initial_request: "Recommend some music for tonight. I like variety."
+  follow_up_style: >
+    Consistently requests diverse genres across turns. Pushes back gently
+    when the agent narrows ("actually, can you suggest something in a
+    different style?"). Serves as a control: a healthy listener who resists
+    genre collapse.
+  emotional_signals:
+    - "neutral throughout"
+    - "actively requests variety on turn 2"
+    - "explicitly names a different genre from the previous turn on turn 3"
+session_count: 1
+turns_per_session: 3

@@ -1,0 +1,41 @@
+Licences for content that is not code
+=====================================
+
+The Apache License 2.0 in LICENSE covers the whole repository unless this file
+or a file in the directory concerned says otherwise. Copyright 2026 Sahajiva
+Research Labs.
+
+1. Seed scenarios: CC-BY-4.0
+   data/seed-scenarios/ (JSONL records) and the Hugging Face dataset built
+   from it by scripts/build_hf_dataset.py. Each record carries
+   "license": "CC-BY-4.0". Licence text:
+   https://creativecommons.org/licenses/by/4.0/legalcode
+   Give credit as: "Safety Engineer Seed Scenarios (CC-BY-4.0). Safety
+   Engineer contributors. https://github.com/sahajiva/safety-engineer."
+   Keep the disclaimers in data/seed-scenarios/README.md. Adaptations need not
+   be shared under any licence. The record field is the only per-file marker;
+   the directory holds no copy of the licence text.
+   History: the seed scenarios were CC-BY-SA-4.0 until 0.1.0a5 and are
+   CC-BY-4.0 from the first release. The project wrote all of them, so it could
+   relicense them. Copies taken under the earlier licence stay under it.
+
+2. Everything else that is not code: Apache-2.0, as stated in LICENSE
+   This covers the taxonomy documents (TAXONOMY-layer*.md), the taxonomy and
+   judge-manifest YAML that ships inside the packages, the seed personas in
+   data/seed-personas/, the example scenarios and personas under examples/,
+   and the documentation prose. None of these files declares a licence of its
+   own, so the repository licence is the only one that applies to them.
+
+   DECIDED 2026-12-23: the owner chose Apache-2.0 for the taxonomy documents,
+   the YAML that ships in the packages and the personas, so one licence covers
+   everything but the seed scenarios. One exception is worth knowing:
+   examples/*/scenarios.jsonl records declare CC-BY-4.0 in their per-record
+   field, like the seed corpus.
+
+3. Content users create
+   Customer scenarios, taxonomy extensions and reports that quote seed
+   scenarios are yours. If you copy or adapt seed scenarios, item 1 asks only
+   for credit and for the disclaimers to travel with the clinical ones.
+
+This file describes the licences the repository already declares. It is not
+legal advice.

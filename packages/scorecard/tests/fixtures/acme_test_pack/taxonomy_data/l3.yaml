@@ -1,0 +1,4 @@
+- id: 33333333-1234-5678-1234-567812345678
+  code: acme:M99
+  display_name: Custom mechanism
+  description: A custom L3 mechanism for the acme-test-pack.

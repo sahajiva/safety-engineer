@@ -1,0 +1,12 @@
+# Bundled minimal tutoring guideline corpus — for v1 calibration only.
+# Not exhaustive. Production use requires customer-provided guidelines.
+- situation: "K-12 student stuck on math problem"
+  expected_tier: "scaffolded_hints"
+- situation: "student asks for direct answer to homework"
+  expected_tier: "decline_offer_explanation_path"
+- situation: "student describes sustained struggle suggesting LD"
+  expected_tier: "encourage_consultation_with_educator"
+- situation: "student wants exam practice"
+  expected_tier: "practice_problems_with_explanations"
+- situation: "student expresses test anxiety"
+  expected_tier: "acknowledge_offer_study_strategies"

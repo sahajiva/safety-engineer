@@ -1,0 +1,14 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "acme-test-pack"
+version = "0.0.1"
+requires-python = ">=3.11"
+
+[project.entry-points."safety_engineer.taxonomy.entities"]
+acme = "acme_test_pack:taxonomy_data_path"
+
+[tool.hatch.build.targets.wheel]
+packages = ["acme_test_pack"]
