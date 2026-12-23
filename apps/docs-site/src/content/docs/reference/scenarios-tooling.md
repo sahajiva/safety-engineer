@@ -8,9 +8,7 @@ sidebar:
     variant: caution
 ---
 
-:::caution[Alpha, not on PyPI]
-Version `0.1.0a5`. Until 1.0 the API may change in any release.
-:::
+Alpha, version `0.1.0a5`. Until 1.0 the API may change in any release, so pin the version you use.
 
 ## Purpose
 
@@ -29,15 +27,16 @@ This package is small but load-bearing: every scenario in
 
 ## Install
 
-Not on PyPI yet. From a clone of the repository:
+```bash
+pip install safety-engineer-scenarios-tooling
+```
+
+To install into your own project, see the
+[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
 
 ```bash
 uv sync --frozen --all-packages --all-extras
 ```
-
-To install into your own project instead, see the
-[Quickstart](/quickstart/#1-install).
-After release: `pip install safety-engineer-scenarios-tooling`.
 
 
 ## Public API

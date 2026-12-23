@@ -8,9 +8,7 @@ sidebar:
     variant: caution
 ---
 
-:::caution[Alpha, not on PyPI]
-Version `0.1.0a5`. Until 1.0 the API may change in any release.
-:::
+Alpha, version `0.1.0a5`. Until 1.0 the API may change in any release, so pin the version you use.
 
 ## Purpose
 
@@ -26,19 +24,19 @@ for the why-and-when.
 
 ## Install
 
-Not on PyPI yet. From a clone of the repository:
+```bash
+pip install safety-engineer-evaluators-persona-driven
+```
+
+To install into your own project, see the
+[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
 
 ```bash
 uv sync --frozen --all-packages --all-extras
 ```
-
-To install into your own project instead, see the
-[Quickstart](/quickstart/#1-install).
-After release: `pip install safety-engineer-evaluators-persona-driven`.
 The command line below also needs `safety-engineer-evaluators-adversarial`,
 which provides the `safety-engineer` command and is not installed with it
-(from a clone, add `$SE/evaluators-adversarial` and `$SE/scenarios-tooling`
-to the install list).
+(install `safety-engineer-evaluators-adversarial` alongside it).
 
 
 ## CLI: `safety-engineer eval persona-driven`

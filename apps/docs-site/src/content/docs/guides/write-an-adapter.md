@@ -65,10 +65,8 @@ rewrite. The single discipline that protects the contract is
 class checks for you.
 :::
 
-:::caution[Alpha, not on PyPI]
-Install from source as in the [Quickstart](/quickstart/#1-install). Until
-1.0 the APIs and command line may change in any release.
-:::
+Alpha: install as in the [Quickstart](/quickstart/#1-install). Until 1.0 the
+APIs and command line may change in any release, so pin the version you use.
 
 ## 1. Decide on modality
 

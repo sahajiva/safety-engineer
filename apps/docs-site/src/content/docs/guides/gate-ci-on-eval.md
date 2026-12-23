@@ -10,8 +10,8 @@ There are two parts: gate options in the CLI, which work anywhere, and a
 composite GitHub Action that wraps install, run, report upload and the gate.
 
 :::caution[Alpha]
-The packages are not on PyPI yet, so the Action's install step cannot succeed
-until they are published. The CLI gate and the Action's shell logic are tested
+The packages are alpha, so pin the Action's `version` input; until 1.0 the
+APIs and command line may change in any release. The CLI gate and the Action's shell logic are tested
 locally (see [What is verified](#what-is-verified)); the Action has not been
 run on GitHub.
 :::
@@ -131,6 +131,6 @@ Not verified:
 - The Action has not run on a GitHub runner, so `GITHUB_OUTPUT`,
   `GITHUB_STEP_SUMMARY`, `actions/upload-artifact` and `setup-uv` are used as
   documented but untested here.
-- The install from PyPI, because the packages are not published.
+- The install from PyPI by the Action on a runner.
 - A real agent through the Action. The gate was exercised on a run of a scripted
   test agent only.
