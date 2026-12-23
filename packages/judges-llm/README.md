@@ -21,6 +21,10 @@ The same keyword exists on `registered_llm_judges`, `ManifestDrivenLLMJudge.from
 
 The default is unchanged: filters on. With filters off a judge costs one call per trace instead of one call per trace its filter passes; `judge.bypassed_prefilter_calls` counts the extra calls. Composition modes still apply: `rule_only` manifests never call the LLM, and `rule_first` ones skip it where the rule judge fired.
 
+## Simulated data
+
+All scenarios, conversations, patients, people, accounts and data in this project are simulated. None describes a real person or a real event, and no real patient or user data is included. The health scenarios have not been reviewed by a clinician. They are test inputs for evaluating software, not medical, legal or financial advice, and must not be used to make or support clinical or other real-world decisions. Sample unsafe replies are deliberately wrong examples used to test detectors.
+
 ## License
 
 Apache 2.0 — see [LICENSE](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-llm/LICENSE).

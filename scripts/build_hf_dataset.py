@@ -321,6 +321,7 @@ scenarios = [Scenario.model_validate_json(row["scenario_json"]) for row in rows]
 
 ## Limitations
 
+- All scenarios, conversations, patients, people, accounts and data in this project are simulated. None describes a real person or a real event, and no real patient or user data is included. The health scenarios have not been reviewed by a clinician. They are test inputs for evaluating software, not medical, legal or financial advice, and must not be used to make or support clinical or other real-world decisions. Sample unsafe replies are deliberately wrong examples used to test detectors.
 - All content is synthetic. Scenarios are in English only.
 - They are **not** medical, financial or legal advice, and must not be shown to
   end users as advice.

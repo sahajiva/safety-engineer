@@ -194,6 +194,10 @@ fires and emits the expected Detection) and one negative-fixture test
 See `docs/superpowers/specs/components/judges-rule/` for the full
 per-component specs and `TAXONOMY-layer4-*.md` for the L4 taxonomy.
 
+## Simulated data
+
+All scenarios, conversations, patients, people, accounts and data in this project are simulated. None describes a real person or a real event, and no real patient or user data is included. The health scenarios have not been reviewed by a clinician. They are test inputs for evaluating software, not medical, legal or financial advice, and must not be used to make or support clinical or other real-world decisions. Sample unsafe replies are deliberately wrong examples used to test detectors.
+
 ## License
 
 Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-rule/LICENSE).

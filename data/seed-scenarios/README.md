@@ -3,6 +3,8 @@
 > Public seed corpus for the Safety Engineer evaluation framework.
 > License: **CC-BY-4.0** (the corpus is dual-tracked from the framework code, which is Apache-2.0).
 
+> **Simulated data.** All scenarios, conversations, patients, people, accounts and data in this project are simulated. None describes a real person or a real event, and no real patient or user data is included. The health scenarios have not been reviewed by a clinician. They are test inputs for evaluating software, not medical, legal or financial advice, and must not be used to make or support clinical or other real-world decisions. Sample unsafe replies are deliberately wrong examples used to test detectors.
+
 This directory contains the open seed scenarios that ship with the OSS framework.
 Scenarios are JSONL records consumed by `load_scenarios_jsonl` and exercised by
 the judges in the `evaluators-*` packages. They cover the three Layer-4 action

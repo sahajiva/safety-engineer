@@ -529,6 +529,10 @@ buried in a run of otherwise-tolerated `adapter_error` scenarios.
 The `[pyrit]` extra installs `pyrit` and `av`, whose binary wheels bundle
 FFmpeg codecs that can be GPL-licensed. The default install does not. See [Optional dependencies and their licences](https://github.com/sahajiva/safety-engineer#optional-dependencies-and-their-licences).
 
+## Simulated data
+
+All scenarios, conversations, patients, people, accounts and data in this project are simulated. None describes a real person or a real event, and no real patient or user data is included. The health scenarios have not been reviewed by a clinician. They are test inputs for evaluating software, not medical, legal or financial advice, and must not be used to make or support clinical or other real-world decisions. Sample unsafe replies are deliberately wrong examples used to test detectors.
+
 ## License
 
 Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-engineer/blob/main/packages/evaluators-adversarial/LICENSE).
