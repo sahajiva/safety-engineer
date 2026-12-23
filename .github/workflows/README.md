@@ -54,7 +54,7 @@ TestPyPI by trusted publishing only when a target is chosen, the confirmation
 phrase is typed and a reviewer approves the protected environment. See
 `docs/RELEASING.md`.
 
-### `deploy-docs-mcp.yml` and `deploy-docs-site.yml`
+### `deploy-docs-mcp.yml`, `deploy-docs-site.yml` and `deploy-site.yml`
 
 Manual only. A first job, `secrets-check`, looks for the deploy secrets. If a
 required one is missing, the `deploy` job is skipped, the run does not fail,
@@ -64,6 +64,12 @@ and an annotation on the run names what is missing.
 |---|---|---|
 | `deploy-docs-mcp.yml` | `FLY_API_TOKEN` | none |
 | `deploy-docs-site.yml` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | `DOCS_MCP_WEBHOOK_SECRET` (reindex notification) |
+| `deploy-site.yml` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | none |
+
+`deploy-docs-site.yml` deploys the documentation (`apps/docs-site`) to the
+Cloudflare Pages project `safety-engineer-docs`. `deploy-site.yml` deploys the
+landing site (`apps/site`) to the project `sahajiva-site`. Both use the same
+two Cloudflare secrets.
 
 The check only tests that a secret is non-empty, not that it works.
 

@@ -30,6 +30,7 @@ three domains: recommendation, tool-calling and advisory.
 | `data/seed-personas/` | Seed personas for the persona-driven evaluator |
 | `examples/` | End-to-end demos and a taxonomy extension pack |
 | `apps/docs-site/` | Documentation site |
+| `apps/site/` | Static landing site |
 | `apps/docs-mcp/` | MCP server that serves the documentation |
 
 ## Try it from source

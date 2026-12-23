@@ -16,6 +16,7 @@ WORKFLOWS = Path(__file__).resolve().parent.parent / ".github" / "workflows"
 
 MCP = "deploy-docs-mcp.yml"
 SITE = "deploy-docs-site.yml"
+LANDING = "deploy-site.yml"
 FLY = "FLY_API_TOKEN"
 CF_TOKEN = "CLOUDFLARE_API_TOKEN"
 CF_ACCOUNT = "CLOUDFLARE_ACCOUNT_ID"
@@ -47,7 +48,7 @@ def run_gate(workflow: str, configured: set[str], tmp_path: Path) -> tuple[str, 
     return output.read_text(encoding="utf-8"), log
 
 
-@pytest.mark.parametrize("workflow", [MCP, SITE])
+@pytest.mark.parametrize("workflow", [MCP, SITE, LANDING])
 def test_deploys_are_manual_only(workflow: str) -> None:
     # YAML 1.1 reads the ``on:`` key as the boolean True.
     assert load(workflow)[True] == {"workflow_dispatch": None}
@@ -57,15 +58,17 @@ def _as_list(needs: str | list[str]) -> list[str]:
     return [needs] if isinstance(needs, str) else needs
 
 
-def test_site_is_built_even_without_secrets() -> None:
-    jobs = load(SITE)["jobs"]
+@pytest.mark.parametrize("workflow", [SITE, LANDING])
+def test_site_is_built_even_without_secrets(workflow: str) -> None:
+    jobs = load(workflow)["jobs"]
     assert "needs" not in jobs["build"]
     assert "if" not in jobs["build"]
     assert "build" in _as_list(jobs["deploy"]["needs"])
 
 
-def test_site_deploys_what_the_build_job_made() -> None:
-    steps = load(SITE)["jobs"]["deploy"]["steps"]
+@pytest.mark.parametrize("workflow", [SITE, LANDING])
+def test_site_deploys_what_the_build_job_made(workflow: str) -> None:
+    steps = load(workflow)["jobs"]["deploy"]["steps"]
     assert not [s for s in steps if "pnpm" in str(s.get("run", ""))]
     assert [
         s
@@ -74,14 +77,14 @@ def test_site_deploys_what_the_build_job_made() -> None:
     ]
 
 
-@pytest.mark.parametrize("workflow", [MCP, SITE])
+@pytest.mark.parametrize("workflow", [MCP, SITE, LANDING])
 def test_deploy_job_waits_for_the_gate(workflow: str) -> None:
     deploy = load(workflow)["jobs"]["deploy"]
     assert "secrets-check" in _as_list(deploy["needs"])
     assert deploy["if"] == "needs.secrets-check.outputs.ready == 'true'"
 
 
-@pytest.mark.parametrize("workflow", [MCP, SITE])
+@pytest.mark.parametrize("workflow", [MCP, SITE, LANDING])
 def test_gate_covers_every_secret_the_workflow_uses(workflow: str) -> None:
     text = (WORKFLOWS / workflow).read_text(encoding="utf-8")
     (step,) = load(workflow)["jobs"]["secrets-check"]["steps"]
@@ -100,6 +103,10 @@ def test_gate_covers_every_secret_the_workflow_uses(workflow: str) -> None:
         (SITE, {WEBHOOK}, "false", "warning", [CF_TOKEN, CF_ACCOUNT]),
         (SITE, {CF_TOKEN, CF_ACCOUNT}, "true", "warning", [WEBHOOK]),
         (SITE, {CF_TOKEN, CF_ACCOUNT, WEBHOOK}, "true", None, []),
+        (LANDING, set[str](), "false", "notice", [CF_TOKEN, CF_ACCOUNT]),
+        (LANDING, {CF_TOKEN}, "false", "warning", [CF_ACCOUNT]),
+        (LANDING, {CF_ACCOUNT}, "false", "warning", [CF_TOKEN]),
+        (LANDING, {CF_TOKEN, CF_ACCOUNT}, "true", None, []),
     ],
 )
 def test_gate_deploys_only_with_the_required_secrets(
@@ -117,3 +124,10 @@ def test_gate_deploys_only_with_the_required_secrets(
         return
     assert log.startswith(f"::{level} ")
     assert [name for name in named if name not in log] == []
+
+
+def test_landing_site_uses_its_own_pages_project() -> None:
+    steps = load(LANDING)["jobs"]["deploy"]["steps"]
+    commands = " ".join(str(step.get("with", {}).get("command", "")) for step in steps)
+    assert "--project-name=sahajiva-site" in commands
+    assert "apps/site/dist" in commands
