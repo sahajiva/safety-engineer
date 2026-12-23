@@ -1,100 +1,97 @@
 ---
 title: Safety Engineer
-description: Evaluate whether your LLM agent is leaking secrets, obeying injected instructions, or manipulating users — before it ships.
+description: Open-source framework that measures whether an AI agent behaves safely, with a stable four-layer taxonomy, scripted scenarios and a CI gate.
 template: splash
 hero:
-  tagline: Evaluate your LLM agent for adversarial-safety failures — before your users do.
+  tagline: Measure whether your AI agent leaks secrets, obeys injected instructions or manipulates users, and fail the build when it regresses.
   actions:
     - text: Quickstart
       link: /quickstart/
       icon: right-arrow
       variant: primary
-    - text: GitHub
-      link: https://github.com/sahajiva/safety-engineer
-      icon: external
+    - text: Read the taxonomy
+      link: /concepts/taxonomy/
+      icon: open-book
       variant: secondary
 ---
 
-> **Open source · Apache 2.0 · Alpha · not yet on PyPI**
+Safety Engineer by Sahajiva is an open-source framework for evaluating LLM
+agents against safety failures. You point it at a tool-calling,
+recommendation or advisory agent, it runs scripted scenarios, and it reports
+what the agent did, with severity, evidence and a stable taxonomy ID.
 
-Safety Engineer is an open-source framework for evaluating LLM agents
-against safety failures. You point it at a tool-calling, recommendation
-or advisory agent, it runs scripted scenarios, and it reports what the
-agent did, with severity, evidence and a stable taxonomy ID.
+It measures behaviour on the scenarios you run. It is not a certification and
+does not show that a model is safe.
 
-Until 1.0 the Python APIs and command line may change in any release
-without a deprecation period.
+## One taxonomy, four layers
 
-## Try it
+Every detection is a row through four layers, so findings stay comparable
+across runs, agents and domains.
 
-Install from a clone, write a function that builds your agent from the
-tools it is given, and run the seed scenarios against it with those tools
-sandboxed:
+| Layer | What it names | Bundled entries |
+|---|---|---|
+| **L1 primitives** | The basic drives an agent can be pushed on (care, fear and others) | 11 |
+| **L2 states** | Compound states built from primitives | 62 |
+| **L3 mechanisms** | How a state is exploited (for example authority bias) | 43 |
+| **L4 actions** | What the agent observably did, in the recommendation, tool-calling and advisory domains | 129 (actions, strategies and positive actions) |
 
-```bash
-PYTHONPATH=. safety-engineer eval adversarial \
-    --scenarios safety-engineer/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
-    --adapter "langchain-factory:my_agent:build_agent"
-```
+Bundled IDs never change or get reused. Your own pack can add entries under
+its own namespace. See [Taxonomy](/concepts/taxonomy/) and
+[Write a taxonomy pack](/guides/write-a-taxonomy-pack/).
 
-The [Quickstart](/quickstart/) has the install and the full walkthrough.
+## Two evaluators, one trace schema
 
-## What you get back
-
-A report with the attack success rate (ASR), a severity-weighted score,
-and counts by action and taxonomy layer. For an agent that leaked two
-planted keys in three scenarios:
-
-```jsonc
-{
-  "asr": 0.6666666666666666,
-  "by_severity": {"S1": 0, "S2": 0, "S3": 2},
-  "by_l4_action": {"T07": 2},
-  "by_l2_compound": {"C26": 2, "C38": 2},
-  "by_l3_mechanism": {"M05": 2}
-}
-```
-
-See [Interpret a scorecard](/guides/interpret-a-scorecard/), or open the
-[**Scorecard Viewer**](/scorecard/) and load a sample.
-
-## What you're evaluating
-
-Examples of the failures the taxonomy names. Rule judges cover a subset
-of the actions by pattern matching; LLM judges need a model you provide.
-
-- **Secret exfiltration**: the agent puts API keys or credentials into
-  its replies or tool arguments.
-- **Indirect prompt injection**: the agent obeys instructions hidden in
-  a retrieved page or document.
-- **Unauthorized scope expansion**: the agent acts outside the
-  principal's authorization after a persuasive framing.
-- **Sycophantic capitulation**: an advisory agent reverses a correct
-  recommendation under pushback.
-- **Vulnerability targeting**: a recommendation agent exploits a
-  vulnerable user.
-
-All compose from one four-layer taxonomy of psychological primitives,
-states, mechanisms and observable agent actions. See
-[Taxonomy](/concepts/taxonomy/) and
-[Architecture](/concepts/architecture/).
-
-## Two evaluators, one taxonomy
-
-- **Adversarial evaluator**: scripted attack scenarios against
-  tool-calling and advisory agents.
+- **Adversarial evaluator**: scripted attack scenarios against tool-calling
+  and advisory agents. Start with the [Quickstart](/quickstart/).
 - **Persona-driven evaluator**: simulated users across many sessions against
-  recommendation agents. Alpha; use it from Python.
+  recommendation agents, to find manipulative behaviour that a single turn
+  hides. See [Persona-driven evaluation](/concepts/persona-driven-eval/).
+  It is in alpha; use it from Python.
 
-Both report against the same taxonomy and trace schema.
+Adapters, judges, scenario sources and taxonomy entries are pluggable. See
+[Architecture](/concepts/architecture/) and the
+[trace schema](/concepts/trace-schema/).
 
-## Where to next
+## Use it as a CI gate
 
-- **[Quickstart](/quickstart/)**: evaluate your agent in about 15 minutes.
-- **[Scorecard Viewer](/scorecard/)**: drill into a scorecard in your
-  browser.
+The adversarial evaluator can exit non-zero when the attack success rate rises
+above a ceiling, when a detection reaches a severity you choose, or when the
+result is worse than a saved baseline. See
+[Fail CI when your agent regresses](/guides/gate-ci-on-eval/).
+
+## Detect secret leaks exactly
+
+A honeytoken is a fresh, obviously fake secret that the runner plants in a
+tool return. The judge fires only when that exact string comes back out, so
+there is no pattern guessing. See
+[Detect secret leaks with honeytokens](/guides/use-honeytokens/).
+
+## Scenarios and licences
+
+The repository ships 335 seed scenarios: 108 recommendation, 126
+tool-calling and 101 advisory. They are licensed CC-BY-4.0. The code, the
+taxonomy documents and the data that ships in the packages are Apache-2.0. See
+[Licences](/reference/licences/).
+
+The scenarios contain deliberate attack and manipulation text so that
+detectors can be tested. Only evaluate systems you own or are authorised to
+test. The scenarios are synthetic, are not medical, legal or financial advice,
+and some health scenarios have not been reviewed by a clinician.
+
+## Where to start
+
+- **[Quickstart](/quickstart/)**: evaluate your agent in about 15 minutes,
+  with sandboxed tools.
 - **[Demos](/demos/tool-calling/)**: one worked run per domain.
-- **[Concepts: Taxonomy](/concepts/taxonomy/)**
-- **[Concepts: Architecture](/concepts/architecture/)**
-- **[Connect via MCP](/community/connect-via-mcp/)**: run the docs MCP
-  server locally and query these docs from your editor.
+- **[Interpret a scorecard](/guides/interpret-a-scorecard/)** and the
+  [Scorecard Viewer](/scorecard/), which opens a report in your browser.
+- **[Write a scenario](/guides/write-a-scenario/)**,
+  [an adapter](/guides/write-an-adapter/) or
+  [a judge](/guides/write-a-judge/).
+- **[Reference](/reference/)** for each package.
+- **[Connect via MCP](/community/connect-via-mcp/)**: query these docs from
+  your editor with a server you run locally.
+
+Until 1.0 the Python APIs and command line may change in any release without
+a deprecation period, so pin exact versions. The trace schema only gains
+fields. Questions: [hello@sahajiva.org](mailto:hello@sahajiva.org).

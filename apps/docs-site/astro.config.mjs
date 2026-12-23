@@ -27,8 +27,23 @@ export default defineConfig({
     react(),
     starlight({
       title: 'Safety Engineer',
-      description: 'Open-source AI safety evaluation framework.',
-      logo: { src: './src/assets/logo.svg' },
+      description:
+        'Open-source framework that measures whether AI agents behave safely, built on a four-layer taxonomy.',
+      logo: { src: './src/assets/logo.svg', alt: 'Safety Engineer' },
+      favicon: '/favicon.svg',
+      customCss: ['./src/styles/custom.css'],
+      head: [
+        {
+          tag: 'meta',
+          attrs: { property: 'og:site_name', content: 'Safety Engineer by Sahajiva' },
+        },
+        { tag: 'meta', attrs: { property: 'og:image', content: `${site}/og.png` } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: `${site}/og.png` } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#0f172a' } },
+      ],
       social: {
         github: 'https://github.com/sahajiva/safety-engineer',
       },
@@ -40,12 +55,17 @@ export default defineConfig({
       sidebar: [
         // One product, two evaluators: each gets its own top-level group so
         // the first-touch user can pick a lane. Shared "how to read results"
-        // pages live under Scorecard tools.
+        // pages live under Scorecards and CI.
         {
-          label: 'Adversarial evaluation',
+          label: 'Start here',
           items: [
             { label: 'Overview', link: '/' },
             { label: 'Quickstart', link: '/quickstart' },
+          ],
+        },
+        {
+          label: 'Adversarial evaluation',
+          items: [
             { label: 'Tool-calling demo', link: '/demos/tool-calling' },
             { label: 'Advisory demo', link: '/demos/advisory' },
             { label: 'Write a scenario', link: '/guides/write-a-scenario' },
@@ -74,7 +94,7 @@ export default defineConfig({
           ],
         },
         {
-          label: 'Scorecard tools',
+          label: 'Scorecards and CI',
           items: [
             { label: 'Interpret a scorecard', link: '/guides/interpret-a-scorecard' },
             { label: 'Fail CI on a regression', link: '/guides/gate-ci-on-eval' },
