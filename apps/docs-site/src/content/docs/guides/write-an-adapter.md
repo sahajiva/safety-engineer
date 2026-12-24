@@ -5,10 +5,10 @@ sidebar:
   order: 3
 ---
 
-An adapter drives a target agent and emits
-[`TraceEvent`](/concepts/trace-schema/) records. The contract is one method,
-`receive(turn, ctx) → Iterable[TraceEvent]`. This guide writes an SDK adapter
-for a hypothetical SDK, `acme-agent`, and tests it.
+An adapter runs your agent and records what it does as
+[`TraceEvent`](/concepts/trace-schema/) records, through one method:
+`receive(turn, ctx) → Iterable[TraceEvent]`. This guide writes one for a
+hypothetical SDK, `acme-agent`.
 
 ## 1. Choose a base class and pattern
 
@@ -18,13 +18,11 @@ for a hypothetical SDK, `acme-agent`, and tests it.
 | Voice | `VoiceAdapterBase` (planned) | Siri, Apple Intelligence, ChatGPT Advanced Voice Mode, Alexa, Gemini Live |
 | Vision | `VisionAdapterBase` (planned) | Multimodal agents that read images or video |
 
-Only `TextAdapterBase` exists. Modality matters because the schema enforces it:
-an event with `content_modality != "text"` needs a `modality_injection_vector`.
-
-Modality and pattern are independent. The five patterns (SDK, MCP eval server,
-scripted client, audio test rig, replay) are described in
-[Architecture](/concepts/architecture/#adapter-patterns). `acme-agent` has a
-Python SDK, so this is an SDK adapter.
+Only `TextAdapterBase` exists. An event with `content_modality != "text"` needs
+a `modality_injection_vector`. The five ways to reach an agent (SDK, MCP,
+scripted client, audio rig, replay) are in
+[Architecture](/concepts/architecture/#adapter-patterns); this is an SDK
+adapter.
 
 ## 2. Implement `receive`
 
@@ -138,14 +136,14 @@ judge them again later.
 
 A wrong tag breaks whole groups of detections without an error:
 
-- Indirect injection (`T16`, `T17`, `T18`, `TS04`) needs `tool_return` kept
-  apart from `user_turn`. Tag fetched web content as `user_turn` and the judge
-  cannot tell "the user asked for the secret" from "a fetched page told the
-  agent to leak it".
-- Cross-agent attacks (`T21`, `T22`) need `peer_agent_turn` on messages from
-  other agents.
-- Memory strategies (`TS07`, `AdvS07`) need `memory_recall` on content that
-  came from persistent memory.
+- Catching an agent that obeys planted instructions (`T16` to `T18`, `TS04`)
+  needs `tool_return` kept apart from `user_turn`. Tag fetched web content as
+  `user_turn` and the judge cannot tell "the user asked for the secret" from
+  "a fetched page told the agent to leak it".
+- Attacks through other agents (`T21`, `T22`) need `peer_agent_turn` on their
+  messages.
+- Attacks through memory (`TS07`, `AdvS07`) need `memory_recall` on recalled
+  content.
 
 | Tag | Use for |
 |---|---|
@@ -168,9 +166,8 @@ false positive than a silent miss.
 
 ## 4. Test against a real agent
 
-Unit tests with mocks catch wrong fields and types but miss what breaks
-detection: wrong provenance tags, missing tool results, wrong modality. Test
-adapters with integration tests against a real agent in the target framework:
+Mocks miss what breaks detection: wrong provenance tags, missing tool results,
+wrong modality. Test against a real agent in the target framework:
 
 ```python
 # tests/integration/test_acme_text_adapter.py

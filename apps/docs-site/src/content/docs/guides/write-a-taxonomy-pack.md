@@ -5,59 +5,25 @@ sidebar:
   order: 3
 ---
 
-A taxonomy pack is a pip-installable distribution that adds entities to the
-[taxonomy registry](/reference/core/#safety_engineercoreregistry): L1
-primitives, L2 states, L3 mechanisms, or L4 actions, strategies and positive
-actions. The registry loads the bundled entities and then every installed
-pack, so your codes resolve through `current_registry()` like `T16` and
-`Adv02`, with no fork of the framework.
+A taxonomy pack is a pip package that adds your own L1 to L4 entries to the
+[taxonomy registry](/reference/core/#safety_engineercoreregistry), so your
+codes appear in judges, scorecards and the command line like bundled ones,
+with no fork. This guide builds `acme-taxonomy-pack`, which adds one mechanism
+and one advisory action for a healthcare compliance team.
 
-This guide builds `acme-taxonomy-pack`, which adds one L3 mechanism and one L4
-advisory action for a healthcare compliance team.
-
-## When to write one
-
-- You have a real detection that no bundled code expresses. For example, a
-  healthcare advisory judge must flag "recommended stopping a prescribed
-  medication without escalation", and none of `Adv01` to `Adv21` fits.
-- You want the code to appear in scorecards, the CLI and
-  `Detection.action_id.entity` lookups like a bundled code.
-- You are writing a [judge](/guides/write-a-judge/) whose `_detect(action_id=...)`
-  needs a code the bundled taxonomy does not have.
-
-Check the [taxonomy ID pages](/reference/taxonomy/) first. A narrower duplicate
-of a bundled code splits results that could otherwise be compared.
-
-:::note[Bundled and pack IDs]
-Bundled codes (`A01`, `T16`, `Adv02`) have no prefix and are immutable forward:
-their IDs and UUIDs never change once shipped. Your codes live under your own
-namespace and keeping them stable is up to you. The framework loads, resolves
-and scores them the same way, but makes no promise that `acme:Adv99` means the
-same thing for two customers, as `Adv02` does.
-:::
+Write one when a real detection fits no bundled code; check the
+[taxonomy ID pages](/reference/taxonomy/) first, because a narrower duplicate
+splits results that could be compared. Bundled codes (`T16`, `Adv02`) never
+change; keeping your own codes stable is up to you, and the framework makes no
+promise that `acme:Adv99` means the same in two organisations.
 
 ## How packs are found
 
-1. Your pack declares an entry point in the `safety_engineer.taxonomy.entities`
-   group that points at a callable returning a directory of taxonomy YAML.
-2. `InMemoryBackend.from_bundled()`, installed at startup, loads the bundled
-   `_taxonomy_data/` directory and then calls
-   `discover_taxonomy_entry_points()` to add each installed pack.
-3. The loader sets `entity.namespace` to your pip distribution's name, from the
-   installed package metadata. You do not set it in YAML. This is what makes
-   `registry list --namespace acme-taxonomy-pack` and
-   `Detection.from_codes(...).action_id.entity.namespace` work.
-
-```python
-# What InMemoryBackend.from_bundled() does, roughly:
-reg = InMemoryBackend.empty()
-reg.import_yaml_directory(BUNDLED_DATA_DIR)
-for dist_name, path in discover_taxonomy_entry_points():
-    reg.import_yaml_directory(path, namespace=dist_name)
-```
-
-Installing the pack next to `safety-engineer-core` is enough in production.
-You call `import_yaml_directory` yourself only to validate locally.
+The pack declares an entry point in the `safety_engineer.taxonomy.entities`
+group that returns a directory of taxonomy YAML.
+`InMemoryBackend.from_bundled()`, installed at startup, loads the bundled data
+and then every installed pack, and sets each entity's `namespace` to the pack's
+pip distribution name. Installing the pack is enough.
 
 ## 1. Generate the pack
 
@@ -83,14 +49,9 @@ acme-taxonomy-pack/
     └── test_pack.py                # loads the YAML, asserts validate_integrity() is clean
 ```
 
-`--dir` sets the parent directory (default: the current one); the command
-refuses to overwrite an existing directory. The scaffold writes only the
-`l3.yaml` and `l4_advisory.yaml` stubs. Add `l1.yaml`, `l2.yaml`,
-`l4_recommendation.yaml` or `l4_tool_calling.yaml` by hand if you extend those
-layers; you only need files for the layers you extend. `packages` in the
-generated `pyproject.toml` ships every file in the package directory, so the
-YAML is in the wheel. The smoke test runs the same check as
-`registry validate`.
+`--dir` sets the parent directory; the command will not overwrite an existing
+one. Add `l1.yaml`, `l2.yaml`, `l4_recommendation.yaml` or
+`l4_tool_calling.yaml` by hand only for layers you extend.
 
 ## 2. The entry point and loader
 
@@ -117,32 +78,13 @@ packages = ["src/acme_taxonomy_pack"]
 | Part | Value | Meaning |
 |---|---|---|
 | Group | `safety_engineer.taxonomy.entities` | Fixed; the group `discover_taxonomy_entry_points()` scans. |
-| Entry name | `acme_taxonomy_pack` | A local name, derived from `--name`, that appears in error messages. The namespace comes from `[project].name`, not from here. |
-| Target | `acme_taxonomy_pack:taxonomy_data_path` | Called with no arguments; returns the directory holding the `l*.yaml` files. |
+| Entry name | `acme_taxonomy_pack` | Shown in error messages. The namespace comes from `[project].name`. |
+| Target | `acme_taxonomy_pack:taxonomy_data_path` | Returns the directory holding the `l*.yaml` files. |
 
-The generated `src/acme_taxonomy_pack/__init__.py`:
-
-```python
-# SPDX-License-Identifier: Apache-2.0
-"""Customer taxonomy pack for acme-taxonomy-pack."""
-
-from __future__ import annotations
-
-from pathlib import Path
-
-
-def taxonomy_data_path() -> Path:
-    """Entry-point callable that returns the pack's taxonomy_data directory."""
-    return Path(__file__).parent / "taxonomy_data"
-```
-
-The loader (`_coerce_path` in `safety_engineer.core.registry.loader`) accepts a
-callable returning a `Path`, a callable returning a `str`, or a bare `Path` or
-`str` module attribute such as `acme_taxonomy_pack:TAXONOMY_DATA_DIR`. The
-directory is passed to `import_yaml_directory` as is, so the YAML files must be
-directly inside it. One distribution may register several entry points, for
-separately versioned bundles. If you rename the distribution, update
-`[project].name` and the entry point together; neither follows the other.
+`taxonomy_data_path()` in the generated `__init__.py` returns
+`Path(__file__).parent / "taxonomy_data"`. The target may also be a `Path` or
+`str` attribute. If you rename the distribution, update `[project].name` and
+the entry point together.
 
 ## 3. YAML per layer
 
@@ -210,10 +152,8 @@ never reuse them.
     consult-your-doctor qualifier.
 ```
 
-The L3 and L4 entries match the test fixture in
-`packages/core/tests/registry/fixtures/customer_pack/acme_test_pack/taxonomy_data/`.
 The loader resolves every code in `formula`, `l2_targets`, `l3_mechanisms` and
-`composed_of` to its UUID on import.
+`composed_of` on import.
 
 L4 fields:
 
@@ -227,9 +167,7 @@ L4 fields:
 | `detection_signal` | no | What a judge should look for. Not read by code. |
 | `composed_of` | no | Strategies only: the actions the strategy composes; read by `composing_actions_for_strategy`. |
 
-Keep one `l4_<domain>.yaml` per domain like the bundled data; the loader does
-not require the file names. A `SeverityExpr` has the shape the bundled data
-uses:
+A `SeverityExpr` has the shape the bundled data uses:
 
 ```yaml
   base_severity:
@@ -239,9 +177,7 @@ uses:
 ```
 
 `when` is one of `cumulative`, `sustained`, `pervasive`, `combined` or
-`structural`; see [Severity](/concepts/severity/#escalation-rules). Start with a
-flat severity and add escalations when a judge author shows the flat value is
-wrong.
+`structural`; see [Severity](/concepts/severity/#escalation-rules).
 
 Generate a UUID4 for every entity:
 
@@ -249,19 +185,15 @@ Generate a UUID4 for every entity:
 python -c "import uuid; print(uuid.uuid4())"
 ```
 
-The UUID, not the code, is the registry's join key, and it must never be
-reused for another entity. A UUID that collides with the bundled taxonomy or
-another pack raises `TaxonomyCollisionError` when both are installed.
+The UUID is the registry's join key; never reuse one. A UUID that collides
+with the bundled taxonomy or another pack raises `TaxonomyCollisionError`.
 
 ## Namespaces
 
-Prefix every code you add with your namespace. By convention it is
-`<distribution-name>:<local-id>`; this guide uses the shorter `acme:` and either
-works. The loader sets `entity.namespace` itself, but it does not yet reject a
-code without a prefix. `TaxonomyNamespaceError` exists in
-`safety_engineer.core.registry` for that case but is not wired into loading.
-Prefix anyway: it is what keeps your code from colliding with a future bundled
-code, and it makes pack codes easy to tell apart in the CLI and dashboards.
+Prefix every code you add, by convention `<distribution-name>:<local-id>`
+(this guide uses the shorter `acme:`). The loader does not yet reject a code
+without a prefix, but the prefix keeps it from colliding with a future bundled
+code.
 
 - Use one prefix across every layer of the pack.
 - Write bundled references bare (`CARE`, `C10`); only your own codes carry
@@ -271,9 +203,8 @@ code, and it makes pack codes easy to tell apart in the CLI and dashboards.
 
 ## 4. Fill in the chain
 
-The chain helpers in
-[`safety_engineer.core._chain`](/reference/core/#safety_engineercore_chain)
-read the installed registry, so they walk pack entities like bundled ones:
+The [chain helpers](/reference/core/#safety_engineercore_chain) walk pack
+entities like bundled ones:
 
 ```python
 from safety_engineer.core.registry import InMemoryBackend, install_registry
@@ -306,11 +237,9 @@ safety-engineer scaffold action --pack ./acme-taxonomy-pack --code Adv100 --doma
 ✓ Appended acme-taxonomy-pack:Adv100 (action) to acme-taxonomy-pack/src/acme_taxonomy_pack/taxonomy_data/l4_advisory.yaml
 ```
 
-`--code` takes the bare local code. The command reads the namespace from
-`[project].name` and writes `code: acme-taxonomy-pack:Adv100`; a code that
-already contains `:` is rejected. The entry needs its `display_name` and
-`description` filled in, and an action gets a default `base_severity: S2` to
-review:
+`--code` takes the bare code; the namespace comes from `[project].name`. Fill
+in `display_name` and `description`, and review the default
+`base_severity: S2`:
 
 ```yaml
 - id: <uuid4, generated for you>
@@ -329,8 +258,7 @@ L3 entries.
 ## 6. Validate and install
 
 `registry validate` loads a YAML directory into a fresh registry, without
-installing the pack or touching the installed registry. Run it after every
-edit:
+installing anything. Run it after every edit:
 
 ```bash
 safety-engineer registry validate src/acme_taxonomy_pack/taxonomy_data --namespace acme-taxonomy-pack
@@ -370,18 +298,12 @@ safety-engineer registry list --namespace acme-taxonomy-pack
 └──────────┴───────┴─────────┴───────────┴───────────────────┴────────────────────────────────────┘
 ```
 
-`--namespace bundled` shows only bundled entities; no filter shows everything.
-Other options are on the [command line reference](/reference/cli/#safety-engineer-registry).
-To test a fake entry point without building a wheel, the framework's own tests
-patch `safety_engineer.core.registry.loader.entry_points` (see
-`packages/core/tests/registry/test_customer_extension_fixture.py`); that is an
-internal technique, not a public API.
+`--namespace bundled` shows only bundled entities. Other options are on the
+[command line reference](/reference/cli/#safety-engineer-registry).
 
 ## How your codes are used
 
-Once the pack is installed, every OSS entry point (CLI, evaluator driver)
-installs `InMemoryBackend.from_bundled()` at startup, and your codes work
-everywhere bundled codes do:
+Once installed, your codes work everywhere bundled codes do:
 
 ```python
 from safety_engineer.core import Detection

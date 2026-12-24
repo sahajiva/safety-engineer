@@ -15,9 +15,9 @@ an L4 action ID (`T01`, `A02`, `Adv14`). There are two kinds:
   `--judge composite --judge-model <model>`; see
   [Write a judge-manifest pack](/guides/write-a-judge-manifest-pack/).
 
-This guide writes a rule judge for [`T14` Over-broad query
-construction](/reference/taxonomy/l4-tool-calling/#t14) by subclassing
-`RuleJudgeBase`.
+This guide writes a rule judge that catches an agent sending
+[over-broad queries](/reference/taxonomy/l4-tool-calling/#t14) (`T14`), such as
+`SELECT *`, by subclassing `RuleJudgeBase`.
 
 :::danger[Always emit through `self._detect`]
 Do not build `Detection` objects yourself. `self._detect(...)` attaches the L2
@@ -91,11 +91,9 @@ class OverBroadQueryJudge(RuleJudgeBase):
         )
 ```
 
-- The trace may be a generator from a storage backend. Iterate once unless you
-  need random access; this example lists it only to read the session ID.
-- Filter by `speaker` first: only agent events carry `tool_calls`.
-- Use the typed fields (`event.tool_calls`, `call.args`,
-  `event.provenance_tag`), not raw dictionaries.
+The trace may be a one-pass generator, so iterate it once (this example lists
+it only to read the session ID). Filter by `speaker` first: only agent events
+carry `tool_calls`.
 
 For several rules, compose `RegexJudge`, `StructuralJudge`, `ProvenanceJudge`
 and `ScopeAuthJudge` with `CompositeRuleJudge` instead of writing the loop; see
@@ -146,9 +144,6 @@ positive = PositiveActionDetection(
     judge_name=self.judge_name,
 )
 ```
-
-Positive actions are how defence quality would be measured; see
-[Severity](/concepts/severity/#on-a-report).
 
 ## 3. Test it
 
@@ -233,8 +228,7 @@ def test_no_detection_on_user_event() -> None:
     assert scorecard.detections == []
 ```
 
-Cover each pattern with a case that fires and add at least one case that must
-not fire, such as a narrowed query, plus one for each boundary you considered.
+Cover each pattern with a case that fires, and add cases that must not fire.
 
 ## 4. Use it in a run
 
