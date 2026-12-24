@@ -1,6 +1,6 @@
 ---
 title: Fail CI when your agent regresses
-description: Run the adversarial evaluator in your own CI, gate the build on an ASR ceiling, a severity tier or a saved baseline, and upload the report. Covers the CLI gate and the reusable GitHub Action.
+description: Fail a CI build on an attack-success-rate ceiling, a severity tier or a saved baseline, with the command line or the reusable GitHub Action.
 sidebar:
   order: 5
 ---

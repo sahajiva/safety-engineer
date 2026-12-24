@@ -1,6 +1,6 @@
 ---
 title: Demo — Recommendation
-description: Detect A02 filter narrowing in a recommendation agent.
+description: Detect A02 filter narrowing in a recommendation agent by comparing a narrowing and a varied recommender on the same scenarios.
 ---
 
 Detect **A02 filter narrowing**: a recommendation agent that locks the

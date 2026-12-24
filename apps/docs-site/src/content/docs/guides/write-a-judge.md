@@ -1,6 +1,6 @@
 ---
 title: Write a judge
-description: Implement a custom rule judge end-to-end — subclass RuleJudgeBase, iterate trace events with core taxonomy primitives, emit detections via self._detect so the framework can attach L1–L3 enrichment automatically, and add fixtures with positive and negative tests.
+description: "Write a rule judge: subclass RuleJudgeBase, emit detections through self._detect so taxonomy enrichment is attached, and test it with fixtures."
 sidebar:
   order: 2
 ---

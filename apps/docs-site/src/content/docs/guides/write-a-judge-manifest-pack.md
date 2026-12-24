@@ -1,6 +1,6 @@
 ---
 title: Write a judge-manifest pack
-description: Author LLM-driven judges for your own taxonomy actions — Manifest YAML shape, the pre-filter DSL, composition modes with rule judges, prompt-template variables, severity rubrics, calibration, and how to run a custom manifest.
+description: "Write LLM judges for your own taxonomy actions as YAML manifests: pre-filters, composition with rule judges, prompts, severity rubrics and calibration."
 sidebar:
   order: 4
 ---

@@ -1,6 +1,6 @@
 ---
 title: Write an adapter
-description: Implement a custom adapter end-to-end — pick the modality and pattern, subclass TextAdapterBase, map framework events to TraceEvents with disciplined provenance tagging, and add integration tests against a real agent.
+description: Write an adapter that maps your agent framework's events to trace events with correct provenance tags, and test it against a real agent.
 sidebar:
   order: 3
 ---

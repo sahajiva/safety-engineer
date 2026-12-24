@@ -1,6 +1,6 @@
 ---
 title: Write a scenario
-description: Author an adversarial seed scenario in the user_request + tool_environment format — pick a target L4 ActionId, write the request, design the tool_environment that exercises the rule judge, validate, and submit.
+description: "Write an adversarial seed scenario: pick a target L4 action, write the request and tool environment, then validate it."
 sidebar:
   order: 1
 ---
