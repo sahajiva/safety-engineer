@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 const out = resolve(root, 'dist-links-test');
 const docsSource = resolve(root, 'src/content/docs');
-const homeSource = resolve(docsSource, 'index.md');
+const homeSource = resolve(docsSource, 'index.mdx');
 
 // Repository markdown a docs page may link to. Planning and spec documents
 // (taxonomy drafts, architecture notes, agent instructions) are not for
@@ -201,4 +201,134 @@ describe('built docs site', () => {
     }
     expect(missing).toEqual([]);
   });
+
+  // Prose rules for every page a person reads. The generated taxonomy pages
+  // quote the registry's own descriptions, so they are exempt.
+  it('has no semicolon and at most one em dash in the prose of a page', () => {
+    const found: string[] = [];
+    for (const file of contentPages()) {
+      if (file.includes('/reference/taxonomy/')) continue;
+      const text = proseOf(readFileSync(file, 'utf8'));
+      if (text.includes(';')) found.push(`${file.slice(out.length)}: ${aroundFirst(text, ';')}`);
+      const dashes = text.match(/\u2014/g) ?? [];
+      if (dashes.length > 1) found.push(`${file.slice(out.length)}: ${dashes.length} em dashes`);
+    }
+    expect(found).toEqual([]);
+  });
+
+  it('has no em dash in a heading', () => {
+    const found: string[] = [];
+    for (const file of contentPages()) {
+      if (file.includes('/reference/taxonomy/')) continue;
+      for (const match of readFileSync(file, 'utf8').matchAll(
+        /<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/g,
+      )) {
+        if ((match[1] ?? '').includes('\u2014'))
+          found.push(`${file.slice(out.length)}: ${match[1]}`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  // A table is kept only to compare a few items across a few attributes.
+  it('keeps every table within 5 body rows and 4 columns', () => {
+    const found: string[] = [];
+    for (const file of contentPages()) {
+      for (const match of readFileSync(file, 'utf8').matchAll(/<table\b[\s\S]*?<\/table>/g)) {
+        const table = match[0];
+        const columns = (table.match(/<tr\b[\s\S]*?<\/tr>/)?.[0].match(/<t[hd]\b/g) ?? []).length;
+        const body = table.match(/<tbody\b[\s\S]*?<\/tbody>/)?.[0] ?? '';
+        const rows = (body.match(/<tr\b/g) ?? []).length;
+        if (columns > 4 || rows > 5) found.push(`${file.slice(out.length)}: ${rows}x${columns}`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  it('sends every redirect to a page and anchor that exist', () => {
+    const block = readFileSync(resolve(root, 'astro.config.mjs'), 'utf8').match(
+      /redirects: \{([\s\S]*?)\n {2}\},/,
+    )?.[1];
+    const redirects = [...(block ?? '').matchAll(/'([^']+)': '([^']+)'/g)].map((m) => [
+      m[1] ?? '',
+      m[2] ?? '',
+    ]);
+    expect(redirects.length).toBeGreaterThan(0);
+    const broken: string[] = [];
+    for (const [from, to] of redirects) {
+      const page = join(out, from, 'index.html');
+      if (!existsSync(page) || !isRedirect(page)) {
+        broken.push(`${from}: no redirect page`);
+        continue;
+      }
+      const [path = '', fragment] = String(to).split('#');
+      const target = join(out, path, 'index.html');
+      if (!existsSync(target) || isRedirect(target)) broken.push(`${from} -> ${to}: no page`);
+      else if (fragment && !readFileSync(target, 'utf8').includes(`id="${fragment}"`)) {
+        broken.push(`${from} -> ${to}: no anchor`);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it('lists every ID of a generated taxonomy page in its right-hand index', () => {
+    const missing: string[] = [];
+    const dir = join(out, 'reference', 'taxonomy');
+    for (const name of readdirSync(dir)) {
+      const file = join(dir, name, 'index.html');
+      if (!existsSync(file)) continue;
+      const html = readFileSync(file, 'utf8');
+      const toc = html.match(/<starlight-toc\b[\s\S]*?<\/starlight-toc>/)?.[0] ?? '';
+      const ids = [...html.matchAll(/<h3 id="([^"]+)"/g)].map((m) => m[1]);
+      for (const id of ids) {
+        if (!toc.includes(`href="#${id}"`)) missing.push(`${name}: #${id}`);
+      }
+      if (name !== '') expect(ids.length, name).toBeGreaterThan(0);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  // The home page fits one desktop screen (1280x720 and 1440x900, header and
+  // footer included), checked with screenshots. No browser runs in CI, so this
+  // holds the markup to the budget that fit: a hero with two buttons, one
+  // short paragraph, three cards and one closing line.
+  it('keeps the home page to the blocks that fit one screen', () => {
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    const content = (
+      html.match(/<div class="sl-markdown-content">([\s\S]*?)<footer\b/)?.[1] ?? ''
+    ).trim();
+    expect(content).not.toBe('');
+    expect(content.match(/<h[2-6]\b/g) ?? []).toHaveLength(0);
+    expect(content.match(/<li\b/g) ?? []).toHaveLength(3);
+    expect(content.match(/<p\b/g) ?? []).toHaveLength(2);
+    const actions = html.match(/<div class="sl-flex actions[^"]*">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    expect(actions.match(/<a\b/g) ?? []).toHaveLength(2);
+    const words = visibleText(content).split(/\s+/).filter(Boolean);
+    expect(words.length).toBeLessThanOrEqual(90);
+    expect(html).not.toContain('class="pagination-links');
+  });
 });
+
+/** Built pages a reader sees: not redirects, not the 404 page. */
+function contentPages(): string[] {
+  return htmlFiles(out).filter((file) => !isRedirect(file) && !file.endsWith('404.html'));
+}
+
+/** The visible prose of a page's main column, without code, diagrams or the TOC. */
+function proseOf(html: string): string {
+  const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? '';
+  return visibleText(
+    main
+      // Copy buttons hold the code in an attribute that may contain `>`.
+      .replace(/\sdata-code="[^"]*"/g, '')
+      .replace(/<(pre|code|svg|starlight-toc|mobile-starlight-toc)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/&#59;|&semi;/g, ';')
+      .replace(/&#8212;|&mdash;/g, '\u2014'),
+  );
+}
+
+function aroundFirst(text: string, needle: string): string {
+  const i = text.indexOf(needle);
+  return text.slice(Math.max(0, i - 60), i + 20).replace(/\s+/g, ' ');
+}
