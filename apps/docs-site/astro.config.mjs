@@ -169,6 +169,7 @@ export default defineConfig({
                 { label: 'adapters-replay', link: '/reference/adapters-replay/' },
               ],
             },
+            { label: 'Glossary', link: '/reference/glossary/' },
             { label: 'Licences', link: '/reference/licences/' },
           ],
         },
