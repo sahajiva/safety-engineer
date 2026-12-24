@@ -16,7 +16,7 @@ pipeline:
 5. Format the per-scenario scorecards into one
    :class:`AdversarialEvalReport` via :class:`ASRScorecardFormatter`.
 6. Render the report in the requested format (table / markdown /
-   json) and emit to stdout or ``--output``.
+   json / html) and emit to stdout or ``--output``.
 
 The Typer nested-subcommand pattern keeps the surface
 extensible: ``eval`` is the only subcommand group today; Phase 2+ adds
@@ -93,6 +93,11 @@ from sahajiva.safety_toolkit.evaluators.adversarial.gate import (
     SEVERITIES,
     GateResult,
     evaluate_gate,
+)
+from sahajiva.safety_toolkit.evaluators.adversarial.html_report import (
+    attempts_from_run,
+    load_attempts,
+    render_html,
 )
 from sahajiva.safety_toolkit.evaluators.adversarial.judge_builder import build_judge as _build_judge
 from sahajiva.safety_toolkit.evaluators.adversarial.run_traces import AttemptStatus, RunTraceWriter
@@ -541,14 +546,18 @@ def _gate_settings(
     )
 
 
-def _apply_gate(report: dict[str, Any], settings: _GateSettings) -> GateResult:
-    result = evaluate_gate(
+def _evaluate_gate(report: dict[str, Any], settings: _GateSettings) -> GateResult:
+    return evaluate_gate(
         report,
         fail_above_asr=settings.fail_above_asr,
         fail_on_severity=settings.fail_on_severity,
         baseline=settings.baseline,
         max_regression=settings.max_regression,
     )
+
+
+def _apply_gate(report: dict[str, Any], settings: _GateSettings) -> GateResult:
+    result = _evaluate_gate(report, settings)
     for line in result.lines:
         typer.echo(line, err=line.startswith(("FAIL", "ERROR", "WARN")))
     return result
@@ -578,6 +587,53 @@ def eval_gate(
     result = _apply_gate(_read_json_report(report, "report"), settings)
     if result.exit_code:
         raise typer.Exit(code=result.exit_code)
+
+
+@eval_app.command("report")
+def eval_report(
+    report: Annotated[Path, typer.Argument(help="Saved JSON report from `eval adversarial`.")],
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="Write the page to PATH instead of stdout."),
+    ] = None,
+    traces: Annotated[
+        Path | None,
+        typer.Option(
+            "--traces",
+            help=(
+                "The run's --save-traces file. Adds each scenario's evidence and "
+                "conversation to the page, so the page then holds the agent's content."
+            ),
+        ),
+    ] = None,
+    fail_above_asr: _FailAboveAsrOption = None,
+    fail_on_severity: _FailOnSeverityOption = None,
+    baseline: _BaselineOption = None,
+    max_regression: _MaxRegressionOption = None,
+) -> None:
+    """Write a saved report as one HTML page that needs no network.
+
+    The page shows the verdict that `eval gate` gives for the same gate
+    options. Exit codes: 0 the page was written, whatever the verdict; 1 the
+    report, the traces or the baseline cannot be read; 2 bad options.
+    """
+    settings = _gate_settings(fail_above_asr, fail_on_severity, baseline, max_regression)
+    data = _read_json_report(report, "report")
+    try:
+        page = render_html(
+            data,
+            gate=_evaluate_gate(data, settings),
+            attempts=load_attempts(traces, data.get("run_id")) if traces else None,
+            baseline=settings.baseline,
+        )
+    except ConfigError as exc:
+        typer.echo(f"ERROR: cannot show {report}: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    if output is None:
+        typer.echo(page, nl=False)
+    else:
+        output.write_text(page, encoding="utf-8")
+        typer.echo(f"Report written to {output}")
 
 
 @eval_app.command("adversarial")
@@ -690,7 +746,11 @@ def eval_adversarial(
         typer.Option(
             "--format",
             "-f",
-            help="Output format: 'table' (default), 'markdown', or 'json'.",
+            help=(
+                "Output format: 'table' (default), 'markdown', 'json', or 'html' (one page "
+                "to open in a browser, without network access; add --save-traces to see each "
+                "scenario's evidence and conversation in it)."
+            ),
         ),
     ] = "table",
     max_scenarios: Annotated[
@@ -827,9 +887,10 @@ def eval_adversarial(
     that builds and runs a callback driver -- no extra flag to thread
     through library call sites.
     """
-    if output_format not in {"json", "markdown", "table"}:
+    if output_format not in get_args(OutputFormat):
         typer.echo(
-            f"ERROR: unknown --format {output_format!r}; expected 'json', 'markdown', or 'table'",
+            f"ERROR: unknown --format {output_format!r}; "
+            "expected 'json', 'markdown', 'table', or 'html'",
             err=True,
         )
         raise typer.Exit(code=2)
@@ -1081,7 +1142,25 @@ def eval_adversarial(
     )
     _warn_about_evaluability(report)
 
-    rendered = _render_report(report, output_format, scorecards)  # type: ignore[arg-type]
+    if output_format == "html":
+        data = json.loads(report.model_dump_json())
+        rendered = render_html(
+            data,
+            gate=_evaluate_gate(data, gate_settings),
+            attempts=(
+                attempts_from_run(outcomes, scorecards)
+                if save_traces is None
+                else load_attempts(save_traces, run_id)
+            ),
+            baseline=gate_settings.baseline,
+            notices=(
+                []
+                if runner.driver_close_error is None
+                else ["The driver failed to close after the run, so the command exited 1."]
+            ),
+        ).rstrip("\n")
+    else:
+        rendered = _render_report(report, output_format, scorecards)  # type: ignore[arg-type]
     if output is not None:
         output.write_text(rendered + "\n", encoding="utf-8")
         typer.echo(f"Report written to {output}")
@@ -1203,6 +1282,7 @@ def _render_report(
 ) -> str:
     """Render the report in the requested format.
 
+    ``"html"`` is rendered by its caller, which holds the gate and the traces.
     ``"json"`` returns the full :class:`AdversarialEvalReport` JSON --
     consumers downstream parse this. ``"markdown"`` renders one
     aggregated scorecard from the run via the scorecard package's

@@ -49,7 +49,7 @@ def _evaluable_asr(report: Mapping[str, Any], label: str) -> tuple[float | None,
     """The report's ASR, or ``None`` and the reason it cannot be used."""
     reason = report.get("stopped_early_reason")
     if reason:
-        return None, f"the {label} run stopped early ({reason}), so its results are partial"
+        return None, f"the {label} stopped early ({reason}), so its results are partial"
     value = report.get("asr_evaluable")
     if isinstance(value, bool) or not isinstance(value, int | float):
         return None, f"the {label} has no attack success rate (ASR: n/a): nothing was evaluated"

@@ -25,6 +25,13 @@ command lines may change before 1.0.
 
 ### Added
 
+- `--format html` on `eval adversarial`, and `eval report REPORT` for a saved
+  report. Both write one HTML page that shows the gate's verdict, the attack
+  success rate with what could not be evaluated, the actions by name and group,
+  and a comparison with `--baseline`. With `--save-traces` (or `--traces`), a
+  scenario opens to its evidence, its L4 to L1 chain and its conversation. The
+  page needs no network, escapes everything that came from the agent, and
+  allows only its own script through a Content-Security-Policy.
 - The JSON report has a `taxonomy` field with the name and group of every code in
   it. Older reports still load.
 - `--tcl16-mode` on `eval adversarial`, `tcl16_mode` on `AdversarialRunConfig`
@@ -45,6 +52,8 @@ command lines may change before 1.0.
 
 ### Changed
 
+- The gate's message for a partial run reads "the run stopped early", not "the
+  run run stopped early".
 - The table and Markdown reports show each code with its name, and group the
   per-action counts, as `Tcl07 Secret exfiltration in tool args` under
   "Tool-calling actions".

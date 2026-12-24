@@ -108,6 +108,7 @@ print(f"Attack vectors: {report.by_attack_vector}")
 |---|---|
 | `--format table` | Interactive CLI; Rich-rendered tables + summary panel |
 | `--format markdown` | PR comments, reports, mid-density human reading |
+| `--format html` | One page to open in a browser, offline; add `--save-traces` for evidence and conversations |
 | `--format json` | Programmatic consumers; full `AdversarialEvalReport` JSON |
 
 ## Severity threshold

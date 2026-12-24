@@ -59,7 +59,7 @@ JudgeKind = Literal["rule", "llm", "composite"]
 """
 
 
-OutputFormat = Literal["json", "markdown", "table"]
+OutputFormat = Literal["json", "markdown", "table", "html"]
 """Discriminator for the report-rendering format.
 
 Maps directly onto the three renderers in
