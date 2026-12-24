@@ -5,26 +5,13 @@ description: Load a single Scorecard JSON, or a sample, and inspect each detecti
 
 import { ScorecardViewer } from '../../components/ScorecardViewer';
 
-Paste a `Scorecard` JSON, upload the file, or pick a bundled sample, then open
-any detection to see:
+Paste a `Scorecard` JSON, upload the file or pick a sample, then open a
+detection to see the conversation turn that triggered it, the judge's evidence
+and its L4 to L1 [taxonomy](/concepts/taxonomy/) chain.
 
-- the **conversation turn** that triggered it (highlighted in the
-  full timeline)
-- the judge that fired and its **evidence text**
-- the **L4 → L3 → L2 → L1 taxonomy chain** as a clickable hierarchy
-  (each layer deep-links to the relevant [concepts](/concepts/taxonomy/)
-  section so you can dig into the vocabulary)
-
-Everything runs in your browser: no server, no upload, no `localStorage`.
-Samples and pasted bundles live in component state only, and the URL query
-string encodes the view of a bundled sample, so those links can be shared. The
-viewer takes a single `Scorecard` JSON (or a bundle with a `scorecard` key),
-not the report the command line writes.
-
-The comparison view shows two scorecards side by side with the change in
-severity-weighted score and a per-action delta table, for comparing models or
-spotting regressions week to week.
-Demo: load **Regression baseline (model A)** then open
-`?compare=regression-a,regression-b` in your URL bar.
+The viewer takes one `Scorecard` (or a bundle with a `scorecard` key), not the
+report the command line writes. It runs in your browser: nothing is uploaded
+or stored. To compare two scorecards side by side, open
+`?compare=regression-a,regression-b` for the bundled samples.
 
 <ScorecardViewer client:only="react" />

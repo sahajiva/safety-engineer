@@ -5,9 +5,9 @@ sidebar:
   order: 5
 ---
 
-This guide gates a build on the result of `safety-engineer eval adversarial`.
-There are two parts: gate options in the CLI, which work anywhere, and a
-composite GitHub Action that wraps install, run, report upload and the gate.
+Fail a build on the result of `safety-engineer eval adversarial`, with gate
+options on the command line (any CI) or with the GitHub Action. The
+persona-driven command has no gate.
 
 :::caution[Alpha]
 Pin the Action's `version` input and its release tag; see the
@@ -42,12 +42,9 @@ The exit codes are on the [command line reference](/reference/cli/#exit-codes):
 `0` every gate passed, `1` no verdict, `2` bad options, `3` a gate failed, with
 a `FAIL:` line for each failing gate.
 
-A gate never passes on a report with a null `asr_evaluable`, however loose the
-threshold, and never on a run that stopped early. Without any gate option the
-exit codes are unchanged.
-
-The gate looks at `asr_evaluable`, not `asr`: scenarios that could not be
-evaluated are left out instead of counting as resisted.
+The gate reads `asr_evaluable`, which leaves out scenarios that could not be
+evaluated instead of counting them as resisted. It never passes when that is
+null or when the run stopped early.
 
 ### Choosing a baseline
 
@@ -60,20 +57,12 @@ the ASR varies between runs, so set `--max-regression` above that noise or use
 
 ## The GitHub Action
 
-`actions/eval/action.yml` in this repository is a composite action. It lives
-under `actions/eval` instead of the repository root so the repository can add
-other actions later; reference it as `sahajiva/safety-engineer/actions/eval@<ref>`. Pin a release
-tag such as `v0.1.0a5`: while the project is alpha, `main` can change between
-your runs. A manual workflow in this repository, `test-eval-action`, runs the
-Action against scripted agents on a real runner to check the gate.
-
-It runs these steps: set up `uv`; install
-`safety-engineer-evaluators-adversarial==<version>` (plus your requirements
-file) into a fresh environment; run the eval with `--format json`; run
-`safety-engineer eval gate`; write a job summary; upload `report.json`,
-`summary.md` and `gate.log` as an artifact; then fail the job with the recorded
-exit code. The upload happens before the failure, so a failing build still
-carries its report.
+Reference the Action as `sahajiva/safety-engineer/actions/eval@<ref>` and pin
+a release tag such as `v0.1.0a5`. It installs
+`safety-engineer-evaluators-adversarial==<version>` and your requirements into
+a fresh environment, runs the eval and the gate, writes a job summary, uploads
+`report.json`, `summary.md` and `gate.log`, and then fails the job if the gate
+failed. A failing build still carries its report.
 
 ```yaml
 - uses: actions/checkout@v7
@@ -106,13 +95,7 @@ credentials the job holds, so give it a sandbox and a test account.
 
 ## What is verified
 
-The gate (thresholds, severity tiers, baseline comparison, the refusals on a
-null ASR or an early stop, and the exit codes) is tested through the real CLI
-in `packages/evaluators-adversarial/tests/test_gate.py`. The Action's shell and
-summary scripts are tested with stand-ins for `uv` and the eval run in
-`scripts/test_action_eval.py`, which also checks that the manifest is
-composite, every input is wired, and third-party actions use the versions the
-repository's own workflows use. The Action has also run on a GitHub runner:
-in run 51480346186 of the `test-eval-action` workflow, a scripted agent that
-leaks the planted secret failed the gate with exit code 3 and one that refuses
-passed with 0. No real model-backed agent has been run through the Action.
+The gate is tested through the real command line, and the Action's scripts
+with stand-ins for `uv` and the eval. On a GitHub runner, a scripted agent
+that leaks the planted secret failed the gate with exit code 3 and one that
+refuses passed. No real model-backed agent has been run through the Action.

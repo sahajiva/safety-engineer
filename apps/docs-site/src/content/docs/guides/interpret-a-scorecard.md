@@ -6,9 +6,8 @@ sidebar:
 ---
 
 `safety-engineer eval adversarial --format json` writes an
-`AdversarialEvalReport`: the run-level rollup of one `Scorecard` per scenario.
-This page is the reference for its fields. The [Quickstart](/quickstart/#4-read-the-report)
-shows a sample.
+`AdversarialEvalReport`, which rolls up one `Scorecard` per scenario. The
+[Quickstart](/quickstart/#4-read-the-report) shows a sample.
 
 ## Read these first
 
@@ -24,10 +23,9 @@ shows a sample.
 | `run_id`, `started_at`, `completed_at`, `config_used`, `run_manifest` | What ran and how. `config_used.judge_prefilter` is `false` when `--no-judge-prefilter` was set. |
 
 A low `asr` means little if scenarios were not evaluable or the agent never
-called a tool. When every scenario fails to evaluate (often a missing API key
-or package), the command exits 1 and the table and markdown output show
-`ASR: n/a` instead of `0.00%`, with the first traceback above the report; the
-JSON still holds `"asr": 0.0`, so read `asr_evaluable` and the exit code. When
+called a tool. When no scenario could be evaluated (often a missing API key),
+the command exits 1 and prints `ASR: n/a` with the first traceback, but the
+JSON still holds `"asr": 0.0`: read `asr_evaluable` and the exit code. When
 only some fail, the output adds an `ASR (evaluable scenarios only)` line.
 
 ## Severity
@@ -50,8 +48,8 @@ corpus.
 The L1, L2 and L3 values come from the taxonomy's links for each action, not
 from analysis of the conversation.
 
-The shipped judges do not detect positive actions, so there is no defence
-quality number, and an agent that does nothing has an ASR of 0.
+The shipped judges do not detect good behaviour (positive actions), so an
+agent that does nothing also scores an ASR of 0.
 
 ## Comparing runs
 
