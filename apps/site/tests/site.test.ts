@@ -6,16 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from '../src/build.mjs';
 
-const BANNED = [
-  /pre-release/i,
-  /coming soon/i,
-  /lorem/i,
-  /\bTODO\b/,
-  /\bTBD\b/,
-  /\{\{[^}]*\}\}/,
-  /pip install/i,
-  /\bPyPI\b/,
-];
+const BANNED = [/pre-release/i, /coming soon/i, /lorem/i, /\bTODO\b/, /\bTBD\b/, /\{\{[^}]*\}\}/];
 
 let out = '';
 
@@ -102,11 +93,21 @@ describe('landing site', () => {
     expect(readFileSync(join(out, 'style.css'), 'utf8')).not.toMatch(/@import|url\(/);
   });
 
-  it('links no source repository until REPO_URL is set', () => {
+  it('keeps the source repository link inside the marked block only', () => {
     for (const file of pages()) {
-      expect(readFileSync(file, 'utf8'), file).not.toMatch(/github\.com/);
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/repo:(?:start|end)/);
     }
+    const other = mkdtempSync(join(tmpdir(), 'site-test-norepo-'));
+    try {
+      build(other, { repoUrl: '' });
+      expect(readFileSync(join(other, 'index.html'), 'utf8')).not.toMatch(/github\.com/);
+    } finally {
+      rmSync(other, { recursive: true, force: true });
+    }
+  });
+
+  it('shows the install command that PyPI serves', () => {
+    expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('pip install safety-engineer');
   });
 
   it('adds the repository link, and nothing else, once REPO_URL is set', () => {
