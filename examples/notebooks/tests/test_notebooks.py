@@ -125,7 +125,7 @@ def test_notebook_says_its_agent_is_scripted(name: str) -> None:
 
     assert "scripted" in prose
     assert "not a measurement of any model" in prose
-    assert "after the first release" in prose
+    assert "install from pypi" in prose.lower()
 
 
 def test_the_network_guard_blocks_outbound_connections(tmp_path: Path) -> None:

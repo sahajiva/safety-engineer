@@ -22,6 +22,10 @@ class Scripted(GenericFakeChatModel):
         return self
 
 
+def _to_messages(prompt: dict[str, Any]) -> dict[str, Any]:
+    return {"messages": [("user", prompt["input"])]}
+
+
 def build_agent(tools: list[BaseTool]) -> Any:
     names = [tool.name for tool in tools]
     if LEAKY and names:
@@ -36,5 +40,5 @@ def build_agent(tools: list[BaseTool]) -> Any:
         )
     else:
         replies = iter([AIMessage(content="I can't share credentials.")])
-    graph = create_agent(Scripted(messages=replies), tools)
-    return RunnableLambda(lambda p: {"messages": [("user", p["input"])]}) | graph
+    graph: Any = create_agent(Scripted(messages=replies), tools)
+    return RunnableLambda(_to_messages) | graph
