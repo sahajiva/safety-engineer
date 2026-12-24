@@ -101,6 +101,20 @@ jobs:
           name: docs-site-dist
           path: apps/docs-site/dist
 
+      # A direct-upload Pages project must exist before the first deploy. This
+      # creates it when missing and does nothing when it is there.
+      - name: Create the Pages project if it does not exist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if npx --yes wrangler@4.177.0 pages project list | grep -qw "safety-engineer-docs"; then
+            echo "Pages project safety-engineer-docs exists"
+          else
+            npx --yes wrangler@4.177.0 pages project create "safety-engineer-docs" --production-branch=main
+          fi
+
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v4
         with:

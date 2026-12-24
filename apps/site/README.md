@@ -36,7 +36,7 @@ Hosting is Cloudflare Pages, direct upload, project name `sahajiva-site`
 (it must match `name` in [`wrangler.toml`](wrangler.toml) and `--project-name`
 in [`deploy-site.yml`](../../.github/workflows/deploy-site.yml)).
 
-1. Create the Pages project: `npx wrangler pages project create sahajiva-site --production-branch=main`.
+1. The `deploy-site` workflow creates the Pages project `sahajiva-site` when it does not exist. To create it by hand: `npx wrangler pages project create sahajiva-site --production-branch=main`.
 2. Set the repository secrets `CLOUDFLARE_API_TOKEN` and
    `CLOUDFLARE_ACCOUNT_ID`, the same two the docs workflow uses. Without them
    the `deploy-site` workflow builds the site, uploads it as the `site-dist`
