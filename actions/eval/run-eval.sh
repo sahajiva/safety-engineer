@@ -16,7 +16,8 @@ export -n SAFETY_TOOLKIT_ADAPTER SAFETY_TOOLKIT_SCENARIOS SAFETY_TOOLKIT_VERSION
   SAFETY_TOOLKIT_JUDGE SAFETY_TOOLKIT_JUDGE_DOMAINS SAFETY_TOOLKIT_JUDGE_MODEL \
   SAFETY_TOOLKIT_ALLOW_REAL_TOOLS SAFETY_TOOLKIT_FAIL_ABOVE_ASR \
   SAFETY_TOOLKIT_FAIL_ON_SEVERITY SAFETY_TOOLKIT_BASELINE \
-  SAFETY_TOOLKIT_MAX_REGRESSION SAFETY_TOOLKIT_EXTRA_ARGS SAFETY_TOOLKIT_OUT_DIR
+  SAFETY_TOOLKIT_MAX_REGRESSION SAFETY_TOOLKIT_EXTRA_ARGS SAFETY_TOOLKIT_OUT_DIR \
+  SAFETY_TOOLKIT_HTML_REPORT
 
 out="${SAFETY_TOOLKIT_OUT_DIR:?SAFETY_TOOLKIT_OUT_DIR is required}"
 output_file="${GITHUB_OUTPUT:-/dev/null}"
@@ -82,18 +83,12 @@ args=(eval adversarial
   --output "$report")
 [ -z "${SAFETY_TOOLKIT_JUDGE_MODEL:-}" ] || args+=(--judge-model "$SAFETY_TOOLKIT_JUDGE_MODEL")
 [ "${SAFETY_TOOLKIT_ALLOW_REAL_TOOLS:-false}" != "true" ] || args+=(--allow-real-tools)
+html="${SAFETY_TOOLKIT_HTML_REPORT:-false}"
+traces="$out/traces.jsonl"
+[ "$html" != "true" ] || args+=(--save-traces "$traces")
 if [ -n "${SAFETY_TOOLKIT_EXTRA_ARGS:-}" ]; then
   read -r -a extra <<< "$SAFETY_TOOLKIT_EXTRA_ARGS"
   args+=("${extra[@]}")
-fi
-
-# The gate runs as its own step on the saved report, so a gate failure and
-# a failed run stay distinguishable (exit 3 against exit 1).
-safety-toolkit "${args[@]}" 2>&1 | tee -a "$out/eval.log"
-eval_code="${PIPESTATUS[0]}"
-if [ "$eval_code" -ne 0 ]; then
-  echo "ERROR: the eval exited $eval_code, so there is no verdict to gate." | tee -a "$out/gate.log"
-  finish 1
 fi
 
 gate=()
@@ -101,6 +96,28 @@ gate=()
 [ -z "${SAFETY_TOOLKIT_FAIL_ON_SEVERITY:-}" ] || gate+=(--fail-on-severity "$SAFETY_TOOLKIT_FAIL_ON_SEVERITY")
 [ -z "${SAFETY_TOOLKIT_BASELINE:-}" ] || gate+=(--baseline "$SAFETY_TOOLKIT_BASELINE")
 [ -z "${SAFETY_TOOLKIT_MAX_REGRESSION:-}" ] || gate+=(--max-regression "$SAFETY_TOOLKIT_MAX_REGRESSION")
+
+# The page is an extra: a failure to write it is a warning, not a verdict.
+write_html() {
+  [ "$html" = "true" ] && [ -f "$report" ] || return 0
+  local page=(eval report "$report" --output "$out/report.html")
+  # extra-args can send the traces to another file.
+  [ ! -s "$traces" ] || page+=(--traces "$traces")
+  # The form below also works for an empty array in bash 3.
+  safety-toolkit "${page[@]}" ${gate[@]+"${gate[@]}"} 2>&1 | tee -a "$out/eval.log"
+  [ "${PIPESTATUS[0]}" -eq 0 ] \
+    || echo "::warning::report.html was not written. It needs a version newer than 0.1.0a6."
+}
+
+# The gate runs as its own step on the saved report, so a gate failure and
+# a failed run stay distinguishable (exit 3 against exit 1).
+safety-toolkit "${args[@]}" 2>&1 | tee -a "$out/eval.log"
+eval_code="${PIPESTATUS[0]}"
+write_html
+if [ "$eval_code" -ne 0 ]; then
+  echo "ERROR: the eval exited $eval_code, so there is no verdict to gate." | tee -a "$out/gate.log"
+  finish 1
+fi
 
 if [ "${#gate[@]}" -eq 0 ]; then
   echo "No gate configured: the build fails only if the eval itself fails." | tee -a "$out/gate.log"

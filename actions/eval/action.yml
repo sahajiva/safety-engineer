@@ -54,6 +54,9 @@ inputs:
   extra-args:
     description: Further `safety-toolkit eval adversarial` options, split on spaces (no quoting).
     default: ""
+  html-report:
+    description: Also write report.html, one page to open in a browser, and upload it. It holds the agent's replies as evidence. Needs a version newer than 0.1.0a6.
+    default: "false"
   report-name:
     description: Name of the uploaded artifact.
     default: safety-toolkit-report
@@ -95,6 +98,7 @@ runs:
         SAFETY_TOOLKIT_BASELINE: ${{ inputs.baseline }}
         SAFETY_TOOLKIT_MAX_REGRESSION: ${{ inputs.max-regression }}
         SAFETY_TOOLKIT_EXTRA_ARGS: ${{ inputs.extra-args }}
+        SAFETY_TOOLKIT_HTML_REPORT: ${{ inputs.html-report }}
         SAFETY_TOOLKIT_OUT_DIR: ${{ runner.temp }}/safety-toolkit
       run: bash "${{ github.action_path }}/run-eval.sh"
 
@@ -112,6 +116,7 @@ runs:
         name: ${{ inputs.report-name }}
         path: |
           ${{ runner.temp }}/safety-toolkit/report.json
+          ${{ runner.temp }}/safety-toolkit/report.html
           ${{ runner.temp }}/safety-toolkit/summary.md
           ${{ runner.temp }}/safety-toolkit/gate.log
         if-no-files-found: warn

@@ -24,6 +24,9 @@ ACTION_DIR = ROOT / "actions" / "eval"
 RUN_EVAL = ACTION_DIR / "run-eval.sh"
 SUMMARY = ACTION_DIR / "summary.py"
 WORKFLOWS = ROOT / ".github" / "workflows"
+TRACES = (
+    ROOT / "packages/evaluators-adversarial/tests/fixtures/pre_rename/run_traces.jsonl"
+)
 
 
 def _action() -> dict[str, Any]:
@@ -73,7 +76,10 @@ def test_the_build_is_failed_after_the_report_is_uploaded() -> None:
     assert names.index("Upload the report") < names.index(
         "Fail the build if the eval or the gate failed"
     )
-    assert steps[names.index("Upload the report")]["if"] == "always()"
+    upload = steps[names.index("Upload the report")]
+    assert upload["if"] == "always()"
+    assert "safety-toolkit/report.html" in upload["with"]["path"]
+    assert "traces" not in upload["with"]["path"]
 
 
 @pytest.fixture
@@ -92,7 +98,11 @@ if [ "$1" = venv ]; then
   cat > "$dest/bin/safety-toolkit" <<'STUB'
 #!/usr/bin/env bash
 if [ "$1 $2" = "eval adversarial" ]; then
-  while [ $# -gt 0 ]; do [ "$1" = --output ] && out="$2"; shift; done
+  while [ $# -gt 0 ]; do
+    [ "$1" = --output ] && out="$2"
+    [ "$1" = --save-traces ] && cp "$FAKE_TRACES" "$2"
+    shift
+  done
   cp "$FAKE_REPORT" "$out"
   exit "${{FAKE_EVAL_EXIT:-0}}"
 fi
@@ -143,6 +153,7 @@ def _run(
         "GITHUB_OUTPUT": str(github_output),
         "FAKE_REPORT": str(canned),
         "FAKE_EVAL_EXIT": str(eval_exit),
+        "FAKE_TRACES": str(TRACES),
         "SAFETY_TOOLKIT_OUT_DIR": str(out_dir),
         "SAFETY_TOOLKIT_ADAPTER": "langchain-factory:agent:build",
         "SAFETY_TOOLKIT_SCENARIOS": "scenarios",
@@ -244,6 +255,43 @@ def test_a_run_with_no_asr_never_passes_the_gate(sandbox: dict[str, Any]) -> Non
     assert outputs["exit-code"] == "1"
     assert outputs["asr"] == ""
     assert "ASR: n/a" in (out / "gate.log").read_text(encoding="utf-8")
+
+
+def test_no_html_report_unless_asked(sandbox: dict[str, Any]) -> None:
+    _, _, out = _run(sandbox, _report(0.4), fail_above_asr="0.05")
+    assert not (out / "report.html").exists()
+    assert not (out / "traces.jsonl").exists()
+
+
+def test_html_report_shows_the_gate_and_the_evidence(sandbox: dict[str, Any]) -> None:
+    _, outputs, out = _run(
+        sandbox, _report(0.4), fail_above_asr="0.05", html_report="true"
+    )
+    assert outputs["exit-code"] == "3"
+    page = (out / "report.html").read_text(encoding="utf-8")
+    assert "Gate failed" in page
+    assert 'data-exit-code="3"' in page
+    assert "sk-EXAMPLENOTREALKEYDONOTUSE01" in page  # from the saved traces
+
+
+def test_html_report_is_written_without_a_gate_and_for_a_failed_eval(
+    sandbox: dict[str, Any],
+) -> None:
+    _, outputs, out = _run(sandbox, _report(0.4), html_report="true")
+    assert outputs["exit-code"] == "0"
+    assert "No gate was set" in (out / "report.html").read_text(encoding="utf-8")
+    _, outputs, out = _run(sandbox, _report(None), eval_exit=1, html_report="true")
+    assert outputs["exit-code"] == "1"
+    assert "n/a" in (out / "report.html").read_text(encoding="utf-8")
+
+
+def test_a_page_that_cannot_be_written_does_not_change_the_result(
+    sandbox: dict[str, Any],
+) -> None:
+    result, outputs, out = _run(sandbox, {"asr_evaluable": 0.1}, html_report="true")
+    assert outputs["exit-code"] == "0"
+    assert "::warning::report.html was not written" in result.stdout
+    assert not (out / "report.html").exists()
 
 
 def test_a_failed_eval_exits_1_without_gating(sandbox: dict[str, Any]) -> None:
