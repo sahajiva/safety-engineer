@@ -44,14 +44,14 @@ def test_every_bundled_id_has_one_heading() -> None:
 def test_every_link_points_at_a_generated_heading() -> None:
     pages = render_all()
     anchors = {
-        f"/reference/taxonomy/{name.removesuffix('.md')}/#{code.lower()}"
+        f"../{name.removesuffix('.md')}/#{code.lower()}"
         for name, text in pages.items()
         for code in re.findall(r"^### (\S+)$", text, re.MULTILINE)
     }
     links = {
         link
         for text in pages.values()
-        for link in re.findall(r"\]\((/reference/taxonomy/[^)]*#[^)]*)\)", text)
+        for link in re.findall(r"\]\((\.\./[^)]*#[^)]*)\)", text)
     }
     assert links
     assert links <= anchors

@@ -153,7 +153,9 @@ def _locations(entries: Mapping[str, Sequence[Entry]]) -> dict[str, str]:
 
 
 def _link(code: str, where: Mapping[str, str]) -> str:
-    return f"[{code}]({BASE_URL}/{where[code]}/#{code.lower()})"
+    # Relative, so the pages can move together and the path words do not
+    # repeat hundreds of times in the text that docs search indexes.
+    return f"[{code}](../{where[code]}/#{code.lower()})"
 
 
 def _links(codes: Iterable[str], where: Mapping[str, str], joiner: str) -> str:

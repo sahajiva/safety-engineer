@@ -64,16 +64,7 @@ def _readme_path() -> Path:
 
 def _docs_page_path() -> Path:
     """Absolute path to the docs-site "Docs over MCP" page."""
-    return (
-        _repo_root()
-        / "apps"
-        / "docs-site"
-        / "src"
-        / "content"
-        / "docs"
-        / "about"
-        / "mcp.md"
-    )
+    return _repo_root() / "apps" / "docs-site" / "src" / "content" / "docs" / "about" / "mcp.md"
 
 
 def _extract_json_blocks(markdown: str) -> list[str]:

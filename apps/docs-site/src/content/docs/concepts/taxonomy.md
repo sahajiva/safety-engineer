@@ -5,8 +5,8 @@ sidebar:
   order: 1
 ---
 
-Every detection is a row through four layers. An illustration (not tool
-output):
+Every detection is a row through the four layers of the taxonomy. An
+illustration (not tool output):
 
 ```json
 {
@@ -56,7 +56,7 @@ flowchart TB
 
 L1 to L3 are the same for every domain. L4 is defined per domain.
 
-A shared label set does three things. It is a stable contract: the primitives
+The taxonomy does three things. It is a stable contract: the primitives
 that explain a recommender sliding into filter narrowing also explain a
 tool-calling agent obeying an indirect injection and a triage agent giving in
 to pushback. It is a scoring rubric: a judge labels the L4 actions in a trace
