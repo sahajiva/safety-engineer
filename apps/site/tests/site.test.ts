@@ -125,7 +125,7 @@ describe('landing site', () => {
 
   it('shows the install command', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
-    expect(html).toContain("pip install sahajiva-safety-toolkit");
+    expect(html).toContain('pip install sahajiva-safety-toolkit');
   });
 
   // The home page fits one desktop screen (1280x720 and 1440x900, header and
