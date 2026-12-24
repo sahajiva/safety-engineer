@@ -9,7 +9,8 @@ import { build } from '../src/build.mjs';
 const BANNED = [/pre-release/i, /coming soon/i, /lorem/i, /\bTODO\b/, /\bTBD\b/, /\{\{[^}]*\}\}/];
 const DOCS_URL = 'https://docs.sahajiva.org';
 const DOCS_CONTENT = resolve(__dirname, '../../docs-site/src/content/docs');
-const MAX_HOME_WORDS = 320;
+const MAX_HOME_WORDS = 260;
+const LAB_NAME = 'Sahajiva Research Labs';
 
 let out = '';
 
@@ -131,6 +132,29 @@ describe('landing site', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
     const words = visibleText(html).split(/\s+/).filter(Boolean);
     expect(words.length).toBeLessThanOrEqual(MAX_HOME_WORDS);
+  });
+
+  it('states the mission in the hero', () => {
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    expect(html).toContain('<p class="eyebrow">Mission</p>');
+    expect(html).toContain('<h1>We build tools for living alongside AI agents.</h1>');
+    expect(html).toContain('We start with safety.');
+    expect(visibleText(html)).toContain('does not certify that the agent is safe');
+  });
+
+  it('names the lab only in the wordmark and the copyright line', () => {
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    const body = html.split(/<body[^>]*>/)[1] ?? '';
+    const withoutWordmark = body
+      .replace(`<span>${LAB_NAME}</span>`, '')
+      .replace(`&copy; 2026 ${LAB_NAME}`, '');
+    expect(withoutWordmark).not.toContain(LAB_NAME);
+  });
+
+  it('lists only products that exist, and says the next ones are not available', () => {
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    expect(html.match(/<li class="card">/g) ?? []).toHaveLength(1);
+    expect(html).toContain('Not available yet.');
   });
 
   it('carries the responsible-use strip and links the full notice', () => {

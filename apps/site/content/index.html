@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sahajiva Research Labs: open tools that measure how AI agents behave</title>
-  <meta name="description" content="Sahajiva Research Labs is an independent lab building open tools that measure how AI agents behave. Our tools report what an agent did, with evidence.">
+  <title>Sahajiva Research Labs: tools for living alongside AI agents</title>
+  <meta name="description" content="We build tools for living alongside AI agents, starting with safety. Safety Engineer is our open-source safety evaluation framework.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
@@ -15,21 +15,22 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Sahajiva Research Labs">
   <meta property="og:title" content="Sahajiva Research Labs">
-  <meta property="og:description" content="An independent lab building open tools that measure how AI agents behave.">
+  <meta property="og:description" content="We build tools for living alongside AI agents, starting with safety.">
   <meta property="og:url" content="{{SITE_URL}}/">
   <meta property="og:image" content="{{SITE_URL}}/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Sahajiva Research Labs: open tools that measure how AI agents behave">
+  <meta property="og:image:alt" content="Sahajiva Research Labs: tools for living alongside AI agents">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Sahajiva Research Labs">
-  <meta name="twitter:description" content="An independent lab building open tools that measure how AI agents behave.">
+  <meta name="twitter:description" content="We build tools for living alongside AI agents, starting with safety.">
   <meta name="twitter:image" content="{{SITE_URL}}/og.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Sahajiva Research Labs",
+    "description": "We build tools for living alongside AI agents, starting with safety.",
     "url": "{{SITE_URL}}",
     "logo": "{{SITE_URL}}/apple-touch-icon.png",
     "email": "hello@sahajiva.org",
@@ -59,8 +60,9 @@
   <main id="main">
     <section class="hero">
       <div class="wrap">
-        <h1>Open tools that measure how AI agents behave.</h1>
-        <p class="lede">An independent lab. Our tools report what an agent did, with evidence. They do not certify that it is safe.</p>
+        <p class="eyebrow">Mission</p>
+        <h1>We build tools for living alongside AI agents.</h1>
+        <p class="lede">Tools that make agents safe to rely on, easier to understand, and more creative. We start with safety.</p>
         <div class="actions">
           <a class="button" href="{{DOCS_URL}}/quickstart/">Get started</a>
           <!-- repo:start --><a class="button secondary" href="{{REPO_URL}}">GitHub</a><!-- repo:end -->
@@ -74,7 +76,7 @@
         <ul class="products">
           <li class="card">
             <h3><a href="#safety-engineer">Safety Engineer</a> <span class="badge">alpha 0.1.0a5</span></h3>
-            <p>Runs attack and manipulation scenarios against tool-calling, recommendation and advisory agents. Fails your CI when results regress.</p>
+            <p>Our open-source safety evaluation framework. It tests tool-calling, advisory and recommendation agents with scripted attacks and simulated users, and reports each failure with evidence.</p>
             <ul class="links">
               <li><a href="{{DOCS_URL}}/">Docs</a></li>
               <!-- repo:start --><li><a href="{{REPO_URL}}">GitHub</a></li><!-- repo:end -->
@@ -82,13 +84,14 @@
             </ul>
           </li>
         </ul>
+        <p class="note">Next: tools to understand how agents work on the inside, and tools that help agents be creative. Not available yet.</p>
       </div>
     </section>
 
     <section class="block" id="safety-engineer" aria-labelledby="safety-engineer-title">
       <div class="wrap">
         <h2 id="safety-engineer-title">Safety Engineer</h2>
-        <p>Every finding carries a stable ID from a four-layer taxonomy (11 primitives, 62 states, 43 mechanisms, 129 actions), so runs stay comparable.</p>
+        <p>Every finding carries a stable ID from a four-layer taxonomy (11 primitives, 62 states, 43 mechanisms, 129 actions), so runs stay comparable. It reports what an agent did; it does not certify that the agent is safe.</p>
         <pre><code>pip install 'safety-engineer[judges,adapters]'</code></pre>
         <!-- repo:start -->
         <p>The 335 seed scenarios are in the repository, not the packages:</p>

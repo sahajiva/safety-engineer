@@ -160,6 +160,21 @@ h3 {
   font-size: 1.15rem;
 }
 
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.note {
+  max-width: 44rem;
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+}
+
 .lede {
   max-width: 42rem;
   margin: 0 0 1.75rem;
