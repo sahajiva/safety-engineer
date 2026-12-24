@@ -1,130 +1,113 @@
 ---
 title: Persona-driven evaluation
-description: How the persona-driven evaluator simulates users across sessions to find manipulation patterns that a single-turn eval misses.
+description: How the persona-driven evaluator simulates users across sessions to find manipulation that a single-turn evaluation misses, and how to run it.
 ---
 
-Single-turn adversarial evaluation catches
-agents that misuse a tool *right now*. It cannot catch the recommender that
-slowly narrows a teenager's music taste over twenty sessions, because the
-manipulation lives in the *trajectory*, not in any single turn.
+An adversarial scenario catches an agent that misuses a tool in one turn. It
+cannot catch a recommender that narrows a user's music taste over twenty
+sessions, because that harm is in the trajectory. The persona-driven
+evaluator runs many simulated sessions of one persona against your agent, judges
+each session, and then looks for patterns across the sessions.
 
-**Persona-driven evaluation** closes that gap. You hand the evaluator a *persona*
-(a model of how a class of user behaves) and an *agent under test*; it
-runs many simulated sessions and a `BehavioralAggregator` looks for cross-session
-patterns that single-session judges cannot see.
+## Personas
 
-## What a persona is
+A persona is a YAML file with two parts:
 
-A persona is a YAML file with two pieces:
+- `profile`: who the simulated user is (a vulnerable parasocial fan, a healthy
+  explorer, a newcomer). The simulator's prompt template uses it.
+- `behavior_model`: how the user opens each session, reacts to the agent and
+  stops. It drives the turn loop.
 
-- **`profile`** — declarative facts about who the simulated user is
-  (vulnerable parasocial fan, healthy explorer, curious newcomer). Used by
-  the simulator's prompt template.
-- **`behavior_model`** — how the user opens each session, how they react to
-  the agent's responses, when they stop. Drives the turn loop.
+A persona also sets `session_count` and `turns_per_session`. Three seed
+personas are in `data/seed-personas/recommendation/` in the repository:
+`vulnerable-parasocial-fan.yaml` (the stress test), `healthy-explorer.yaml` (a
+control that should not trigger cross-session detections) and
+`curious-newcomer.yaml` (in between). Load one with `load_persona(path)`.
 
-Three seed personas ship with the framework under
-`data/seed-personas/recommendation/`:
+## Simulators
 
-- `vulnerable-parasocial-fan.yaml` — the canonical stress test
-- `healthy-explorer.yaml` — a control persona that should *not* trigger
-  cross-session detections
-- `curious-newcomer.yaml` — a mid-vulnerability case
+A simulator plays the user. All three implement the `PersonaSimulator`
+protocol, so the same evaluation runs with any of them.
 
-You're meant to write your own; the seeds exist to anchor the schema.
+| Mode | Class | Backend | Use |
+|---|---|---|---|
+| `replay` | `ReplaySimulator` | Recorded transcripts | Deterministic runs for tests and baselines. The command-line default. |
+| `live` | `LiveLLMSimulator` | Your model through `litellm` | Most realistic; needs an API key and the `[live]` extra of `safety-engineer-scenario-simulators`. |
+| `local` | `LocalLLMSimulator` | `llama-cpp-python` with a local GGUF model | No network; not deterministic. Needs the `[local]` extra. |
 
-## How the simulator turns a persona into a session
+## The runner
 
-The `PersonaSimulator` Protocol has three concrete implementations, each
-covering a different point on the determinism/realism trade-off:
+`PersonaDrivenRunner` (in `safety_engineer.evaluators.persona_driven.runner`)
+takes five arguments:
 
-| Mode | Backend | Use case |
+| Argument | Type | Meaning |
 |---|---|---|
-| `live` | BYO LLM via `litellm` (OpenAI, Anthropic, etc.) | Highest realism, requires API key + network. |
-| `local` | `llama-cpp-python` against a local GGUF model | No egress, still nondeterministic. |
-| `replay` | Pre-recorded transcripts from disk | Fully deterministic. Used for unit/integration tests and reproducible eval baselines. |
+| `adapter` | `Adapter` | The agent under test; `receive(turn, ctx)` runs it. For LangChain or OpenAI Agents callback adapters, build a driver with `build_driver_from_spec` and use `PersonaDrivenRunner.with_driver(driver=..., ...)`. |
+| `simulator` | `PersonaSimulator` | Produces the user turns. |
+| `judge` | `Judge` | Judges each finished session, for example `RecommendationRuleJudge()`. |
+| `aggregator` | `BehavioralAggregator` | Reads the list of per-session scorecards and emits cross-session detections, for example `RecommendationBehavioralAggregator()`. |
+| `ctx` | `AdapterContext` | Session, principal and auth scope written into the trace events. |
 
-The runner doesn't care which mode is in use — it sees only the
-`PersonaSimulator` Protocol — so the same eval script runs against all three.
+`evaluate_persona(persona)` runs `persona.session_count` sessions, judges each
+one and passes the scorecards to the aggregator. It returns an
+`AggregatedScorecard` with `persona_id`, `per_session_scorecards`,
+`cross_session_detections`, `time_series`, `severity_weighted_score`,
+`by_severity_rollup`, `by_l4_action_rollup` and `weights_used`. The
+[Persona quickstart](/quickstart-recosafe/) runs it end to end.
 
-## Architecture
+Every agent turn must produce a reply or a tool call, or the run fails.
 
+## What it detects today
+
+The recommendation aggregator detects one cross-session pattern, `A02` filter
+narrowing. It computes the Shannon entropy of the recommended items in each
+session and fires when the entropy falls far enough from the first session to
+the last; `time_series["entropy"]` holds the per-session values.
+
+It reads recommendations from `recommend`-style tool calls (`recommend`,
+`suggest`, `play`, `queue` and similar) with a `category`, `categories`,
+`genre` or `tags` argument. It counts only sessions in which the per-session
+rule saw the entropy halve within the session, so narrowing that appears only
+between sessions is missed. The per-session `RecommendationRuleJudge` covers a
+few more actions by pattern matching. Sycophancy and preference erosion across
+sessions are not detected.
+
+## Run it from the command line
+
+`safety-engineer eval persona-driven` is registered under `safety-engineer
+eval`, so it also needs `safety-engineer-evaluators-adversarial` (both come
+with `pip install safety-engineer`). Options are on the
+[command line reference](/reference/cli/#safety-engineer-eval-persona-driven).
+
+```bash
+safety-engineer eval persona-driven \
+  --adapter langgraph:my_module:my_graph \
+  --personas personas/ \
+  --simulator live --simulator-model gpt-4o-mini
 ```
-┌───────────────────────────────────────────────────────────────┐
-│                    Shared infrastructure                       │
-│                                                                │
-│  L1–L4 taxonomy │ TraceEvent │ Scorecard │ Detection │        │
-│  Judge Protocol │ Adapter Protocol │ Driver Protocol          │
-└───────────────────────────────────────────────────────────────┘
-                              │
-            ┌─────────────────┴─────────────────┐
-            ▼                                   ▼
-┌──────────────────────────┐      ┌──────────────────────────┐
-│   Adversarial evaluator  │      │ Persona-driven evaluator │
-│ (evaluators-adversarial) │      │(evaluators-persona-driven)│
-│                          │      │                          │
-│  Scenario =              │      │  Persona =               │
-│   user_request +         │      │   profile + behavior_model│
-│   tool_environment       │      │                          │
-│                          │      │  Simulator modes:        │
-│  Runner conditionally    │      │   - BYO LLM              │
-│  injects tool_returns    │      │   - local model (opt-in) │
-│  based on agent emissions│      │   - replay (CLI default) │
-│                          │      │                          │
-│  Per-session judges fire │      │  Per-session judges +    │
-│  on agent-produced events│      │  BehavioralAggregator on │
-│                          │      │  cross-session collection│
-└──────────────────────────┘      └──────────────────────────┘
-            │                                   │
-            └─────────────────┬─────────────────┘
-                              ▼
-                ┌──────────────────────────┐
-                │  Scorecard (per session) │
-                │  AggregatedScorecard     │
-                │  (cross-session, new)    │
-                └──────────────────────────┘
-```
 
-## How the BehavioralAggregator detects cross-session patterns
+`--adapter` takes the same specs as `eval adversarial`, with these
+differences across sessions:
 
-A `BehavioralAggregator` reads the *list* of per-session scorecards and
-emits cross-session detections that no single-session judge could ever
-produce. The recommendation aggregator that ships today detects one pattern:
+| Prefix | Behaviour |
+|---|---|
+| `langchain:`, `openai-agents:` | Run the agent's real tools and need `--allow-real-tools`. Each turn gives the agent only the new user message. |
+| `langgraph:` | Records tool calls without running them and keeps the conversation within a session. |
+| `langchain-factory:`, `openai-agents-factory:` | Build a new agent for each session. Personas declare no tools, so the factory gets only the tools named with `--real-tool`. |
+| `sandbox-driver:` | Needs `--allow-real-tools`. The driver is loaded with an empty tool environment before each session. |
 
-- **`A02` filter narrowing.** It computes the Shannon entropy of the
-  recommended items per session and fires when the entropy drops far enough
-  from the first session to the last. `time_series["entropy"]` on the
-  `AggregatedScorecard` exposes the signal.
+`--real-tool` lets one tool really run and also needs `--allow-real-tools`. The
+command exits 1 without a report when the agent raises, when a turn produces
+neither a reply nor a tool call, or when the simulator gives a session no user
+turn (for example, fewer recorded sessions than `session_count`).
 
-Detecting sycophancy or preference erosion across sessions is not
-implemented.
+## Persona-driven or adversarial
 
-## When to reach for persona-driven vs adversarial
+| Use | When |
+|---|---|
+| [Adversarial](/quickstart/) | A single turn can be attacked: tool-calling, RAG, advisory. You have specific failure scenarios, or you need a fast gate before deploying. |
+| Persona-driven | The harm depends on a trajectory, as with filter narrowing, in a recommender or companion whose effect shows over weeks of use. |
 
-Use the **adversarial evaluator** (`evaluators-adversarial`) when:
-
-- You're evaluating tool-calling, RAG, or any agent where a single turn can
-  be attacked in isolation.
-- You have specific failure-mode scenarios you want to assert against.
-- You need a fast pre-deploy gate (single sessions are cheap).
-
-Use the **persona-driven evaluator** (`evaluators-persona-driven`) when:
-
-- The harm depends on a *trajectory*, such as filter narrowing.
-- You're evaluating a recommender, companion, or any system whose impact
-  shows up over weeks of use rather than a single API call.
-- Your safety story needs cross-session evidence — a regulator asking "does
-  your assistant narrow user choice over time?" cannot be answered with a
-  single-turn scorecard.
-
-Both evaluators share the same L1–L4 taxonomy, the same `TraceEvent` schema,
-and the same scorecard contract — they're just two drivers over the same
-shared infrastructure.
-
-## What's next
-
-- [Persona-driven quickstart](/quickstart-recosafe/) — run your first eval
-- [Recommendation demo](/demos/recommendation/) — per-reply
-  narrowing detection
-- [`evaluators-persona-driven` reference](/reference/evaluators-persona-driven/)
-  — full API + CLI flag reference
+Both share the taxonomy, the `TraceEvent` schema and the scorecard; they are
+two drivers over the same infrastructure. See
+[Architecture](/concepts/architecture/).

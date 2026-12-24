@@ -1,13 +1,10 @@
 ---
-title: Reference
-description: "API reference for each Safety Engineer package: what it installs, its public API and how it fits the pipeline."
-sidebar:
-  order: 0
+title: Packages
+description: "The Safety Engineer Python packages: what each one installs, which page documents its API, and what the meta-package brings."
 ---
 
-API reference for packages in the Safety Engineer framework, one
-page for most packages. Each page covers the package's purpose, install line,
-public API surface, and the shortest meaningful example.
+One page per package, with its purpose, install line, public API and a short
+example.
 
 :::tip[Most users only need three packages]
 For a baseline tool-calling evaluation: install
@@ -19,23 +16,21 @@ Everything else is for extending the framework or wiring it into your
 own pipeline.
 :::
 
-The pages are hand-written. The package README in the repo is the
-canonical source of truth — reference pages mirror the README with
-docs-site framing. If a page drifts from its README, the README wins;
-file an issue.
+The package READMEs in the repository are the source; if a page here differs
+from its README, the README is right, and an issue is welcome.
 
 ## Start here
 
-Install as in the [Quickstart](/quickstart/#1-install).
-`pip install safety-engineer` installs the two evaluators below and what they need (core, scenario tooling,
-scorecard, rule judges, text adapters). The extras `judges`, `adapters`,
-`exporters` and `all` add the LLM judges, the other adapters and the exporters.
+`pip install safety-engineer` installs the two evaluators below and what they
+need: core, scenario tooling, scorecard, rule judges and text adapters. The
+extras `judges`, `adapters`, `exporters` and `all` add the LLM judges, the
+other adapters and the exporters. See the [Quickstart](/quickstart/#1-install).
 
 | Package | Distribution name | What you'd use it for |
 |---|---|---|
 | [`core`](/reference/core/) | `safety-engineer-core` | Taxonomy IDs, trace-schema models, error hierarchy. Imported by every other package. |
 | [`evaluators-adversarial`](/reference/evaluators-adversarial/) | `safety-engineer-evaluators-adversarial` | `safety-engineer eval adversarial` and the loader/runner/formatter pipeline. |
-| [`evaluators-persona-driven`](/reference/evaluators-persona-driven/) | `safety-engineer-evaluators-persona-driven` | Persona-driven runs, from Python or `safety-engineer eval persona-driven`. |
+| [`evaluators-persona-driven`](/concepts/persona-driven-eval/) | `safety-engineer-evaluators-persona-driven` | Persona-driven runs, from Python or `safety-engineer eval persona-driven`. |
 
 ## Adapters
 
@@ -52,7 +47,7 @@ Adapters turn framework calls into the standard trace schema.
 | Package | Distribution name | What you'd use it for |
 |---|---|---|
 | [`judges-rule`](/reference/judges-rule/) | `safety-engineer-judges-rule` | Deterministic pattern judges. No LLM cost; the default. |
-| [`judges-llm`](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-llm) | `safety-engineer-judges-llm` | Manifest-driven LLM judges. |
+| [`judges-llm`](/guides/write-a-judge-manifest-pack/) | `safety-engineer-judges-llm` | Manifest-driven LLM judges. |
 
 ## Scenarios and scorecard
 
@@ -61,14 +56,8 @@ Adapters turn framework calls into the standard trace schema.
 | [`scenarios-tooling`](/reference/scenarios-tooling/) | `safety-engineer-scenarios-tooling` | `safety-engineer-scenarios`: validate, scaffold and lint scenario JSONL. |
 | [`scorecard`](/reference/scorecard/) | `safety-engineer-scorecard` | Severity rollups, per-action and per-layer breakdowns, renderers. |
 
-## Docs and tooling
-
-| Package | Distribution name | What you'd use it for |
-|---|---|---|
-| [`docs-mcp`](/reference/docs-mcp/) | n/a (app, not deployed) | MCP server for these docs, run locally. |
-
 ## Status
 
-Every package is alpha (`0.1.0a5`). The
-exporter and scenario-simulator packages have READMEs in the repository
-but no reference page.
+Every package is at `0.1.0a5`. The exporter and scenario-simulator packages
+have READMEs in the repository but no page here. The docs MCP server is an app,
+not a package: see [Docs over MCP](/about/mcp/).

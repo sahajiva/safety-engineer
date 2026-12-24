@@ -7,8 +7,8 @@ official MCP Python SDK's low-level :class:`mcp.server.Server` so MCP
 clients (Claude Desktop, Cursor, Continue, ad-hoc Python SDK scripts)
 can list, read, and tool-call against the docs that ship in this repo.
 
-Public surface (matches ``apps/docs-site/src/content/docs/community/
-connect-via-mcp.md``):
+Public surface (matches ``apps/docs-site/src/content/docs/about/
+mcp.md``):
 
 * Resources -- ``docs://safety-engineer/<path>`` for every indexed page.
   ``read_resource`` returns the page's markdown body as a
@@ -71,7 +71,7 @@ RESOURCE_URI_PREFIX = "docs://safety-engineer/"
 
 Locked as the public contract for MCP clients. The leading
 ``docs://safety-engineer/`` prefix is what
-``apps/docs-site/src/content/docs/community/connect-via-mcp.md``
+``apps/docs-site/src/content/docs/about/mcp.md``
 promises end-users; changing it would break every client config the
 docs guide tells people to write.
 """

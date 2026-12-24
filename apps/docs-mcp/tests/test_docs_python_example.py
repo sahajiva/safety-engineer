@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""The Python client on the "Connect via MCP" page runs, on mcp 1.x and 2.x.
+"""The Python client on the "Docs over MCP" page runs, on mcp 1.x and 2.x.
 
 The page's script is executed as written, with only the host swapped for a
 local server built from the same ASGI app the deployment serves.
@@ -31,7 +31,7 @@ _DOCUMENTED_HOST = "http://127.0.0.1:8080"
 
 
 def _example() -> str:
-    page = (_CONTENT_ROOT / "community/connect-via-mcp.md").read_text(encoding="utf-8")
+    page = (_CONTENT_ROOT / "about/mcp.md").read_text(encoding="utf-8")
     (source,) = re.findall(r"^```python\n(.*?)^```", page, re.DOTALL | re.MULTILINE)
     return source
 

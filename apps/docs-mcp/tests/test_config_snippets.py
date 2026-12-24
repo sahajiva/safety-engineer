@@ -3,7 +3,7 @@
 """Config-snippet syntax tests.
 
 The README in this package and ``apps/docs-site/src/content/docs/
-community/connect-via-mcp.md`` both ship JSON config snippets for
+about/mcp.md`` both ship JSON config snippets for
 Claude Desktop, Cursor, and Continue. If those snippets ever drift
 out of JSON-valid shape -- a stray trailing comma, an unclosed brace,
 a Markdown fence eating part of the body -- the user-visible failure
@@ -14,7 +14,7 @@ notes.
 This module:
 
 * Extracts every fenced ``json`` block from the README + the
-  community page.
+  docs-site MCP page.
 * Asserts each parses with ``json.loads``.
 * Asserts every URL in a snippet on either surface is the ``/mcp/``
   endpoint of a locally run server. There is no hosted endpoint yet.
@@ -38,7 +38,7 @@ import pytest
 # the lazy quantifier prevents the regex from gluing two adjacent
 # fences together when a file ships multiple back-to-back. The
 # leading-whitespace allowance covers indented fences that ship inside
-# numbered-list steps in the docs-site community page.
+# numbered-list steps in the docs-site MCP page.
 _JSON_FENCE = re.compile(r"^[ \t]*```json\s*\n(.*?)\n[ \t]*```", re.DOTALL | re.MULTILINE)
 
 # The MCP endpoint of a server run locally with the default port. The
@@ -62,8 +62,8 @@ def _readme_path() -> Path:
     return _repo_root() / "apps" / "docs-mcp" / "README.md"
 
 
-def _community_page_path() -> Path:
-    """Absolute path to the docs-site community Connect-via-MCP page."""
+def _docs_page_path() -> Path:
+    """Absolute path to the docs-site "Docs over MCP" page."""
     return (
         _repo_root()
         / "apps"
@@ -71,8 +71,8 @@ def _community_page_path() -> Path:
         / "src"
         / "content"
         / "docs"
-        / "community"
-        / "connect-via-mcp.md"
+        / "about"
+        / "mcp.md"
     )
 
 
@@ -105,16 +105,16 @@ def test_readme_json_blocks_parse() -> None:
 
 
 @pytest.mark.unit
-def test_community_page_json_blocks_parse() -> None:
-    """Every fenced ``json`` block in the community page is valid JSON."""
-    blocks = _extract_json_blocks(_read_markdown(_community_page_path()))
-    assert blocks, "Community page must ship at least one ```json``` config snippet."
+def test_docs_page_json_blocks_parse() -> None:
+    """Every fenced ``json`` block in the docs-site MCP page is valid JSON."""
+    blocks = _extract_json_blocks(_read_markdown(_docs_page_path()))
+    assert blocks, "The docs MCP page must ship at least one ```json``` config snippet."
     for index, body in enumerate(blocks):
         try:
             json.loads(body)
         except json.JSONDecodeError as exc:  # pragma: no cover - failure path
             pytest.fail(
-                f"connect-via-mcp.md ```json``` block #{index} did not parse: {exc}\n{body}",
+                f"about/mcp.md ```json``` block #{index} did not parse: {exc}\n{body}",
             )
 
 
@@ -136,7 +136,7 @@ def _collect_urls(payload: Any) -> list[str]:
     return [url for value in values for url in _collect_urls(value)]
 
 
-@pytest.mark.parametrize("path_of", [_readme_path, _community_page_path])
+@pytest.mark.parametrize("path_of", [_readme_path, _docs_page_path])
 @pytest.mark.unit
 def test_connect_snippets_use_the_mcp_path(path_of: Callable[[], Path]) -> None:
     urls = [
@@ -156,7 +156,7 @@ def test_connect_snippets_use_the_mcp_path(path_of: Callable[[], Path]) -> None:
 def _surface_advertises_client(markdown: str, client_heading: str) -> bool:
     """Return True if ``markdown`` has a section header naming ``client_heading``.
 
-    Both README and community page use Markdown headings (``###`` or
+    Both README and docs-site MCP page use Markdown headings (``###`` or
     ``##``) for each client name. A simple substring check after
     stripping leading ``#`` and whitespace is enough -- we are not
     parsing the document structure, just verifying the section
@@ -187,9 +187,9 @@ def test_readme_covers_all_three_clients(client_heading: str) -> None:
     ["Claude Desktop", "Cursor", "Continue"],
 )
 @pytest.mark.unit
-def test_community_page_covers_all_three_clients(client_heading: str) -> None:
-    """Community page has a dedicated section per supported MCP client."""
-    text = _read_markdown(_community_page_path())
+def test_docs_page_covers_all_three_clients(client_heading: str) -> None:
+    """The docs MCP page has a dedicated section per supported MCP client."""
+    text = _read_markdown(_docs_page_path())
     assert _surface_advertises_client(text, client_heading), (
-        f"connect-via-mcp.md missing a section for {client_heading!r}."
+        f"about/mcp.md missing a section for {client_heading!r}."
     )

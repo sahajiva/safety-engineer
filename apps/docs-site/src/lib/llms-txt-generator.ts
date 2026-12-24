@@ -11,7 +11,7 @@
  * Runs as an Astro integration on the `astro:build:done` hook so we can write
  * straight into the built `dist/` directory. The generator walks the
  * `src/content/docs/` tree dynamically — new pages added by other tasks
- * (guides, reference, demos, ...) are picked up automatically on the next
+ * (guides, reference, examples, ...) are picked up automatically on the next
  * build with no config change.
  *
  * Front-matter conventions honored when skipping pages:
@@ -50,9 +50,9 @@ const SECTION_ORDER = [
   'quickstart',
   'concepts',
   'guides',
+  'examples',
   'reference',
-  'demos',
-  'community',
+  'about',
   'research',
 ] as const;
 
@@ -63,8 +63,8 @@ const SECTION_HEADINGS: Record<string, string> = {
   concepts: 'Concepts',
   guides: 'Guides',
   reference: 'Reference',
-  demos: 'Demos',
-  community: 'Community',
+  examples: 'Examples',
+  about: 'About',
   research: 'Research',
 };
 

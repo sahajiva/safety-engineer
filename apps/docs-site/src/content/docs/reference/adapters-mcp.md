@@ -3,12 +3,7 @@ title: adapters-mcp
 description: MCP eval server that sits between an MCP-speaking agent and its real tools, intercepting and tagging every call.
 sidebar:
   order: 3
-  badge:
-    text: Pre-release
-    variant: caution
 ---
-
-Alpha, version `0.1.0a5`. Until 1.0 the API may change in any release, so pin the version you use.
 
 ## Purpose
 
@@ -29,10 +24,6 @@ The server implements both the MCP server protocol (toward the agent) AND
 ```bash
 pip install 'safety-engineer-adapters-mcp[server]'
 ```
-
-To install into your own project, see the
-[Quickstart](/quickstart/#1-install). To work on the code, see
-[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 
@@ -76,11 +67,9 @@ from safety_engineer.core import AdapterContext
 
 sandbox = SandboxExecutor()  # logs the call, runs nothing
 
-
 # The server calls executor(tool_name, arguments).
 async def simulate(name: str, arguments: dict) -> str:
     return (await sandbox.execute(name, arguments, "call")).content
-
 
 # MCPEvalServerConfig reads transport / host / port / policy_file from env
 # or .env (pydantic-settings). The defaults are fine for a smoke test.
@@ -103,5 +92,3 @@ server = MCPEvalServer(
 
 - [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-mcp)
 - [`Adapter` Protocol](/reference/core/#safety_engineercoreprotocols) in `core`
-- [`docs-mcp`](/reference/docs-mcp/) — the docs MCP server is built using patterns from this package
-- [Connect via MCP](/community/connect-via-mcp/) — run the docs MCP server locally

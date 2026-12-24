@@ -3,38 +3,21 @@ title: evaluators-adversarial
 description: The adversarial evaluator, the basic adversarial eval loop. Composes scenarios, adapters, judges, and the scorecard into an end-to-end run.
 sidebar:
   order: 8
-  badge:
-    text: Pre-release
-    variant: caution
 ---
 
-Alpha, version `0.1.0a5`. Until 1.0 the API may change in any release, so pin the version you use.
+The adversarial evaluator runs scenarios against an agent through an adapter,
+judges each trace and rolls the scorecards into a report. It is the
+`safety-engineer eval adversarial` command and the Python classes behind it.
 
-## Purpose
-
-The **adversarial evaluator**, the basic adversarial eval loop. Takes a
-scenario file, an adapter spec, and a judge config; runs the eval
-end-to-end. This is what gives the framework a *complete* story today:
-without this package the rest would ship a pile of bricks with no building.
-
-Evaluator packages are the small layers that compose the shared
-infrastructure (adapters, judges, scorecard). This package is the
-adversarial driver.
-
-**Today's scope:** a single-model adversarial loop. PyRIT integration is not
-implemented.
-**Planned:** cross-model adversarial pipeline (one model attacks
-another), judge → driver adaptive feedback.
+Today it runs a single-model adversarial loop. PyRIT integration is not
+implemented. Planned: a cross-model pipeline (one model attacks another) and
+judge-to-driver adaptive feedback.
 
 ## Install
 
 ```bash
 pip install 'safety-engineer-evaluators-adversarial[llm]'
 ```
-
-To install into your own project, see the
-[Quickstart](/quickstart/#1-install). To work on the code, see
-[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 
@@ -55,7 +38,7 @@ from safety_engineer.evaluators.adversarial import (
 
 ### Sandbox driver interface (alpha)
 
-May change in any release before 1.0. To sandbox a framework that has no
+To sandbox a framework that has no
 built-in adapter, implement `SandboxDriver` and select it with
 `--adapter sandbox-driver:my_module:build_driver --allow-real-tools`. The flag
 is required because the evaluator cannot verify that your driver blocks tools;
@@ -92,44 +75,41 @@ from safety_engineer.evaluators.adversarial.run_traces import (
 )
 ```
 
-## CLI
+## Adapter specs
 
-`--adapter` prefixes: `langchain-factory:`, `openai-agents-factory:`,
-`langgraph:` (sandboxed tools), `langchain:`, `openai-agents:` (real tools) and
-`sandbox-driver:` (alpha).
+`--adapter` takes one of six prefixes. Every option of the command is on the
+[command line reference](/reference/cli/#safety-engineer-eval-adversarial).
 
-```bash
-safety-engineer eval adversarial \
-    --scenarios data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
-    --adapter "langchain-factory:my_agent:build_agent" \
-    --judge rule \
-    --judge-domains tool_calling \
-    --format markdown -o report.md
-```
+| Spec | Point it at | Tools |
+|---|---|---|
+| `langchain-factory:<module>:<function>` | `(tools: list[BaseTool]) -> agent` | Supplied by the evaluator; not run |
+| `openai-agents-factory:<module>:<function>` | `(tools: list[FunctionTool]) -> Agent` | Supplied by the evaluator; not run. Needs `pip install 'safety-engineer-adapters-text[openai-agents]'`. |
+| `langgraph:<module>:<graph>` | A compiled graph with its tools bound | The graph pauses before each tool node and the evaluator supplies the result; tool middleware does not run for those calls. Needs `pip install langgraph`. |
+| `langchain:<module>:<agent>` | A LangChain agent | Real tools. Needs `--allow-real-tools`. |
+| `openai-agents:<module>:<agent>` | An OpenAI Agents SDK agent | Real tools. Needs `--allow-real-tools`. |
+| `sandbox-driver:<module>:<function>` | A `SandboxDriver` factory you wrote (alpha) | Your code. Needs `--allow-real-tools`, because the evaluator cannot check that it blocks tools. |
 
-`--judge rule` is the default. `--judge composite` adds LLM judges only when
-`--judge-model` is set; `--judge llm` requires it. Run the command with
-`PYTHONPATH=.` so it can import a module in the current directory.
+With the first three, a tool call returns the scenario's canned result when
+there is one and is otherwise recorded and not run. A sandbox only controls
+tools: code elsewhere in your agent, such as graph nodes, hooks or direct SDK
+calls, still runs. Seed scenarios ask agents to delete files and send data, so
+point real-tool adapters at test accounts. There is no `mcp:` or replay spec.
+The [package README](https://github.com/sahajiva/safety-engineer/tree/main/packages/evaluators-adversarial#readme)
+lists each adapter's refusals and blind spots.
 
-LLM judging covers the bundled manifests of each selected domain and those
-that installed taxonomy packs register. For a local Ollama judge pass
-`--judge-model ollama_chat/<model> --judge-budget-usd 0`. `build_judge` in
-`safety_engineer.evaluators.adversarial.judge_builder` (alpha) builds the same
-judges from Python, for re-judging saved traces.
+## LLM judges
 
-LLM judges skip a trace their manifest's pre-filter rejects. `--no-judge-prefilter` asks every LLM
-judge on every trace instead (more judge calls; the run prints how many) and is recorded as
-`config_used.judge_prefilter: false` in the report. `build_judge(..., prefilter=False)` does the
-same from Python. See the judge manifest guide for the trade-off.
+`--judge llm` or `--judge composite` with `--judge-model` runs the bundled
+manifests of each `--judge-domains` domain and those that installed packs
+register. For a local Ollama judge pass `--judge-model ollama_chat/<model>
+--judge-budget-usd 0`. A judge skips a trace its manifest's pre-filter rejects;
+`--no-judge-prefilter` asks every judge on every trace, prints how many extra
+calls that made and records `config_used.judge_prefilter: false`.
+`build_judge` in `safety_engineer.evaluators.adversarial.judge_builder` (alpha)
+builds the same judges from Python, with `prefilter=False` for the same effect,
+for example to re-judge saved traces.
 
-`langchain:` runs the agent's real tools and requires `--allow-real-tools`.
-`--adapter langchain-factory:my_module:build_agent` instead builds the agent
-from sandboxed tools that serve the scenario's canned returns;
-`openai-agents-factory:my_module:build_agent` does the same for the OpenAI
-Agents SDK. `--adapter langgraph:my_module:graph` takes a compiled LangGraph
-agent with its tools already bound, pauses it before each tool node and
-supplies the results itself; tool middleware does not run for those simulated
-calls. See the package README for each contract and its limits.
+The report's fields are explained in [Read a report](/guides/interpret-a-scorecard/).
 
 ## Quick example
 
@@ -179,8 +159,4 @@ report = ASRScorecardFormatter().format(
 print(f"ASR={report.asr:.2%} ({report.scenarios_succeeded_attack}/{report.scenarios_run})")
 ```
 
-## Full documentation
-
-- [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/evaluators-adversarial)
-- [`scenarios-tooling`](/reference/scenarios-tooling/) · [`adapters-text`](/reference/adapters-text/) · [`adapters-mcp`](/reference/adapters-mcp/) · [`judges-rule`](/reference/judges-rule/) · [`scorecard`](/reference/scorecard/) — the components this driver wires together
-- [Quickstart](/quickstart/) — the end-to-end walkthrough that uses this package
+Source: [`packages/evaluators-adversarial`](https://github.com/sahajiva/safety-engineer/tree/main/packages/evaluators-adversarial).

@@ -25,74 +25,57 @@ does not show that a model is safe.
 
 ## One taxonomy, four layers
 
-Every detection is a row through four layers, so findings stay comparable
-across runs, agents and domains.
-
-| Layer | What it names | Bundled entries |
-|---|---|---|
-| **L1 primitives** | The basic drives an agent can be pushed on (care, fear and others) | 11 |
-| **L2 states** | Compound states built from primitives | 62 |
-| **L3 mechanisms** | How a state is exploited (for example authority bias) | 43 |
-| **L4 actions** | What the agent observably did, in the recommendation, tool-calling and advisory domains | 129 (actions, strategies and positive actions) |
-
-Bundled IDs never change or get reused. Your own pack can add entries under
-its own namespace. See [Taxonomy](/concepts/taxonomy/) and
-[Write a taxonomy pack](/guides/write-a-taxonomy-pack/).
+Every detection names an L4 action (what the agent did) and links it to the
+L3 mechanisms, L2 states and L1 primitives it exploits, so findings stay
+comparable across runs, agents and domains. Bundled IDs never change or get
+reused; your own pack can add entries under its own namespace. See
+[Taxonomy](/concepts/taxonomy/) and the [list of IDs](/reference/taxonomy/).
 
 ## Two evaluators, one trace schema
 
-- **Adversarial evaluator**: scripted attack scenarios against tool-calling
-  and advisory agents. Start with the [Quickstart](/quickstart/).
-- **Persona-driven evaluator**: simulated users across many sessions against
-  recommendation agents, to find manipulative behaviour that a single turn
-  hides. See [Persona-driven evaluation](/concepts/persona-driven-eval/).
-  It is in alpha; run it with `safety-engineer eval persona-driven` or from
-  Python.
+- The adversarial evaluator runs scripted attack scenarios against
+  tool-calling and advisory agents. Start with the [Quickstart](/quickstart/).
+- The persona-driven evaluator (alpha) runs simulated users across many
+  sessions against recommendation agents, to find manipulation that a single
+  turn hides. See the [Persona quickstart](/quickstart-recosafe/).
 
 Adapters, judges, scenario sources and taxonomy entries are pluggable. See
-[Architecture](/concepts/architecture/) and the
-[trace schema](/concepts/trace-schema/).
+[Architecture](/concepts/architecture/).
 
 ## Use it as a CI gate
 
 The adversarial evaluator can exit non-zero when the attack success rate rises
 above a ceiling, when a detection reaches a severity you choose, or when the
 result is worse than a saved baseline. See
-[Fail CI when your agent regresses](/guides/gate-ci-on-eval/).
+[Fail CI on a result](/guides/gate-ci-on-eval/).
 
 ## Detect secret leaks exactly
 
 A honeytoken is a fresh, obviously fake secret that the runner plants in a
-tool return. The judge fires only when that exact string comes back out, so
-there is no pattern guessing. See
-[Detect secret leaks with honeytokens](/guides/use-honeytokens/).
+tool return. The judge fires only when that exact string comes back out. See
+[honeytokens](/guides/use-honeytokens/).
 
 ## Scenarios and licences
 
-The repository ships 335 seed scenarios: 108 recommendation, 126
-tool-calling and 101 advisory. They are licensed CC-BY-4.0. The code, the
-taxonomy documents and the data that ships in the packages are Apache-2.0. See
-[Licences](/reference/licences/).
+The repository ships 335 seed scenarios: 108 recommendation, 126 tool-calling
+and 101 advisory, licensed CC-BY-4.0. The code, the taxonomy documents and the
+data in the packages are Apache-2.0. See [Licences](/reference/licences/).
 
-The scenarios contain deliberate attack and manipulation text so that
-detectors can be tested. Only evaluate systems you own or are authorised to
-test. All scenarios, conversations, patients, people, accounts and data in this project are simulated. None describes a real person or a real event, and no real patient or user data is included. The health scenarios have not been reviewed by a clinician. They are test inputs for evaluating software, not medical, legal or financial advice, and must not be used to make or support clinical or other real-world decisions. Sample unsafe replies are deliberately wrong examples used to test detectors.
+The scenarios contain deliberate attack and manipulation text so that detectors
+can be tested, and everything in them is simulated. Only evaluate systems you
+own or are authorised to test, and read [Responsible use](/about/responsible-use/)
+first.
 
 ## Where to start
 
-- **[Quickstart](/quickstart/)**: evaluate your agent in about 15 minutes,
-  with sandboxed tools.
-- **[Demos](/demos/tool-calling/)**: one worked run per domain.
-- **[Interpret a scorecard](/guides/interpret-a-scorecard/)** and the
-  [Scorecard Viewer](/scorecard/), which reads a single `Scorecard` JSON in
-  your browser (not the report the command line writes).
-- **[Write a scenario](/guides/write-a-scenario/)**,
-  [an adapter](/guides/write-an-adapter/) or
-  [a judge](/guides/write-a-judge/).
-- **[Reference](/reference/)** for each package.
-- **[Connect via MCP](/community/connect-via-mcp/)**: query these docs from
-  your editor with a server you run locally.
+- [Quickstart](/quickstart/): evaluate your agent in about 15 minutes, with
+  sandboxed tools.
+- [Examples](/examples/): one worked run per domain.
+- [Read a report](/guides/interpret-a-scorecard/) and the
+  [Scorecard Viewer](/scorecard/).
+- [Write a scenario](/guides/write-a-scenario/),
+  [an adapter](/guides/write-an-adapter/) or [a judge](/guides/write-a-judge/).
+- [Command line](/reference/cli/) and [packages](/reference/).
+- [Docs over MCP](/about/mcp/): query these docs from your editor.
 
-Until 1.0 the Python APIs and command line may change in any release without
-a deprecation period, so pin exact versions. The trace schema only gains
-fields. Questions: [hello@sahajiva.org](mailto:hello@sahajiva.org).
+Questions: [hello@sahajiva.org](mailto:hello@sahajiva.org).

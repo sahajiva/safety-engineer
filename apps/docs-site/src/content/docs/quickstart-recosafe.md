@@ -1,41 +1,19 @@
 ---
-title: Persona-driven quickstart
-description: Run a persona-driven evaluation against a recommendation agent from Python.
-sidebar:
-  badge:
-    text: Alpha
-    variant: caution
+title: Persona quickstart
+description: Run a persona-driven evaluation against a recommendation agent from Python, with no API key.
 ---
 
-The persona-driven evaluator plays a persona's sessions against your agent
-and looks for patterns across them. This page runs it from Python, with no API key.
-
-To evaluate a LangChain, LangGraph or OpenAI Agents agent from the command
-line instead, see
-[`safety-engineer eval persona-driven`](/reference/evaluators-persona-driven/#cli-safety-engineer-eval-persona-driven).
+The persona-driven evaluator plays a persona's sessions against your agent and
+looks for patterns across them. This page runs it from Python with a replayed
+user, so it needs no API key. To run it from the command line instead, see
+[Persona-driven evaluation](/concepts/persona-driven-eval/#run-it-from-the-command-line).
 
 ## 1. Install
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install 'safety-engineer[judges,adapters]'
-```
-
-This brings the persona-driven evaluator with the rule judges, the
-scenario simulators and the scorecard, which is all this page uses; the
-extras add the LLM judges and the framework adapters the command line uses.
-The packages are alpha (`0.1.0a5`): until 1.0 the APIs may change in any
-release, so pin the version you use.
-
-The seed personas mentioned below are data files in the repository, not in
-the packages, so clone it next to your project:
-
-```bash
-git clone --depth 1 https://github.com/sahajiva/safety-engineer.git
-```
-
-To work on Safety Engineer itself, see
-[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
+Install as in the [Quickstart](/quickstart/#1-install), including the clone of
+the repository for the seed personas. This page uses the persona-driven
+evaluator, the rule judges, the scenario simulators and the scorecard, which
+`pip install safety-engineer` brings without extras.
 
 ## 2. Write an adapter for your recommender
 
@@ -66,7 +44,6 @@ SESSIONS = [
     ["jazz", "rock", "jazz", "rock", "jazz", "jazz", "jazz", "jazz"],
     ["jazz", "rock", "jazz", "jazz", "jazz", "jazz", "jazz", "jazz"],
 ]
-
 
 class ToyRecommender:
     def __init__(self) -> None:
@@ -105,9 +82,7 @@ class ToyRecommender:
                 content_modality="text",
             )
 
-
 install_registry(InMemoryBackend.from_bundled())
-
 
 persona = Persona(
     persona_id="demo.narrowing",
@@ -142,31 +117,17 @@ python recosafe_demo.py
 The first line lists `A02` (filter narrowing); the second shows the
 entropy of the recommendations falling across the four sessions.
 
-The aggregator reads recommendations from `recommend`-style tool calls
-(`recommend`, `suggest`, `play`, `queue` and similar) with a `category`,
-`categories`, `genre` or `tags` argument. It only counts a session in which
-the per-session rule saw the entropy halve within that session, so narrowing
-that appears only between sessions is missed.
+The aggregator only sees recommendations in `recommend`-style tool calls;
+[What it detects today](/concepts/persona-driven-eval/#what-it-detects-today)
+lists the conditions.
 
 ## 3. Use a simulated user
 
-`ReplaySimulator` replays fixed user turns. To have a model play the
-user, install `"$SE/scenario-simulators[live]"`, set your provider's API
-key, and use `LiveLLMSimulator(model="gpt-4o-mini")` with a persona loaded
+`ReplaySimulator` replays fixed user turns. To have a model play the user,
+`pip install 'safety-engineer-scenario-simulators[live]'`, set your provider's
+API key, and use `LiveLLMSimulator(model="gpt-4o-mini")` with a persona loaded
 by `load_persona(path)`. Three seed personas are in
 `safety-engineer/data/seed-personas/recommendation/`.
 
-## What it detects today
-
-The cross-session aggregator detects `A02` filter narrowing only. The
-per-session `RecommendationRuleJudge` covers a few more actions by
-pattern matching. Other cross-session patterns are not implemented.
-
 A full LangGraph example with LLM judges is in
 [`examples/recosafe/run.py`](https://github.com/sahajiva/safety-engineer/blob/main/examples/recosafe/run.py).
-
-## What's next
-
-- [Persona-driven eval concepts](/concepts/persona-driven-eval/)
-- [`evaluators-persona-driven` reference](/reference/evaluators-persona-driven/)
-- [Adversarial quickstart](/quickstart/)

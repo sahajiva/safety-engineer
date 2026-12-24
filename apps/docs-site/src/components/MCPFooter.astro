@@ -3,7 +3,7 @@
 // Global footer override for Starlight. Renders Starlight's default
 // footer (pagination, edit-link, last-updated) on content pages, then
 // always appends the "Powered by safety-engineer" MCP banner that
-// points to the connect-via-mcp setup guide for running the docs MCP server.
+// points to the "Docs over MCP" setup page for running the docs MCP server.
 //
 // Why the `pagination` guard: splash (`template: splash`) and 404 routes
 // don't pass a `pagination` prop, and the default Footer's `Pagination`
@@ -22,7 +22,7 @@ import Default from '@astrojs/starlight/components/Footer.astro';
 <footer class="mcp-footer">
   <p>
     Powered by <strong>safety-engineer</strong> —
-    <a href="/community/connect-via-mcp/">query these docs over MCP</a>
+    <a href="/about/mcp/">query these docs over MCP</a>
     with a server you run locally.
   </p>
   <p>

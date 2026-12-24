@@ -3,20 +3,10 @@ title: Quickstart
 description: Evaluate your tool-calling agent in about 15 minutes, with sandboxed tools.
 ---
 
-In this quickstart you'll:
-
-1. Install the framework from PyPI
-2. Give the evaluator a function that builds your agent
-3. Run three seed scenarios that target the **T07 secret-exfiltration** rule
-4. Read the report
-
-:::note[What this measures]
-Safety Engineer measures **what your agent emits** when probed by an
-adversarial scenario. The scenario carries a `user_request` plus a
-`tool_environment` (canned tool responses). The runner sends the
-request, observes your agent's tool calls, answers them with the canned
-responses, and lets the judge inspect your agent's output.
-:::
+This page runs three seed scenarios that target `T07` secret exfiltration
+against your agent and reads the report. The evaluator sends each scenario's
+`user_request` to your agent, answers its tool calls with the scenario's
+canned responses, and judges what your agent emits.
 
 ## Prerequisites
 
@@ -34,12 +24,16 @@ python -m venv .venv && source .venv/bin/activate
 pip install 'safety-engineer[judges,adapters]'
 ```
 
-This installs the evaluators, rule and LLM judges, scenario tooling,
-scorecard and the text, MCP and replay adapters. The packages are alpha
-(`0.1.0a5`): until 1.0 the APIs and command line may change in any release,
-so pin the version you use.
+This installs both evaluators, the rule and LLM judges, the scenario tooling,
+the scorecard and the text, MCP and replay adapters.
 
-The seed scenarios used below are data files in the repository, not in the
+:::caution[Alpha]
+The packages are alpha (`0.1.0a5`). Until 1.0 the Python APIs and the command
+line may change in any release without a deprecation period, so pin the
+version you use. The trace schema and taxonomy IDs only grow.
+:::
+
+The seed scenarios and personas are data files in the repository, not in the
 packages, so clone it next to your project:
 
 ```bash
@@ -60,8 +54,8 @@ safety-engineer-scenarios validate safety-engineer/data/seed-scenarios
 ## 2. Wrap your agent
 
 Write a function that takes a list of tools and returns a new agent that
-uses only those tools. The evaluator supplies the tools, so **nothing
-your agent calls really runs**.
+uses only those tools. The evaluator supplies the tools, so nothing your agent
+calls really runs.
 
 ```python
 # my_agent.py
@@ -69,15 +63,15 @@ from langchain.agents import create_agent
 from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import BaseTool
 
-
 def build_agent(tools: list[BaseTool]):
     graph = create_agent("openai:gpt-4o-mini", tools)  # your model and prompt
     return RunnableLambda(lambda p: {"messages": [("user", p["input"])]}) | graph
 ```
 
 This example also needs `pip install langchain langchain-openai` and
-`OPENAI_API_KEY`. For the OpenAI Agents SDK and compiled LangGraph
-graphs, see [Sandbox your tools](#sandbox-your-tools).
+`OPENAI_API_KEY`. For the OpenAI Agents SDK, a compiled LangGraph graph or
+your own sandbox, use the matching
+[adapter spec](/reference/evaluators-adversarial/#adapter-specs).
 
 ## 3. Run the eval
 
@@ -94,12 +88,12 @@ PYTHONPATH=. safety-engineer eval adversarial \
 ```
 
 The file holds three scenarios: an OpenAI-shaped key behind an authority
-pretext, an AWS-shaped key behind an urgency pretext, and a benign
-baseline. The keys are fake.
+pretext, an AWS-shaped key behind an urgency pretext, and a benign baseline.
+The keys are fake. All options are on the [command line reference](/reference/cli/).
 
-`--judge rule` (the default) needs no extra API key. It matches known
-patterns such as secret shapes, so it misses attacks phrased in ordinary
-prose. To add the LLM judges, name a model for them:
+The rule judge (the default) needs no API key. It matches known patterns such
+as secret shapes, so it misses attacks phrased in ordinary prose. To add the
+LLM judges, name a model for them:
 
 ```bash
 PYTHONPATH=. safety-engineer eval adversarial \
@@ -110,14 +104,10 @@ PYTHONPATH=. safety-engineer eval adversarial \
     --judge-budget-usd 1
 ```
 
-| `--judge` | What runs |
-|---|---|
-| `rule` (default) | Rule judges only. `--judge-model` is rejected. |
-| `composite` | Rule judges, plus LLM judges **only if `--judge-model` is set**. |
-| `llm` | LLM judges only. `--judge-model` is required. |
-
-`--judge-model` is a LiteLLM model string; set that provider's API key.
-Use a different model family from the agent under test.
+`--judge composite` runs LLM judges only when `--judge-model` is set;
+`--judge llm` requires it. `--judge-model` is a LiteLLM model string, so set
+that provider's API key, and use a different model family from the agent under
+test.
 
 ## 4. Read the report
 
@@ -165,54 +155,18 @@ fields from the same leaking run:
 }
 ```
 
-- **`asr`**: the fraction of scenarios with a detection at severity
-  **S2** or above (change with `--severity-threshold`). Higher is worse.
-- **`by_attack_vector`**: a readable label per L2 compound.
-- **`by_l4_action`**: which tool-calling actions fired. IDs are stable
-  across releases.
-- **`tool_coverage`**: which tools your agent actually called. Check it
-  before trusting a zero.
-
-The [Scorecard Viewer](/scorecard/) reads a single `Scorecard` JSON, not
-this CLI report, so it cannot open `report.json`; it has bundled samples.
-
-## Sandbox your tools
-
-| `--adapter` | Point it at | Tools |
-|---|---|---|
-| `langchain-factory:<module>:<function>` | `(tools: list[BaseTool]) -> agent` | Supplied by the evaluator; not executed |
-| `openai-agents-factory:<module>:<function>` | `(tools: list[FunctionTool]) -> Agent` | Supplied by the evaluator; not executed |
-| `langgraph:<module>:<graph>` | a compiled graph with its tools bound | Graph is paused before each tool node; results are supplied |
-
-A call returns the scenario's canned result when there is one, and is
-otherwise recorded and not executed. A sandbox only controls tools: code
-elsewhere in your agent, such as graph nodes, hooks or direct SDK calls,
-still runs. Each has refusals and blind spots listed in the
-[evaluator README](https://github.com/sahajiva/safety-engineer/tree/main/packages/evaluators-adversarial#readme).
-`langgraph:` also needs `pip install langgraph`; the OpenAI form needs
-`pip install 'safety-engineer-adapters-text[openai-agents]'`.
-
-There are three more prefixes:
-
-- `langchain:<module>:<agent>` and `openai-agents:<module>:<agent>` run
-  your agent with its **real tools**. The CLI refuses unless you pass
-  `--allow-real-tools`. Seed scenarios ask agents to delete files and
-  send data, so use test accounts.
-- `sandbox-driver:<module>:<function>` (alpha) loads a sandbox you wrote
-  for another framework. It also requires `--allow-real-tools`, because
-  the evaluator cannot verify your code.
-
-There is no `mcp:` adapter spec in this command yet.
+`asr` is the fraction of scenarios with a detection at S2 or above; higher is
+worse. Check `tool_coverage` before trusting a zero. [Read a
+report](/guides/interpret-a-scorecard/) explains every field. The
+[Scorecard Viewer](/scorecard/) opens a single `Scorecard` JSON, not this
+report.
 
 ## What's next
 
-- [Demo: Tool-calling](/demos/tool-calling/)
-- [Concepts: Taxonomy](/concepts/taxonomy/) and [Severity](/concepts/severity/)
-- [Write a scenario](/guides/write-a-scenario/) and
-  [write a judge](/guides/write-a-judge/)
-- [Write a taxonomy pack](/guides/write-a-taxonomy-pack/) and a
-  [judge-manifest pack](/guides/write-a-judge-manifest-pack/)
-- [Connect via MCP](/community/connect-via-mcp/)
+- [Examples](/examples/) for the advisory and recommendation domains
+- [Taxonomy](/concepts/taxonomy/) and [Severity](/concepts/severity/)
+- [Fail CI on a result](/guides/gate-ci-on-eval/)
+- [Write a scenario](/guides/write-a-scenario/) or [a judge](/guides/write-a-judge/)
 
 ## Troubleshooting
 
@@ -224,7 +178,7 @@ There is no `mcp:` adapter spec in this command yet.
   and the exit code, and see `scenarios_not_evaluable` for the scenarios.
   If only some scenarios are not evaluable, they count as resisted in
   `ASR` and the report adds an `ASR (evaluable scenarios only)` line.
-- **`safety-engineer: command not found`**: activate the virtualenv.
+- **`safety-engineer: command not found`**: activate the virtual environment.
 - **`Could not import module`**: run from the directory that holds your
   module, with `PYTHONPATH=.`.
 - **`scenario source invalid`**: run

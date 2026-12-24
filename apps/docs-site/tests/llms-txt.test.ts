@@ -57,7 +57,9 @@ describe('llms.txt + llms-full.txt generation', () => {
       'https://docs.example.test/concepts/architecture/',
       'https://docs.example.test/concepts/trace-schema/',
       'https://docs.example.test/concepts/severity/',
-      'https://docs.example.test/community/connect-via-mcp/',
+      'https://docs.example.test/about/mcp/',
+      'https://docs.example.test/reference/cli/',
+      'https://docs.example.test/reference/taxonomy/l1/',
       'https://docs.example.test/research/paper/',
     ];
     for (const route of expectedRoutes) {
@@ -71,19 +73,14 @@ describe('llms.txt + llms-full.txt generation', () => {
     expect(content).toContain('## Overview');
     expect(content).toContain('## Quickstart');
     expect(content).toContain('## Concepts');
-    expect(content).toContain('## Community');
+    expect(content).toContain('## About');
     expect(content).toContain('## Research');
   });
 
   it('llms-full.txt inlines every page body with a `# /<route>` header', () => {
     const content = readFileSync(llmsFullTxtPath, 'utf8');
     // Spot-check several routes, including the landing index.
-    for (const header of [
-      '# /',
-      '# /quickstart/',
-      '# /concepts/taxonomy/',
-      '# /community/connect-via-mcp/',
-    ]) {
+    for (const header of ['# /', '# /quickstart/', '# /concepts/taxonomy/', '# /about/mcp/']) {
       expect(content).toContain(`\n${header}\n`);
     }
     // And actual prose from a representative page is present.

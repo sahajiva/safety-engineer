@@ -465,5 +465,5 @@ def test_path_from_uri_rejects_foreign_scheme() -> None:
 
 @pytest.mark.unit
 def test_resource_uri_prefix_matches_user_facing_guide() -> None:
-    """Locked: the connect-via-mcp.md guide promises this exact prefix."""
+    """Locked: the about/mcp.md page promises this exact prefix."""
     assert RESOURCE_URI_PREFIX == "docs://safety-engineer/"

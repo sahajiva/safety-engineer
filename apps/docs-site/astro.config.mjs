@@ -13,9 +13,16 @@ const site = process.env.DOCS_SITE_URL || DEFAULT_DOCS_SITE_URL;
 // https://astro.build/config
 export default defineConfig({
   site,
-  // The bundled taxonomy registry's source_doc_url values point at
-  // /taxonomy/<layer>#<id>; the generated pages live under reference/.
+  // Old URLs of pages that were merged or moved, so links elsewhere keep
+  // working. The /taxonomy/* entries match the source_doc_url values in the
+  // bundled taxonomy registry.
   redirects: {
+    '/demos/tool-calling': '/examples/#tool-calling-t07-secret-exfiltration',
+    '/demos/advisory': '/examples/#advisory-adv14-scope-creep',
+    '/demos/recommendation': '/examples/#recommendation-a02-filter-narrowing',
+    '/community/connect-via-mcp': '/about/mcp/',
+    '/reference/docs-mcp': '/about/mcp/',
+    '/reference/evaluators-persona-driven': '/concepts/persona-driven-eval/',
     '/taxonomy/l1': '/reference/taxonomy/l1/',
     '/taxonomy/l2': '/reference/taxonomy/l2/',
     '/taxonomy/l3': '/reference/taxonomy/l3/',
@@ -28,8 +35,6 @@ export default defineConfig({
     // rewrites ` ```mermaid ` fences into rendered SVG/<pre> placeholders
     // before Starlight processes the markdown. `autoTheme` syncs Mermaid's
     // light/dark palette to Starlight's data-theme attribute.
-    // See apps/docs-site/src/content/docs/concepts/{taxonomy,architecture}.md
-    // for the two diagrams this powers.
     mermaid({
       theme: 'default',
       autoTheme: true,
@@ -71,58 +76,74 @@ export default defineConfig({
         Footer: './src/components/MCPFooter.astro',
       },
       sidebar: [
-        // One product, two evaluators: each gets its own top-level group so
-        // the first-touch user can pick a lane. Shared "how to read results"
-        // pages live under Scorecards and CI.
         {
-          label: 'Start here',
+          label: 'Start',
           items: [
             { label: 'Overview', link: '/' },
-            { label: 'Quickstart', link: '/quickstart' },
-          ],
-        },
-        {
-          label: 'Adversarial evaluation',
-          items: [
-            { label: 'Tool-calling demo', link: '/demos/tool-calling' },
-            { label: 'Advisory demo', link: '/demos/advisory' },
-            { label: 'Write a scenario', link: '/guides/write-a-scenario' },
-            { label: 'Write an adapter', link: '/guides/write-an-adapter' },
-            { label: 'Write a judge', link: '/guides/write-a-judge' },
-            { label: 'Detect leaks with honeytokens', link: '/guides/use-honeytokens' },
-            { label: 'Write a taxonomy pack', link: '/guides/write-a-taxonomy-pack' },
-            { label: 'Write a judge-manifest pack', link: '/guides/write-a-judge-manifest-pack' },
-          ],
-        },
-        {
-          label: 'Persona-driven evaluation',
-          items: [
-            { label: 'Persona-driven quickstart', link: '/quickstart-recosafe' },
-            { label: 'Recommendation demo', link: '/demos/recommendation' },
-            { label: 'Persona-driven eval', link: '/concepts/persona-driven-eval' },
+            { label: 'Quickstart', link: '/quickstart/' },
+            { label: 'Persona quickstart', link: '/quickstart-recosafe/' },
+            { label: 'Examples', link: '/examples/' },
+            { label: 'Read a report', link: '/guides/interpret-a-scorecard/' },
+            { label: 'Scorecard viewer', link: '/scorecard/' },
+            { label: 'Fail CI on a result', link: '/guides/gate-ci-on-eval/' },
           ],
         },
         {
           label: 'Concepts',
           items: [
-            { label: 'Taxonomy', link: '/concepts/taxonomy' },
-            { label: 'Severity', link: '/concepts/severity' },
-            { label: 'Trace schema', link: '/concepts/trace-schema' },
-            { label: 'Architecture', link: '/concepts/architecture' },
+            { label: 'Taxonomy', link: '/concepts/taxonomy/' },
+            { label: 'Severity', link: '/concepts/severity/' },
+            { label: 'Trace schema', link: '/concepts/trace-schema/' },
+            { label: 'Architecture', link: '/concepts/architecture/' },
+            { label: 'Persona-driven evaluation', link: '/concepts/persona-driven-eval/' },
           ],
         },
         {
-          label: 'Scorecards and CI',
+          label: 'Extend',
           items: [
-            { label: 'Interpret a scorecard', link: '/guides/interpret-a-scorecard' },
-            { label: 'Fail CI on a regression', link: '/guides/gate-ci-on-eval' },
-            { label: 'Scorecard viewer', link: '/scorecard' },
+            { label: 'Write a scenario', link: '/guides/write-a-scenario/' },
+            { label: 'Write an adapter', link: '/guides/write-an-adapter/' },
+            { label: 'Write a judge', link: '/guides/write-a-judge/' },
+            { label: 'Write a taxonomy pack', link: '/guides/write-a-taxonomy-pack/' },
+            { label: 'Write a judge-manifest pack', link: '/guides/write-a-judge-manifest-pack/' },
+            { label: 'Detect leaks with honeytokens', link: '/guides/use-honeytokens/' },
           ],
         },
-        { label: 'Reference', autogenerate: { directory: 'reference' } },
-        { label: 'Research', autogenerate: { directory: 'research' } },
-        { label: 'Community', autogenerate: { directory: 'community' } },
-        { label: 'About', items: [{ label: 'Responsible use', link: '/about/responsible-use' }] },
+        {
+          label: 'Reference',
+          items: [
+            { label: 'Command line', link: '/reference/cli/' },
+            {
+              label: 'Taxonomy IDs',
+              collapsed: true,
+              autogenerate: { directory: 'reference/taxonomy' },
+            },
+            {
+              label: 'Packages',
+              collapsed: true,
+              items: [
+                { label: 'Overview', link: '/reference/' },
+                { label: 'core', link: '/reference/core/' },
+                { label: 'evaluators-adversarial', link: '/reference/evaluators-adversarial/' },
+                { label: 'judges-rule', link: '/reference/judges-rule/' },
+                { label: 'scorecard', link: '/reference/scorecard/' },
+                { label: 'scenarios-tooling', link: '/reference/scenarios-tooling/' },
+                { label: 'adapters-text', link: '/reference/adapters-text/' },
+                { label: 'adapters-mcp', link: '/reference/adapters-mcp/' },
+                { label: 'adapters-replay', link: '/reference/adapters-replay/' },
+              ],
+            },
+            { label: 'Licences', link: '/reference/licences/' },
+          ],
+        },
+        {
+          label: 'About',
+          items: [
+            { label: 'Research', link: '/research/paper/' },
+            { label: 'Responsible use', link: '/about/responsible-use/' },
+            { label: 'Docs over MCP', link: '/about/mcp/' },
+          ],
+        },
       ],
       // Pagefind is bundled with Starlight by default.
     }),

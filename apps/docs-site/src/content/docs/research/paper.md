@@ -94,7 +94,7 @@ cited in the paper they will never be renumbered or repurposed.
 Seed scenarios ship in the same repository under `data/seed-scenarios/`
 (CC-BY-4.0). No evaluation results are published yet. The
 [Quickstart](/quickstart/) runs the adversarial evaluator end to end, and the
-[demos](/demos/recommendation/) cover each L4 domain.
+[examples](/examples/) cover each L4 domain.
 
 If you extend the taxonomy in your own work, we
 would love to hear about it — open an issue or discussion on the

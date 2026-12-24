@@ -24,6 +24,14 @@ function htmlFiles(dir: string): string[] {
   });
 }
 
+function targetOf(base: string, urlPath: string, file: string): string {
+  return urlPath.startsWith('/') ? join(base, urlPath) : resolve(dirname(file), urlPath);
+}
+
+function isRedirect(file: string): boolean {
+  return readFileSync(file, 'utf8').includes('http-equiv="refresh"');
+}
+
 function resolvesInside(base: string, urlPath: string, file: string): boolean {
   const target = urlPath.startsWith('/') ? join(base, urlPath) : resolve(dirname(file), urlPath);
   return (
@@ -91,5 +99,24 @@ describe('built docs site', () => {
       }
     }
     expect(broken).toEqual([]);
+  });
+
+  it('links to current pages, not to the redirects left for removed ones', () => {
+    const stale: string[] = [];
+    for (const file of htmlFiles(out)) {
+      if (isRedirect(file)) continue;
+      const html = readFileSync(file, 'utf8');
+      for (const match of html.matchAll(/\bhref="([^"]+)"/g)) {
+        const url = match[1] ?? '';
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url)) continue;
+        const path = url.split('#')[0]?.split('?')[0] ?? '';
+        if (path === '') continue;
+        const page = join(targetOf(out, path, file), 'index.html');
+        if (existsSync(page) && isRedirect(page)) {
+          stale.push(`${file.slice(out.length)}: ${url}`);
+        }
+      }
+    }
+    expect(stale).toEqual([]);
   });
 });
