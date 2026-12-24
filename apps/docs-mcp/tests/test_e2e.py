@@ -57,10 +57,10 @@ def _wire(result: Any) -> dict[str, Any]:
 _MIN_RESOURCES = 5
 
 # A page we know ships in the public docs tree (lives at
-# ``apps/docs-site/src/content/docs/quickstart.md``). Used to assert
+# ``apps/docs-site/src/content/docs/start/adversarial/quickstart.md``). Used to assert
 # read_resource + get_page round-trip behaviour without depending on
 # the indexer's exact frontmatter handling of nested sections.
-_KNOWN_PAGE_PATH = "quickstart"
+_KNOWN_PAGE_PATH = "start/adversarial/quickstart"
 _KNOWN_PAGE_URI = f"docs://safety-engineer/{_KNOWN_PAGE_PATH}"
 
 # A search term that appears in many docs pages. The docs ship enough

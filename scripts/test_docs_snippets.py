@@ -115,7 +115,9 @@ def test_honeytoken_example_detects_the_leak(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 def test_persona_quickstart_finds_filter_narrowing(tmp_path: Path) -> None:
-    (source,) = _python_blocks("apps/docs-site/src/content/docs/quickstart-recosafe.md")
+    (source,) = _python_blocks(
+        "apps/docs-site/src/content/docs/start/persona-driven/quickstart.md"
+    )
     first_line = _output(source, tmp_path).splitlines()[0]
     assert first_line == "['A02']"
 

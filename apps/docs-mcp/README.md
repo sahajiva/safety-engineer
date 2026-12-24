@@ -129,7 +129,7 @@ Resources are addressable docs pages under the
 
 | URI                                                | Returns                                       |
 | -------------------------------------------------- | --------------------------------------------- |
-| `docs://safety-engineer/quickstart`                | AgentFirewall quickstart                      |
+| `docs://safety-engineer/start/adversarial/quickstart` | Adversarial quickstart                    |
 | `docs://safety-engineer/concepts/taxonomy`         | L1-L4 taxonomy walkthrough                    |
 | `docs://safety-engineer/concepts/architecture`     | Adapter / judge / scorecard architecture      |
 | `docs://safety-engineer/reference/core`            | API reference for the `core` package          |

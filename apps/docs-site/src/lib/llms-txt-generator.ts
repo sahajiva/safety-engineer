@@ -26,13 +26,13 @@ import type { AstroIntegration } from 'astro';
 
 /** A single docs page after parsing. */
 export interface DocPage {
-  /** Site-relative route, e.g. `/quickstart/`. Always trailing-slash form. */
+  /** Site-relative route, e.g. `/examples/`. Always trailing-slash form. */
   route: string;
   /** Title from front matter (required). */
   title: string;
   /** One-line description from front matter (optional). */
   description: string;
-  /** Top-level section bucket (`landing`, `quickstart`, `concepts`, ...). */
+  /** Top-level section bucket (`landing`, `start`, `concepts`, ...). */
   section: string;
   /** Absolute path to the source markdown file. */
   filePath: string;
@@ -47,10 +47,11 @@ export interface DocPage {
  */
 const SECTION_ORDER = [
   'landing',
-  'quickstart',
+  'start',
+  'integrations',
+  'examples',
   'concepts',
   'guides',
-  'examples',
   'reference',
   'about',
   'research',
@@ -59,7 +60,8 @@ const SECTION_ORDER = [
 /** Human-readable headings for the llms.txt `##` section groupings. */
 const SECTION_HEADINGS: Record<string, string> = {
   landing: 'Overview',
-  quickstart: 'Quickstart',
+  start: 'Start',
+  integrations: 'Integrate your agent',
   concepts: 'Concepts',
   guides: 'Guides',
   reference: 'Reference',
@@ -146,7 +148,8 @@ async function collectPages(docsRoot: string): Promise<DocPage[]> {
       description,
       section: deriveSection(route),
       filePath,
-      body: parsed.body,
+      // MDX component imports mean nothing to a reader of llms-full.txt.
+      body: parsed.body.replace(/^import \w+ from '[^']+';\n+/gm, ''),
     });
   }
   return pages;
@@ -180,7 +183,7 @@ async function walkMarkdown(root: string): Promise<string[]> {
  *
  * Examples:
  *   src/content/docs/index.md            → /
- *   src/content/docs/quickstart.md       → /quickstart/
+ *   src/content/docs/examples.md         → /examples/
  *   src/content/docs/concepts/taxonomy.md → /concepts/taxonomy/
  */
 function filePathToRoute(filePath: string, docsRoot: string): string {

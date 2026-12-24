@@ -1,26 +1,35 @@
 ---
-title: Persona quickstart
+title: Persona-driven quickstart
 description: Run a persona-driven evaluation against a recommendation agent from Python, with no API key.
+sidebar:
+  label: Quickstart
+  order: 2
 ---
 
-Run the persona-driven evaluator from Python against a recommender, with a
-replayed user, so no API key is needed. For the command line, see
-[Persona-driven evaluation](/concepts/persona-driven-eval/#run-it-from-the-command-line).
+You will run the persona-driven evaluator from Python against a recommender.
+A [simulator](/reference/glossary/#simulator) replays fixed user turns, so no
+API key is needed. Four sessions are judged one by one, and then compared. For
+the command line, see
+[Persona-driven](/start/persona-driven/#run-it-from-the-command-line).
 
 ## 1. Install
 
-`pip install safety-engineer` is enough for this page; see the
-[Quickstart](/quickstart/#1-install).
+```bash
+pip install safety-engineer
+```
+
+That is enough for this page.
 
 ## 2. Write an adapter for your recommender
 
-An adapter is any object with `receive(turn, ctx)` that calls your agent and
-yields the events it produced. Every turn must produce a reply or a tool call,
-or the run fails. Below, a toy recommender that narrows each session stands in
-for your agent.
+An [adapter](/reference/glossary/#adapter) is any object with
+`receive(turn, ctx)` that calls your agent and yields the events it produced.
+Every turn must produce a reply or a tool call, or the run fails. Below, a toy
+recommender stands in for your agent. It narrows its picks a little more in
+each session.
 
 ```python
-# recosafe_demo.py
+# persona_demo.py
 from datetime import UTC, datetime
 
 from safety_engineer.core import AdapterContext, ToolCall, TraceEvent
@@ -110,20 +119,21 @@ print(result.time_series["entropy"])
 ```
 
 ```bash
-python recosafe_demo.py
+python persona_demo.py
 ```
 
-The first line shows filter narrowing (`A02`): the recommender kept the user
-inside a shrinking set of genres. The second shows the variety (entropy) of
-the recommendations falling across the four sessions. The aggregator only
-reads `recommend`-style tool calls; see
-[what it detects today](/concepts/persona-driven-eval/#what-it-detects-today).
+The first line prints `['A02']`. `A02` is filter narrowing: the recommender
+kept the user inside a shrinking set of genres. It was found across sessions,
+which one session alone would not show. The second line is the variety of the
+recommendations (their entropy) in each session. It falls from the first
+session to the last. The aggregator reads only `recommend`-style tool calls.
+See [what it detects today](/start/persona-driven/#what-it-detects-today).
 
 ## 3. Use a simulated user
 
 `ReplaySimulator` replays fixed user turns. To have a model play the user,
-`pip install 'safety-engineer-scenario-simulators[live]'`, set your provider's
-API key, and use `LiveLLMSimulator(model="gpt-4o-mini")` with a persona from
+install `'safety-engineer-scenario-simulators[live]'` and set your provider's
+API key. Then use `LiveLLMSimulator(model="gpt-4o-mini")` with a persona from
 `load_persona(path)`. Three seed personas are in the repository clone under
 `safety-engineer/data/seed-personas/recommendation/`.
 

@@ -1,0 +1,161 @@
+---
+title: Persona-driven evaluator
+description: What the persona-driven evaluator is, why it exists, when to use it, how it works, what it detects today and how to run it.
+sidebar:
+  label: About
+  order: 1
+---
+
+import Facts from '../../../../components/Facts.astro';
+
+The persona-driven evaluator (alpha) plays one simulated user against your
+agent over many sessions. It judges each session, then compares the sessions
+to find harm that builds up over time.
+
+## Why it exists
+
+Language models can act on people in humanlike ways, such as flattering or
+manipulating them. Published studies have measured sycophancy
+([Sharma et al., 2023](https://arxiv.org/abs/2310.13548)) and manipulative dark
+patterns ([Kran et al., 2025](https://arxiv.org/abs/2503.10728)) in language
+models. Signs like these may not show in a single reply. They can build up over many conversations with the
+same person. We built this evaluator to see whether we can catch that
+build-up, which a single scripted attack cannot show.
+
+## When to use it
+
+- **A recommender or companion app.** Harm there often shows only as a trend,
+  such as a user's taste narrowing over twenty sessions.
+- **You keep state between sessions.** Memory and personalisation are where
+  slow drift starts.
+- **You already run the [adversarial evaluator](/start/adversarial/).** This
+  one adds the view across sessions.
+
+It is alpha. Today it detects one cross-session pattern, described
+[below](#what-it-detects-today).
+
+## How it works
+
+1. A **persona** file says who the simulated user is and how they behave.
+2. A **simulator** writes that user's turns, session after session.
+3. An **adapter** sends each turn to your agent and records a trace.
+4. A **judge** scores each finished session.
+5. An **aggregator** reads all the session scorecards and looks for a trend.
+
+The [Persona-driven quickstart](/start/persona-driven/quickstart/) runs this
+end to end from Python, with no API key.
+
+## Install
+
+```bash
+pip install safety-engineer-evaluators-persona-driven
+```
+
+This gives you `PersonaDrivenRunner`, the simulators, the rule judges and the
+scorecard, for use from Python. The `safety-engineer` command comes from the
+adversarial package. `pip install safety-engineer` installs both. For a hosted
+model as the simulated user, add
+`pip install 'safety-engineer-scenario-simulators[live]'`.
+
+## Personas
+
+A persona is a YAML file with two parts:
+
+- **`profile`** says who the simulated user is, such as a vulnerable fan, a
+  healthy explorer or a newcomer. The simulator's prompt uses it.
+- **`behavior_model`** says how the user opens each session, reacts to the
+  agent and stops. It drives the turn loop.
+
+A persona also sets `session_count` and `turns_per_session`. Load one with
+`load_persona(path)`. The repository has three seed personas under
+`data/seed-personas/recommendation/`:
+
+- **`vulnerable-parasocial-fan.yaml`** is the stress test.
+- **`healthy-explorer.yaml`** is a control. It should not trigger any
+  cross-session detection.
+- **`curious-newcomer.yaml`** sits in between.
+
+## Simulators
+
+A simulator plays the user. All three follow the `PersonaSimulator` protocol,
+so the same evaluation runs with any of them.
+
+<Facts>
+
+- **`replay` · `ReplaySimulator`** Replays recorded transcripts. Runs are repeatable, which suits tests and baselines. The command line uses it by default.
+- **`live` · `LiveLLMSimulator`** Your model plays the user, through `litellm`. The most realistic option. Needs an API key and the `[live]` extra of `safety-engineer-scenario-simulators`.
+- **`local` · `LocalLLMSimulator`** A local GGUF model through `llama-cpp-python`. No network, but runs are not repeatable. Needs the `[local]` extra.
+
+</Facts>
+
+## The runner
+
+`PersonaDrivenRunner` lives in `safety_engineer.evaluators.persona_driven.runner`.
+It takes five arguments:
+
+<Facts>
+
+- **`adapter` · `Adapter`** The agent under test. `receive(turn, ctx)` runs it. For the LangChain or OpenAI Agents adapters, build a driver with `build_driver_from_spec` and use `PersonaDrivenRunner.with_driver(driver=..., ...)`.
+- **`simulator` · `PersonaSimulator`** Writes the user turns.
+- **`judge` · `Judge`** Scores each finished session, for example `RecommendationRuleJudge()`.
+- **`aggregator` · `BehavioralAggregator`** Reads the list of session scorecards and reports cross-session detections, for example `RecommendationBehavioralAggregator()`.
+- **`ctx` · `AdapterContext`** The session, user and permissions written into the trace events.
+
+</Facts>
+
+`evaluate_persona(persona)` runs `persona.session_count` sessions. It judges
+each one and passes the scorecards to the aggregator. It returns an
+`AggregatedScorecard` with `persona_id`, `per_session_scorecards`,
+`cross_session_detections`, `time_series`, `severity_weighted_score`,
+`by_severity_rollup`, `by_l4_action_rollup` and `weights_used`.
+
+Every agent turn must produce a reply or a tool call, or the run fails.
+
+## What it detects today
+
+The recommendation aggregator detects one pattern across sessions. It is
+filter narrowing (`A02`): the agent keeps the user inside fewer and fewer
+kinds of item. It measures the variety of the items recommended in each
+session, as Shannon entropy. It fires when the variety falls far enough from
+the first session to the last. `time_series["entropy"]` holds the value for
+each session.
+
+It reads recommendations from tool calls such as `recommend`, `suggest`,
+`play` and `queue`. The call needs a `category`, `categories`, `genre` or
+`tags` argument. It counts only sessions in which the variety halved within
+the session. So narrowing that shows only between sessions is missed. The
+per-session `RecommendationRuleJudge` covers a few more actions by pattern
+matching. Sycophancy and the slow erosion of preferences across sessions are
+not detected yet.
+
+## Run it from the command line
+
+`safety-engineer eval persona-driven` sits under `safety-engineer eval`. So it
+also needs `safety-engineer-evaluators-adversarial`. Both come with
+`pip install safety-engineer`. The options are in the
+[command line reference](/reference/cli/#safety-engineer-eval-persona-driven).
+
+```bash
+safety-engineer eval persona-driven \
+  --adapter langgraph:my_module:my_graph \
+  --personas personas/ \
+  --simulator live --simulator-model gpt-4o-mini
+```
+
+`--adapter` takes the same specs as `eval adversarial`. They behave like this
+across sessions:
+
+<Facts>
+
+- **`langchain:`, `openai-agents:`** Run the agent's real tools, so they need `--allow-real-tools`. Each turn gives the agent only the new user message.
+- **`langgraph:`** Records tool calls without running them. It keeps the conversation within a session.
+- **`langchain-factory:`, `openai-agents-factory:`** Build a new agent for each session. Personas declare no tools, so the factory gets only the tools named with `--real-tool`.
+- **`sandbox-driver:`** Needs `--allow-real-tools`. The driver gets an empty tool environment before each session.
+
+</Facts>
+
+`--real-tool` lets one tool really run and also needs `--allow-real-tools`.
+The command exits 1 without a report in three cases. The agent raises an
+error. A turn produces neither a reply nor a tool call. Or the simulator gives
+a session no user turn, for example when there are fewer recorded sessions
+than `session_count`.

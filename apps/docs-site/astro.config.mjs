@@ -28,7 +28,10 @@ export default defineConfig({
     '/demos/recommendation': '/examples/#recommender-narrows-choices-a02',
     '/community/connect-via-mcp': '/about/mcp/',
     '/reference/docs-mcp': '/about/mcp/',
-    '/reference/evaluators-persona-driven': '/concepts/persona-driven-eval/',
+    '/reference/evaluators-persona-driven': '/start/persona-driven/',
+    '/concepts/persona-driven-eval': '/start/persona-driven/',
+    '/quickstart': '/start/adversarial/quickstart/',
+    '/quickstart-recosafe': '/start/persona-driven/quickstart/',
     '/taxonomy/l1': '/reference/taxonomy/l1/',
     '/taxonomy/l2': '/reference/taxonomy/l2/',
     '/taxonomy/l3': '/reference/taxonomy/l3/',
@@ -86,9 +89,26 @@ export default defineConfig({
           label: 'Start',
           items: [
             { label: 'Overview', link: '/' },
-            { label: 'Choose an evaluator', link: '/start/choose-an-evaluator/' },
-            { label: 'Quickstart', link: '/quickstart/' },
-            { label: 'Persona quickstart', link: '/quickstart-recosafe/' },
+            {
+              label: 'Choose an evaluator',
+              items: [
+                { label: 'Which one?', link: '/start/choose-an-evaluator/' },
+                {
+                  label: 'Adversarial',
+                  items: [
+                    { label: 'About', link: '/start/adversarial/' },
+                    { label: 'Quickstart', link: '/start/adversarial/quickstart/' },
+                  ],
+                },
+                {
+                  label: 'Persona-driven',
+                  items: [
+                    { label: 'About', link: '/start/persona-driven/' },
+                    { label: 'Quickstart', link: '/start/persona-driven/quickstart/' },
+                  ],
+                },
+              ],
+            },
             { label: 'Examples', link: '/examples/' },
             { label: 'Read a report', link: '/guides/interpret-a-scorecard/' },
             { label: 'Scorecard viewer', link: '/scorecard/' },
@@ -112,7 +132,6 @@ export default defineConfig({
             { label: 'Severity', link: '/concepts/severity/' },
             { label: 'Trace schema', link: '/concepts/trace-schema/' },
             { label: 'Architecture', link: '/concepts/architecture/' },
-            { label: 'Persona-driven evaluation', link: '/concepts/persona-driven-eval/' },
           ],
         },
         {

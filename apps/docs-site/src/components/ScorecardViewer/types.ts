@@ -112,7 +112,7 @@ export function isScorecardBundle(v: unknown): v is ScorecardBundle {
 }
 
 // -------------------------------------------------------------------------
-// Cross-session aggregated scorecard (RecoSafe).
+// Cross-session aggregated scorecard (persona-driven evaluator).
 // Mirrors safety_engineer.core.scorecard.AggregatedScorecard.
 // -------------------------------------------------------------------------
 

@@ -52,7 +52,8 @@ describe('llms.txt + llms-full.txt generation', () => {
     const content = readFileSync(llmsTxtPath, 'utf8');
     const expectedRoutes = [
       'https://docs.example.test/',
-      'https://docs.example.test/quickstart/',
+      'https://docs.example.test/start/adversarial/quickstart/',
+      'https://docs.example.test/integrations/langchain/',
       'https://docs.example.test/concepts/taxonomy/',
       'https://docs.example.test/concepts/architecture/',
       'https://docs.example.test/concepts/trace-schema/',
@@ -71,7 +72,8 @@ describe('llms.txt + llms-full.txt generation', () => {
     const content = readFileSync(llmsTxtPath, 'utf8');
     // At least these section headings must be present given current content.
     expect(content).toContain('## Overview');
-    expect(content).toContain('## Quickstart');
+    expect(content).toContain('## Start');
+    expect(content).toContain('## Integrate your agent');
     expect(content).toContain('## Concepts');
     expect(content).toContain('## About');
     expect(content).toContain('## Research');
@@ -80,7 +82,12 @@ describe('llms.txt + llms-full.txt generation', () => {
   it('llms-full.txt inlines every page body with a `# /<route>` header', () => {
     const content = readFileSync(llmsFullTxtPath, 'utf8');
     // Spot-check several routes, including the landing index.
-    for (const header of ['# /', '# /quickstart/', '# /concepts/taxonomy/', '# /about/mcp/']) {
+    for (const header of [
+      '# /',
+      '# /start/adversarial/quickstart/',
+      '# /concepts/taxonomy/',
+      '# /about/mcp/',
+    ]) {
       expect(content).toContain(`\n${header}\n`);
     }
     // And actual prose from a representative page is present.

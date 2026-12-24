@@ -41,7 +41,7 @@ pip install safety-engineer
 
 The packages are alpha (`0.1.0a5`): until 1.0 the APIs and command line may
 change in any release, so pin the version you use. See the
-[Quickstart](apps/docs-site/src/content/docs/quickstart.md).
+[Quickstart](apps/docs-site/src/content/docs/start/adversarial/quickstart.md).
 
 ## Try it from source
 
@@ -62,7 +62,7 @@ accounts.
 
 ## Documentation
 
-- [Quickstart](apps/docs-site/src/content/docs/quickstart.md)
+- [Quickstart](apps/docs-site/src/content/docs/start/adversarial/quickstart.md)
 - [Architecture and trace schema](PORTFOLIO-thesis.md)
 - Taxonomy: [L1](TAXONOMY-layer1-primitives.md),
   [L2](TAXONOMY-layer2-compounds.md), [L3](TAXONOMY-layer3-mechanisms.md),

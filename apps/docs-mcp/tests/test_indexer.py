@@ -624,7 +624,7 @@ def test_indexes_real_docs_site_corpus() -> None:
     assert count > 0
     paths = indexer.all_paths()
     assert "index" in paths
-    assert "quickstart" in paths
+    assert "start/adversarial/quickstart" in paths
 
     taxonomy = indexer.get("concepts/taxonomy")
     assert taxonomy is not None

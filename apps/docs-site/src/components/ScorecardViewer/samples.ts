@@ -58,7 +58,7 @@ export function getSampleById(id: string): SampleManifestEntry | undefined {
 }
 
 // -------------------------------------------------------------------------
-// Aggregated-scorecard samples (RecoSafe cross-session view).
+// Aggregated-scorecard samples (persona-driven cross-session view).
 // -------------------------------------------------------------------------
 
 export const AGGREGATED_SAMPLES: SampleManifestEntry[] = [
