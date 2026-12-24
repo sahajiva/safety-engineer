@@ -24,10 +24,6 @@ for navigability; the README documents end-to-end usage.
 pip install safety-engineer-core
 ```
 
-To install into your own project, see the
-[Quickstart](/quickstart/#1-install). To work on the code, see
-[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
-
 Requires Python 3.12+. Runtime dependencies: `pydantic`, `pydantic-settings`,
 `typing-extensions`. The package depends on no other `safety_engineer.*`
 package and never will — see the

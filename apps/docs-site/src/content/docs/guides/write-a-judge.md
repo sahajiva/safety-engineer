@@ -55,9 +55,6 @@ construction](/concepts/taxonomy/). The rest of this guide unpacks the
 moving parts — what `_detect` does for you, how to add tests, and how
 to compose existing primitives instead of writing your own loop.
 
-Alpha: install as in the [Quickstart](/quickstart/#1-install). Until 1.0 the
-APIs and command line may change in any release, so pin the version you use.
-
 :::danger[Always emit via `self._detect`]
 The single biggest mistake when writing a custom judge is to construct
 `Detection` objects directly and append them to the result list. Do

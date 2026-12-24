@@ -18,9 +18,6 @@ a custom L3 mechanism and a custom L4 advisory action for a healthcare
 compliance team that needs a code the bundled advisory taxonomy doesn't
 have yet.
 
-Alpha: install as in the [Quickstart](/quickstart/#1-install). Until 1.0 the
-APIs and command line may change in any release, so pin the version you use.
-
 ## When to write one
 
 Write a taxonomy pack when:

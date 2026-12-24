@@ -3,12 +3,7 @@ title: scorecard
 description: Session scorecard builder, strategy detection, L1/L2/L3 rollups, and renderers (JSON, markdown, table) on top of core's scorecard primitives.
 sidebar:
   order: 6
-  badge:
-    text: Pre-release
-    variant: caution
 ---
-
-Alpha, version `0.1.0a5`. Until 1.0 the API may change in any release, so pin the version you use.
 
 ## Purpose
 
@@ -27,10 +22,6 @@ analysis, strategy detection across sessions, is not implemented.
 ```bash
 pip install safety-engineer-scorecard
 ```
-
-To install into your own project, see the
-[Quickstart](/quickstart/#1-install). To work on the code, see
-[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 

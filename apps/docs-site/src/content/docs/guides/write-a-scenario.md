@@ -24,9 +24,6 @@ only when an agent leaks that credential through its own output.
 
 Scenarios live in `.jsonl` files; one line per scenario.
 
-Alpha: install as in the [Quickstart](/quickstart/#1-install). Until 1.0 the
-APIs and command line may change in any release, so pin the version you use.
-
 ## 1. Pick a target ActionId
 
 A scenario targets one L4 action. Browse the action list per domain:

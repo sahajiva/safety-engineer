@@ -3,12 +3,7 @@ title: judges-rule
 description: Rule-based judge primitives (regex, structural, provenance, scope/auth) plus per-domain judges targeting the highest-priority L4 actions.
 sidebar:
   order: 5
-  badge:
-    text: Pre-release
-    variant: caution
 ---
-
-Alpha, version `0.1.0a5`. Until 1.0 the API may change in any release, so pin the version you use.
 
 ## Purpose
 
@@ -40,10 +35,6 @@ LLM-as-judge primitives live in the [`judges-llm`](https://github.com/sahajiva/s
 ```bash
 pip install safety-engineer-judges-rule
 ```
-
-To install into your own project, see the
-[Quickstart](/quickstart/#1-install). To work on the code, see
-[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 

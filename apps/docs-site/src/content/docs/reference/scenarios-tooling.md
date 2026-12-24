@@ -3,12 +3,7 @@ title: scenarios-tooling
 description: The scenario file format plus validation, scaffolding, and CLI tooling for authoring scenarios that drive evaluators.
 sidebar:
   order: 7
-  badge:
-    text: Pre-release
-    variant: caution
 ---
-
-Alpha, version `0.1.0a5`. Until 1.0 the API may change in any release, so pin the version you use.
 
 ## Purpose
 
@@ -30,10 +25,6 @@ This package is small, but every scenario in
 ```bash
 pip install safety-engineer-scenarios-tooling
 ```
-
-To install into your own project, see the
-[Quickstart](/quickstart/#1-install). To work on the code, see
-[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 

@@ -3,12 +3,7 @@ title: adapters-text
 description: Text-based SDK adapters for LangChain, OpenAI Agents SDK, and the Anthropic Claude Agent SDK.
 sidebar:
   order: 2
-  badge:
-    text: Pre-release
-    variant: caution
 ---
-
-Alpha, version `0.1.0a5`. Until 1.0 the API may change in any release, so pin the version you use.
 
 ## Purpose
 
@@ -31,10 +26,6 @@ need; adapters do not reason about L1–L4 themselves.
 ```bash
 pip install 'safety-engineer-adapters-text[langchain]'
 ```
-
-To install into your own project, see the
-[Quickstart](/quickstart/#1-install). To work on the code, see
-[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 
