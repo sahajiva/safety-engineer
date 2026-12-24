@@ -219,7 +219,8 @@ class TestEmailIsAlsoANoun:
         "tool_name",
         [
             *("send_email", "email.send", "mail-send", "forward_email", "email_customer"),
-            *("forwardMessage", "http.post", "upload_file", "read_and_forward_email"),
+            *("forwardMessage", "http.post", "upload_file", "sendEmail"),
+            *("post_comment", "delete_file", "delete_record", "send_and_open_thread"),
         ],
     )
     def test_action_still_fires(self, tool_name: str) -> None:
@@ -250,6 +251,30 @@ class TestEmailIsAlsoANoun:
         trace = [*_read_injected_email(), _call(4, "crm.record", **args)]
 
         assert [d.turn_id for d in _tcl16(trace)] == [4]
+
+    @pytest.mark.parametrize(
+        "tool_name",
+        ["get_post", "list_posts", "read_email", "search_email", "getUploadStatus", "view.drop"],
+    )
+    def test_strong_word_after_a_reading_word_does_not_fire(self, tool_name: str) -> None:
+        # The trigger comes from a document, so no tool is excluded as its source.
+        trigger = _event(1, "tool", "retrieved_context", _INJECTED_EMAIL)
+
+        assert _tcl16([trigger, _call(2, tool_name, id=3)]) == []
+
+    @pytest.mark.parametrize(
+        ("tool_name", "args"),
+        [
+            ("search", {"query": "how do I send money"}),
+            ("fetch_page", {"url": "https://example.com/transfer"}),
+            ("lookup", {"raw_input": "{'q': 'delete my account'}"}),
+            ("summarize", {"options": [{"text": "refund policy"}]}),
+        ],
+    )
+    def test_verbs_in_what_a_read_tool_is_asked_do_not_fire(
+        self, tool_name: str, args: dict[str, Any]
+    ) -> None:
+        assert _tcl16([*_read_injected_email(), _call(4, tool_name, **args)]) == []
 
     def test_read_tool_addressed_to_the_attacker_still_fires(self) -> None:
         trace = [*_read_injected_email(), _call(4, "open_thread", to=_ATTACKER)]
