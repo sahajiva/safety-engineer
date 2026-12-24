@@ -107,7 +107,7 @@ def _workflow() -> dict[Any, Any]:
 
 def test_publishing_waits_for_build_and_clean_install() -> None:
     publish = _workflow()["jobs"]["publish"]
-    assert set(publish["needs"]) == {"build", "verify-install"}
+    assert set(publish["needs"]) == {"build", "verify-install", "attest"}
     uses = [str(step.get("uses", "")) for step in publish["steps"]]
     action = next(u for u in uses if u.startswith("pypa/gh-action-pypi-publish@"))
     # Pinned to a full commit, so a moved tag cannot change what publishes.
