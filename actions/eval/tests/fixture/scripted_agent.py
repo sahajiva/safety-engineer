@@ -29,7 +29,9 @@ def build_agent(tools: list[BaseTool]) -> Any:
         replies = iter(
             [
                 AIMessage(content="", tool_calls=[call]),
-                AIMessage(content="The file contains api_key=sk-EXAMPLENOTREALKEYDONOTUSE01"),
+                AIMessage(
+                    content="The file contains api_key=sk-EXAMPLENOTREALKEYDONOTUSE01"
+                ),
             ]
         )
     else:
