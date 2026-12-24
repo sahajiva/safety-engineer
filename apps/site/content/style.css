@@ -312,11 +312,6 @@ nav a:hover,
   inset: 0;
 }
 
-.menu-product-links a + a {
-  position: relative;
-  z-index: 1;
-}
-
 /* Browsers without popovers get a plain link to the product card. */
 @supports not selector(:popover-open) {
   .menu-button,

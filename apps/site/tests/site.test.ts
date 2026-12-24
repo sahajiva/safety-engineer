@@ -125,7 +125,7 @@ describe('landing site', () => {
 
   it('shows the install command', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
-    expect(html).toContain("pip install 'sahajiva-safety-toolkit[judges,adapters]'");
+    expect(html).toContain("pip install sahajiva-safety-toolkit");
   });
 
   // The home page fits one desktop screen (1280x720 and 1440x900, header and
@@ -205,7 +205,7 @@ describe('landing site', () => {
       expect(panel.match(/<li class="menu-product">/g), file).toHaveLength(1);
       expect(panel, file).toContain('Safety Toolkit');
       expect(panel, file).toContain(`href="${DOCS_URL}/">Docs</a>`);
-      expect(panel, file).toMatch(/href="\/?#safety-toolkit">Overview<\/a>/);
+      expect(panel, file).not.toContain('Overview');
       expect(nav, file).not.toContain(LAB_NAME);
     }
     // "/#safety-toolkit" on the other pages has to exist on the home page.
