@@ -1,6 +1,6 @@
-# Safety Engineer
+# Safety Toolkit
 
-> Open-source AI safety evaluation framework. One product, Safety Engineer by Sahajiva, built on one 4-layer taxonomy and a pluggable architecture. Apache 2.0.
+> Open-source AI safety evaluation framework. One product, Safety Toolkit, built on one 4-layer taxonomy and a pluggable architecture. Apache 2.0.
 
 This file is the contract every agent (human or AI) inherits when working in this repo. **Read this first.** Detailed conventions and principles live in linked docs — don't re-derive what's already specified.
 
@@ -8,9 +8,9 @@ This file is the contract every agent (human or AI) inherits when working in thi
 
 ## Project shape (10-second version)
 
-- **One product** with several evaluators: adversarial tool-misuse (AgentFirewall), emergent recommendation manipulation (RecoSafe), persona-driven evaluation. Mechanistic-interpretability work is separate.
-- **One taxonomy contract** (`TAXONOMY-layer*.md`): L1 primitives → L2 states → L3 mechanisms → L4 actions. **Taxonomy UUIDs are permanent and a human code is renamed only with owner approval, keeping the old code as an alias**; customers extend any layer under their pip distribution's namespace via the `safety_engineer.taxonomy.entities` entry-point group. Three L4 domains ship in-tree: recommendation, tool-calling, advisory.
-- **Pluggable architecture** (`PORTFOLIO-thesis.md`): standard trace schema + adapter contract + judge contract + scorecard. Adapters, judges, scenario sources, storage, **and taxonomy entities** are all behind protocols. Customer L1–L4 extensions register via the `safety_engineer.taxonomy.entities` entry-point group and load into the shared registry at app startup.
+- **One product** with several evaluators: adversarial (tool misuse) and persona-driven (emergent recommendation manipulation). Mechanistic-interpretability work is separate.
+- **One taxonomy contract** (`TAXONOMY-layer*.md`): L1 primitives → L2 states → L3 mechanisms → L4 actions. **Taxonomy UUIDs are permanent and a human code is renamed only with owner approval, keeping the old code as an alias**; customers extend any layer under their pip distribution's namespace via the `sahajiva.safety_toolkit.taxonomy.entities` entry-point group. Three L4 domains ship in-tree: recommendation, tool-calling, advisory.
+- **Pluggable architecture** (`PORTFOLIO-thesis.md`): standard trace schema + adapter contract + judge contract + scorecard. Adapters, judges, scenario sources, storage, **and taxonomy entities** are all behind protocols. Customer L1–L4 extensions register via the `sahajiva.safety_toolkit.taxonomy.entities` entry-point group and load into the shared registry at app startup.
 
 ---
 
@@ -28,7 +28,7 @@ This file is the contract every agent (human or AI) inherits when working in thi
 | Tech stack (languages, tooling, hosting) | `docs/superpowers/specs/2026-05-14-tech-stack.md` |
 | Mechanical conventions (naming, tests, commits, PRs) | `docs/superpowers/specs/2026-05-14-conventions.md` |
 | Judgment-heavy design principles | `docs/superpowers/specs/2026-05-14-design-principles.md` |
-| Trace schema extension-namespace policy (`safety_engineer.*`) | `docs/superpowers/specs/2026-05-14-schema-extension-policy.md` |
+| Trace schema extension-namespace policy (`sahajiva.safety_toolkit.*`) | `docs/superpowers/specs/2026-05-14-schema-extension-policy.md` |
 
 When working on a specific component, also read:
 - `docs/superpowers/specs/components/<package>/overview.md` — component summary + interface contract
@@ -42,9 +42,9 @@ These are part of the contract that customers, papers, and partners depend on. *
 
 | Invariant | Why |
 |---|---|
-| **Trace schema is immutable forward** — only additive changes; never rename or repurpose fields. Trace models also accept extras under the `safety_engineer.*` namespace per `docs/superpowers/specs/2026-05-14-schema-extension-policy.md` | Customer attestations and audit chains depend on stable schema; downstream adapters extend via the namespace, not by editing core |
+| **Trace schema is immutable forward** — only additive changes; never rename or repurpose fields. Trace models also accept extras under the `sahajiva.safety_toolkit.*` namespace per `docs/superpowers/specs/2026-05-14-schema-extension-policy.md` | Customer attestations and audit chains depend on stable schema; downstream adapters extend via the namespace, not by editing core |
 | **Taxonomy IDs are permanent** — UUIDs never change. A human code (`Rec01`, `Tcl16`, `Adv02`) may be renamed only with owner approval, by adding the old code as a permanent alias. A retired code is never reused for a different entity (#97) | Cited in papers; referenced in customer reports |
-| **Bundled L1–L4 IDs are permanent** — once shipped in `safety_engineer.core.registry`'s bundled YAML, UUIDs never change and a code is renamed only as described in the row above. Customer extensions live under their pip distribution's namespace (e.g. `acme-pack:Adv99`) and load via the `safety_engineer.taxonomy.entities` entry-point group. | Customer attestations and audit chains depend on stable bundled IDs; the entry-point namespace preserves customer extensibility without breaking the cross-product comparability claim for the bundled set. Cross-product comparison of customer-namespaced IDs is the extender's responsibility, not the framework's. |
+| **Bundled L1–L4 IDs are permanent** — once shipped in `sahajiva.safety_toolkit.core.registry`'s bundled YAML, UUIDs never change and a code is renamed only as described in the row above. Customer extensions live under their pip distribution's namespace (e.g. `acme-pack:Adv99`) and load via the `sahajiva.safety_toolkit.taxonomy.entities` entry-point group. | Customer attestations and audit chains depend on stable bundled IDs; the entry-point namespace preserves customer extensibility without breaking the cross-product comparability claim for the bundled set. Cross-product comparison of customer-namespaced IDs is the extender's responsibility, not the framework's. |
 | **OSS license is Apache 2.0 forever** | Changing a license mid-flight breaks the trust of users and contributors |
 | **Code APIs are alpha until 1.0** — Python APIs, command-line options, exporters and evaluators may change without a deprecation cycle; list breaking changes in the changelog. From 1.0, semver with a deprecation cycle. Alpha does **not** relax any other row here | The design is still settling; saved traces, reports and customer files must keep working regardless |
 | **DCO sign-off (`git commit -s`) required for OSS contributions** | OSS contribution requirement; no CLA |
@@ -66,7 +66,7 @@ If you think you need to change one of these, **stop and escalate** — open a G
 | Catch `Exception` broadly without re-raising | Hides bugs; defeats `core.errors` hierarchy |
 | Hardcode taxonomy IDs outside `core` | Single source of truth lives in `core.taxonomy` |
 | Cross-package imports from `_internal/` | Public API contract violated |
-| Emit non-standard fields in traces | Use the `safety_engineer.*` extension namespace (see `docs/superpowers/specs/2026-05-14-schema-extension-policy.md`); validate with `core.is_valid_extension_key` |
+| Emit non-standard fields in traces | Use the `sahajiva.safety_toolkit.*` extension namespace (see `docs/superpowers/specs/2026-05-14-schema-extension-policy.md`); validate with `core.is_valid_extension_key` |
 | Add new top-level dependencies without justification in PR description | Security + license + install + attack-surface review required |
 | Change the OSS license | Apache 2.0 forever |
 | Use dynamic code evaluation from config | Config is data, not code |
@@ -174,7 +174,7 @@ The contract is **the 4-layer taxonomy + the trace schema.** Agents under evalua
 ## Repo layout
 
 ```
-safety-engineer/                 # public OSS monorepo (this repo, Apache 2.0)
+safety-toolkit/                  # public OSS monorepo (this repo, Apache 2.0)
 ├── packages/                    # Python packages (uv workspace)
 ├── apps/
 │   ├── docs-site/               # Astro Starlight (TS via pnpm workspace)
@@ -278,7 +278,7 @@ If a task is complete and tested, close its GitHub issue. If discovered work is 
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on `sahajiva/safety-engineer`; external PRs are not a triage surface. See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on `sahajiva/safety-toolkit`; external PRs are not a triage surface. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
