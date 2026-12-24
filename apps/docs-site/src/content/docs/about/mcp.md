@@ -3,12 +3,11 @@ title: Docs over MCP
 description: Run the Safety Engineer docs MCP server locally and point Claude Desktop, Cursor, Continue or your own MCP client at it.
 ---
 
-The repository ships a [Model Context Protocol](https://modelcontextprotocol.io/)
-(MCP) server that serves these docs, so you can search them and look up
-taxonomy IDs from your editor or chat client. It reads the markdown in your
-checkout at startup, so it is as current as your clone. The source is in
+Search these docs and look up taxonomy IDs from your editor or chat client
+through a [Model Context Protocol](https://modelcontextprotocol.io/) (MCP)
+server. It reads the docs in your clone at startup. The source is in
 [`apps/docs-mcp/`](https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-mcp);
-it is an app, not a PyPI package.
+it is not a PyPI package.
 
 :::caution[No hosted endpoint]
 There is no public endpoint. Run the server from a clone, as below.
@@ -44,9 +43,9 @@ it is disabled unless a secret is set.
 
 ## Client setup
 
-The server side of these snippets is tested; the client applications are not,
-and their configuration formats change between releases. Check your client's
-MCP documentation if one is not picked up.
+The server side of these snippets is tested; the clients are not, and their
+configuration formats change. Check your client's MCP documentation if one is
+not picked up.
 
 ### Claude Desktop
 

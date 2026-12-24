@@ -3,10 +3,6 @@ title: The Safety Engineer Taxonomy Paper
 description: Pre-print, abstract, and citation for the Safety Engineer four-layer taxonomy of agent safety failures.
 ---
 
-The framework rests on a four-layer taxonomy of agent safety failures: L1
-primitives, L2 states, L3 mechanisms and L4 actions. This page collects the
-academic write-up.
-
 ## Paper
 
 **Title:** *A Four-Layer Taxonomy of Agent Safety Failures: From
@@ -68,26 +64,14 @@ rather than a separate research silo.
 }
 ```
 
-The BibTeX entry will be updated with the final arXiv identifier and
-the canonical author list once the pre-print is live.
-
 ## Source
 
-The taxonomy ships as registry data in `safety-engineer-core`. Every ID is
-listed under [Taxonomy IDs](/reference/taxonomy/): [L1 primitives](/reference/taxonomy/l1/),
-[L2 states](/reference/taxonomy/l2/), [L3 mechanisms](/reference/taxonomy/l3/) and the L4 actions for the
-[recommendation](/reference/taxonomy/l4-recommendation/), [tool-calling](/reference/taxonomy/l4-tool-calling/)
-and [advisory](/reference/taxonomy/l4-advisory/) domains.
-
-Taxonomy IDs (`A01`, `T16`, `Adv02`, …) are immutable forward: once cited in
-the paper they will never be renumbered or repurposed.
+The taxonomy ships as registry data in `safety-engineer-core`; every ID is
+listed under [Taxonomy IDs](/reference/taxonomy/). IDs (`A01`, `T16`, `Adv02`,
+…) are never renumbered or repurposed, so citations stay valid.
 
 ## Seed scenarios
 
-Seed scenarios ship in the same repository under `data/seed-scenarios/`
-(CC-BY-4.0). No evaluation results are published yet. The
-[Quickstart](/quickstart/) runs the adversarial evaluator end to end, and the
-[examples](/examples/) cover each L4 domain.
-
-If you extend the taxonomy in your own work, open an issue or discussion on
-the GitHub repository.
+Seed scenarios are in the repository under `data/seed-scenarios/` (CC-BY-4.0).
+No evaluation results are published yet. If you extend the taxonomy in your
+own work, open an issue or discussion on the GitHub repository.
