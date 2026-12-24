@@ -18,13 +18,13 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from safety_engineer.core import Detection, Scorecard
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.core import Detection, Scorecard
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialRunConfig,
     ASRScorecardFormatter,
 )
-from safety_engineer.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
 from scripts.release import REPO_ROOT, load_packages
 
 GUIDE = "apps/docs-site/src/content/docs/guides/interpret-a-scorecard.mdx"
@@ -158,7 +158,7 @@ def test_documented_scaffold_commands_run_in_order(
 ) -> None:
     """Each page's ``scaffold`` commands work from an empty directory."""
     text = (REPO_ROOT / page).read_text(encoding="utf-8")
-    commands = re.findall(r"^safety-engineer (scaffold .+)$", text, re.MULTILINE)
+    commands = re.findall(r"^safety-toolkit (scaffold .+)$", text, re.MULTILINE)
     assert commands
     monkeypatch.chdir(tmp_path)
     (tmp_path / "examples").mkdir()
@@ -169,7 +169,7 @@ def test_documented_scaffold_commands_run_in_order(
 
 def test_package_readme_links_work_outside_the_repository() -> None:
     """READMEs are the PyPI descriptions, where relative links lead nowhere."""
-    base = "https://github.com/sahajiva/safety-engineer/"
+    base = "https://github.com/sahajiva/safety-toolkit/"
     wrong: list[str] = []
     for package in load_packages(include_held_back=True):
         readme = (package.directory / "README.md").read_text(encoding="utf-8")

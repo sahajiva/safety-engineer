@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from safety_engineer.scenarios.tooling import load_scenarios_jsonl
+from sahajiva.safety_toolkit.scenarios.tooling import load_scenarios_jsonl
 from scripts.build_hf_dataset import CORPUS, GATED_DIRECTORIES, SENSITIVITY_FILE
 
 # Counts outside the three clinically gated directories, which the paper uses.

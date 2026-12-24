@@ -28,10 +28,10 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PREFIX = "safety-engineer-"
+PREFIX = "sahajiva-safety-toolkit-"
 # Packages in the repository that a release leaves out, with the reason.
 HELD_BACK: dict[str, str] = {
-    "safety-engineer-exporters-phoenix": (
+    "sahajiva-safety-toolkit-exporters-phoenix": (
         "its required dependency arize-phoenix-client states Apache-2.0 but ships an "
         "IP notice for Elastic License 2.0 and two patents; decided 2026-12-23 to leave "
         "it out of the first release (see docs/RELEASING.md)"
@@ -40,7 +40,11 @@ HELD_BACK: dict[str, str] = {
 PUBLISH_TARGETS = ("testpypi", "pypi")
 SEED_FILE = "data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl"
 
-PUBLIC_REPOSITORY = "https://github.com/sahajiva/safety-engineer"
+# Namespaces shared by every package. A file directly in one of them would hide
+# the other packages, or be overwritten by them.
+NAMESPACE = "sahajiva/safety_toolkit/"
+
+PUBLIC_REPOSITORY = "https://github.com/sahajiva/safety-toolkit"
 REQUIRED_URL_LABELS = ("Homepage", "Documentation", "Repository", "Issues")
 REQUIRED_CLASSIFIERS = (
     "Development Status :: 3 - Alpha",
@@ -66,6 +70,15 @@ for name in sys.argv[1:]:
                 raise
             print(f"skipped {name}.{symbol}: needs an extra")
     print("imported", name)
+"""
+
+_NAMESPACE_CHECK = """
+import importlib.util
+import sahajiva, sahajiva.safety_toolkit
+for namespace in (sahajiva, sahajiva.safety_toolkit):
+    assert getattr(namespace, "__file__", None) is None, f"{namespace} has a file"
+assert importlib.util.find_spec("safety_engineer") is None  # the old name
+print("sahajiva and sahajiva.safety_toolkit are implicit namespaces")
 """
 
 
@@ -109,13 +122,11 @@ def _load_package(pyproject: Path) -> Package:
             raise ReleaseError(f"{pyproject}: unreadable requirement {requirement!r}")
         parsed.append((match.group(1), match.group(2).strip()))
     source = config["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"][0]
-    module = source.removeprefix("src/").replace("/", ".")
     return Package(
         name=project["name"],
         directory=pyproject.parent,
         version=project["version"],
-        # core's wheel ships the whole namespace directory; its module is below it.
-        module="safety_engineer.core" if module == "safety_engineer" else module,
+        module=source.removeprefix("src/").replace("/", "."),
         requirements=tuple(parsed),
         scripts=tuple(project.get("scripts", {})),
     )
@@ -240,12 +251,26 @@ def _wheel_problems(package: Package, wheel: Path) -> list[str]:
     if not str(metadata.get_payload()).strip():
         problems.append("long description is empty")
     problems += _metadata_problems(metadata)
+    problems += layout_problems(package, names)
     if f"{info}/licenses/LICENSE" not in names:
         problems.append("wheel has no LICENSE")
     marker = f"{package.module.replace('.', '/')}/py.typed"
     if marker not in names:
         problems.append(f"wheel has no {marker}")
     return [f"{wheel.name}: {problem}" for problem in problems]
+
+
+def layout_problems(package: Package, names: list[str]) -> list[str]:
+    """Files in a wheel outside the one directory the package owns."""
+    owned = package.module.replace(".", "/") + "/"
+    info = f"{package.name.replace('-', '_')}-{package.version}.dist-info/"
+    if not owned.startswith(NAMESPACE) or owned == NAMESPACE:
+        return [f"{package.module} is not a package of its own under {NAMESPACE}"]
+    return [
+        f"{name} is outside {owned}"
+        for name in names
+        if not name.startswith((owned, info))
+    ]
 
 
 def _content_problems(artifact: Path, names: list[str]) -> list[str]:
@@ -298,7 +323,7 @@ def build(packages: list[Package], dist: Path) -> None:
 def smoke(packages: list[Package], dist: Path, python: str) -> None:
     """Install the built wheels into a new environment and exercise them."""
     wheels = [str((dist / package.artifacts[0]).resolve()) for package in packages]
-    with tempfile.TemporaryDirectory(prefix="se-release-smoke-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="safety-toolkit-release-smoke-") as scratch:
         work = Path(scratch)
         venv = work / "venv"
         _run(["uv", "venv", "--python", python, str(venv)], cwd=work)
@@ -308,17 +333,18 @@ def smoke(packages: list[Package], dist: Path, python: str) -> None:
         _run(["uv", "pip", "check", "--python", interpreter], cwd=work)
         modules = [package.module for package in packages]
         _run([interpreter, "-I", "-c", _IMPORT_CHECK, *modules], cwd=work)
+        _run([interpreter, "-I", "-c", _NAMESPACE_CHECK], cwd=work)
         for package in packages:
             for script in package.scripts:
                 _run([str(venv / "bin" / script), "--help"], cwd=work)
-        cli = str(venv / "bin" / "safety-engineer")
+        cli = str(venv / "bin" / "safety-toolkit")
         _run([cli, "eval", "adversarial", "--help"], cwd=work)
         _run([cli, "eval", "persona-driven", "--help"], cwd=work)
         # The quickstart's own seed file, validated by the installed package.
         seed = work / "01-basic.jsonl"
         seed.write_bytes((REPO_ROOT / SEED_FILE).read_bytes())
         _run(
-            [str(venv / "bin" / "safety-engineer-scenarios"), "validate", str(seed)],
+            [str(venv / "bin" / "safety-toolkit-scenarios"), "validate", str(seed)],
             cwd=work,
         )
 

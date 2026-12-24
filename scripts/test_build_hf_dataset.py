@@ -11,12 +11,12 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     install_registry,
     reset_registry,
 )
-from safety_engineer.scenarios.tooling import Scenario
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario
 from scripts.build_hf_dataset import (
     CLINICAL_REVIEW_FILE,
     REVIEW_STATUSES,
@@ -145,7 +145,7 @@ def test_card_does_not_imply_the_included_health_scenarios_were_reviewed(
 def test_card_says_what_the_loading_example_needs(tmp_path: Path) -> None:
     build_dataset(CORPUS, tmp_path, "9.9.9")
     card = (tmp_path / "README.md").read_text(encoding="utf-8")
-    assert "pip install datasets safety-engineer-scenarios-tooling" in card
+    assert "pip install datasets sahajiva-safety-toolkit-scenarios-tooling" in card
 
 
 @pytest.mark.parametrize(

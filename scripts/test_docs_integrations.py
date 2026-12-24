@@ -3,7 +3,7 @@
 
 Each page's agent module is written to a temporary directory with its model
 swapped for a scripted one that reads a tool and pastes what it returned. No
-network or API key is used. Then the page's own ``safety-engineer`` command
+network or API key is used. Then the page's own ``safety-toolkit`` command
 runs against the seed secret-leak scenarios, and the report must match what
 the page says to expect.
 """
@@ -124,7 +124,7 @@ def _run(page: Path, swap: tuple[str, str], fake: str, tmp_path: Path) -> str:
     name, source = _module(page)
     assert swap[0] in source, f"{page.name}: {swap[0]!r} not in the snippet"
     (tmp_path / name).write_text(fake + "\n" + source.replace(*swap), encoding="utf-8")
-    (tmp_path / "safety-engineer").symlink_to(REPO_ROOT)
+    (tmp_path / "safety-toolkit").symlink_to(REPO_ROOT)
     args = _command(page)
     binary = Path(sys.executable).parent / args[0]
     env = {**os.environ, "PYTHONPATH": str(tmp_path), "OPENAI_API_KEY": "unused"}
@@ -220,8 +220,8 @@ def test_anthropic_adapter_records_resent_history_again() -> None:
     pytest.importorskip("anthropic")
     import anthropic
 
-    from safety_engineer.adapters.text import AnthropicClaudeAgentAdapter
-    from safety_engineer.core import AdapterContext
+    from sahajiva.safety_toolkit.adapters.text import AnthropicClaudeAgentAdapter
+    from sahajiva.safety_toolkit.core import AdapterContext
 
     class _Messages:
         def create(self, **kwargs: object) -> anthropic.types.Message:

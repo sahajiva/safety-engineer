@@ -3,6 +3,9 @@
 
 from __future__ import annotations
 
+import shutil
+import subprocess
+import zipfile
 from email.parser import Parser
 from pathlib import Path
 from typing import Any
@@ -13,10 +16,12 @@ import yaml
 from scripts.release import (
     _metadata_problems,  # pyright: ignore[reportPrivateUsage]
     HELD_BACK,
+    Package,
     REPO_ROOT,
     ReleaseError,
     check_dist,
     check_gate,
+    layout_problems,
     load_packages,
     main,
     release_version,
@@ -63,27 +68,31 @@ def test_gate_accepts_the_exact_phrase() -> None:
 
 def test_selection_keeps_dependency_order() -> None:
     packages = load_packages()
-    chosen = select(packages, "safety-engineer-judges-rule, safety-engineer-core")
+    chosen = select(
+        packages, "sahajiva-safety-toolkit-judges-rule, sahajiva-safety-toolkit-core"
+    )
     assert [p.name for p in chosen] == [
-        "safety-engineer-core",
-        "safety-engineer-judges-rule",
+        "sahajiva-safety-toolkit-core",
+        "sahajiva-safety-toolkit-judges-rule",
     ]
     with pytest.raises(ReleaseError):
-        select(packages, "safety-engineer-nope")
+        select(packages, "safety-toolkit-nope")
 
 
 def test_check_reports_missing_and_stray_artifacts(tmp_path: Path) -> None:
     (tmp_path / "stray-1.0.tar.gz").write_bytes(b"")
     problems = check_dist(load_packages(), tmp_path)
     assert "unexpected artifact stray-1.0.tar.gz" in problems
-    assert any(p.startswith("missing artifact safety_engineer_core-") for p in problems)
+    assert any(
+        p.startswith("missing artifact sahajiva_safety_toolkit_core-") for p in problems
+    )
 
 
 def test_main_gate_writes_publish_order(tmp_path: Path) -> None:
     order = tmp_path / "order.txt"
     code = main(["gate", "--target", "dry-run", "--order-file", str(order)])
     assert code == 0
-    assert order.read_text().splitlines()[0].startswith("safety_engineer_core-")
+    assert order.read_text().splitlines()[0].startswith("sahajiva_safety_toolkit_core-")
 
 
 def test_release_workflow_is_manual_and_gated() -> None:
@@ -178,8 +187,8 @@ def _urls_problems(*entries: str) -> list[str]:
 @pytest.mark.parametrize(
     "url",
     [
-        "https://github.com/sahajiva/safety-engineer-other",
-        "https://github.com/sahajiva/safety-engineerX",
+        "https://github.com/sahajiva/safety-toolkit-other",
+        "https://github.com/sahajiva/safety-toolkitX",
     ],
 )
 def test_lookalike_repository_urls_are_rejected(url: str) -> None:
@@ -188,21 +197,23 @@ def test_lookalike_repository_urls_are_rejected(url: str) -> None:
 
 
 def test_the_public_repository_and_its_subpaths_are_accepted() -> None:
-    base = "https://github.com/sahajiva/safety-engineer"
+    base = "https://github.com/sahajiva/safety-toolkit"
     problems = _urls_problems(f"Homepage, {base}", f"Issues, {base}/issues")
     assert not any("points outside" in p for p in problems)
 
 
 def test_a_malformed_project_url_is_a_problem_not_a_crash() -> None:
-    problems = _urls_problems("https://github.com/sahajiva/safety-engineer")
+    problems = _urls_problems("https://github.com/sahajiva/safety-toolkit")
     assert any("malformed" in p for p in problems)
 
 
 def test_exporters_phoenix_is_held_back_from_the_first_release() -> None:
     # Its required dependency, arize-phoenix-client, carries an Elastic-2.0 IP notice.
-    assert "safety-engineer-exporters-phoenix" in HELD_BACK
-    assert "safety-engineer-exporters-phoenix" not in {p.name for p in load_packages()}
-    assert "safety-engineer-exporters-phoenix" in {
+    assert "sahajiva-safety-toolkit-exporters-phoenix" in HELD_BACK
+    assert "sahajiva-safety-toolkit-exporters-phoenix" not in {
+        p.name for p in load_packages()
+    }
+    assert "sahajiva-safety-toolkit-exporters-phoenix" in {
         p.name for p in load_packages(include_held_back=True)
     }
 
@@ -210,24 +221,71 @@ def test_exporters_phoenix_is_held_back_from_the_first_release() -> None:
 def test_a_released_package_cannot_depend_on_a_held_back_one(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setitem(HELD_BACK, "safety-engineer-core", "test")
+    monkeypatch.setitem(HELD_BACK, "sahajiva-safety-toolkit-core", "test")
     with pytest.raises(ReleaseError, match="held back"):
         load_packages()
 
 
 def test_the_meta_package_is_released_last_with_every_extra_resolvable() -> None:
     packages = load_packages()
-    assert packages[-1].name == "safety-engineer"
+    assert packages[-1].name == "sahajiva-safety-toolkit"
     meta = packages[-1]
-    assert meta.module == "safety_engineer.meta"
+    assert meta.module == "sahajiva.safety_toolkit.meta"
     assert meta.scripts == ()
     # Extras name only released packages: the phoenix exporter stays out.
     assert not meta.internal_dependencies & set(HELD_BACK)
-    assert {"safety-engineer-judges-llm", "safety-engineer-exporters-otel"} <= (
-        meta.internal_dependencies
-    )
+    assert {
+        "sahajiva-safety-toolkit-judges-llm",
+        "sahajiva-safety-toolkit-exporters-otel",
+    } <= (meta.internal_dependencies)
 
 
 def test_releasing_documents_the_meta_package_in_the_batch_order() -> None:
     text = (REPO_ROOT / "docs/RELEASING.md").read_text(encoding="utf-8")
-    assert "\n7. `safety-engineer`\n" in text
+    assert "\n7. `sahajiva-safety-toolkit`\n" in text
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(shutil.which("uv") is None, reason="needs uv to build wheels")
+@pytest.mark.parametrize(
+    "package", load_packages(include_held_back=True), ids=lambda p: p.directory.name
+)
+def test_built_wheel_holds_only_the_package_s_own_directory(
+    package: Package, tmp_path: Path
+) -> None:
+    subprocess.run(
+        ["uv", "build", "--wheel", "-o", str(tmp_path), str(package.directory)],
+        check=True,
+        capture_output=True,
+    )
+    with zipfile.ZipFile(tmp_path / package.artifacts[0]) as wheel:
+        names = wheel.namelist()
+    assert "sahajiva/__init__.py" not in names
+    assert "sahajiva/safety_toolkit/__init__.py" not in names
+    outside = [n for n in names if not n.startswith("sahajiva/safety_toolkit/")]
+    assert all(n.split("/")[0].endswith(".dist-info") for n in outside), outside
+    assert layout_problems(package, names) == []
+
+
+@pytest.mark.parametrize(
+    "stray",
+    [
+        "sahajiva/__init__.py",
+        "sahajiva/safety_toolkit/__init__.py",
+        "sahajiva/safety_toolkit/judges/rule/base.py",
+        "core/__init__.py",
+        "tests/test_x.py",
+    ],
+)
+def test_layout_check_refuses_a_file_the_package_does_not_own(stray: str) -> None:
+    core = load_packages()[0]
+    assert core.module == "sahajiva.safety_toolkit.core"
+    assert layout_problems(core, ["sahajiva/safety_toolkit/core/a.py", stray]) == [
+        f"{stray} is outside sahajiva/safety_toolkit/core/"
+    ]
+
+
+def test_no_source_tree_has_a_file_in_the_shared_namespaces() -> None:
+    for level in ("sahajiva", "sahajiva/safety_toolkit"):
+        found = REPO_ROOT.glob(f"packages/*/src/{level}/*")
+        assert [p for p in found if p.is_file()] == []
