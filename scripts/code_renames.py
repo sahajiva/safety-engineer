@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Final
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-YAML_DIR = "packages/core/src/safety_engineer/core/_taxonomy_data"
+YAML_DIR = "packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data"
 
 
 @dataclass(frozen=True)
@@ -80,6 +80,7 @@ ALLOWED: Final[tuple[Allowed, ...]] = (
     Allowed("scripts/test_code_renames.py", "tests of the mapping"),
     Allowed("packages/core/tests/registry/test_code_aliases.py", "tests of aliases"),
     Allowed("packages/*/tests/fixtures/pre_rename/*", "files saved before the rename"),
+    Allowed("scripts/fixtures/saved_under_old_name/*", "files saved before the rename"),
     Allowed(
         "packages/*/tests/test_*pre_rename*.py", "tests that load files saved before it"
     ),
