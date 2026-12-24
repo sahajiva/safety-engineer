@@ -151,6 +151,22 @@ describe('landing site', () => {
     expect(withoutWordmark).not.toContain(LAB_NAME);
   });
 
+  it('has a header menu of products and a contact link, on every page', () => {
+    for (const file of pages()) {
+      const html = readFileSync(file, 'utf8');
+      const nav = html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? '';
+      const top = nav.replace(/<details[\s\S]*?<\/details>/, '');
+      expect([...top.matchAll(/<a\b[^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), file).toEqual([
+        'Contact',
+      ]);
+      expect(nav, file).toContain('<summary>Products</summary>');
+      expect(nav, file).toMatch(/<li class="menu-product">[\s\S]*Safety Engineer/);
+      expect(nav, file).toMatch(/href="\/?#safety-engineer">Overview<\/a>/);
+      expect(nav, file).toContain(`href="${DOCS_URL}/">Docs</a>`);
+      expect(nav, file).not.toContain(LAB_NAME);
+    }
+  });
+
   it('lists only products that exist, and says the next ones are not available', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
     expect(html.match(/<li class="card">/g) ?? []).toHaveLength(1);

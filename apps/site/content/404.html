@@ -19,9 +19,20 @@
     <div class="wrap">
       <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32"><span>Sahajiva Research Labs</span></a>
       <nav aria-label="Main">
-        <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="{{DOCS_URL}}/">Docs</a></li>
+        <ul class="nav-items">
+          <li>
+            <details class="menu">
+              <summary>Products</summary>
+              <ul class="menu-panel" aria-label="Products">
+                <li class="menu-product">
+                  <span class="menu-product-name">Safety Engineer</span>
+                  <span class="menu-product-desc">Run attack and manipulation scenarios against your agent and fail CI when results regress.</span>
+                  <span class="menu-product-links"><a href="/#safety-engineer">Overview</a><a href="{{DOCS_URL}}/">Docs</a></span>
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li><a href="/#contact">Contact</a></li>
         </ul>
       </nav>
     </div>
