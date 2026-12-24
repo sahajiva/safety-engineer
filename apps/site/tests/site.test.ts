@@ -156,9 +156,10 @@ describe('landing site', () => {
       const html = readFileSync(file, 'utf8');
       const nav = html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? '';
       const top = nav.replace(/<details[\s\S]*?<\/details>/, '');
-      expect([...top.matchAll(/<a\b[^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), file).toEqual([
-        'Contact',
-      ]);
+      expect(
+        [...top.matchAll(/<a\b[^>]*>([^<]*)<\/a>/g)].map((m) => m[1]),
+        file,
+      ).toEqual(['Contact']);
       expect(nav, file).toContain('<summary>Products</summary>');
       expect(nav, file).toMatch(/<li class="menu-product">[\s\S]*Safety Engineer/);
       expect(nav, file).toMatch(/href="\/?#safety-engineer">Overview<\/a>/);
