@@ -13,6 +13,16 @@ const site = process.env.DOCS_SITE_URL || DEFAULT_DOCS_SITE_URL;
 // https://astro.build/config
 export default defineConfig({
   site,
+  // The bundled taxonomy registry's source_doc_url values point at
+  // /taxonomy/<layer>#<id>; the generated pages live under reference/.
+  redirects: {
+    '/taxonomy/l1': '/reference/taxonomy/l1/',
+    '/taxonomy/l2': '/reference/taxonomy/l2/',
+    '/taxonomy/l3': '/reference/taxonomy/l3/',
+    '/taxonomy/l4-recommendation': '/reference/taxonomy/l4-recommendation/',
+    '/taxonomy/l4-tool-calling': '/reference/taxonomy/l4-tool-calling/',
+    '/taxonomy/l4-advisory': '/reference/taxonomy/l4-advisory/',
+  },
   integrations: [
     // Mermaid integration must run BEFORE Starlight so the remark plugin
     // rewrites ` ```mermaid ` fences into rendered SVG/<pre> placeholders
