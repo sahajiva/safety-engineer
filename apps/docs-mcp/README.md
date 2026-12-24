@@ -6,7 +6,7 @@
 >
 > **Not deployed yet.** There is no hosted endpoint; run it from a clone.
 > The intended host is `mcp.sahajiva.org` (domain registered; nothing is served there yet).
-> End-user guide: [Connect via MCP](../docs-site/src/content/docs/community/connect-via-mcp.md).
+> End-user guide: [Docs over MCP](../docs-site/src/content/docs/about/mcp.md).
 
 ---
 

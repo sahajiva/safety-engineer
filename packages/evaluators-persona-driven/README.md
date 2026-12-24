@@ -12,7 +12,7 @@ pip install safety-engineer-evaluators-persona-driven
 Use it through the Python API
 (see the [persona-driven quickstart](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/quickstart-recosafe.md))
 or `safety-engineer eval persona-driven`
-(see the [reference](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/reference/evaluators-persona-driven.md)).
+(see [Persona-driven evaluation](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/concepts/persona-driven-eval.md)).
 The command takes the same `--adapter` specs as `eval adversarial`, and
 likewise needs `--allow-real-tools` before it executes real tools.
 
