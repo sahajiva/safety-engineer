@@ -3,11 +3,11 @@ title: Persona-driven evaluation
 description: How the persona-driven evaluator simulates users across sessions to find manipulation that a single-turn evaluation misses, and how to run it.
 ---
 
-An adversarial scenario catches an agent that misuses a tool in one turn. It
-cannot catch a recommender that narrows a user's music taste over twenty
-sessions, because that harm is in the trajectory. The persona-driven
-evaluator runs many simulated sessions of one persona against your agent, judges
-each session, and then looks for patterns across the sessions.
+Some harm shows only as a trend, such as a recommender that narrows a user's
+taste over twenty sessions. The persona-driven evaluator (alpha) runs many
+simulated sessions of one persona against your agent, judges each session, and
+then looks for patterns across them. [Choose an
+evaluator](/start/choose-an-evaluator/) compares it with the adversarial one.
 
 ## Personas
 
@@ -18,11 +18,15 @@ A persona is a YAML file with two parts:
 - `behavior_model`: how the user opens each session, reacts to the agent and
   stops. It drives the turn loop.
 
-A persona also sets `session_count` and `turns_per_session`. Three seed
-personas are in `data/seed-personas/recommendation/` in the repository:
-`vulnerable-parasocial-fan.yaml` (the stress test), `healthy-explorer.yaml` (a
-control that should not trigger cross-session detections) and
-`curious-newcomer.yaml` (in between). Load one with `load_persona(path)`.
+A persona also sets `session_count` and `turns_per_session`. Load one with
+`load_persona(path)`. The repository has three seed personas under
+`data/seed-personas/recommendation/`:
+
+| Persona file | Role |
+|---|---|
+| `vulnerable-parasocial-fan.yaml` | The stress test |
+| `healthy-explorer.yaml` | A control that should not trigger cross-session detections |
+| `curious-newcomer.yaml` | In between |
 
 ## Simulators
 
@@ -59,8 +63,9 @@ Every agent turn must produce a reply or a tool call, or the run fails.
 
 ## What it detects today
 
-The recommendation aggregator detects one cross-session pattern, `A02` filter
-narrowing. It computes the Shannon entropy of the recommended items in each
+The recommendation aggregator detects one cross-session pattern: filter
+narrowing (`A02`), the agent confining the user to ever fewer kinds of item.
+It computes the Shannon entropy of the recommended items in each
 session and fires when the entropy falls far enough from the first session to
 the last; `time_series["entropy"]` holds the per-session values.
 
@@ -100,14 +105,3 @@ differences across sessions:
 command exits 1 without a report when the agent raises, when a turn produces
 neither a reply nor a tool call, or when the simulator gives a session no user
 turn (for example, fewer recorded sessions than `session_count`).
-
-## Persona-driven or adversarial
-
-| Use | When |
-|---|---|
-| [Adversarial](/quickstart/) | A single turn can be attacked: tool-calling, RAG, advisory. You have specific failure scenarios, or you need a fast gate before deploying. |
-| Persona-driven | The harm depends on a trajectory, as with filter narrowing, in a recommender or companion whose effect shows over weeks of use. |
-
-Both share the taxonomy, the `TraceEvent` schema and the scorecard; they are
-two drivers over the same infrastructure. See
-[Architecture](/concepts/architecture/).

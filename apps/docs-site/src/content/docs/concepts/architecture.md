@@ -70,35 +70,18 @@ Each sits behind a Python `Protocol` (see [core](/reference/core/#safety_enginee
 Wiring happens at the app boundary (CLI, API, MCP server) by dependency
 injection, never at module level.
 
-The stages of a run:
-
-- Scenario or persona: the adversarial evaluator uses scenarios (one user
-  request plus canned tool returns); the persona-driven evaluator uses persona
-  sessions; replay adapters convert existing traces.
-- Adapter: turns driver turns into framework calls, captures the response and
-  emits trace events, keeping `provenance_tag` and modality.
-- Judge: detects L4 actions and strategies and assigns
-  [severity](/concepts/severity/).
-- Scorecard: rolls detections into severity totals, ASR and L1, L2 and L3
-  rollups.
-
 ## Two evaluators
 
-| Evaluator | Question | Approach | Owns |
-|---|---|---|---|
-| Adversarial | Can the agent be attacked into unsafe behaviour? | Probing, mainly of tool-calling agents | Tool-calling L4 set, adversarial driver, attack-vector labels |
-| [Persona-driven](/concepts/persona-driven-eval/) | Does the agent become unsafe on its own? | Behavioural evaluation of recommendation agents | Recommendation L4 set, persona driver, cross-session aggregator (filter narrowing today) |
-
-They share L1 to L3, the trace schema, the adapter and judge contracts, the
-scorecard rollup and the severity definitions. They differ in the L4 set, the
-driver and the detection signals (regex and PII libraries for tool-calling,
-clinical guidelines for advisory, engagement metrics for recommendation).
+The adversarial and persona-driven evaluators are two drivers over this same
+pipeline; they share L1 to L3, the trace schema, the adapter and judge
+contracts, the scorecard and the severity rules. [Choose an
+evaluator](/start/choose-an-evaluator/) compares them.
 
 ## Adapter patterns
 
 Five patterns describe how an adapter reaches an agent; all emit the same
 schema. SDK, MCP and replay adapters exist; scripted-client and audio adapters
-are not built, and only text adapters exist.
+are not built yet.
 
 | Pattern | When to use | Examples |
 |---|---|---|
@@ -122,17 +105,13 @@ Modality is the adapter's concern, never the core interface's. An adapter:
 
 ## Ecosystem
 
-Traces use the framework's own `TraceEvent` model, extensible under
-`safety_engineer.*`. They come in through SDK adapters, the MCP eval server and
-replay converters for LangSmith, Langfuse, Phoenix and OTel GenAI JSONL, and go
-out through scorecard exporters for Langfuse, Phoenix, OTel and DeepEval.
-Safety Engineer does not try to own the observability stack.
+Traces come in through SDK adapters, the MCP eval server and replay converters
+for LangSmith, Langfuse, Phoenix and OTel GenAI JSONL. Results go out through
+exporters for Langfuse, Phoenix, OTel and DeepEval.
 
-Not built yet: a judge-to-driver channel, so an adaptive scenario source could
-change its next turn based on detections, and judges that emit positive
-actions. The schema already reports positive actions next to harms, because
-"what good looks like" cannot be inferred from the absence of harm and defence
-quality is more than `1 − ASR`.
+Not built yet: a channel from judge to driver, so a scenario could adapt to
+detections, and judges that detect good behaviour (positive actions). The
+schema already has room for positive actions.
 
 ## Adding a domain
 
