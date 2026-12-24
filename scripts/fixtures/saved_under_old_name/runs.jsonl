@@ -1,0 +1,2 @@
+{"run_id": "pilot-1", "framework_dirty": false, "judges": {"openai:gpt-test": "judge/test"}, "packages": {"safety-engineer-core": "0.1.0a5", "safety-engineer-judges-rule": "0.1.0a5", "langchain": "1.3.1"}}
+{"run_id": "pilot-2", "adapter_spec": "langgraph:recosafe.music_recommender:narrowing_app", "note": "caf\u00e9", "seconds": 1.50}

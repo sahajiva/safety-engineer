@@ -48,7 +48,7 @@
   "started_at": "2026-12-24T19:28:15.158189Z",
   "completed_at": "2026-12-24T19:28:15.160464Z",
   "config_used": {
-    "app_name": "safety-engineer",
+    "app_name": "safety-toolkit",
     "environment": "dev",
     "log_level": "INFO",
     "scenarios_path": "/tmp/gen/s.jsonl",
@@ -99,7 +99,7 @@
     },
     "adapters": [
       {
-        "name": "safety_engineer.adapters.text.langchain.LangChainAdapter",
+        "name": "sahajiva.safety_toolkit.adapters.text.langchain.LangChainAdapter",
         "version": null
       }
     ],
