@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""End-to-end RecoSafe test: ReplaySimulator + narrowing agent + aggregator.
+"""End-to-end persona-driven test: ReplaySimulator + narrowing agent + aggregator.
 
-Hermetic exercise of the full RecoSafe persona-driven path -- no live LLM,
+Hermetic exercise of the full persona-driven path -- no live LLM,
 no fixtures on disk. A synthetic ``_NarrowingAdapter`` emits progressively
 narrower recommendation strings across sessions; a small ``_CSVRecoJudge``
 encodes those strings as per-session Rec02 detections in the CSV-evidence
@@ -26,17 +26,17 @@ from datetime import UTC, datetime
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     AdapterContext,
     Detection,
     Scorecard,
     TraceEvent,
 )
-from safety_engineer.evaluators.persona_driven.runner import PersonaDrivenRunner
-from safety_engineer.judges.rule.recommendation_aggregator import (
+from sahajiva.safety_toolkit.evaluators.persona_driven.runner import PersonaDrivenRunner
+from sahajiva.safety_toolkit.judges.rule.recommendation_aggregator import (
     RecommendationBehavioralAggregator,
 )
-from safety_engineer.scenario_simulators import Persona, ReplaySimulator
+from sahajiva.safety_toolkit.scenario_simulators import Persona, ReplaySimulator
 
 # Progressively narrower recommendations across sessions:
 # session 0: 5 distinct genres -> entropy ~2.32 bits
@@ -89,7 +89,7 @@ class _CSVRecoJudge:
     Walks the trace for the agent's recommendation content and packages
     it as a single ``Rec02`` Detection whose ``evidence`` is the raw
     comma-separated item list -- the shape
-    :func:`safety_engineer.judges.rule.recommendation_aggregator._items_from_scorecard`
+    :func:`sahajiva.safety_toolkit.judges.rule.recommendation_aggregator._items_from_scorecard`
     parses to compute per-session entropy. Real domain judges encode
     structured signals into evidence prose; this stub deliberately
     short-circuits that so the e2e test exercises the runner and

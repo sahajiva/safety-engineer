@@ -27,7 +27,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from safety_engineer.core.scenario import BUNDLED_TOOL_CATEGORIES
+from sahajiva.safety_toolkit.core.scenario import BUNDLED_TOOL_CATEGORIES
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SEED_SCENARIOS_ROOT = _REPO_ROOT / "data" / "seed-scenarios"

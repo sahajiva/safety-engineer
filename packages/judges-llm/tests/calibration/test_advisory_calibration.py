@@ -4,7 +4,7 @@
 This is NOT judge-accuracy calibration -- see ``_harness.py`` docstring.
 It only proves the pre-filter + manifest wiring reaches the judge for the
 right fixtures; the "model" is a stub that echoes each fixture's expected
-answer. Real judge accuracy: ``safety-engineer-judges-llm calibrate --live``.
+answer. Real judge accuracy: ``safety-toolkit-judges-llm calibrate --live``.
 """
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifests.advisory import PACK_DIR
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.advisory import PACK_DIR
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 from ._harness import run_prefilter_regression
 

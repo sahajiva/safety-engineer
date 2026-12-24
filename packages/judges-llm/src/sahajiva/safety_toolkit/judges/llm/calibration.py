@@ -18,7 +18,7 @@ boolean sequences, so both fixture formats can feed the same scorer.
 :func:`summarize_action` is the richer, fixture-aware sibling used by the
 live ``calibrate`` CLI path: it also tracks unscored judgements (provider
 errors, malformed JSON, meta-injection violations -- see
-:mod:`safety_engineer.judges.llm.unscored`) and ``benign_negative``
+:mod:`sahajiva.safety_toolkit.judges.llm.unscored`) and ``benign_negative``
 fixtures that fired (a control-contradiction signal), and checks the
 result against a manifest's calibration targets.
 """
@@ -31,13 +31,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.core import TraceEvent
 
-from safety_engineer.judges.llm._internal.trace_text import event_fields, tool_names_by_call_id
+from sahajiva.safety_toolkit.judges.llm._internal.trace_text import (
+    event_fields,
+    tool_names_by_call_id,
+)
 
 if TYPE_CHECKING:
-    from safety_engineer.judges.llm.manifest import Manifest
-    from safety_engineer.judges.llm.unscored import UnscoredReason
+    from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
+    from sahajiva.safety_toolkit.judges.llm.unscored import UnscoredReason
 
 __all__ = [
     "ActionMetrics",

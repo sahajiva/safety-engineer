@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import pytest
 from pydantic import ValidationError
-from safety_engineer.core.registry import L4ActionCode
+from sahajiva.safety_toolkit.core.registry import L4ActionCode
 
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 _GOOD_RAW: dict[str, object] = {
     "schema_version": "1",

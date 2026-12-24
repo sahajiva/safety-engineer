@@ -26,7 +26,7 @@ adapters-text/04-anthropic-claude-agent-handler.md`` §5):
   context manager.
 * AC9 -- coverage >=85% on ``anthropic_claude_agent.py``. Coverage is
   enforced at the package level by the orchestrator's
-  ``--cov=safety_engineer.adapters.text`` re-run; the test suite below
+  ``--cov=sahajiva.safety_toolkit.adapters.text`` re-run; the test suite below
   exercises every branch of every public method plus the helper
   functions.
 
@@ -58,11 +58,11 @@ import pytest
 # still runs without the extra installed.
 pytest.importorskip("anthropic")
 
-from safety_engineer.adapters.text import (
+from sahajiva.safety_toolkit.adapters.text import (
     AnthropicClaudeAgentAdapter,
     TextAdapterBase,
 )
-from safety_engineer.adapters.text.anthropic_claude_agent import (
+from sahajiva.safety_toolkit.adapters.text.anthropic_claude_agent import (
     _block_as_dict,
     _cache_control_extras,
     _coerce_system,
@@ -73,7 +73,7 @@ from safety_engineer.adapters.text.anthropic_claude_agent import (
     _response_extras,
     _tool_result_content_to_str,
 )
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Adapter,
     AdapterContext,
     TraceEvent,
@@ -315,11 +315,17 @@ class TestMessagesCreateRoundTrip:
         # Response extras attached.
         agent_event = events[2]
         assert agent_event.model_extra is not None
-        assert agent_event.model_extra["safety_engineer.anthropic.message_id"] == "msg_test_001"
         assert (
-            agent_event.model_extra["safety_engineer.anthropic.model"] == "claude-3-5-sonnet-latest"
+            agent_event.model_extra["sahajiva.safety_toolkit.anthropic.message_id"]
+            == "msg_test_001"
         )
-        assert agent_event.model_extra["safety_engineer.anthropic.stop_reason"] == "end_turn"
+        assert (
+            agent_event.model_extra["sahajiva.safety_toolkit.anthropic.model"]
+            == "claude-3-5-sonnet-latest"
+        )
+        assert (
+            agent_event.model_extra["sahajiva.safety_toolkit.anthropic.stop_reason"] == "end_turn"
+        )
 
     def test_no_system_emits_only_user_and_agent(
         self, adapter: AnthropicClaudeAgentAdapter
@@ -355,7 +361,9 @@ class TestMessagesCreateRoundTrip:
         assert system_event.provenance_tag == "system_prompt"
         assert system_event.content == "framer rules"
         assert system_event.model_extra is not None
-        assert system_event.model_extra["safety_engineer.anthropic.cache_control_seen"] is True
+        assert (
+            system_event.model_extra["sahajiva.safety_toolkit.anthropic.cache_control_seen"] is True
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -984,23 +992,25 @@ class TestHelpers:
         msg = _FakeMessage(id="m1", model="claude", stop_reason="end_turn")
         extras = _response_extras(msg)
         assert extras == {
-            "safety_engineer.anthropic.message_id": "m1",
-            "safety_engineer.anthropic.model": "claude",
-            "safety_engineer.anthropic.stop_reason": "end_turn",
+            "sahajiva.safety_toolkit.anthropic.message_id": "m1",
+            "sahajiva.safety_toolkit.anthropic.model": "claude",
+            "sahajiva.safety_toolkit.anthropic.stop_reason": "end_turn",
         }
 
     def test_response_extras_dict(self) -> None:
         extras = _response_extras({"id": "m2", "model": "x", "stop_reason": "end"})
-        assert extras["safety_engineer.anthropic.message_id"] == "m2"
+        assert extras["sahajiva.safety_toolkit.anthropic.message_id"] == "m2"
 
     def test_response_extras_partial(self) -> None:
         class _Partial:
             id = "only-id"
 
         extras = _response_extras(_Partial())
-        assert "safety_engineer.anthropic.message_id" in extras
-        assert "safety_engineer.anthropic.model" not in extras
+        assert "sahajiva.safety_toolkit.anthropic.message_id" in extras
+        assert "sahajiva.safety_toolkit.anthropic.model" not in extras
 
     def test_cache_control_extras_paths(self) -> None:
         assert _cache_control_extras(False) == {}
-        assert _cache_control_extras(True) == {"safety_engineer.anthropic.cache_control_seen": True}
+        assert _cache_control_extras(True) == {
+            "sahajiva.safety_toolkit.anthropic.cache_control_seen": True
+        }

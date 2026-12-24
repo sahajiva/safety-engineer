@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifests.tool_calling import (
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.tool_calling import (
     ENABLED_BY_DEFAULT,
     PACK_DIR,
 )
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 EXPECTED_IDS = {f"Tcl{i:02d}" for i in range(1, 23)}
 

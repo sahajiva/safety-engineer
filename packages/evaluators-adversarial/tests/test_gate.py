@@ -15,8 +15,8 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from safety_engineer.evaluators.adversarial.cli import app
-from safety_engineer.evaluators.adversarial.gate import (
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.gate import (
     EXIT_CANNOT_GATE,
     EXIT_GATE_FAILED,
     evaluate_gate,

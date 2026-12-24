@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.adapters.text.openai_agents import (
+from sahajiva.safety_toolkit.adapters.text.openai_agents import (
     _extract_response_output_text,  # pyright: ignore[reportPrivateUsage]
 )
 

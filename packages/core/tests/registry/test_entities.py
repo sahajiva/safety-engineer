@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Entity,
     Escalation,
     L1Primitive,

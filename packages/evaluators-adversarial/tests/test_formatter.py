@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.evaluators.adversarial.ASRScorecardFormatter``.
+"""Tests for ``sahajiva.safety_toolkit.evaluators.adversarial.ASRScorecardFormatter``.
 
 Covers acceptance criteria 1-7 from
 ``docs/superpowers/specs/components/evaluators-adversarial/05-formatter.md``
@@ -15,12 +15,12 @@ from datetime import UTC, datetime
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Scorecard,
     SeverityWeights,
 )
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialEvalReport,
     AdversarialRunConfig,
     ASRScorecardFormatter,
@@ -188,7 +188,7 @@ class TestAttackVector:
     def test_unmapped_compound_gets_id_only_label(self) -> None:
         # C99 isn't in ATTACK_VECTOR_LABELS but something fired with
         # it. Per spec, it appears as "(C99)" -- not silently dropped.
-        # Use a real ID that isn't in the AgentFirewall mapping.
+        # Use a real ID that isn't in the adversarial evaluator mapping.
         scorecards = [
             _scorecard(
                 detections=[

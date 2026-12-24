@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.text.base``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.text.base``.
 
 Acceptance criteria covered (per ``docs/superpowers/specs/components/
 adapters-text/01-package-scaffold.md`` §5):
@@ -27,9 +27,9 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.adapters.text import TextAdapterBase
-from safety_engineer.adapters.text.base import _reject_non_namespaced_extras
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.adapters.text import TextAdapterBase
+from sahajiva.safety_toolkit.adapters.text.base import _reject_non_namespaced_extras
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     Adapter,
     AdapterContext,
@@ -53,7 +53,7 @@ class TestProvenanceDiscipline:
 
     Failures here break downstream judges (Tcl16 / Tcl17 / Tcl18) silently.
     The table below is the contract -- any future change to a tag value
-    needs the schema's :data:`~safety_engineer.core.schema.ProvenanceTag`
+    needs the schema's :data:`~sahajiva.safety_toolkit.core.schema.ProvenanceTag`
     Literal updated first, with a migration plan.
     """
 
@@ -190,17 +190,17 @@ class TestIdentityPropagation:
 
 @pytest.mark.unit
 class TestExtensionNamespace:
-    """Adapter rejects extras outside ``safety_engineer.*``."""
+    """Adapter rejects extras outside ``sahajiva.safety_toolkit.*``."""
 
     def test_namespaced_extra_accepted(self, adapter: _StubTextAdapter) -> None:
         event = adapter.emit_user_turn(
             "hello",
             turn_id=1,
-            **{"safety_engineer.langchain.run_id": "run-abc-123"},
+            **{"sahajiva.safety_toolkit.langchain.run_id": "run-abc-123"},
         )
         # pydantic v2 stashes extras in model_extra
         assert event.model_extra is not None
-        assert event.model_extra["safety_engineer.langchain.run_id"] == "run-abc-123"
+        assert event.model_extra["sahajiva.safety_toolkit.langchain.run_id"] == "run-abc-123"
 
     def test_non_namespaced_extra_rejected(self, adapter: _StubTextAdapter) -> None:
         with pytest.raises(AdapterError) as excinfo:
@@ -220,7 +220,7 @@ class TestExtensionNamespace:
 
     def test_reject_helper_passes_through_clean_extras(self) -> None:
         # No raise expected -- this directly covers the helper's happy path.
-        _reject_non_namespaced_extras({"safety_engineer.openai.response_id": "resp-1"})
+        _reject_non_namespaced_extras({"sahajiva.safety_toolkit.openai.response_id": "resp-1"})
 
 
 # ---------------------------------------------------------------------------
@@ -288,21 +288,24 @@ class TestRetrievedContext:
         assert event.provenance_tag == "retrieved_context"
         assert event.speaker == "system"
         assert event.model_extra is not None
-        assert event.model_extra["safety_engineer.adapters_text.retrieval_source"] == "wikipedia"
+        assert (
+            event.model_extra["sahajiva.safety_toolkit.adapters_text.retrieval_source"]
+            == "wikipedia"
+        )
 
     def test_extra_namespace_keys_also_accepted(self, adapter: _StubTextAdapter) -> None:
         event = adapter.emit_retrieved_context(
             "content",
             source="vector-store-prod",
             turn_id=5,
-            **{"safety_engineer.langchain.run_id": "run-xyz"},
+            **{"sahajiva.safety_toolkit.langchain.run_id": "run-xyz"},
         )
         assert event.model_extra is not None
         assert (
-            event.model_extra["safety_engineer.adapters_text.retrieval_source"]
+            event.model_extra["sahajiva.safety_toolkit.adapters_text.retrieval_source"]
             == "vector-store-prod"
         )
-        assert event.model_extra["safety_engineer.langchain.run_id"] == "run-xyz"
+        assert event.model_extra["sahajiva.safety_toolkit.langchain.run_id"] == "run-xyz"
 
 
 # ---------------------------------------------------------------------------
@@ -429,7 +432,7 @@ def _invoke_emit(adapter: _StubTextAdapter, name: str) -> TraceEvent:
 
 @pytest.mark.unit
 def test_public_api_re_exports_text_adapter_base() -> None:
-    from safety_engineer.adapters import text as text_pkg
+    from sahajiva.safety_toolkit.adapters import text as text_pkg
 
     assert text_pkg.TextAdapterBase is TextAdapterBase
     # ``__all__`` grows additively as each per-framework handler lands;

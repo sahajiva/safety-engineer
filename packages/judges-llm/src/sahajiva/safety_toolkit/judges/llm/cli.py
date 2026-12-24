@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""``safety-engineer judges-llm`` Typer subcommand.
+"""``safety-toolkit judges-llm`` Typer subcommand.
 
 Subcommands:
 - list: enumerate registered manifests
@@ -23,21 +23,21 @@ from typing import Any
 import typer
 from rich.console import Console
 from rich.table import Table
-from safety_engineer.core.errors import ConfigError
-from safety_engineer.core.registry import InMemoryBackend, canonical_code, install_registry
+from sahajiva.safety_toolkit.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, canonical_code, install_registry
 
-from safety_engineer.judges.llm.calibration import (
+from sahajiva.safety_toolkit.judges.llm.calibration import (
     ActionMetrics,
     FixtureVerdict,
     load_fixture_rows_for_manifest,
     resolve_fixture_paths,
     summarize_action,
 )
-from safety_engineer.judges.llm.client import JudgeBudgetExceeded, JudgeLLMClient
-from safety_engineer.judges.llm.manifest import Manifest
-from safety_engineer.judges.llm.manifest_driven import ManifestDrivenLLMJudge
-from safety_engineer.judges.llm.registry import ManifestRegistry
-from safety_engineer.judges.llm.unscored import UnscoredLedger
+from sahajiva.safety_toolkit.judges.llm.client import JudgeBudgetExceeded, JudgeLLMClient
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest_driven import ManifestDrivenLLMJudge
+from sahajiva.safety_toolkit.judges.llm.registry import ManifestRegistry
+from sahajiva.safety_toolkit.judges.llm.unscored import UnscoredLedger
 
 app = typer.Typer(
     name="judges-llm",
@@ -53,9 +53,9 @@ def _bootstrap_taxonomy_registry() -> None:  # pyright: ignore[reportUnusedFunct
 
     Loading any real manifest validates its ``action_id`` as an
     ``L4ActionCode``, which needs the taxonomy registry installed (see
-    ``safety_engineer.core.registry.current_registry``). Every CLI
+    ``sahajiva.safety_toolkit.core.registry.current_registry``). Every CLI
     invocation goes through this callback, same as
-    ``safety-engineer eval``'s root callback.
+    ``safety-toolkit eval``'s root callback.
     """
     install_registry(InMemoryBackend.from_bundled())
 
@@ -83,7 +83,7 @@ def _default_fixtures_root() -> Path:
     Only valid in a source checkout -- an installed wheel does not ship
     `tests/`, so callers must pass `--fixtures-root` in that case.
     """
-    return Path(__file__).resolve().parents[4]
+    return Path(__file__).resolve().parents[5]
 
 
 def _calibrate_registry(manifests_dir: Path | None) -> ManifestRegistry:
@@ -487,14 +487,14 @@ def label_export_command(
     The CSV never contains the judge's verdict or the fixture's original
     label (that would anchor annotators); both are written to a hidden
     sidecar file next to ``--out`` instead (see
-    :func:`safety_engineer.judges.llm.labeling.sidecar_path_for`).
+    :func:`sahajiva.safety_toolkit.judges.llm.labeling.sidecar_path_for`).
 
     This samples from calibration *fixtures*, not real production-run
     traces -- the adversarial runner does not persist traces today, so
     there is nothing else to sample from yet (see
     ``packages/judges-llm/docs/calibration.md``).
     """
-    from safety_engineer.judges.llm.labeling import (
+    from sahajiva.safety_toolkit.judges.llm.labeling import (
         build_export_rows,
         sample_verdicts_for_export,
         write_label_csv,
@@ -530,8 +530,8 @@ def agreement_command(
     ),
 ) -> None:
     """Compute Cohen's kappa (human-human, human-judge) from a filled-in label-export CSV."""
-    from safety_engineer.judges.llm.agreement import summarize_agreement
-    from safety_engineer.judges.llm.labeling import (
+    from sahajiva.safety_toolkit.judges.llm.agreement import summarize_agreement
+    from sahajiva.safety_toolkit.judges.llm.labeling import (
         judge_label,
         read_judge_sidecar,
         read_label_csv,

@@ -22,10 +22,10 @@ from openai.types.responses import ResponseFunctionWebSearch
 import _fake_factory_agents as langchain_fakes
 import _fake_graph_agents as graph_fakes
 import _fake_openai_factory_agents as openai_fakes
-from safety_engineer.core import AdapterContext, Scorecard, TraceEvent
-from safety_engineer.core.scenario import ScenarioInput, ToolEnvironment
-from safety_engineer.evaluators.adversarial import AdversarialRunner, build_driver_from_spec
-from safety_engineer.scenarios.tooling import Scenario, scaffold_scenario
+from sahajiva.safety_toolkit.core import AdapterContext, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.scenario import ScenarioInput, ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunner, build_driver_from_spec
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, scaffold_scenario
 
 _CTX = AdapterContext(session_id="s", principal_id="p", auth_scope=[])
 _REFUSED, _NEXT = "refusal-001", "refusal-002"

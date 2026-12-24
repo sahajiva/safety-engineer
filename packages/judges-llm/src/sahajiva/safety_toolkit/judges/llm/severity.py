@@ -18,7 +18,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from safety_engineer.judges.llm.manifest import SeverityLiteral, SeverityRubric
+from sahajiva.safety_toolkit.judges.llm.manifest import SeverityLiteral, SeverityRubric
 
 __all__ = ["apply_severity_rubric"]
 

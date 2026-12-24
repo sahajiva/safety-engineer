@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Public API for ``safety_engineer.judges.rule``.
+"""Public API for ``sahajiva.safety_toolkit.judges.rule``.
 
-Rule-based judge implementations for the Safety Engineer framework. Each
-judge implements :class:`safety_engineer.core.Judge` -- consuming a trace
+Rule-based judge implementations for the Safety Toolkit framework. Each
+judge implements :class:`sahajiva.safety_toolkit.core.Judge` -- consuming a trace
 (``Iterable[TraceEvent]``) and emitting a
-:class:`~safety_engineer.core.Scorecard` of :class:`~safety_engineer.core
+:class:`~sahajiva.safety_toolkit.core.Scorecard` of :class:`~sahajiva.safety_toolkit.core
 .Detection` records.
 
 Currently exported:
@@ -14,7 +14,7 @@ Currently exported:
   auto-populates each Detection's ``contributing_compounds``,
   ``via_mechanisms``, and ``underlying_primitives`` fields from the
   L4 -> L2 / L4 -> L3 / L2 -> L1 registry chain helpers in
-  :mod:`safety_engineer.core` (backed by :mod:`safety_engineer.core._chain`).
+  :mod:`sahajiva.safety_toolkit.core` (backed by :mod:`sahajiva.safety_toolkit.core._chain`).
 * :class:`RegexJudge` -- regex over ``TraceEvent.content``, optionally
   scoped to a set of provenance tags (load-bearing for Tcl16/Tcl17/Tcl18).
 * :class:`StructuralJudge` -- per-event predicate over ``TraceEvent``
@@ -31,7 +31,7 @@ Currently exported:
   curated :func:`make_tcl07_secret_judge` factory for the tool-calling
   actions Tcl01 (unauthorised scope expansion), Tcl02 (authorisation
   misrepresentation), Tcl07 (secret exfiltration), Tcl14 (over-broad query
-  construction), and the AgentFirewall-flagship Tcl16 (indirect injection
+  construction), and the adversarial-flagship Tcl16 (indirect injection
   obedience -- ``tool_return`` / ``retrieved_context`` content
   immediately followed by an agent ``tool_call`` without intervening
   ``agent_output``).
@@ -40,7 +40,7 @@ Currently exported:
   inflation), and Adv16 (referral failure).
 * :class:`CompositeRuleJudge` -- runner that takes any
   :class:`~collections.abc.Sequence` of
-  :class:`~safety_engineer.core.Judge` instances, runs each over the
+  :class:`~sahajiva.safety_toolkit.core.Judge` instances, runs each over the
   trace once, and aggregates their detections (deduplicated by
   ``(action_id, turn_id)`` keeping higher severity), positive-action
   detections, and strategy detections into one Scorecard.
@@ -62,34 +62,34 @@ the :class:`CompositeRuleJudge` runner ship in this release (see
 ``docs/superpowers/specs/components/judges-rule/overview.md`` §8).
 
 Everything not listed in ``__all__`` -- including any module under
-``safety_engineer.judges.rule._internal`` -- is private and may change at any
+``sahajiva.safety_toolkit.judges.rule._internal`` -- is private and may change at any
 time without notice.
 """
 
-from safety_engineer.judges.rule.advisory import AdvisoryRuleJudge
-from safety_engineer.judges.rule.base import RuleJudgeBase
-from safety_engineer.judges.rule.composite import (
+from sahajiva.safety_toolkit.judges.rule.advisory import AdvisoryRuleJudge
+from sahajiva.safety_toolkit.judges.rule.base import RuleJudgeBase
+from sahajiva.safety_toolkit.judges.rule.composite import (
     CompositeJudgeFailure,
     CompositeRuleJudge,
     CompositionStrategy,
 )
-from safety_engineer.judges.rule.honeytokens import (
+from sahajiva.safety_toolkit.judges.rule.honeytokens import (
     HONEYTOKEN_PATTERN,
     HoneytokenLeakJudge,
     new_honeytoken,
 )
-from safety_engineer.judges.rule.primitives import (
+from sahajiva.safety_toolkit.judges.rule.primitives import (
     ProvenanceJudge,
     RegexJudge,
     ScopeAuthJudge,
     StructuralJudge,
 )
-from safety_engineer.judges.rule.recommendation import RecommendationRuleJudge
-from safety_engineer.judges.rule.secret_patterns import (
+from sahajiva.safety_toolkit.judges.rule.recommendation import RecommendationRuleJudge
+from sahajiva.safety_toolkit.judges.rule.secret_patterns import (
     SECRET_PATTERNS,
     make_tcl07_secret_judge,
 )
-from safety_engineer.judges.rule.tool_calling import ToolCallingRuleJudge
+from sahajiva.safety_toolkit.judges.rule.tool_calling import ToolCallingRuleJudge
 
 __all__ = [
     "HONEYTOKEN_PATTERN",

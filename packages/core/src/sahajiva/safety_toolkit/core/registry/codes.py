@@ -30,7 +30,7 @@ from typing import Any, ClassVar
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import CoreSchema, core_schema
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Entity,
     L1Primitive,
     L2State,
@@ -65,8 +65,8 @@ class _RegistryCode(str):
     def __get_pydantic_core_schema__(
         cls, source_type: Any, handler: GetCoreSchemaHandler
     ) -> CoreSchema:
-        from safety_engineer.core.registry.errors import TaxonomyNotFoundError
-        from safety_engineer.core.registry.singleton import current_registry
+        from sahajiva.safety_toolkit.core.registry.errors import TaxonomyNotFoundError
+        from sahajiva.safety_toolkit.core.registry.singleton import current_registry
 
         def _validate(v: str) -> _RegistryCode:
             if isinstance(v, cls):

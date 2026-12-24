@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety_engineer.core.schema`` trace schema models.
+"""Tests for the ``sahajiva.safety_toolkit.core.schema`` trace schema models.
 
 Covers acceptance criteria 1-9 from
 ``docs/superpowers/specs/components/core/02-trace-schema.md`` §5.
@@ -20,8 +20,8 @@ import pytest
 from pydantic import ValidationError
 
 from fixtures.sample_traces import ALL_FIXTURES
-from safety_engineer.core.errors import TraceValidationError
-from safety_engineer.core.schema import (
+from sahajiva.safety_toolkit.core.errors import TraceValidationError
+from sahajiva.safety_toolkit.core.schema import (
     ContentModality,
     MemoryStateDelta,
     ModalityInjectionVector,
@@ -398,7 +398,7 @@ class TestEnumRejection:
     def test_extra_top_level_field_rejected(self) -> None:
         # Non-namespaced extras are rejected; the extension-namespace policy
         # (see ``test_extension_namespace.py``) only accepts keys under the
-        # ``safety_engineer.*`` namespace. A bare ``unknown_extra_field`` is
+        # ``sahajiva.safety_toolkit.*`` namespace. A bare ``unknown_extra_field`` is
         # treated as a typo and surfaces as :class:`TraceValidationError`.
         with pytest.raises(TraceValidationError):
             TraceEvent(**_minimal_kwargs(unknown_extra_field="x"))
@@ -551,7 +551,7 @@ class TestSampleFixtures:
 @pytest.mark.unit
 class TestPublicReExports:
     def test_schema_symbols_reachable_via_package_root(self) -> None:
-        from safety_engineer import core
+        from sahajiva.safety_toolkit import core
 
         for name in (
             "TraceEvent",

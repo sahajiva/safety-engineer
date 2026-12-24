@@ -43,7 +43,7 @@ from typing import Any, cast
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-from safety_engineer.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.errors import ConfigError
 
 __all__ = [
     "ContentIndexer",

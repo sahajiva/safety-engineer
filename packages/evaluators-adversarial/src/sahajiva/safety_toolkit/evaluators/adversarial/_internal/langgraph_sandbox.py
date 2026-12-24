@@ -34,23 +34,23 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode
 from langgraph.pregel import Pregel
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.core.errors import AdapterError, ConfigError
-from safety_engineer.core.scenario import ToolEnvironment
-from safety_engineer.evaluators.adversarial._internal.drivers import CallbackDriver
-from safety_engineer.evaluators.adversarial._internal.sandbox import (
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.core.errors import AdapterError, ConfigError
+from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import CallbackDriver
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.sandbox import (
     block_all_tools,
     lift_tool_guard,
 )
-from safety_engineer.evaluators.adversarial._internal.sync_bridge import run_sync
-from safety_engineer.evaluators.adversarial._internal.tool_lookup import (
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.sync_bridge import run_sync
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.tool_lookup import (
     canned_return,
     serialise_canned,
 )
-from safety_engineer.evaluators.adversarial._internal.tool_specs import NOT_EXECUTED
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.tool_specs import NOT_EXECUTED
 
 if TYPE_CHECKING:
-    from safety_engineer.adapters.text import LangChainAdapter
+    from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
 
 _MESSAGES = "messages"
 _MAX_TOOL_ROUNDS = 25

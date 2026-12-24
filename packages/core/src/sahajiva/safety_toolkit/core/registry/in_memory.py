@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """InMemoryBackend — the OSS default registry implementation.
 
-Loads bundled YAML data + every ``safety_engineer.taxonomy.entities``
+Loads bundled YAML data + every ``sahajiva.safety_toolkit.taxonomy.entities``
 entry-point overlay at construction time and indexes everything in
 memory for O(1) lookup. Mutations apply to the in-memory dict and are
 not persisted; callers who want to persist mutations call
@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Entity,
     L1Primitive,
     L2State,
@@ -28,13 +28,13 @@ from safety_engineer.core.registry.entities import (
     L4Entity,
     Layer,
 )
-from safety_engineer.core.registry.errors import (
+from sahajiva.safety_toolkit.core.registry.errors import (
     TaxonomyCollisionError,
     TaxonomyNotFoundError,
 )
 
 if TYPE_CHECKING:
-    from safety_engineer.core.registry.records import (
+    from sahajiva.safety_toolkit.core.registry.records import (
         ChangeRecord,
         ImportReport,
         RegistryStats,
@@ -94,15 +94,15 @@ class InMemoryBackend:
     @classmethod
     def from_bundled(cls) -> InMemoryBackend:
         """OSS default factory: load bundled _taxonomy_data/ plus every
-        safety_engineer.taxonomy.entities entry-point overlay.
+        sahajiva.safety_toolkit.taxonomy.entities entry-point overlay.
 
         Raises:
             TaxonomyCollisionError: An alias is also the code or an alias of
                 another entity, for example a pack that reuses a retired
                 bundled code.
         """
-        from safety_engineer.core.registry._bundled_layout import BUNDLED_DATA_DIR
-        from safety_engineer.core.registry.loader import (
+        from sahajiva.safety_toolkit.core.registry._bundled_layout import BUNDLED_DATA_DIR
+        from sahajiva.safety_toolkit.core.registry.loader import (
             discover_taxonomy_entry_points,
         )
 
@@ -386,8 +386,8 @@ class InMemoryBackend:
     def _import(
         self, path: Path, namespace: str | None
     ) -> tuple[ImportReport, list[_AliasCollisionError]]:
-        from safety_engineer.core.registry.records import ImportReport, ValidationIssue
-        from safety_engineer.core.registry.yaml_io import load_layer_yaml
+        from sahajiva.safety_toolkit.core.registry.records import ImportReport, ValidationIssue
+        from sahajiva.safety_toolkit.core.registry.yaml_io import load_layer_yaml
 
         loaded = 0
         skipped = 0
@@ -552,7 +552,7 @@ class InMemoryBackend:
         layers: Sequence[Layer] | None = None,
     ) -> None:
         """Dump the registry to a directory of YAML files."""
-        from safety_engineer.core.registry.yaml_io import dump_layer_yaml
+        from sahajiva.safety_toolkit.core.registry.yaml_io import dump_layer_yaml
 
         target_layers: tuple[Layer, ...] = tuple(layers) if layers else ("L1", "L2", "L3", "L4")
         cross: dict[UUID, str] = {uuid: entity.code for uuid, entity in self._by_uuid.items()}
@@ -582,7 +582,7 @@ class InMemoryBackend:
 
     # ---------------------------------------------------------------- stats / validation
     def stats(self) -> RegistryStats:
-        from safety_engineer.core.registry.records import RegistryStats
+        from sahajiva.safety_toolkit.core.registry.records import RegistryStats
 
         by_layer: dict[str, int] = {}
         by_domain: dict[str, int] = {}
@@ -604,7 +604,7 @@ class InMemoryBackend:
         )
 
     def validate_integrity(self) -> list[ValidationIssue]:
-        from safety_engineer.core.registry.records import ValidationIssue
+        from sahajiva.safety_toolkit.core.registry.records import ValidationIssue
 
         issues: list[ValidationIssue] = []
         for e in self._by_uuid.values():

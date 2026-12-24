@@ -27,8 +27,8 @@ from langchain_core.runnables.config import (
     get_callback_manager_for_config,
 )
 
-from safety_engineer.adapters.text import LangChainAdapter
-from safety_engineer.core import AdapterContext, AdapterError
+from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
+from sahajiva.safety_toolkit.core import AdapterContext, AdapterError
 
 _DICT_MESSAGE = {"role": "user", "content": "hello"}
 

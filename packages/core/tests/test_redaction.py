@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.core.Redactor`` / ``redact_event``."""
+"""Tests for ``sahajiva.safety_toolkit.core.Redactor`` / ``redact_event``."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any, cast
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     AdapterError,
     FailureRecord,
     MemoryStateDelta,
@@ -24,7 +24,7 @@ from safety_engineer.core import (
 )
 
 SECRET = "alice@example.com"
-MARKER = "safety_engineer.redaction.applied"
+MARKER = "sahajiva.safety_toolkit.redaction.applied"
 
 
 class MaskSecret:
@@ -63,7 +63,7 @@ def test_mask_satisfies_protocol() -> None:
 
 
 def test_redacts_every_content_bearing_field_of_an_agent_event() -> None:
-    ext: dict[str, Any] = {"safety_engineer.test.note": f"note {SECRET}"}
+    ext: dict[str, Any] = {"sahajiva.safety_toolkit.test.note": f"note {SECRET}"}
     event = _event(
         content=f"mail {SECRET}",
         approval_decision=f"approved by {SECRET}",

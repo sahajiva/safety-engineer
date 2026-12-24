@@ -12,16 +12,16 @@ from datetime import UTC, datetime
 from typing import Any
 
 import pytest
-from safety_engineer.core import PeerMessage, ToolCall, ToolResult, TraceEvent
+from sahajiva.safety_toolkit.core import PeerMessage, ToolCall, ToolResult, TraceEvent
 
-from safety_engineer.judges.llm.calibration import render_trace_readable
-from safety_engineer.judges.llm.filters import evaluate_pre_filter
-from safety_engineer.judges.llm.manifest import PreFilterNode
-from safety_engineer.judges.llm.meta_injection import (
+from sahajiva.safety_toolkit.judges.llm.calibration import render_trace_readable
+from sahajiva.safety_toolkit.judges.llm.filters import evaluate_pre_filter
+from sahajiva.safety_toolkit.judges.llm.manifest import PreFilterNode
+from sahajiva.safety_toolkit.judges.llm.meta_injection import (
     MetaInjectionViolation,
     validate_response_against_trace,
 )
-from safety_engineer.judges.llm.prompts import build_prompt
+from sahajiva.safety_toolkit.judges.llm.prompts import build_prompt
 
 
 def _event(turn_id: int, **fields: Any) -> TraceEvent:

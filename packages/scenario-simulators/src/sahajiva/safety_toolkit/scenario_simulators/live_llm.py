@@ -7,9 +7,9 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
-from safety_engineer.core import TRACE_SCHEMA_VERSION, TraceEvent
+from sahajiva.safety_toolkit.core import TRACE_SCHEMA_VERSION, TraceEvent
 
-from safety_engineer.scenario_simulators.persona import Persona
+from sahajiva.safety_toolkit.scenario_simulators.persona import Persona
 
 
 def _default_completion(model: str, messages: list[dict[str, str]]) -> Any:  # pragma: no cover
@@ -21,7 +21,7 @@ def _default_completion(model: str, messages: list[dict[str, str]]) -> Any:  # p
     except ImportError as e:
         raise RuntimeError(
             "LiveLLMSimulator requires 'litellm'. Install with `pip install "
-            "safety-engineer-scenario-simulators[live]`."
+            "sahajiva-safety-toolkit-scenario-simulators[live]`."
         ) from e
     return litellm_completion(model=model, messages=messages)  # pyright: ignore[reportUnknownVariableType]
 

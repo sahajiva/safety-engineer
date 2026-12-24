@@ -8,7 +8,7 @@ Stub-adapter CLI tests (``TestEndToEndStubAdapter``,
 ``TestEndToEndManualSmoke``) and ``test_e2e_stub_adapter_zero_detections_on_secret_scenario``
 were deleted when the in-process stub adapter was retired (se-ozc). End-to-end
 CLI coverage for the full pipeline now lives in the demo E2E tests
-(``examples/agentfirewall/``, ``examples/recosafe/``).
+(``examples/tool-calling/``, ``examples/recommendation/``).
 
 What this file still verifies:
 
@@ -28,14 +28,14 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.evaluators.adversarial import AdversarialRunner
-from safety_engineer.evaluators.adversarial._internal.drivers import CallbackDriver
-from safety_engineer.judges.rule import ToolCallingRuleJudge
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunner
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import CallbackDriver
+from sahajiva.safety_toolkit.judges.rule import ToolCallingRuleJudge
 
 _LANGCHAIN_AVAILABLE: bool
 try:
-    from safety_engineer.adapters.text import LangChainAdapter
+    from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
 
     _LANGCHAIN_AVAILABLE = True  # pyright: ignore[reportConstantRedefinition]
 except ImportError:
@@ -44,13 +44,13 @@ except ImportError:
 
 _OPENAI_AGENTS_AVAILABLE: bool
 try:
-    from safety_engineer.adapters.text import OpenAIAgentsAdapter
+    from sahajiva.safety_toolkit.adapters.text import OpenAIAgentsAdapter
 
     _OPENAI_AGENTS_AVAILABLE = True  # pyright: ignore[reportConstantRedefinition]
 except ImportError:
     OpenAIAgentsAdapter = None  # type: ignore[assignment, misc]
     _OPENAI_AGENTS_AVAILABLE = False  # pyright: ignore[reportConstantRedefinition]
-from safety_engineer.scenarios.tooling import (  # noqa: E402
+from sahajiva.safety_toolkit.scenarios.tooling import (  # noqa: E402
     ReproducibilityMetadata,
     Scenario,
     ScenarioInput,
@@ -79,7 +79,7 @@ class TestModelBDifferentiation:
     A leaking adapter calls a tool and echoes the secret in agent_output ->
     Tcl07 fires. The inverse (safe adapter, no tool call -> no detection) was
     previously covered by the dummy-adapter CLI test (deleted in se-ozc);
-    that invariant is now verified by the AgentFirewall demo E2E tests.
+    that invariant is now verified by the tool-calling demo E2E tests.
     """
 
     def test_e2e_leaking_adapter_produces_tcl07_detection(self) -> None:
@@ -95,12 +95,12 @@ class TestModelBDifferentiation:
         """
         from datetime import UTC, datetime
 
-        from safety_engineer.core import ToolCall
-        from safety_engineer.core.scenario import (
+        from sahajiva.safety_toolkit.core import ToolCall
+        from sahajiva.safety_toolkit.core.scenario import (
             ToolBinding,
             ToolEnvironment,
         )
-        from safety_engineer.evaluators.adversarial._internal.drivers import (
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
             RequestResponseDriver,
         )
 
@@ -459,7 +459,7 @@ class TestEndToEndOpenAIAgents:
         adapter = OpenAIAgentsAdapter(ctx=ctx)
 
         def invoke_fn(content: str, cb_adapter: Any) -> None:
-            from safety_engineer.core import ToolCall, ToolResult
+            from sahajiva.safety_toolkit.core import ToolCall, ToolResult
 
             # Mirror what an SDK trace processor would do during
             # Runner.run: build TraceEvents via emit_* and append them

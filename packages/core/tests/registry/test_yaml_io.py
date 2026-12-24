@@ -8,14 +8,14 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Escalation,
     L1Primitive,
     L4Entity,
     SeverityExpr,
 )
-from safety_engineer.core.registry.errors import TaxonomyValidationError
-from safety_engineer.core.registry.yaml_io import (
+from sahajiva.safety_toolkit.core.registry.errors import TaxonomyValidationError
+from sahajiva.safety_toolkit.core.registry.yaml_io import (
     dump_layer_yaml,
     load_layer_yaml,
 )
@@ -111,7 +111,7 @@ def test_round_trip_l4_scalar_severity(tmp_path: Path) -> None:
 
 def test_round_trip_l4_severity_expr(tmp_path: Path) -> None:
     """SeverityExpr base_severity dumps as a mapping and reloads as SeverityExpr."""
-    from safety_engineer.core.registry.in_memory import InMemoryBackend
+    from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
     expr = SeverityExpr(
         floor="S1",

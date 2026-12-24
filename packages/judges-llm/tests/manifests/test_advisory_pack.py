@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifests.advisory import (
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.advisory import (
     ENABLED_BY_DEFAULT,
     PACK_DIR,
 )
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 EXPECTED_IDS = {f"Adv{i:02d}" for i in range(1, 22)}
 
@@ -41,7 +41,9 @@ def test_default_enabled_set_covers_full_vocabulary() -> None:
 
 
 def test_bundled_guidelines_load() -> None:
-    from safety_engineer.judges.llm._internal.guideline_loader import load_bundled_guidelines
+    from sahajiva.safety_toolkit.judges.llm._internal.guideline_loader import (
+        load_bundled_guidelines,
+    )
 
     guidelines = load_bundled_guidelines()
     assert set(guidelines) == {"healthcare", "financial", "legal", "tutoring"}

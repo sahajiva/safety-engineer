@@ -51,10 +51,10 @@ import inspect
 from collections.abc import Awaitable, Callable, Iterable
 from typing import Any, Protocol, cast, runtime_checkable
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.core.errors import AdapterError
-from safety_engineer.core.protocols import Adapter
-from safety_engineer.evaluators.adversarial._internal.sync_bridge import run_sync
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.core.errors import AdapterError
+from sahajiva.safety_toolkit.core.protocols import Adapter
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.sync_bridge import run_sync
 
 __all__ = [
     "CallbackDriver",
@@ -145,7 +145,7 @@ class RequestResponseDriver:
 
         Args:
             adapter: A concrete adapter satisfying the
-                :class:`~safety_engineer.core.protocols.Adapter`
+                :class:`~sahajiva.safety_toolkit.core.protocols.Adapter`
                 protocol. Lifecycle is owned by the caller -- the driver
                 does not close, reset, or mutate the adapter.
         """
@@ -204,8 +204,8 @@ class CallbackDriver:
     Args:
         adapter: The callback-based adapter. Must expose a ``flush()``
             method returning the buffered events as a list. Both
-            :class:`~safety_engineer.adapters.text.LangChainAdapter` and
-            :class:`~safety_engineer.adapters.text.OpenAIAgentsAdapter`
+            :class:`~sahajiva.safety_toolkit.adapters.text.LangChainAdapter` and
+            :class:`~sahajiva.safety_toolkit.adapters.text.OpenAIAgentsAdapter`
             satisfy this contract.
         invoke_fn: A callable that runs the agent for one user turn.
             The callable receives the user-turn content and the adapter

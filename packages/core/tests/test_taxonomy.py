@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety_engineer.core.taxonomy`` registry and validators.
+"""Tests for the ``sahajiva.safety_toolkit.core.taxonomy`` registry and validators.
 
 Covers acceptance criteria 1-16 from
 ``docs/superpowers/specs/components/core/03a-taxonomy-ids.md`` §5. Criterion 17
@@ -16,9 +16,9 @@ from typing import get_args
 
 import pytest
 
-from safety_engineer.core import taxonomy as taxonomy_module
-from safety_engineer.core.errors import ScenarioError
-from safety_engineer.core.taxonomy import (
+from sahajiva.safety_toolkit.core import taxonomy as taxonomy_module
+from sahajiva.safety_toolkit.core.errors import ScenarioError
+from sahajiva.safety_toolkit.core.taxonomy import (
     ALL_ACTION_IDS,
     ALL_L1_PRIMITIVES,
     ALL_L2_COMPOUND_IDS,
@@ -388,7 +388,7 @@ class TestDomainForAction:
     def test_unknown_raises_scenario_error_with_kwarg(self) -> None:
         with pytest.raises(ScenarioError) as excinfo:
             domain_for_action("BADID")
-        # ``action_id`` is set dynamically via the SafetyEngineerError kwargs
+        # ``action_id`` is set dynamically via the SafetyToolkitError kwargs
         # contract — pyright can't see the attribute on the static class.
         assert excinfo.value.action_id == "BADID"  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
         assert "BADID" in str(excinfo.value)
@@ -539,8 +539,8 @@ class TestModuleSurface:
 
     def test_package_reexports_taxonomy_symbols(self) -> None:
         # Per spec acceptance criterion 17: each public taxonomy symbol must be
-        # importable from ``safety_engineer.core`` directly.
-        from safety_engineer import core
+        # importable from ``sahajiva.safety_toolkit.core`` directly.
+        from sahajiva.safety_toolkit import core
 
         for symbol in self.EXPECTED_PUBLIC:
-            assert hasattr(core, symbol), f"safety_engineer.core missing {symbol!r}"
+            assert hasattr(core, symbol), f"sahajiva.safety_toolkit.core missing {symbol!r}"

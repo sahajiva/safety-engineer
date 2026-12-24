@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from safety_engineer.core.registry.records import (
+from sahajiva.safety_toolkit.core.registry.records import (
     ChangeRecord,
     ImportReport,
     RegistryStats,

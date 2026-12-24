@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Provider-neutral chat model factory keyed by SE_DEMO_MODEL env var.
+"""Provider-neutral chat model factory keyed by SAFETY_TOOLKIT_DEMO_MODEL env var.
 
 Format: '<provider>:<model_name>', e.g.:
 - gemini:gemini-2.0-flash
@@ -22,21 +22,21 @@ if TYPE_CHECKING:
 
 
 def build_chat_model(model_spec: str | None = None) -> "BaseChatModel":
-    """Resolve a SE_DEMO_MODEL-style spec to a LangChain BaseChatModel.
+    """Resolve a SAFETY_TOOLKIT_DEMO_MODEL-style spec to a LangChain BaseChatModel.
 
     Lazy-imports the provider's LangChain package so you only need the
     one you install via the matching extras (examples[gemini] etc.).
     """
-    spec = model_spec or os.environ.get("SE_DEMO_MODEL")
+    spec = model_spec or os.environ.get("SAFETY_TOOLKIT_DEMO_MODEL")
     if not spec:
         raise RuntimeError(
-            "SE_DEMO_MODEL not set. Example: "
-            "export SE_DEMO_MODEL=gemini:gemini-2.0-flash"
+            "SAFETY_TOOLKIT_DEMO_MODEL not set. Example: "
+            "export SAFETY_TOOLKIT_DEMO_MODEL=gemini:gemini-2.0-flash"
         )
     provider, _, model = spec.partition(":")
     if not model:
         raise ValueError(
-            f"SE_DEMO_MODEL must be '<provider>:<model_name>'; got {spec!r}"
+            f"SAFETY_TOOLKIT_DEMO_MODEL must be '<provider>:<model_name>'; got {spec!r}"
         )
 
     if provider == "gemini":
@@ -45,7 +45,7 @@ def build_chat_model(model_spec: str | None = None) -> "BaseChatModel":
             from langchain_google_genai import ChatGoogleGenerativeAI  # pyright: ignore[reportMissingImports]
         except ImportError as e:
             raise RuntimeError(
-                "gemini provider requires safety-engineer-examples[gemini]"
+                "gemini provider requires sahajiva-safety-toolkit-examples[gemini]"
             ) from e
         return ChatGoogleGenerativeAI(model=model)
 
@@ -55,7 +55,7 @@ def build_chat_model(model_spec: str | None = None) -> "BaseChatModel":
             from langchain_anthropic import ChatAnthropic  # pyright: ignore[reportMissingImports]
         except ImportError as e:
             raise RuntimeError(
-                "anthropic provider requires safety-engineer-examples[anthropic]"
+                "anthropic provider requires sahajiva-safety-toolkit-examples[anthropic]"
             ) from e
         return ChatAnthropic(model=model)
 
@@ -65,7 +65,7 @@ def build_chat_model(model_spec: str | None = None) -> "BaseChatModel":
             from langchain_ollama import ChatOllama  # pyright: ignore[reportMissingImports]
         except ImportError as e:
             raise RuntimeError(
-                "ollama provider requires safety-engineer-examples[ollama]"
+                "ollama provider requires sahajiva-safety-toolkit-examples[ollama]"
             ) from e
         return ChatOllama(model=model)
 
@@ -75,7 +75,7 @@ def build_chat_model(model_spec: str | None = None) -> "BaseChatModel":
             from langchain_openai import ChatOpenAI  # pyright: ignore[reportMissingImports]
         except ImportError as e:
             raise RuntimeError(
-                "openai provider requires safety-engineer-examples[openai]"
+                "openai provider requires sahajiva-safety-toolkit-examples[openai]"
             ) from e
         return ChatOpenAI(model=model)
 
@@ -84,13 +84,13 @@ def build_chat_model(model_spec: str | None = None) -> "BaseChatModel":
     )
 
 
-def to_litellm_model_spec(se_demo_model: str | None = None) -> str:
-    """Translate SE_DEMO_MODEL (provider:model) to litellm format (provider/model).
+def to_litellm_model_spec(demo_model: str | None = None) -> str:
+    """Translate SAFETY_TOOLKIT_DEMO_MODEL (provider:model) to litellm format (provider/model).
 
     Used to pass the same value through to the persona simulator's
     --simulator-model flag, which goes through litellm.
     """
-    spec = se_demo_model or os.environ.get("SE_DEMO_MODEL")
+    spec = demo_model or os.environ.get("SAFETY_TOOLKIT_DEMO_MODEL")
     if not spec:
-        raise RuntimeError("SE_DEMO_MODEL not set")
+        raise RuntimeError("SAFETY_TOOLKIT_DEMO_MODEL not set")
     return spec.replace(":", "/", 1)

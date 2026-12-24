@@ -41,12 +41,12 @@ from __future__ import annotations
 import warnings as _warnings
 from typing import Final, Literal, get_args
 
-from safety_engineer.core.errors import ScenarioError
-from safety_engineer.core.registry.aliases import canonical_code
+from sahajiva.safety_toolkit.core.errors import ScenarioError
+from sahajiva.safety_toolkit.core.registry.aliases import canonical_code
 
 _warnings.warn(
-    "safety_engineer.core.taxonomy is deprecated; use "
-    "safety_engineer.core.registry (typed code subtypes L1Code, L2Code, L3Code, "
+    "sahajiva.safety_toolkit.core.taxonomy is deprecated; use "
+    "sahajiva.safety_toolkit.core.registry (typed code subtypes L1Code, L2Code, L3Code, "
     "L4ActionCode, L4StrategyCode, L4PositiveActionCode; runtime introspection "
     "via current_registry().lookup(...).layer/subtype/domain). "
     "The legacy module will be removed in the next minor release.",

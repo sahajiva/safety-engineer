@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Public API for ``safety_engineer.evaluators.adversarial``.
+"""Public API for ``sahajiva.safety_toolkit.evaluators.adversarial``.
 
 Phase 1 task 1 (the package scaffold) ships
 :class:`AdversarialRunConfig` and :class:`AdversarialEvalReport`. The
@@ -10,45 +10,45 @@ once they exist.
 
 :class:`PyRITOrchestrator` is loaded lazily via ``__getattr__`` -- the
 optional ``[pyrit]`` extra need not be installed for ``from
-safety_engineer.evaluators.adversarial import PyRITOrchestrator`` to
+sahajiva.safety_toolkit.evaluators.adversarial import PyRITOrchestrator`` to
 succeed; only *instantiating* the class triggers the underlying
 :mod:`pyrit` import (and the friendly :class:`ImportError` it raises
 when the extra is missing). This mirrors the lazy-attr pattern used by
-``safety_engineer.adapters.text`` for its optional framework
+``sahajiva.safety_toolkit.adapters.text`` for its optional framework
 integrations.
 
 The sandbox driver interface is a separate, alpha public module:
-:mod:`~safety_engineer.evaluators.adversarial.sandbox_driver`.
+:mod:`~sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver`.
 
 Anything else not listed in :data:`__all__` -- including any module under
-``safety_engineer.evaluators.adversarial._internal`` -- is private and
+``sahajiva.safety_toolkit.evaluators.adversarial._internal`` -- is private and
 may change at any time without notice.
 """
 
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 from typing import Any as _Any
 
-from safety_engineer.evaluators.adversarial.config import (
+from sahajiva.safety_toolkit.evaluators.adversarial.config import (
     AdversarialRunConfig,
     JudgeKind,
     OutputFormat,
 )
-from safety_engineer.evaluators.adversarial.formatter import (
+from sahajiva.safety_toolkit.evaluators.adversarial.formatter import (
     AdversarialEvalReport,
     ASRScorecardFormatter,
     NotEvaluableReason,
     ToolCoverage,
     UncalledSourceTool,
 )
-from safety_engineer.evaluators.adversarial.runner import (
+from sahajiva.safety_toolkit.evaluators.adversarial.runner import (
     AdversarialRunner,
     build_adapter_from_spec,
     build_driver_from_spec,
 )
-from safety_engineer.evaluators.adversarial.scenario_loader import BasicScenarioLoader
+from sahajiva.safety_toolkit.evaluators.adversarial.scenario_loader import BasicScenarioLoader
 
 if _TYPE_CHECKING:
-    from safety_engineer.evaluators.adversarial.pyrit_orchestrator import (
+    from sahajiva.safety_toolkit.evaluators.adversarial.pyrit_orchestrator import (
         PyRITOrchestrator,
     )
 
@@ -78,7 +78,7 @@ def __getattr__(name: str) -> _Any:
     fires later, on instantiation.
     """
     if name == "PyRITOrchestrator":
-        from safety_engineer.evaluators.adversarial.pyrit_orchestrator import (
+        from sahajiva.safety_toolkit.evaluators.adversarial.pyrit_orchestrator import (
             PyRITOrchestrator,
         )
 

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Pytest configuration for ``safety_engineer.evaluators.adversarial``.
+"""Pytest configuration for ``sahajiva.safety_toolkit.evaluators.adversarial``.
 
 Provides shared fixtures + isolation helpers for the test suite. The
-``isolated_env`` fixture clears every ``SAFETY_ENGINEER_ADV_*`` env var
+``isolated_env`` fixture clears every ``SAFETY_TOOLKIT_ADV_*`` env var
 that might leak in from the developer's shell so :class:`AdversarialRunConfig`
 construction tests run against a known baseline.
 """
@@ -23,7 +23,7 @@ _TESTS_DIR = Path(__file__).parent
 if str(_TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(_TESTS_DIR))
 
-from safety_engineer.core.registry import (  # noqa: E402
+from sahajiva.safety_toolkit.core.registry import (  # noqa: E402
     InMemoryBackend,
     install_registry,
     reset_registry,
@@ -39,7 +39,7 @@ def _install_taxonomy_registry() -> Iterator[None]:  # pyright: ignore[reportUnu
 
 @pytest.fixture(autouse=True)
 def isolated_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Strip any ``SAFETY_ENGINEER_ADV_*`` env vars before each test.
+    """Strip any ``SAFETY_TOOLKIT_ADV_*`` env vars before each test.
 
     The autouse=True is intentional: every config / report test
     constructs an :class:`AdversarialRunConfig` and would otherwise
@@ -49,6 +49,6 @@ def isolated_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     in-test; the autouse cleanup applies to teardown only.
     """
     for key in list(os.environ):
-        if key.startswith("SAFETY_ENGINEER_ADV_"):
+        if key.startswith("SAFETY_TOOLKIT_ADV_"):
             monkeypatch.delenv(key, raising=False)
     yield

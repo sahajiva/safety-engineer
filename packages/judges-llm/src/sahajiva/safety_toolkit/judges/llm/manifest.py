@@ -3,7 +3,7 @@
 
 Manifests live as YAML under ``packages/judges-llm/data/<domain>/<action>.yaml``
 (bundled defaults) or in any installed package that registers via the
-``safety_engineer.judges_llm.actions`` entry point. The Pydantic models in
+``sahajiva.safety_toolkit.judges_llm.actions`` entry point. The Pydantic models in
 this module validate every loaded manifest at construction time so a typo
 in YAML surfaces as a descriptive error, not a silent runtime failure.
 """
@@ -14,7 +14,7 @@ from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
-from safety_engineer.core.registry import L4ActionCode
+from sahajiva.safety_toolkit.core.registry import L4ActionCode
 
 # ---------------------------------------------------------------------------
 # Pre-filter DSL (predicate AST) -- schema only; evaluator lives in filters.py
@@ -163,7 +163,7 @@ class CalibrationMetadata(BaseModel):
     target_recall: float | None = None
     target_f1: float | None = None
 
-    # Measured values, auto-refreshed by `safety-engineer-judges-llm calibrate`.
+    # Measured values, auto-refreshed by `safety-toolkit-judges-llm calibrate`.
     fixture_paths: list[str] = Field(default_factory=lambda: [])
     precision: float | None = None
     recall: float | None = None

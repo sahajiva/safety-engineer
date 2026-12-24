@@ -8,7 +8,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.core import ComponentRef, RunManifest, Scorecard
+from sahajiva.safety_toolkit.core import ComponentRef, RunManifest, Scorecard
 
 
 def _manifest() -> RunManifest:

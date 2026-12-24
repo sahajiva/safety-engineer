@@ -8,14 +8,14 @@ from collections.abc import Iterable
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters import (
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters import (
     ExporterAuthError,
     ExporterNetworkError,
     ExportResult,
 )
 
-from safety_engineer.exporters.phoenix._mapping import (
+from sahajiva.safety_toolkit.exporters.phoenix._mapping import (
     detections_to_spans_and_annotations,
 )
 
@@ -37,7 +37,7 @@ class PhoenixExporter:
 
     Detections become Phoenix span annotations (``label`` = action_id,
     ``score`` = severity int, ``explanation`` = evidence). TraceEvents
-    become Phoenix spans with ``safety_engineer.*`` attributes, in the
+    become Phoenix spans with ``sahajiva.safety_toolkit.*`` attributes, in the
     ``default`` project.
     """
 

@@ -18,9 +18,12 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.core import TraceEvent
 
-from safety_engineer.judges.llm._internal.trace_text import searchable_text, tool_names_by_call_id
+from sahajiva.safety_toolkit.judges.llm._internal.trace_text import (
+    searchable_text,
+    tool_names_by_call_id,
+)
 
 __all__ = ["MetaInjectionViolation", "validate_response_against_trace"]
 

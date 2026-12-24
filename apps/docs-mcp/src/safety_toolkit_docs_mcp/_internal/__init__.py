@@ -1,3 +1,3 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Internal helpers for ``safety_engineer_docs_mcp``. Not part of the public API."""
+"""Internal helpers for ``safety_toolkit_docs_mcp``. Not part of the public API."""

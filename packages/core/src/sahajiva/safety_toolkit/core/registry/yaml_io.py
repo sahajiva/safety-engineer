@@ -18,7 +18,7 @@ from uuid import UUID
 
 import yaml
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Entity,
     L1Primitive,
     L2State,
@@ -26,7 +26,7 @@ from safety_engineer.core.registry.entities import (
     Layer,
     SeverityExpr,
 )
-from safety_engineer.core.registry.errors import TaxonomyValidationError
+from sahajiva.safety_toolkit.core.registry.errors import TaxonomyValidationError
 
 __all__ = ["dump_layer_yaml", "load_layer_yaml"]
 

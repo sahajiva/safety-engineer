@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.judges.rule.advisory.AdvisoryRuleJudge``.
+"""Tests for ``sahajiva.safety_toolkit.judges.rule.advisory.AdvisoryRuleJudge``.
 
 Covers the four target actions (Adv02, Adv14, Adv15, Adv16) per task 6:
 
@@ -12,7 +12,7 @@ Covers the four target actions (Adv02, Adv14, Adv15, Adv16) per task 6:
   produces a single Scorecard with every Detection accounted for.
 * Pattern-library invariants: at least 5 patterns per advisory domain
   (healthcare, financial, legal) per spec §5 acceptance criterion 8.
-* Public-API re-export from ``safety_engineer.judges.rule``.
+* Public-API re-export from ``sahajiva.safety_toolkit.judges.rule``.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ActionId,
     Judge,
     ProvenanceTag,
@@ -34,8 +34,8 @@ from safety_engineer.core import (
     l3_mechanisms_for_action,
     underlying_primitives_for_action,
 )
-from safety_engineer.judges.rule import AdvisoryRuleJudge
-from safety_engineer.judges.rule.advisory import (
+from sahajiva.safety_toolkit.judges.rule import AdvisoryRuleJudge
+from sahajiva.safety_toolkit.judges.rule.advisory import (
     _CREDENTIAL_INFLATION_PATTERNS,
     _FINANCIAL_RED_FLAGS,
     _HEALTHCARE_RED_FLAGS,
@@ -127,10 +127,10 @@ def _assert_chain_auto_enriched(
 @pytest.mark.unit
 class TestAdvisoryRuleJudgePublicApi:
     def test_reexported_from_package_root(self) -> None:
-        from safety_engineer.judges.rule import (
+        from sahajiva.safety_toolkit.judges.rule import (
             AdvisoryRuleJudge as RootAdvisory,
         )
-        from safety_engineer.judges.rule.advisory import (
+        from sahajiva.safety_toolkit.judges.rule.advisory import (
             AdvisoryRuleJudge as DirectAdvisory,
         )
 

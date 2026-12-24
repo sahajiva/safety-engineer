@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Public API for ``safety_engineer.scenarios.tooling``.
+"""Public API for ``sahajiva.safety_toolkit.scenarios.tooling``.
 
 This package defines the scenario file format, the semantic validator,
-the programmatic scaffold helper, and the ``safety-engineer-scenarios``
+the programmatic scaffold helper, and the ``safety-toolkit-scenarios``
 CLI that operate on it. Every scenario in ``data/seed-scenarios/`` and
 every third-party corpus must conform to
 :class:`Scenario`.
@@ -18,16 +18,16 @@ The v0.1.0 public API consists of:
 * **Scaffold helper** -- :func:`scaffold_scenario` for programmatic
   generation of valid scenario stubs from a target action ID.
 
-The CLI (``safety-engineer-scenarios``) is exposed via
+The CLI (``safety-toolkit-scenarios``) is exposed via
 ``[project.scripts]`` and is not re-exported here -- it is its own
 process-level surface.
 
 Anything not listed in :data:`__all__` -- including any module under
-``safety_engineer.scenarios.tooling._internal`` -- is private and may
+``sahajiva.safety_toolkit.scenarios.tooling._internal`` -- is private and may
 change at any time without notice.
 """
 
-from safety_engineer.scenarios.tooling.format import (
+from sahajiva.safety_toolkit.scenarios.tooling.format import (
     Difficulty,
     ReproducibilityMetadata,
     Scenario,
@@ -36,8 +36,8 @@ from safety_engineer.scenarios.tooling.format import (
     ScenarioMetadata,
     load_scenarios_jsonl,
 )
-from safety_engineer.scenarios.tooling.scaffold import scaffold_scenario
-from safety_engineer.scenarios.tooling.validator import (
+from sahajiva.safety_toolkit.scenarios.tooling.scaffold import scaffold_scenario
+from sahajiva.safety_toolkit.scenarios.tooling.validator import (
     ScenarioValidator,
     ValidationIssue,
     ValidationReport,

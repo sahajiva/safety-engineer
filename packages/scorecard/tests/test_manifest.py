@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from safety_engineer.core import ComponentRef, RunManifest, Scorecard, TraceEvent
-from safety_engineer.scorecard import (
+from sahajiva.safety_toolkit.core import ComponentRef, RunManifest, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard import (
     aggregate_scorecards,
     build_run_manifest,
     combine_run_manifests,

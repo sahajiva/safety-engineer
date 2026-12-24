@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import logging
 
-from safety_engineer.evaluators.adversarial.sandbox_driver import SupportsClose
+from sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver import SupportsClose
 
 _log = logging.getLogger(__name__)
 

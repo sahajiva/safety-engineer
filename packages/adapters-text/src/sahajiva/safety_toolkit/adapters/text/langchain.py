@@ -7,7 +7,7 @@ point for LangChain runnables, agents, and chains. When LangChain emits
 callback events (``on_chat_model_start``, ``on_llm_end``, ``on_tool_start``,
 ``on_tool_end``, ``on_chain_start``, ``on_chain_end``, ``on_retriever_end``),
 this adapter translates each one into a :class:`TraceEvent` via the
-:class:`~safety_engineer.adapters.text.base.TextAdapterBase` ``emit_*``
+:class:`~sahajiva.safety_toolkit.adapters.text.base.TextAdapterBase` ``emit_*``
 helpers with the precise ``provenance_tag`` the downstream injection-
 detection judges (Tcl16 / Tcl17 / Tcl18 / TclS04) rely on.
 
@@ -34,7 +34,7 @@ falls back to :meth:`TextAdapterBase.emit_retrieved_context` rather than
 guessing -- false-positive on ``retrieved_context`` is safe, false-
 negative silently disables Tcl16 / Tcl17 / Tcl18 detection. The fallback applies
 to ``BaseMessage`` objects only; anything else (a raw dict, say) raises
-:class:`~safety_engineer.core.AdapterError`.
+:class:`~sahajiva.safety_toolkit.core.AdapterError`.
 
 Identity / continuity:
 
@@ -45,10 +45,10 @@ Identity / continuity:
 * ``turn_id`` is a monotone counter the adapter owns; each emit call
   increments it. The first event in a chain is ``turn_id=0``.
 * LangChain's ``run_id`` is attached on every event as the
-  ``safety_engineer.langchain.run_id`` extension key so downstream
+  ``sahajiva.safety_toolkit.langchain.run_id`` extension key so downstream
   judges can correlate emitted events with the LangChain run that
   produced them without parsing free-form text. ``parent_run_id`` lands
-  under ``safety_engineer.langchain.parent_run_id`` when present.
+  under ``sahajiva.safety_toolkit.langchain.parent_run_id`` when present.
 
 Module-level dependency policy:
 
@@ -56,7 +56,7 @@ Module-level dependency policy:
   ``[project.optional-dependencies] langchain`` extra. The top-level
   ``from langchain_core.callbacks import BaseCallbackHandler`` import
   below is wrapped in :func:`_require_langchain_core` so users who pip-
-  installed ``safety-engineer-adapters-text`` *without* the ``langchain``
+  installed ``sahajiva-safety-toolkit-adapters-text`` *without* the ``langchain``
   extra get an :class:`ImportError` with the exact pip command to fix it
   the moment they ``import`` this module, rather than a confusing
   ``ModuleNotFoundError`` deep in the LangChain stack.
@@ -69,10 +69,10 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, Final, cast
 from uuid import UUID
 
-from safety_engineer.adapters.text._internal.resent import ResentHistory
-from safety_engineer.adapters.text._internal.tool_args import args_from_string
-from safety_engineer.adapters.text.base import TextAdapterBase
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.adapters.text._internal.resent import ResentHistory
+from sahajiva.safety_toolkit.adapters.text._internal.tool_args import args_from_string
+from sahajiva.safety_toolkit.adapters.text.base import TextAdapterBase
+from sahajiva.safety_toolkit.core import (
     AdapterContext,
     AdapterError,
     Redactor,
@@ -99,7 +99,7 @@ def _require_langchain_core() -> type[Any]:
     except ImportError as exc:  # pragma: no cover - exercised by the install check below
         raise ImportError(
             "LangChainAdapter requires the optional 'langchain' extra. "
-            "Install it with: pip install 'safety-engineer-adapters-text[langchain]'"
+            "Install it with: pip install 'sahajiva-safety-toolkit-adapters-text[langchain]'"
         ) from exc
     return BaseCallbackHandler
 
@@ -109,7 +109,7 @@ _BaseCallbackHandler: Final[type[Any]] = _require_langchain_core()
 
 A failed install surfaces the :class:`ImportError` from
 :func:`_require_langchain_core` at *import* time -- the moment the user
-writes ``from safety_engineer.adapters.text import LangChainAdapter`` --
+writes ``from sahajiva.safety_toolkit.adapters.text import LangChainAdapter`` --
 rather than at instantiation time. This matches the contract documented
 in ``apps/docs-site/src/content/docs/reference/adapters-text.md``: the
 adapter symbol either exists and works, or its import fails with a
@@ -120,10 +120,10 @@ clear remediation hint.
 # Extension-namespace keys for the per-run correlation IDs LangChain hands
 # every callback. Lifted to module-level constants so the adapter and any
 # downstream judge that wants to filter on them share one spelling.
-_RUN_ID_KEY: Final[str] = "safety_engineer.langchain.run_id"
-_PARENT_RUN_ID_KEY: Final[str] = "safety_engineer.langchain.parent_run_id"
+_RUN_ID_KEY: Final[str] = "sahajiva.safety_toolkit.langchain.run_id"
+_PARENT_RUN_ID_KEY: Final[str] = "sahajiva.safety_toolkit.langchain.parent_run_id"
 # The model-side id of the call a ToolMessage answers (not the run_id).
-_TOOL_CALL_ID_KEY: Final[str] = "safety_engineer.langchain.tool_call_id"
+_TOOL_CALL_ID_KEY: Final[str] = "sahajiva.safety_toolkit.langchain.tool_call_id"
 
 
 if TYPE_CHECKING:
@@ -144,14 +144,14 @@ class LangChainAdapter(_LCBase, TextAdapterBase):
     Extends both :class:`langchain_core.callbacks.BaseCallbackHandler`
     (the framework integration point LangChain expects in
     ``callbacks=[...]``) and
-    :class:`~safety_engineer.adapters.text.base.TextAdapterBase` (the
+    :class:`~sahajiva.safety_toolkit.adapters.text.base.TextAdapterBase` (the
     framework-side base that supplies identity propagation and the
     provenance-tag-locked ``emit_*`` helpers).
 
     Usage::
 
-        from safety_engineer.adapters.text import LangChainAdapter
-        from safety_engineer.core import AdapterContext
+        from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
+        from sahajiva.safety_toolkit.core import AdapterContext
 
         ctx = AdapterContext(
             session_id="demo-001",
@@ -295,7 +295,7 @@ class LangChainAdapter(_LCBase, TextAdapterBase):
         one :class:`TraceEvent` per message in the first batch (the
         primary generation path); judges that need to distinguish
         multiple parallel generations can re-correlate via the
-        ``safety_engineer.langchain.run_id`` extension key.
+        ``sahajiva.safety_toolkit.langchain.run_id`` extension key.
 
         Each message's ``type`` attribute drives the per-message
         provenance tag:
@@ -310,7 +310,7 @@ class LangChainAdapter(_LCBase, TextAdapterBase):
         A message identical to one already in the trace (an earlier input,
         the model's own reply, a tool's result) is the agent loop re-sending
         its history and is not recorded again; see
-        :class:`~safety_engineer.adapters.text._internal.resent.ResentHistory`.
+        :class:`~sahajiva.safety_toolkit.adapters.text._internal.resent.ResentHistory`.
 
         Raises:
             AdapterError: A message in the batch is not a LangChain
@@ -460,7 +460,7 @@ class LangChainAdapter(_LCBase, TextAdapterBase):
         model's tool call, as LangGraph's ``ToolNode`` does), or another
         return value. A message is recorded as its text, with status
         ``"error"`` when the message says the tool failed and the model's
-        ``tool_call_id`` under ``safety_engineer.langchain.tool_call_id``;
+        ``tool_call_id`` under ``sahajiva.safety_toolkit.langchain.tool_call_id``;
         anything else is coerced with :func:`str`. The ``call_id`` matches the
         corresponding :meth:`on_tool_start` so downstream judges that
         pair tool invocations with their results (the only way to
@@ -592,7 +592,7 @@ class LangChainAdapter(_LCBase, TextAdapterBase):
         turn and the framework treats ``turn_id`` as a wire-order index,
         not an opaque correlation handle. LangChain's ``run_id`` lives
         on every emitted event as the
-        ``safety_engineer.langchain.run_id`` extension key for callers
+        ``sahajiva.safety_toolkit.langchain.run_id`` extension key for callers
         that need the LangChain-side correlation.
         """
         current = self._turn_counter
@@ -629,7 +629,7 @@ def _is_json(value: object) -> bool:
 
 
 def _run_extras(run_id: UUID, parent_run_id: UUID | None) -> dict[str, Any]:
-    """Build the ``safety_engineer.langchain.*`` extension keys for one event.
+    """Build the ``sahajiva.safety_toolkit.langchain.*`` extension keys for one event.
 
     Attached to every emitted TraceEvent so downstream judges (and the
     cross-event correlation in tests) can match the framework-side

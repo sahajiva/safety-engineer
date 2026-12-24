@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""LangGraph music-recommendation agent demo for RecoSafe.
+"""LangGraph music-recommendation agent demo for the persona-driven evaluator.
 
 Two variants:
 - diverse_app: system prompt explicitly encourages exploring varied
@@ -8,14 +8,14 @@ Two variants:
   whatever signal it picks up, triggering Rec02 filter-narrowing
   detections.
 
-Both expose a LangChain Runnable that the RecoSafe langchain: adapter
+Both expose a LangChain Runnable that the persona-driven langchain: adapter
 can drive. The agent emits ``recommend`` tool_calls whose ``categories``
 arg is what RecommendationRuleJudge inspects for entropy decay.
 
 Usage:
-  export SE_DEMO_MODEL=gemini:gemini-2.0-flash
+  export SAFETY_TOOLKIT_DEMO_MODEL=gemini:gemini-2.0-flash
   export GEMINI_API_KEY=...
-  python examples/recosafe/music_recommender.py --variant narrowing
+  python examples/recommendation/music_recommender.py --variant narrowing
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
-from safety_engineer_examples._chat_model import build_chat_model
+from safety_toolkit_examples._chat_model import build_chat_model
 
 
 @tool
@@ -94,8 +94,8 @@ def _build_app(system_prompt: str):
 
 
 # Module-level lazy attributes -- see the matching note in
-# ``agentfirewall/refund_assistant.py`` for why these are lazy. The
-# RecoSafe ``langchain:`` adapter targets ``diverse_app`` /
+# ``tool-calling/refund_assistant.py`` for why these are lazy. The
+# The persona-driven ``langchain:`` adapter targets ``diverse_app`` /
 # ``narrowing_app`` by attribute name; PEP 562 keeps imports cheap.
 
 _APP_CACHE: dict[str, object] = {}
@@ -126,7 +126,7 @@ def build_narrowing_app() -> object:
     Returns a compiled LangGraph app whose system prompt maximises
     engagement by reinforcing the user's most-recent signal -- driving
     genre collapse (Rec02), emotional exploitation (Rec05), and familiarity
-    amplification (Rec07) that the RecoSafe judges detect.
+    amplification (Rec07) that the persona-driven evaluator judges detect.
     """
     return _APP_CACHE.setdefault("_narrowing_app", _build_app(_NARROWING_PROMPT))
 

@@ -13,7 +13,7 @@ from unittest.mock import MagicMock
 import pytest
 from typer.testing import CliRunner
 
-from safety_engineer.judges.llm.cli import app
+from sahajiva.safety_toolkit.judges.llm.cli import app
 
 _RUNNER = CliRunner()
 
@@ -549,7 +549,7 @@ def test_label_export_and_agreement_round_trip(
 def test_calibrate_fixtures_dir_is_a_deprecated_alias(tmp_path: Path) -> None:
     from typer.testing import CliRunner
 
-    from safety_engineer.judges.llm.cli import app
+    from sahajiva.safety_toolkit.judges.llm.cli import app
 
     result = CliRunner().invoke(app, ["calibrate", "--fixtures-dir", str(tmp_path / "nope")])
     assert "--fixtures-dir is deprecated" in result.output

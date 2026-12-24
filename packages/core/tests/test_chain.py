@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :mod:`safety_engineer.core._chain` — the registry chain helpers.
+"""Tests for :mod:`sahajiva.safety_toolkit.core._chain` — the registry chain helpers.
 
 Replaces the coverage previously carried by ``test_mappings.py`` (deleted in
-se-llr task 7 alongside ``safety_engineer.core.mappings``). Every helper is
+se-llr task 7 alongside ``sahajiva.safety_toolkit.core.mappings``). Every helper is
 exercised against the bundled taxonomy data via the session-scoped registry
 fixture in ``conftest.py``.
 """
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core._chain import (
+from sahajiva.safety_toolkit.core._chain import (
     composing_actions_for_strategy,
     l1_primitives_of_l2,
     l2_compounds_for_action,
@@ -21,7 +21,7 @@ from safety_engineer.core._chain import (
     strategy_composing_actions_index,
     underlying_primitives_for_action,
 )
-from safety_engineer.core.registry.errors import TaxonomyNotFoundError
+from sahajiva.safety_toolkit.core.registry.errors import TaxonomyNotFoundError
 
 
 @pytest.mark.unit
@@ -96,8 +96,8 @@ class TestComposingActionsForStrategy:
 @pytest.mark.unit
 class TestStrategyComposingActionsIndex:
     def test_covers_every_strategy(self) -> None:
-        from safety_engineer.core.registry import current_registry
-        from safety_engineer.core.registry.entities import L4Entity
+        from sahajiva.safety_toolkit.core.registry import current_registry
+        from sahajiva.safety_toolkit.core.registry.entities import L4Entity
 
         expected = {
             entity.code

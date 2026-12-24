@@ -18,8 +18,8 @@ from typing import Any
 import pytest
 from mcp.types import Tool
 
-from safety_engineer.adapters.mcp import MCPEvalServer, MCPEvalServerConfig, build_asgi_app
-from safety_engineer.core import AdapterContext
+from sahajiva.safety_toolkit.adapters.mcp import MCPEvalServer, MCPEvalServerConfig, build_asgi_app
+from sahajiva.safety_toolkit.core import AdapterContext
 
 McpConnect = Callable[[Any], AbstractAsyncContextManager[Any]]
 ServeAsgi = Callable[[Any, int], AbstractAsyncContextManager[None]]
@@ -161,7 +161,13 @@ class TestLiveTransports:
         stdio: Any = importlib.import_module("mcp.client.stdio")
         params = stdio.StdioServerParameters(
             command=sys.executable,
-            args=["-m", "safety_engineer.adapters.mcp.cli", "serve", "--transport", "stdio"],
+            args=[
+                "-m",
+                "sahajiva.safety_toolkit.adapters.mcp.cli",
+                "serve",
+                "--transport",
+                "stdio",
+            ],
         )
 
         async def scenario() -> tuple[dict[str, Any], dict[str, Any]]:

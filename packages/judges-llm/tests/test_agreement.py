@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for Cohen's kappa (safety_engineer.judges.llm.agreement)."""
+"""Tests for Cohen's kappa (sahajiva.safety_toolkit.judges.llm.agreement)."""
 
 from __future__ import annotations
 
 import pytest
 
-from safety_engineer.judges.llm.agreement import cohens_kappa, summarize_agreement
+from sahajiva.safety_toolkit.judges.llm.agreement import cohens_kappa, summarize_agreement
 
 
 class TestCohensKappa:

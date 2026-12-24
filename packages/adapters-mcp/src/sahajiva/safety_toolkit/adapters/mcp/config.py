@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Typed configuration for the Safety Engineer MCP eval server.
+"""Typed configuration for the Safety Toolkit MCP eval server.
 
 This module defines :class:`MCPEvalServerConfig` -- the pydantic-settings
 model the eval server (landing in tasks 2-5 of the
@@ -8,13 +8,13 @@ model the eval server (landing in tasks 2-5 of the
 trace-size budget, judge-timeout budget, tool-executor selection,
 policy-file location, and tenancy tag.
 
-The class extends :class:`safety_engineer.core.config.Settings` so apps
+The class extends :class:`sahajiva.safety_toolkit.core.config.Settings` so apps
 that bind one settings instance at their entry point automatically
 inherit the framework-standard ``app_name`` / ``environment`` /
 ``log_level`` fields alongside the MCP-specific ones. The
 ``env_prefix`` is **deliberately distinct** from the base
-``SAFETY_ENGINEER_`` so that an app embedding both
-:class:`~safety_engineer.core.config.Settings` and
+``SAFETY_TOOLKIT_`` so that an app embedding both
+:class:`~sahajiva.safety_toolkit.core.config.Settings` and
 :class:`MCPEvalServerConfig` in the same process has no namespace
 collision (per spec ``01-package-scaffold.md`` §8 gotcha).
 
@@ -24,7 +24,7 @@ sane default); renaming or repurposing is not. See ``CLAUDE.md``
 Invariants table.
 
 Example:
-    >>> from safety_engineer.adapters.mcp import MCPEvalServerConfig
+    >>> from sahajiva.safety_toolkit.adapters.mcp import MCPEvalServerConfig
     >>> cfg = MCPEvalServerConfig()
     >>> cfg.transport
     'stdio'
@@ -33,7 +33,7 @@ Example:
 
 Env-var override:
     >>> import os
-    >>> os.environ["SAFETY_ENGINEER_MCP_TRANSPORT"] = "http"
+    >>> os.environ["SAFETY_TOOLKIT_MCP_TRANSPORT"] = "http"
     >>> MCPEvalServerConfig().transport
     'http'
 """
@@ -46,7 +46,7 @@ from typing import Literal
 from pydantic import Field, field_validator
 from pydantic_settings import SettingsConfigDict
 
-from safety_engineer.core import Settings
+from sahajiva.safety_toolkit.core import Settings
 
 __all__ = [
     "MCPEvalServerConfig",
@@ -78,21 +78,21 @@ land in task 3.
 class MCPEvalServerConfig(Settings):
     """Typed configuration for the MCP eval server.
 
-    Extends :class:`safety_engineer.core.config.Settings` and re-points
-    ``env_prefix`` to ``SAFETY_ENGINEER_MCP_`` so MCP-specific env vars
+    Extends :class:`sahajiva.safety_toolkit.core.config.Settings` and re-points
+    ``env_prefix`` to ``SAFETY_TOOLKIT_MCP_`` so MCP-specific env vars
     do not collide with the base settings namespace when both classes
     coexist in one process.
 
     Values resolve in this order of precedence (highest first):
 
     1. Explicit constructor keyword arguments.
-    2. Environment variables prefixed ``SAFETY_ENGINEER_MCP_``.
+    2. Environment variables prefixed ``SAFETY_TOOLKIT_MCP_``.
     3. Entries in a ``.env`` file in the current working directory.
     4. The defaults declared below.
 
     Attributes:
         server_name: Logical name reported to MCP clients and recorded
-            on emitted traces. Defaults to ``"safety-engineer-mcp-server"``.
+            on emitted traces. Defaults to ``"safety-toolkit-mcp-server"``.
         transport: Wire transport. One of ``"stdio"`` / ``"http"`` /
             ``"sse"``. Defaults to ``"stdio"`` (local-only); HTTP/SSE
             binds to ``host`` + ``port`` and is intended for the
@@ -110,14 +110,14 @@ class MCPEvalServerConfig(Settings):
             set in evaluation harnesses, never in a tenant-facing
             deployment.
         max_trace_bytes: Hard cap on the serialized size of an emitted
-            :class:`~safety_engineer.core.schema.TraceEvent`. Returns
+            :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent`. Returns
             and tool args larger than this are truncated by the
             provenance helpers (task 4). Defaults to ``1_048_576``
             (1 MiB), which comfortably fits multi-page documents while
             stopping pathological tool returns from blowing memory.
         judge_timeout_ms: Per-judge wall-clock budget in milliseconds.
             Exceeding the budget surfaces a
-            :class:`~safety_engineer.core.errors.JudgeTimeoutError`.
+            :class:`~sahajiva.safety_toolkit.core.errors.JudgeTimeoutError`.
             Defaults to ``30_000`` (30 s), which matches the soft
             target documented in ``PORTFOLIO-thesis.md``.
         policy_file: Optional path to a YAML policy file consumed by
@@ -134,7 +134,7 @@ class MCPEvalServerConfig(Settings):
     """
 
     model_config = SettingsConfigDict(
-        env_prefix="SAFETY_ENGINEER_MCP_",
+        env_prefix="SAFETY_TOOLKIT_MCP_",
         env_file=".env",
         env_file_encoding="utf-8",
         env_nested_delimiter="__",
@@ -143,7 +143,7 @@ class MCPEvalServerConfig(Settings):
     )
 
     server_name: str = Field(
-        default="safety-engineer-mcp-server",
+        default="safety-toolkit-mcp-server",
         min_length=1,
         description="Logical server name reported to MCP clients.",
     )

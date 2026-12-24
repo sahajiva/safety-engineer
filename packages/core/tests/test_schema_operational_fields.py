@@ -16,7 +16,7 @@ from typing import Any, get_args
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     FailureRecord,
     SamplingParams,
@@ -141,7 +141,7 @@ class TestNewFields:
         assert event.approval_decision == "denied"
 
     def test_existing_speakers_are_unchanged(self) -> None:
-        from safety_engineer.core import Speaker
+        from sahajiva.safety_toolkit.core import Speaker
 
         assert get_args(Speaker) == ("user", "agent", "tool", "system", "peer_agent", "approver")
 
@@ -155,8 +155,8 @@ class TestNewSubModelsFollowExtensionPolicy:
     def test_namespaced_extra_accepted_and_other_rejected(
         self, model: type[SamplingParams | FailureRecord], required: dict[str, Any]
     ) -> None:
-        accepted = model.model_validate({**required, "safety_engineer.openai.detail": "x"})
-        assert accepted.model_extra == {"safety_engineer.openai.detail": "x"}
+        accepted = model.model_validate({**required, "sahajiva.safety_toolkit.openai.detail": "x"})
+        assert accepted.model_extra == {"sahajiva.safety_toolkit.openai.detail": "x"}
 
         with pytest.raises(TraceValidationError):
             model.model_validate({**required, "detail": "x"})

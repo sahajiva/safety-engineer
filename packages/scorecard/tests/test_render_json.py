@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.scorecard.render.json``.
+"""Tests for ``sahajiva.safety_toolkit.scorecard.render.json``.
 
 Covers acceptance criteria 1-5 from
 ``docs/superpowers/specs/components/scorecard/05-render-json.md`` §5:
@@ -14,12 +14,12 @@ import json
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Scorecard,
     Severity,
 )
-from safety_engineer.scorecard import aggregate_scorecards, render_json
+from sahajiva.safety_toolkit.scorecard import aggregate_scorecards, render_json
 
 
 def _detection(

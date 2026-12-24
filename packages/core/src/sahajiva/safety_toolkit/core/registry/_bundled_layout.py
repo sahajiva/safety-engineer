@@ -19,4 +19,4 @@ BUNDLED_FILES: Final[tuple[str, ...]] = (
     "l4_advisory.yaml",
 )
 
-ENTRY_POINT_GROUP: Final[str] = "safety_engineer.taxonomy.entities"
+ENTRY_POINT_GROUP: Final[str] = "sahajiva.safety_toolkit.taxonomy.entities"

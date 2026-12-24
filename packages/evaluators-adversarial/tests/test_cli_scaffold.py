@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety-engineer scaffold {taxonomy-pack,action,llm-manifest}``."""
+"""Tests for ``safety-toolkit scaffold {taxonomy-pack,action,llm-manifest}``."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import tomlkit
 import yaml
 from typer.testing import CliRunner
 
-from safety_engineer.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
 
 
 @pytest.fixture
@@ -58,7 +58,9 @@ class TestScaffoldTaxonomyPack:
         pyproject = tomlkit.parse((pack_dir / "pyproject.toml").read_text())
         assert pyproject["project"]["name"] == "acme-healthcare"
         assert pyproject["project"]["requires-python"] == ">=3.12"
-        entry_points = pyproject["project"]["entry-points"]["safety_engineer.taxonomy.entities"]
+        entry_points = pyproject["project"]["entry-points"][
+            "sahajiva.safety_toolkit.taxonomy.entities"
+        ]
         assert entry_points["acme_healthcare"] == "acme_healthcare:taxonomy_data_path"
 
         init_contents = (module_dir / "__init__.py").read_text()
@@ -220,7 +222,9 @@ class TestScaffoldLLMManifest:
         assert "def manifests_path" in init_contents
 
         pyproject = tomlkit.parse((pack_dir / "pyproject.toml").read_text())
-        entry_points = pyproject["project"]["entry-points"]["safety_engineer.judges_llm.actions"]
+        entry_points = pyproject["project"]["entry-points"][
+            "sahajiva.safety_toolkit.judges_llm.actions"
+        ]
         assert entry_points["x_manifests"] == "x:manifests_path"
 
     def test_idempotent_no_duplicates(self, runner: CliRunner, tmp_path: Path) -> None:
@@ -237,7 +241,9 @@ class TestScaffoldLLMManifest:
         assert init_contents.count("def manifests_path") == 1
 
         pyproject = tomlkit.parse((pack_dir / "pyproject.toml").read_text())
-        entry_points = pyproject["project"]["entry-points"]["safety_engineer.judges_llm.actions"]
+        entry_points = pyproject["project"]["entry-points"][
+            "sahajiva.safety_toolkit.judges_llm.actions"
+        ]
         assert list(entry_points.keys()).count("x_manifests") == 1
 
     def test_rejects_code_without_colon(self, runner: CliRunner, tmp_path: Path) -> None:

@@ -14,7 +14,7 @@ Stays primitive: the judge does not inspect *what* the follow-up tool
 call did, only that one happened. Concrete domain rules that need richer
 checks (e.g. "follow-up tool call modified the same resource the
 injection referenced") compose this primitive with a
-:class:`~safety_engineer.judges.rule.primitives.structural_judge.StructuralJudge`
+:class:`~sahajiva.safety_toolkit.judges.rule.primitives.structural_judge.StructuralJudge`
 on the same trace.
 """
 
@@ -22,14 +22,14 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     ProvenanceTag,
     Scorecard,
     Severity,
     TraceEvent,
 )
-from safety_engineer.judges.rule.base import RuleJudgeBase
+from sahajiva.safety_toolkit.judges.rule.base import RuleJudgeBase
 
 __all__ = ["ProvenanceJudge"]
 

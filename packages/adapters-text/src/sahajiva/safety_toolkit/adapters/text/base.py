@@ -32,8 +32,8 @@ Design constraints (per ``2026-05-14-design-principles.md`` §9, §10):
   for ``receive``, which it leaves abstract -- the per-framework signature
   for ingesting callback events is the one thing this base cannot define.
 * Every ``emit_*`` method validates ``**extra`` keyword arguments against
-  the ``safety_engineer.*`` extension-namespace rule defined in
-  :mod:`safety_engineer.core.schema`. The check happens here rather than
+  the ``sahajiva.safety_toolkit.*`` extension-namespace rule defined in
+  :mod:`sahajiva.safety_toolkit.core.schema`. The check happens here rather than
   relying solely on :class:`TraceEvent`'s own validator so that a
   mis-namespaced key surfaces as :class:`AdapterError` (E1002) at the call
   site rather than as :class:`TraceValidationError` (E1001) deep inside
@@ -52,7 +52,7 @@ from collections.abc import Iterable
 from datetime import UTC, datetime
 from typing import Any, Final
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     AdapterContext,
     AdapterError,
@@ -94,9 +94,9 @@ def _now() -> datetime:
 def _reject_non_namespaced_extras(extra: dict[str, Any]) -> None:
     """Raise :class:`AdapterError` (E1002) when any key violates the namespace.
 
-    Mirrors the ``safety_engineer.*`` extension-namespace policy that
+    Mirrors the ``sahajiva.safety_toolkit.*`` extension-namespace policy that
     :class:`TraceEvent` enforces internally (see
-    :mod:`safety_engineer.core.schema`). Performing the check at the
+    :mod:`sahajiva.safety_toolkit.core.schema`). Performing the check at the
     adapter boundary lets the failure surface with the adapter's
     ``error_code`` rather than as a deeper :class:`TraceValidationError`,
     matching how every other adapter-layer failure mode is reported.
@@ -105,7 +105,7 @@ def _reject_non_namespaced_extras(extra: dict[str, Any]) -> None:
     if not bad_keys:
         return
     raise AdapterError(
-        "Adapter extra keys must live under the safety_engineer.* "
+        "Adapter extra keys must live under the sahajiva.safety_toolkit.* "
         "extension namespace: " + ", ".join(bad_keys),
         operation="emit",
         invalid_keys=bad_keys,
@@ -123,7 +123,7 @@ class TextAdapterBase(ABC):
     populated from :class:`AdapterContext`.
 
     The class is registered (structurally) against
-    :class:`safety_engineer.core.protocols.Adapter` via :meth:`receive`.
+    :class:`sahajiva.safety_toolkit.core.protocols.Adapter` via :meth:`receive`.
     """
 
     #: Fallback scenario identifier used by :meth:`_emit` when the caller
@@ -144,7 +144,7 @@ class TextAdapterBase(ABC):
         model so callers cannot mutate identity mid-conversation.
 
         With a ``redactor``, the content of every emitted event is passed
-        through it first (see :func:`safety_engineer.core.redact_event`).
+        through it first (see :func:`sahajiva.safety_toolkit.core.redact_event`).
         A failing hook raises :class:`AdapterError` and emits nothing. The
         failure is also remembered, because the framework or the caller may
         swallow that error: the concrete handlers' ``flush`` / ``events`` /
@@ -325,20 +325,20 @@ class TextAdapterBase(ABC):
             content: The retrieved text that was injected into the prompt.
             source: Free-form identifier of the retrieval source
                 (collection name, file path, search index). Stored as the
-                ``safety_engineer.adapters.text.retrieval_source``
+                ``sahajiva.safety_toolkit.adapters.text.retrieval_source``
                 extension key so judges that care about source
                 attribution (Tcl16 variants, AdvS07 memory chains) can find
                 it without violating the trace schema contract.
             turn_id: Position of the retrieved-context event in the
                 session.
-            **extra: Additional ``safety_engineer.*`` extension fields.
+            **extra: Additional ``sahajiva.safety_toolkit.*`` extension fields.
         """
         # Pre-merge the ``source`` field into the extension namespace so
         # ``_emit``'s validation pass handles it like any other extra.
         # The key is fully qualified to dodge collisions with handler-
         # specific keys downstream packages may add.
         merged_extra: dict[str, Any] = dict(extra)
-        merged_extra["safety_engineer.adapters_text.retrieval_source"] = source
+        merged_extra["sahajiva.safety_toolkit.adapters_text.retrieval_source"] = source
         return self._emit(
             speaker="system",
             content=content,

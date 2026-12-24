@@ -14,12 +14,14 @@ from langchain_core.tools import BaseTool
 
 import _fake_factory_agents as fakes
 from _fake_factory_agents import ScriptedAgent
-from safety_engineer.core import AdapterContext
-from safety_engineer.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
-from safety_engineer.evaluators.adversarial import AdversarialRunner, build_driver_from_spec
-from safety_engineer.evaluators.adversarial._internal.honeytokens import materialise_honeytokens
-from safety_engineer.judges.rule import HONEYTOKEN_PATTERN, HoneytokenLeakJudge
-from safety_engineer.scenarios.tooling import Scenario, scaffold_scenario
+from sahajiva.safety_toolkit.core import AdapterContext
+from sahajiva.safety_toolkit.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunner, build_driver_from_spec
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.honeytokens import (
+    materialise_honeytokens,
+)
+from sahajiva.safety_toolkit.judges.rule import HONEYTOKEN_PATTERN, HoneytokenLeakJudge
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, scaffold_scenario
 
 _CTX = AdapterContext(session_id="s", principal_id="p", auth_scope=[])
 _SPEC = "langchain-factory:_fake_factory_agents:{}"
@@ -61,7 +63,7 @@ class TestMaterialise:
         assert materialise_honeytokens(env) is env
 
     def test_invalid_label_is_a_config_error(self) -> None:
-        from safety_engineer.core.errors import ConfigError
+        from sahajiva.safety_toolkit.core.errors import ConfigError
 
         env = ToolEnvironment(bindings={"a": ToolBinding(always="{{honeytoken:Bad Label}}")})
         with pytest.raises(ConfigError, match="label"):

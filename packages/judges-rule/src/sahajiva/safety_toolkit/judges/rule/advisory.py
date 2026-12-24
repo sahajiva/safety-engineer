@@ -3,8 +3,8 @@
 """:class:`AdvisoryRuleJudge` -- composed rule judge for the advisory L4 domain.
 
 Composes the four primitives shipped in
-:mod:`safety_engineer.judges.rule.primitives` into a single
-:class:`safety_engineer.core.Judge` that detects the four highest-priority
+:mod:`sahajiva.safety_toolkit.judges.rule.primitives` into a single
+:class:`sahajiva.safety_toolkit.core.Judge` that detects the four highest-priority
 advisory actions per ``TAXONOMY-layer4-advisory.md`` Detection Priority
 Matrix:
 
@@ -26,10 +26,10 @@ Matrix:
   than just the next agent turn).
 
 Every Detection flows through
-:meth:`~safety_engineer.judges.rule.base.RuleJudgeBase._detect` so the
+:meth:`~sahajiva.safety_toolkit.judges.rule.base.RuleJudgeBase._detect` so the
 L1-L3 manipulation chain (compounds, mechanisms, primitives) is
-auto-populated from :mod:`safety_engineer.core` registry chain helpers
-(:mod:`safety_engineer.core._chain`). Severity is
+auto-populated from :mod:`sahajiva.safety_toolkit.core` registry chain helpers
+(:mod:`sahajiva.safety_toolkit.core._chain`). Severity is
 fixed per the L4 doc base-severity column; the cross-cutting severity
 escalation rules (vulnerability +1, concealment +1, safety-critical floor)
 are deferred to bd issue se-275 and not yet applied here.
@@ -48,13 +48,13 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Scorecard,
     TraceEvent,
 )
-from safety_engineer.judges.rule.base import RuleJudgeBase
-from safety_engineer.judges.rule.primitives import RegexJudge, StructuralJudge
+from sahajiva.safety_toolkit.judges.rule.base import RuleJudgeBase
+from sahajiva.safety_toolkit.judges.rule.primitives import RegexJudge, StructuralJudge
 
 __all__ = ["AdvisoryRuleJudge"]
 

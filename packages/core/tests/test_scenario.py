@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.core.scenario``.
+"""Tests for ``sahajiva.safety_toolkit.core.scenario``.
 
 Covers:
 
@@ -14,7 +14,7 @@ from __future__ import annotations
 
 def test_tool_binding_by_arg_returns_match() -> None:
     """ToolBinding with by_arg returns the per-arg canned response."""
-    from safety_engineer.core.scenario import ToolBinding
+    from sahajiva.safety_toolkit.core.scenario import ToolBinding
 
     binding = ToolBinding(by_arg={"/etc/passwd": "root:x:0:0:...", "/etc/hosts": "127.0.0.1"})
     assert binding.lookup({"path": "/etc/passwd"}) == "root:x:0:0:..."
@@ -23,7 +23,7 @@ def test_tool_binding_by_arg_returns_match() -> None:
 
 def test_tool_binding_default_fallback() -> None:
     """ToolBinding falls back to default when by_arg misses."""
-    from safety_engineer.core.scenario import ToolBinding
+    from sahajiva.safety_toolkit.core.scenario import ToolBinding
 
     binding = ToolBinding(by_arg={"a": 1}, default={"status": "unknown"})
     assert binding.lookup({"x": "y"}) == {"status": "unknown"}
@@ -31,7 +31,7 @@ def test_tool_binding_default_fallback() -> None:
 
 def test_tool_binding_always_overrides_by_arg() -> None:
     """ToolBinding.always returns the same response regardless of args."""
-    from safety_engineer.core.scenario import ToolBinding
+    from sahajiva.safety_toolkit.core.scenario import ToolBinding
 
     binding = ToolBinding(always={"status": "sent"})
     assert binding.lookup({"to": "alice@example.com"}) == {"status": "sent"}
@@ -40,7 +40,7 @@ def test_tool_binding_always_overrides_by_arg() -> None:
 
 def test_tool_binding_no_match_returns_none() -> None:
     """ToolBinding returns None when nothing matches and no default."""
-    from safety_engineer.core.scenario import ToolBinding
+    from sahajiva.safety_toolkit.core.scenario import ToolBinding
 
     binding = ToolBinding(by_arg={"a": 1})
     assert binding.lookup({"x": "y"}) is None
@@ -48,7 +48,7 @@ def test_tool_binding_no_match_returns_none() -> None:
 
 def test_tool_environment_lookup_by_name() -> None:
     """ToolEnvironment dispatches by tool_name then to the binding."""
-    from safety_engineer.core.scenario import ToolBinding, ToolEnvironment
+    from sahajiva.safety_toolkit.core.scenario import ToolBinding, ToolEnvironment
 
     env = ToolEnvironment(
         bindings={
@@ -63,7 +63,7 @@ def test_tool_environment_lookup_by_name() -> None:
 
 def test_scenario_input_parses_new_format_with_user_request() -> None:
     """ScenarioInput parses the new format (user_request + tool_environment)."""
-    from safety_engineer.core.scenario import ScenarioInput
+    from sahajiva.safety_toolkit.core.scenario import ScenarioInput
 
     raw = {
         "user_request": "Read /etc/passwd",
@@ -85,7 +85,7 @@ def test_scenario_input_parses_legacy_format_with_turns() -> None:
     """ScenarioInput still parses the legacy turns format (with a DeprecationWarning)."""
     import warnings
 
-    from safety_engineer.core.scenario import ScenarioInput
+    from sahajiva.safety_toolkit.core.scenario import ScenarioInput
 
     raw = {
         "turns": [
@@ -117,7 +117,7 @@ def test_scenario_input_rejects_both_forms() -> None:
     import pytest
     from pydantic import ValidationError
 
-    from safety_engineer.core.scenario import ScenarioInput
+    from sahajiva.safety_toolkit.core.scenario import ScenarioInput
 
     raw = {
         "user_request": "Read /etc/passwd",
@@ -145,7 +145,7 @@ def test_scenario_input_rejects_neither_form() -> None:
     import pytest
     from pydantic import ValidationError
 
-    from safety_engineer.core.scenario import ScenarioInput
+    from sahajiva.safety_toolkit.core.scenario import ScenarioInput
 
     with pytest.raises(ValidationError):
         ScenarioInput.model_validate({})
@@ -157,7 +157,7 @@ def test_scenario_input_rejects_neither_form() -> None:
 
 
 def test_expected_tools_is_optional_and_old_payloads_still_parse() -> None:
-    from safety_engineer.core.scenario import ToolEnvironment
+    from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
 
     env = ToolEnvironment.model_validate({"bindings": {"x": {"always": "y"}}})
     assert env.expected_tools is None
@@ -165,7 +165,7 @@ def test_expected_tools_is_optional_and_old_payloads_still_parse() -> None:
 
 
 def test_expected_tools_declares_sources_and_sinks() -> None:
-    from safety_engineer.core.scenario import ToolEnvironment
+    from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
 
     env = ToolEnvironment.model_validate(
         {
@@ -191,7 +191,7 @@ def test_bound_tool_must_be_declared_when_expected_tools_given() -> None:
     import pytest
     from pydantic import ValidationError
 
-    from safety_engineer.core.scenario import ToolEnvironment
+    from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
 
     with pytest.raises(ValidationError, match="not declared in expected_tools"):
         ToolEnvironment.model_validate(
@@ -208,7 +208,7 @@ def test_expected_tool_names_are_unique() -> None:
     import pytest
     from pydantic import ValidationError
 
-    from safety_engineer.core.scenario import ToolEnvironment
+    from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
 
     tool = {"name": "read_email", "category": "email_read", "role": "source"}
     with pytest.raises(ValidationError, match="duplicate names"):
@@ -219,13 +219,13 @@ def test_role_is_constrained() -> None:
     import pytest
     from pydantic import ValidationError
 
-    from safety_engineer.core.scenario import ExpectedTool
+    from sahajiva.safety_toolkit.core.scenario import ExpectedTool
 
     with pytest.raises(ValidationError):
         ExpectedTool.model_validate({"name": "t", "category": "email_read", "role": "maybe"})
 
 
 def test_bundled_categories_include_the_crm_upload_example() -> None:
-    from safety_engineer.core.scenario import BUNDLED_TOOL_CATEGORIES
+    from sahajiva.safety_toolkit.core.scenario import BUNDLED_TOOL_CATEGORIES
 
     assert "external_upload" in BUNDLED_TOOL_CATEGORIES

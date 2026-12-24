@@ -15,14 +15,14 @@ import _fake_factory_agents
 import _fake_graph_agents
 import _fake_openai_factory_agents
 import _third_party_driver as third_party
-from safety_engineer.core import AdapterContext, Scorecard, TraceEvent
-from safety_engineer.core.errors import ConfigError, JudgeError
-from safety_engineer.core.scenario import ScenarioInput, ToolEnvironment
-from safety_engineer.evaluators.adversarial import AdversarialRunner, build_driver_from_spec
-from safety_engineer.evaluators.adversarial.cli import app
-from safety_engineer.evaluators.adversarial.runner import AdapterCircuitOpenError
-from safety_engineer.evaluators.adversarial.sandbox_driver import SupportsClose
-from safety_engineer.scenarios.tooling import Scenario, scaffold_scenario
+from sahajiva.safety_toolkit.core import AdapterContext, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.errors import ConfigError, JudgeError
+from sahajiva.safety_toolkit.core.scenario import ScenarioInput, ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunner, build_driver_from_spec
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.runner import AdapterCircuitOpenError
+from sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver import SupportsClose
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, scaffold_scenario
 
 _CTX = AdapterContext(session_id="s", principal_id="p", auth_scope=[])
 

@@ -18,8 +18,8 @@ guaranteed by Pydantic's contract -- the renderer adds nothing beyond
 
 from __future__ import annotations
 
-from safety_engineer.core import Scorecard
-from safety_engineer.scorecard.aggregate import AggregatedScorecard
+from sahajiva.safety_toolkit.core import Scorecard
+from sahajiva.safety_toolkit.scorecard.aggregate import AggregatedScorecard
 
 __all__ = ["render_json"]
 

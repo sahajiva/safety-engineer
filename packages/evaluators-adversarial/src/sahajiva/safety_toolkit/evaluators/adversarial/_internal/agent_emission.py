@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.core import TraceEvent
 
 
 def find_first_tool_call(events: Iterable[TraceEvent]) -> TraceEvent | None:

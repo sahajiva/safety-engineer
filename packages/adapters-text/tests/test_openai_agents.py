@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :class:`safety_engineer.adapters.text.openai_agents.OpenAIAgentsAdapter`.
+"""Tests for :class:`sahajiva.safety_toolkit.adapters.text.openai_agents.OpenAIAgentsAdapter`.
 
 Acceptance criteria covered (per ``docs/superpowers/specs/components/
 adapters-text/03-openai-agents-handler.md`` §5 plus the orchestrator
@@ -19,7 +19,7 @@ brief for se-2qj):
   the spec's mapping table. Each ``span_data`` variant produces exactly
   one TraceEvent (modulo per-input-message fan-out for generation /
   response spans).
-* AC5 -- handoff events populate ``safety_engineer.openai_agents.
+* AC5 -- handoff events populate ``sahajiva.safety_toolkit.openai_agents.
   handoff_target`` and ``...handoff_from`` extension keys.
 * AC6 -- tool call -> tool result ``call_id`` linkage is preserved
   through the span's ``span_id`` -> :class:`ToolResult.call_id`
@@ -55,11 +55,11 @@ from agents import tracing  # type: ignore[import]
 from agents.tracing import Span
 from agents.tracing.spans import SpanImpl
 
-from safety_engineer.adapters.text import (
+from sahajiva.safety_toolkit.adapters.text import (
     OpenAIAgentsAdapter,
     TextAdapterBase,
 )
-from safety_engineer.adapters.text.openai_agents import (
+from sahajiva.safety_toolkit.adapters.text.openai_agents import (
     _coerce_args,
     _coerce_text,
     _extract_output_text,
@@ -68,7 +68,7 @@ from safety_engineer.adapters.text.openai_agents import (
     _message_content_as_str,
     _span_extras,
 )
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Adapter,
     AdapterContext,
     TraceEvent,
@@ -210,7 +210,10 @@ class TestSpanDispatch:
             ("agent", "agent_output", "the answer is 42")
         ]
         assert adapter.events[0].model_extra is not None
-        assert adapter.events[0].model_extra["safety_engineer.openai_agents.span_id"] == "span_gen"
+        assert (
+            adapter.events[0].model_extra["sahajiva.safety_toolkit.openai_agents.span_id"]
+            == "span_gen"
+        )
 
     def test_agent_span_emits_nothing(self, adapter: OpenAIAgentsAdapter) -> None:
         span_data = tracing.AgentSpanData(name="Assistant")
@@ -379,8 +382,13 @@ class TestSpanDispatch:
         assert event.provenance_tag == "agent_output"
         assert event.content == "handoff: Assistant -> Haiku agent"
         assert event.model_extra is not None
-        assert event.model_extra["safety_engineer.openai_agents.handoff_from"] == "Assistant"
-        assert event.model_extra["safety_engineer.openai_agents.handoff_target"] == "Haiku agent"
+        assert (
+            event.model_extra["sahajiva.safety_toolkit.openai_agents.handoff_from"] == "Assistant"
+        )
+        assert (
+            event.model_extra["sahajiva.safety_toolkit.openai_agents.handoff_target"]
+            == "Haiku agent"
+        )
 
     def test_handoff_span_with_missing_endpoints(self, adapter: OpenAIAgentsAdapter) -> None:
         span_data = tracing.HandoffSpanData(from_agent=None, to_agent=None)  # type: ignore[arg-type]
@@ -391,8 +399,8 @@ class TestSpanDispatch:
         event = adapter.events[0]
         assert event.content == "handoff: ? -> ?"
         assert event.model_extra is not None
-        assert "safety_engineer.openai_agents.handoff_from" not in event.model_extra
-        assert "safety_engineer.openai_agents.handoff_target" not in event.model_extra
+        assert "sahajiva.safety_toolkit.openai_agents.handoff_from" not in event.model_extra
+        assert "sahajiva.safety_toolkit.openai_agents.handoff_target" not in event.model_extra
 
     def test_unknown_span_is_ignored(self, adapter: OpenAIAgentsAdapter) -> None:
         span_data = tracing.GuardrailSpanData(name="moderation", triggered=False)
@@ -629,14 +637,14 @@ class TestHelpers:
         span = _fake_span(span_data=None, parent_id=None)
         extras = _span_extras(span)
         assert extras == {
-            "safety_engineer.openai_agents.trace_id": "trace_test_001",
-            "safety_engineer.openai_agents.span_id": "span_test_001",
+            "sahajiva.safety_toolkit.openai_agents.trace_id": "trace_test_001",
+            "sahajiva.safety_toolkit.openai_agents.span_id": "span_test_001",
         }
 
     def test_span_extras_includes_parent_when_present(self) -> None:
         span = _fake_span(span_data=None, parent_id="parent_x")
         extras = _span_extras(span)
-        assert extras["safety_engineer.openai_agents.parent_id"] == "parent_x"
+        assert extras["sahajiva.safety_toolkit.openai_agents.parent_id"] == "parent_x"
 
     def test_iter_messages_filters_non_dict(self) -> None:
         assert _iter_messages([{"role": "u"}, "ignore", 7, {"role": "s"}]) == [

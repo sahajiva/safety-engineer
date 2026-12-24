@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Shared pytest fixtures for ``safety_engineer.scorecard`` tests."""
+"""Shared pytest fixtures for ``sahajiva.safety_toolkit.scorecard`` tests."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from collections.abc import Generator
 
 import pytest
 
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     install_registry,
     reset_registry,

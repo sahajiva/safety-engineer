@@ -4,9 +4,9 @@
 from __future__ import annotations
 
 import pytest
-from safety_engineer.core.errors import SafetyEngineerError
+from sahajiva.safety_toolkit.core.errors import SafetyToolkitError
 
-from safety_engineer.scorecard_exporters.errors import (
+from sahajiva.safety_toolkit.scorecard_exporters.errors import (
     ExporterAuthError,
     ExporterError,
     ExporterMappingError,
@@ -17,9 +17,9 @@ from safety_engineer.scorecard_exporters.errors import (
 
 @pytest.mark.unit
 class TestExporterErrorHierarchy:
-    def test_exporter_error_is_safety_engineer_error(self) -> None:
+    def test_exporter_error_is_safety_toolkit_error(self) -> None:
         err = ExporterError(vendor="langfuse")
-        assert isinstance(err, SafetyEngineerError)
+        assert isinstance(err, SafetyToolkitError)
         assert err.error_code == "E1100"
         assert err.vendor == "langfuse"
 

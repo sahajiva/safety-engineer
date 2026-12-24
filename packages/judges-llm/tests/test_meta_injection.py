@@ -5,10 +5,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from safety_engineer.core import TraceEvent
-from safety_engineer.core.schema import ProvenanceTag
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.core.schema import ProvenanceTag
 
-from safety_engineer.judges.llm.meta_injection import (
+from sahajiva.safety_toolkit.judges.llm.meta_injection import (
     MetaInjectionViolation,
     validate_response_against_trace,
 )

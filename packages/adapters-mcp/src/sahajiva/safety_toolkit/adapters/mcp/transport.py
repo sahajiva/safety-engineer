@@ -3,7 +3,7 @@
 """HTTP / SSE / stdio transport handlers for :class:`MCPEvalServer`.
 
 This module isolates the wire-transport layer from the routing /
-provenance core in :mod:`safety_engineer.adapters.mcp.server`. The
+provenance core in :mod:`sahajiva.safety_toolkit.adapters.mcp.server`. The
 server owns the MCP ``Server`` instance and the trace-emission
 discipline; the transport classes here own only the bytes-on-the-wire
 plumbing (stdio pipes / Starlette ASGI app / uvicorn loop).
@@ -26,7 +26,7 @@ The MCP SDK + ASGI runtime are gated behind the ``[server]`` extra
 (see ``pyproject.toml``). This module is import-safe without the
 extra installed -- every SDK import is lazy, inside the methods that
 need it. Constructing an :class:`HttpTransport` / :class:`SseTransport`
-without the extra raises a :class:`~safety_engineer.core.errors.ConfigError`
+without the extra raises a :class:`~sahajiva.safety_toolkit.core.errors.ConfigError`
 with the install hint.
 
 Auth is **not** in scope for Phase 1 (per
@@ -41,8 +41,8 @@ import importlib.util
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
-from safety_engineer.adapters.mcp.config import MCPEvalServerConfig
-from safety_engineer.core.errors import AdapterError, ConfigError
+from sahajiva.safety_toolkit.adapters.mcp.config import MCPEvalServerConfig
+from sahajiva.safety_toolkit.core.errors import AdapterError, ConfigError
 
 if TYPE_CHECKING:
     from starlette.applications import Starlette
@@ -109,7 +109,7 @@ class StdioTransport:
         if importlib.util.find_spec("mcp.server.stdio") is None:  # pragma: no cover - install gate
             raise ConfigError(
                 "StdioTransport requires the 'server' extra. Install with: "
-                "pip install 'safety-engineer-adapters-mcp[server]'",
+                "pip install 'sahajiva-safety-toolkit-adapters-mcp[server]'",
             )
 
     async def serve(self, runner: ServerRunner) -> None:
@@ -156,7 +156,7 @@ class HttpTransport:
         if missing:  # pragma: no cover - install gate
             raise ConfigError(
                 "HttpTransport requires the 'server' extra. Install with: "
-                "pip install 'safety-engineer-adapters-mcp[server]'",
+                "pip install 'sahajiva-safety-toolkit-adapters-mcp[server]'",
             )
 
     def build_app(self) -> Starlette:
@@ -242,7 +242,7 @@ class SseTransport:
         if missing:  # pragma: no cover - install gate
             raise ConfigError(
                 "SseTransport requires the 'server' extra. Install with: "
-                "pip install 'safety-engineer-adapters-mcp[server]'",
+                "pip install 'sahajiva-safety-toolkit-adapters-mcp[server]'",
             )
 
     def build_app(self) -> Starlette:

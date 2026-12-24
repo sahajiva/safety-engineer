@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.judges.rule.recommendation``.
+"""Tests for ``sahajiva.safety_toolkit.judges.rule.recommendation``.
 
 Covers the acceptance criteria from
 ``docs/superpowers/specs/components/judges-rule/04-recommendation-judge.md``
 §5:
 
-1. :class:`RecommendationRuleJudge` satisfies :class:`safety_engineer.core
+1. :class:`RecommendationRuleJudge` satisfies :class:`sahajiva.safety_toolkit.core
    .Judge` (structural ``isinstance`` check).
 2-4. Per-action positive + negative cases for Rec02, Rec37, Rec41.
 5. Every Detection carries the auto-enriched L1-L3 chain identical to the
@@ -28,7 +28,7 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ActionId,
     Detection,
     Judge,
@@ -42,7 +42,7 @@ from safety_engineer.core import (
     l3_mechanisms_for_action,
     underlying_primitives_for_action,
 )
-from safety_engineer.judges.rule import RecommendationRuleJudge
+from sahajiva.safety_toolkit.judges.rule import RecommendationRuleJudge
 
 # ---------------------------------------------------------------------------
 # Trace builders
@@ -140,10 +140,10 @@ def _detections_for(scorecard: Scorecard, action_id: ActionId) -> list[Detection
 @pytest.mark.unit
 class TestRecommendationRuleJudgePublicApi:
     def test_reexported_from_package_root(self) -> None:
-        from safety_engineer.judges.rule import (
+        from sahajiva.safety_toolkit.judges.rule import (
             RecommendationRuleJudge as RootExport,
         )
-        from safety_engineer.judges.rule.recommendation import (
+        from sahajiva.safety_toolkit.judges.rule.recommendation import (
             RecommendationRuleJudge as DirectExport,
         )
 

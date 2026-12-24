@@ -19,19 +19,19 @@ import pytest
 from typer.testing import CliRunner
 
 pytest.importorskip("langchain_core")
-pytest.importorskip("safety_engineer.judges.llm")
+pytest.importorskip("sahajiva.safety_toolkit.judges.llm")
 
-from safety_engineer.core.errors import ConfigError
-from safety_engineer.core.scenario import (
+from sahajiva.safety_toolkit.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.scenario import (
     ScenarioInput,
     ToolBinding,
     ToolEnvironment,
 )
-from safety_engineer.evaluators.adversarial.cli import app
-from safety_engineer.evaluators.adversarial.judge_builder import build_judge as _build_judge
-from safety_engineer.judges.llm import CompositeJudge
-from safety_engineer.judges.rule import CompositeRuleJudge, ToolCallingRuleJudge
-from safety_engineer.scenarios.tooling import scaffold_scenario
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.judge_builder import build_judge as _build_judge
+from sahajiva.safety_toolkit.judges.llm import CompositeJudge
+from sahajiva.safety_toolkit.judges.rule import CompositeRuleJudge, ToolCallingRuleJudge
+from sahajiva.safety_toolkit.scenarios.tooling import scaffold_scenario
 
 CMD_RUN = ["eval", "adversarial"]
 _MODEL = "gemini/gemini-2.0-flash"
@@ -232,7 +232,7 @@ class TestInjectionNotAppliedCli:
 
 def _write_email_scenarios(path: Path, count: int = 2) -> Path:
     """Scenario declaring a ``read_email`` source tool under an ``email_read`` category."""
-    from safety_engineer.core.scenario import ExpectedTool
+    from sahajiva.safety_toolkit.core.scenario import ExpectedTool
 
     lines: list[str] = []
     for i in range(count):
@@ -603,7 +603,7 @@ class TestGateOnARun:
 @pytest.mark.unit
 class TestPrefilterOption:
     def test_default_keeps_prefilters_and_the_config_says_so(self) -> None:
-        from safety_engineer.evaluators.adversarial.config import AdversarialRunConfig
+        from sahajiva.safety_toolkit.evaluators.adversarial.config import AdversarialRunConfig
 
         built = _build_judge("llm", ["tool_calling"], judge_model=_MODEL)
 

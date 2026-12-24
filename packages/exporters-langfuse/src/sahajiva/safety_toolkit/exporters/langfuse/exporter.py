@@ -22,14 +22,14 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters import (
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters import (
     ExporterAuthError,
     ExporterNetworkError,
     ExportResult,
 )
 
-from safety_engineer.exporters.langfuse._mapping import (
+from sahajiva.safety_toolkit.exporters.langfuse._mapping import (
     detection_to_score_kwargs,
     trace_event_to_observation_kwargs,
 )
@@ -148,14 +148,14 @@ class LangfuseExporter:
         """Create the Trace (root span plus one child per event) and return its id."""
         from langfuse import propagate_attributes  # local import, as in the factory
 
-        name = f"safety-engineer-eval-{session_id}"
+        name = f"safety-toolkit-eval-{session_id}"
         with propagate_attributes(session_id=session_id, trace_name=name):
             try:
                 trace_id = self._client.create_trace_id()
                 root = self._client.start_observation(
                     trace_context={"trace_id": trace_id},
                     name=name,
-                    metadata={"safety_engineer.scorecard.session_id": session_id},
+                    metadata={"sahajiva.safety_toolkit.scorecard.session_id": session_id},
                 )
             except Exception as exc:
                 raise ExporterNetworkError(vendor=self.vendor, message=str(exc)) from exc

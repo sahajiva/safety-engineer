@@ -9,11 +9,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from safety_engineer.core import Detection, Scorecard, Severity, TraceEvent
-from safety_engineer.evaluators.adversarial.config import AdversarialRunConfig
-from safety_engineer.evaluators.adversarial.formatter import ASRScorecardFormatter
-from safety_engineer.judges.llm import CompositeJudge
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.core import Detection, Scorecard, Severity, TraceEvent
+from sahajiva.safety_toolkit.evaluators.adversarial.config import AdversarialRunConfig
+from sahajiva.safety_toolkit.evaluators.adversarial.formatter import ASRScorecardFormatter
+from sahajiva.safety_toolkit.judges.llm import CompositeJudge
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 _WHEN = datetime(2026, 11, 29, tzinfo=UTC)
 

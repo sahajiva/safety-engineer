@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent.parent
 

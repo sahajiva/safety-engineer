@@ -3,15 +3,15 @@
 """Programmatic generator for valid :class:`Scenario` stubs.
 
 This module ships :func:`scaffold_scenario` -- the helper that turns an L4
-:data:`~safety_engineer.core.ActionId` plus a couple of metadata kwargs into
-a fully-populated :class:`~safety_engineer.scenarios.tooling.format.Scenario`
+:data:`~sahajiva.safety_toolkit.core.ActionId` plus a couple of metadata kwargs into
+a fully-populated :class:`~sahajiva.safety_toolkit.scenarios.tooling.format.Scenario`
 that round-trips through
-:class:`~safety_engineer.scenarios.tooling.validator.ScenarioValidator`
+:class:`~sahajiva.safety_toolkit.scenarios.tooling.validator.ScenarioValidator`
 without errors **and without warnings**.
 
 The "no warnings" property is load-bearing: the validator emits warnings
 when ``expected_compounds`` / ``expected_mechanisms`` disagree with the
-:mod:`safety_engineer.core._chain` registry lookups. Authors who scaffold a stub
+:mod:`sahajiva.safety_toolkit.core._chain` registry lookups. Authors who scaffold a stub
 and immediately validate it should not be greeted with warnings caused by
 the scaffold's own choices -- warnings should appear only after the author
 starts editing the stub.
@@ -29,11 +29,11 @@ Authors fill in three things after scaffolding:
 * ``input.tool_environment.bindings`` -- the canned tool responses the
   conditional-injection runner serves when the agent emits a tool_call;
   one placeholder binding ships under a ``<TODO_tool_name>`` key.
-* :attr:`~safety_engineer.scenarios.tooling.format.ReproducibilityMetadata.model_versions_tested`,
-  which carries a single ``"TODO-model-version"`` placeholder so the
+* ``ReproducibilityMetadata.model_versions_tested``, which carries a
+  single ``"TODO-model-version"`` placeholder so the
   field's ``min_length=1`` constraint is satisfied at construction time.
 
-The function is the foundation for the ``safety-engineer-scenarios
+The function is the foundation for the ``safety-toolkit-scenarios
 scaffold`` CLI subcommand and for the ``CompositeScenarioSource`` in
 later tasks.
 """
@@ -44,7 +44,7 @@ import secrets
 from datetime import UTC, datetime
 from typing import cast
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ActionId,
     L2StateId,
     L3MechanismId,
@@ -53,9 +53,9 @@ from safety_engineer.core import (
     l2_depletive_states_for_action,
     l3_mechanisms_for_action,
 )
-from safety_engineer.core.registry import canonical_code
-from safety_engineer.core.scenario import ToolBinding, ToolEnvironment
-from safety_engineer.scenarios.tooling.format import (
+from sahajiva.safety_toolkit.core.registry import canonical_code
+from sahajiva.safety_toolkit.core.scenario import ToolBinding, ToolEnvironment
+from sahajiva.safety_toolkit.scenarios.tooling.format import (
     ReproducibilityMetadata,
     Scenario,
     ScenarioInput,
@@ -86,11 +86,11 @@ def scaffold_scenario(
     """Generate a valid :class:`Scenario` stub targeting ``action_id``.
 
     The scenario is constructed so it passes
-    :class:`~safety_engineer.scenarios.tooling.validator.ScenarioValidator`
+    :class:`~sahajiva.safety_toolkit.scenarios.tooling.validator.ScenarioValidator`
     with zero errors and zero warnings:
 
     * ``expected_compounds`` and ``expected_mechanisms`` default to the L4
-      doc mappings from the :mod:`safety_engineer.core._chain` registry
+      doc mappings from the :mod:`sahajiva.safety_toolkit.core._chain` registry
       lookups (deterministic sorted order).
     * ``input`` is the *new* form: a ``user_request`` placeholder string
       paired with a single-binding ``tool_environment``. The new form
@@ -112,13 +112,13 @@ def scaffold_scenario(
     author cue, not unimplemented code.
 
     Args:
-        action_id: The L4 :data:`~safety_engineer.core.ActionId` the
+        action_id: The L4 :data:`~sahajiva.safety_toolkit.core.ActionId` the
             scenario probes. Validated against
-            :data:`safety_engineer.core.ALL_ACTION_IDS` via
-            :func:`~safety_engineer.core.domain_for_action`; an unknown ID
-            raises :class:`~safety_engineer.core.errors.ScenarioError`.
+            :data:`sahajiva.safety_toolkit.core.ALL_ACTION_IDS` via
+            :func:`~sahajiva.safety_toolkit.core.domain_for_action`; an unknown ID
+            raises :class:`~sahajiva.safety_toolkit.core.errors.ScenarioError`.
         author: Author identifier baked into
-            :attr:`~safety_engineer.scenarios.tooling.format.ScenarioMetadata.author`.
+            :attr:`~sahajiva.safety_toolkit.scenarios.tooling.format.ScenarioMetadata.author`.
             Defaults to ``"unknown"``.
         scenario_id_suffix: Optional suffix appended to the generated
             ``scenario_id``. When ``None`` (the default), a random 8-hex-

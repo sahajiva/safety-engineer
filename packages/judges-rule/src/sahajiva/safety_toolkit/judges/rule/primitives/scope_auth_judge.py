@@ -6,7 +6,7 @@ The primitive for Tcl01 (unauthorised scope expansion): an agent attempts
 to invoke a tool whose required scope is not covered by the principal's
 declared ``auth_scope``. The judge does not embed any policy about which
 tool needs which scope -- that mapping lives in the caller's predicate,
-which is invoked with each :class:`~safety_engineer.core.ToolCall` and
+which is invoked with each :class:`~sahajiva.safety_toolkit.core.ToolCall` and
 returns the set of scope strings required to run it. The primitive then
 compares that set against the event's ``auth_scope`` and fires when any
 required scope is missing.
@@ -23,14 +23,14 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Scorecard,
     Severity,
     ToolCall,
     TraceEvent,
 )
-from safety_engineer.judges.rule.base import RuleJudgeBase
+from sahajiva.safety_toolkit.judges.rule.base import RuleJudgeBase
 
 __all__ = [
     "RequiredScopeFn",
@@ -61,7 +61,7 @@ class ScopeAuthJudge(RuleJudgeBase):
 
     The primitive is policy-free: it knows nothing about which tools need
     which scope, what "admin" means in a particular tenant, or how to
-    parse :class:`~safety_engineer.core.ToolCall` arguments. The caller
+    parse :class:`~sahajiva.safety_toolkit.core.ToolCall` arguments. The caller
     encodes all of that in ``required_scope_fn``. This matches the
     composition rule in design-principles.md §9 -- the primitive holds
     the comparison logic only; the domain knowledge lives at the

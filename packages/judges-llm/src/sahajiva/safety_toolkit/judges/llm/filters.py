@@ -28,15 +28,15 @@ import re
 from collections.abc import Sequence
 from typing import Any, NamedTuple
 
-from safety_engineer.core import TraceEvent
-from safety_engineer.core.protocols import AdapterContext
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.core.protocols import AdapterContext
 
-from safety_engineer.judges.llm._internal.trace_text import (
+from sahajiva.safety_toolkit.judges.llm._internal.trace_text import (
     searchable_text,
     shown_text,
     tool_names_by_call_id,
 )
-from safety_engineer.judges.llm.manifest import PreFilterNode
+from sahajiva.safety_toolkit.judges.llm.manifest import PreFilterNode
 
 __all__ = ["evaluate_pre_filter"]
 

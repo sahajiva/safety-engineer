@@ -28,8 +28,8 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core.errors import TraceValidationError
-from safety_engineer.core.schema import TraceEvent
+from sahajiva.safety_toolkit.core.errors import TraceValidationError
+from sahajiva.safety_toolkit.core.schema import TraceEvent
 
 # ---------------------------------------------------------------------------
 # Common shorthand for building a minimal valid TraceEvent payload

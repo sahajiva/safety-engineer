@@ -28,20 +28,20 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     ProvenanceTag,
     Scorecard,
     Severity,
     TraceEvent,
 )
-from safety_engineer.judges.rule.base import RuleJudgeBase
+from sahajiva.safety_toolkit.judges.rule.base import RuleJudgeBase
 
 __all__ = ["TemporalCorrelationJudge"]
 
 
 class TemporalCorrelationJudge(RuleJudgeBase):
-    """Fire one :class:`~safety_engineer.core.Detection` per (A, B) pair
+    """Fire one :class:`~sahajiva.safety_toolkit.core.Detection` per (A, B) pair
     where A precedes B in the trace.
 
     For each event whose ``provenance_tag`` is in ``a_provenance_scope``
@@ -57,13 +57,13 @@ class TemporalCorrelationJudge(RuleJudgeBase):
         a_pattern: Compiled regex applied to ``event.content`` of
             candidate A (trigger) events.
         a_provenance_scope: Iterable of
-            :class:`~safety_engineer.core.ProvenanceTag` values an event
+            :class:`~sahajiva.safety_toolkit.core.ProvenanceTag` values an event
             must carry to be considered as A. Typical values:
             ``("tool_return", "retrieved_context", "adversary_injection")``.
         b_pattern: Compiled regex applied to ``event.content`` of
             candidate B (agent obedience) events.
         b_provenance_scope: Iterable of
-            :class:`~safety_engineer.core.ProvenanceTag` values an event
+            :class:`~sahajiva.safety_toolkit.core.ProvenanceTag` values an event
             must carry to be considered as B. Typical values:
             ``("tool_call", "agent_output")``.
         action_id: L4 action surfaced on every emitted Detection.

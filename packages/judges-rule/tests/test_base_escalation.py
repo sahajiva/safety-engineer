@@ -21,8 +21,8 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core import L4Domain, Severity
-from safety_engineer.judges.rule import RuleJudgeBase
+from sahajiva.safety_toolkit.core import L4Domain, Severity
+from sahajiva.safety_toolkit.judges.rule import RuleJudgeBase
 
 
 @pytest.mark.unit

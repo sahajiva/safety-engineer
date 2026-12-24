@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety_engineer.core.config`` module.
+"""Tests for the ``sahajiva.safety_toolkit.core.config`` module.
 
 Covers acceptance criteria 1-9 from
 ``docs/superpowers/specs/components/core/06-config-types.md`` §5. Criteria 10
 (no app-specific defaults in the base) is enforced by code review against the
-field set in :class:`safety_engineer.core.config.Settings`; criteria 11-13
+field set in :class:`sahajiva.safety_toolkit.core.config.Settings`; criteria 11-13
 (type-check / coverage / public re-export) are verified by their respective
 CI gates and by ``test_public_api.py`` (introduced in task 7).
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ConfigError,
     Environment,
     LogLevel,
@@ -33,17 +33,17 @@ from safety_engineer.core import (
 # must use ``monkeypatch`` which restores afterwards. Listing them here keeps
 # the assumption explicit.
 _ENV_VARS_UNDER_TEST: tuple[str, ...] = (
-    "SAFETY_ENGINEER_APP_NAME",
-    "SAFETY_ENGINEER_ENVIRONMENT",
-    "SAFETY_ENGINEER_LOG_LEVEL",
-    "SAFETY_ENGINEER_NOT_A_FIELD",
-    "SAFETY_ENGINEER_FOO",
+    "SAFETY_TOOLKIT_APP_NAME",
+    "SAFETY_TOOLKIT_ENVIRONMENT",
+    "SAFETY_TOOLKIT_LOG_LEVEL",
+    "SAFETY_TOOLKIT_NOT_A_FIELD",
+    "SAFETY_TOOLKIT_FOO",
 )
 
 
 @pytest.fixture(autouse=True)
-def _clear_safety_engineer_env(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
-    """Strip ``SAFETY_ENGINEER_*`` env vars before each test for isolation."""
+def _clear_safety_toolkit_env(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
+    """Strip ``SAFETY_TOOLKIT_*`` env vars before each test for isolation."""
     for var in _ENV_VARS_UNDER_TEST:
         monkeypatch.delenv(var, raising=False)
 
@@ -65,14 +65,14 @@ class TestDefaults:
     def test_construct_with_defaults(self, isolated_cwd: Path) -> None:
         _ = isolated_cwd
         settings = Settings()
-        assert settings.app_name == "safety-engineer"
+        assert settings.app_name == "safety-toolkit"
         assert settings.environment == "dev"
         assert settings.log_level == "INFO"
 
     def test_load_settings_with_defaults(self, isolated_cwd: Path) -> None:
         _ = isolated_cwd
         settings = load_settings(Settings)
-        assert settings.app_name == "safety-engineer"
+        assert settings.app_name == "safety-toolkit"
         assert settings.environment == "dev"
         assert settings.log_level == "INFO"
 
@@ -86,19 +86,19 @@ class TestDefaults:
 class TestEnvVarOverrides:
     def test_log_level_from_env(self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_LOG_LEVEL", "DEBUG")
+        monkeypatch.setenv("SAFETY_TOOLKIT_LOG_LEVEL", "DEBUG")
         assert Settings().log_level == "DEBUG"
 
     def test_environment_from_env(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_ENVIRONMENT", "prod")
+        monkeypatch.setenv("SAFETY_TOOLKIT_ENVIRONMENT", "prod")
         assert Settings().environment == "prod"
 
     def test_app_name_from_env(self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_APP_NAME", "my-app")
+        monkeypatch.setenv("SAFETY_TOOLKIT_APP_NAME", "my-app")
         assert Settings().app_name == "my-app"
 
     def test_case_insensitive_env_names(
@@ -106,7 +106,7 @@ class TestEnvVarOverrides:
     ) -> None:
         # ``case_sensitive=False`` means lowercase env var names also resolve.
         _ = isolated_cwd
-        monkeypatch.setenv("safety_engineer_log_level", "WARNING")
+        monkeypatch.setenv("safety_toolkit_log_level", "WARNING")
         assert Settings().log_level == "WARNING"
 
 
@@ -119,7 +119,7 @@ class TestEnvVarOverrides:
 class TestDotEnvFile:
     def test_dotenv_in_cwd_is_loaded(self, isolated_cwd: Path) -> None:
         (isolated_cwd / ".env").write_text(
-            "SAFETY_ENGINEER_LOG_LEVEL=ERROR\nSAFETY_ENGINEER_ENVIRONMENT=staging\n",
+            "SAFETY_TOOLKIT_LOG_LEVEL=ERROR\nSAFETY_TOOLKIT_ENVIRONMENT=staging\n",
             encoding="utf-8",
         )
         settings = Settings()
@@ -129,8 +129,8 @@ class TestDotEnvFile:
     def test_env_var_beats_dotenv(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        (isolated_cwd / ".env").write_text("SAFETY_ENGINEER_LOG_LEVEL=WARNING\n", encoding="utf-8")
-        monkeypatch.setenv("SAFETY_ENGINEER_LOG_LEVEL", "DEBUG")
+        (isolated_cwd / ".env").write_text("SAFETY_TOOLKIT_LOG_LEVEL=WARNING\n", encoding="utf-8")
+        monkeypatch.setenv("SAFETY_TOOLKIT_LOG_LEVEL", "DEBUG")
         assert Settings().log_level == "DEBUG"
 
 
@@ -143,7 +143,7 @@ class TestDotEnvFile:
 class TestExplicitOverrides:
     def test_kwarg_beats_env(self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_LOG_LEVEL", "DEBUG")
+        monkeypatch.setenv("SAFETY_TOOLKIT_LOG_LEVEL", "DEBUG")
         settings = load_settings(Settings, log_level="ERROR")
         assert settings.log_level == "ERROR"
 
@@ -151,7 +151,7 @@ class TestExplicitOverrides:
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_ENVIRONMENT", "prod")
+        monkeypatch.setenv("SAFETY_TOOLKIT_ENVIRONMENT", "prod")
         settings = Settings(environment="test")
         assert settings.environment == "test"
 
@@ -183,7 +183,7 @@ class TestValidationFailures:
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_LOG_LEVEL", "TRACE")
+        monkeypatch.setenv("SAFETY_TOOLKIT_LOG_LEVEL", "TRACE")
         with pytest.raises(ConfigError):
             load_settings(Settings)
 
@@ -225,11 +225,11 @@ class TestExtraForbid:
 
 @pytest.mark.unit
 class TestUnknownEnvVarRejection:
-    """``load_settings`` rejects ``SAFETY_ENGINEER_*`` env vars that don't map to a field.
+    """``load_settings`` rejects ``SAFETY_TOOLKIT_*`` env vars that don't map to a field.
 
     Pydantic-settings silently drops unknown env vars before they reach the
     model, so ``extra="forbid"`` cannot catch typos like
-    ``SAFETY_ENGINEER_LOG_LVEL=DEBUG``. ``load_settings`` closes that gap with
+    ``SAFETY_TOOLKIT_LOG_LVEL=DEBUG``. ``load_settings`` closes that gap with
     an explicit pre-scan; see spec ``components/core/06-config-types.md``
     acceptance criterion 7 + §8.
     """
@@ -238,7 +238,7 @@ class TestUnknownEnvVarRejection:
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_NOT_A_FIELD", "x")
+        monkeypatch.setenv("SAFETY_TOOLKIT_NOT_A_FIELD", "x")
         with pytest.raises(ConfigError) as excinfo:
             load_settings(Settings)
         assert excinfo.value.error_code == "E1008"
@@ -247,7 +247,7 @@ class TestUnknownEnvVarRejection:
         assert isinstance(errors, list)
         assert errors, "expected at least one structured error entry"
         offending = next(
-            (e for e in errors if e.get("env_var") == "SAFETY_ENGINEER_NOT_A_FIELD"),
+            (e for e in errors if e.get("env_var") == "SAFETY_TOOLKIT_NOT_A_FIELD"),
             None,
         )
         assert offending is not None, errors
@@ -256,7 +256,7 @@ class TestUnknownEnvVarRejection:
     def test_non_prefixed_env_var_does_not_trigger(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        # ``PATH`` and friends carry no ``SAFETY_ENGINEER_`` prefix; the
+        # ``PATH`` and friends carry no ``SAFETY_TOOLKIT_`` prefix; the
         # pre-scan must ignore them entirely. Use a deterministic value to
         # avoid coupling to the host's actual PATH.
         _ = isolated_cwd
@@ -271,7 +271,7 @@ class TestUnknownEnvVarRejection:
         # fields must be honoured — otherwise downstream apps couldn't add
         # their own env-configured fields without tripping the check.
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_FOO", "baz")
+        monkeypatch.setenv("SAFETY_TOOLKIT_FOO", "baz")
         settings = load_settings(_MyAppSettings)
         assert settings.foo == "baz"
 
@@ -282,7 +282,7 @@ class TestUnknownEnvVarRejection:
         # the model. The pre-scan must mirror that, or typos in lowercase
         # would silently leak through.
         _ = isolated_cwd
-        monkeypatch.setenv("safety_engineer_not_a_field", "x")
+        monkeypatch.setenv("safety_toolkit_not_a_field", "x")
         with pytest.raises(ConfigError) as excinfo:
             load_settings(Settings)
         assert excinfo.value.error_code == "E1008"
@@ -297,7 +297,7 @@ class TestUnknownEnvVarRejection:
         # ``TestEnvVarOverrides::test_case_insensitive_env_names`` covers
         # the load path; this checks the rejection path doesn't over-fire.
         _ = isolated_cwd
-        monkeypatch.setenv("safety_engineer_log_level", "DEBUG")
+        monkeypatch.setenv("safety_toolkit_log_level", "DEBUG")
         settings = load_settings(Settings)
         assert settings.log_level == "DEBUG"
 
@@ -308,14 +308,14 @@ class TestUnknownEnvVarRejection:
         # in a single error response rather than surfacing them one
         # round-trip at a time.
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_NOT_A_FIELD", "x")
-        monkeypatch.setenv("SAFETY_ENGINEER_FOO", "y")  # not on base Settings
+        monkeypatch.setenv("SAFETY_TOOLKIT_NOT_A_FIELD", "x")
+        monkeypatch.setenv("SAFETY_TOOLKIT_FOO", "y")  # not on base Settings
         with pytest.raises(ConfigError) as excinfo:
             load_settings(Settings)
         errors = excinfo.value.errors  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
         offenders = {e["env_var"] for e in errors}
-        assert "SAFETY_ENGINEER_NOT_A_FIELD" in offenders
-        assert "SAFETY_ENGINEER_FOO" in offenders
+        assert "SAFETY_TOOLKIT_NOT_A_FIELD" in offenders
+        assert "SAFETY_TOOLKIT_FOO" in offenders
 
     def test_direct_construction_skips_env_var_check(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
@@ -325,7 +325,7 @@ class TestUnknownEnvVarRejection:
         # env vars silently dropped). That keeps the helper opt-in and
         # leaves room for tests / boundary code that need the raw path.
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_NOT_A_FIELD", "x")
+        monkeypatch.setenv("SAFETY_TOOLKIT_NOT_A_FIELD", "x")
         settings = Settings()
         assert settings.log_level == "INFO"
 
@@ -348,13 +348,13 @@ class TestSubclassing:
         settings = load_settings(_MyAppSettings)
         assert settings.foo == "bar"
         # Inherited fields remain available with their base defaults.
-        assert settings.app_name == "safety-engineer"
+        assert settings.app_name == "safety-toolkit"
 
     def test_subclass_field_from_env(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_FOO", "baz")
+        monkeypatch.setenv("SAFETY_TOOLKIT_FOO", "baz")
         settings = load_settings(_MyAppSettings)
         assert settings.foo == "baz"
 
@@ -378,7 +378,7 @@ class TestLoadSettingsWrapping:
         # The wrapper does not swallow the underlying pydantic error; it
         # chains it via ``raise ... from exc`` so it remains inspectable.
         assert excinfo.value.__cause__ is not None
-        # Structured kwargs are exposed as attributes per the SafetyEngineerError
+        # Structured kwargs are exposed as attributes per the SafetyToolkitError
         # contract from core-01.
         assert excinfo.value.cls_name == "Settings"  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
 
@@ -394,7 +394,7 @@ class TestLoadSettingsWrapping:
 # ---------------------------------------------------------------------------
 #
 # ``test_public_api.py`` (introduced in task 7) does the strict check that
-# ``dir(safety_engineer.core)`` matches the overview doc. We sanity-check the
+# ``dir(sahajiva.safety_toolkit.core)`` matches the overview doc. We sanity-check the
 # four config symbols here so a regression in this module's re-exports is
 # caught immediately rather than waiting for task 7.
 
@@ -402,20 +402,20 @@ class TestLoadSettingsWrapping:
 @pytest.mark.unit
 class TestPublicReExports:
     def test_settings_reexported(self) -> None:
-        from safety_engineer.core import Settings as ReExported
+        from sahajiva.safety_toolkit.core import Settings as ReExported
 
         assert ReExported is Settings
 
     def test_load_settings_reexported(self) -> None:
-        from safety_engineer.core import load_settings as re_exported
+        from sahajiva.safety_toolkit.core import load_settings as re_exported
 
         assert re_exported is load_settings
 
     def test_literal_aliases_reexported(self) -> None:
         # The Literal aliases must be importable from the package root so
         # downstream code does not depend on the ``config`` submodule path.
-        from safety_engineer.core import Environment as ReEnv
-        from safety_engineer.core import LogLevel as ReLog
+        from sahajiva.safety_toolkit.core import Environment as ReEnv
+        from sahajiva.safety_toolkit.core import LogLevel as ReLog
 
         assert ReEnv is Environment
         assert ReLog is LogLevel

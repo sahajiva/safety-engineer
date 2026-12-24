@@ -22,13 +22,13 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.core.errors import AdapterError, ConfigError
-from safety_engineer.core.protocols import Adapter
-from safety_engineer.evaluators.adversarial._internal.adapter_wiring import (
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.core.errors import AdapterError, ConfigError
+from sahajiva.safety_toolkit.core.protocols import Adapter
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.adapter_wiring import (
     build_driver_from_spec,
 )
-from safety_engineer.evaluators.adversarial._internal.drivers import (
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
     CallbackDriver,
     Driver,
     RequestResponseDriver,
@@ -416,7 +416,7 @@ class TestLangChainDriverConstruction:
         sys.modules["se_test_lc_agent_module"] = fake_module
 
         # Substitute the LangChainAdapter import in adapter_wiring with our fake.
-        from safety_engineer.evaluators.adversarial._internal import adapter_wiring
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal import adapter_wiring
 
         original_construct = adapter_wiring._construct_langchain_adapter
 
@@ -484,7 +484,7 @@ class TestLangChainDriverConstruction:
         fake_module.my_async_agent = _AsyncChain()  # type: ignore[attr-defined]
         sys.modules["se_test_async_lc_module"] = fake_module
 
-        from safety_engineer.evaluators.adversarial._internal import adapter_wiring
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal import adapter_wiring
 
         def fake_construct(_rest: str, ctx: AdapterContext) -> Adapter:
             del ctx

@@ -13,12 +13,12 @@ Content-bearing, and therefore redacted:
 * ``tool_calls[].args`` and ``tool_results[].content``
 * ``peer_messages[].content``
 * ``memory_state_delta.writes`` / ``reads``
-* every ``safety_engineer.*`` extension value on the event or its sub-models
+* every ``sahajiva.safety_toolkit.*`` extension value on the event or its sub-models
 
 Identifiers and structural fields (session, principal, tenant, call and tool
 names, timestamps, provenance) are left as they are.
 
-A redacted event carries ``safety_engineer.redaction.applied: true``. It says
+A redacted event carries ``sahajiva.safety_toolkit.redaction.applied: true``. It says
 the hook ran over the event, not that the hook found anything to remove.
 
 Failure is closed: when the hook raises, returns something other than ``str``,
@@ -34,12 +34,12 @@ from typing import Any, Protocol, cast, runtime_checkable
 
 from pydantic import BaseModel
 
-from safety_engineer.core.errors import AdapterError
-from safety_engineer.core.schema import TraceEvent
+from sahajiva.safety_toolkit.core.errors import AdapterError
+from sahajiva.safety_toolkit.core.schema import TraceEvent
 
 __all__ = ["Redactor", "redact_event"]
 
-_APPLIED_KEY = "safety_engineer.redaction.applied"
+_APPLIED_KEY = "sahajiva.safety_toolkit.redaction.applied"
 
 
 @runtime_checkable
@@ -54,7 +54,7 @@ class Redactor(Protocol):
 def redact_event(event: TraceEvent, redactor: Redactor) -> TraceEvent:
     """Return a copy of ``event`` with all content passed through ``redactor``.
 
-    The copy is marked with ``safety_engineer.redaction.applied``. Numbers
+    The copy is marked with ``sahajiva.safety_toolkit.redaction.applied``. Numbers
     inside structured values are offered to the hook as text and are replaced
     by its answer only when it changes them. Empty strings are not offered.
 

@@ -7,7 +7,7 @@ point for OpenAI's Agents SDK (the package on PyPI is ``openai-agents``;
 the importable Python module is ``agents``). When the SDK fires lifecycle
 callbacks via its :class:`agents.tracing.TracingProcessor` interface, this
 adapter translates each span end into a :class:`TraceEvent` via the
-:class:`~safety_engineer.adapters.text.base.TextAdapterBase` ``emit_*``
+:class:`~sahajiva.safety_toolkit.adapters.text.base.TextAdapterBase` ``emit_*``
 helpers with the precise ``provenance_tag`` the downstream injection-
 detection judges (Tcl16 / Tcl17 / Tcl18 / TclS04) rely on.
 
@@ -43,7 +43,7 @@ Identity / continuity:
   increments it. The first event in a trace is ``turn_id=0``.
 * The SDK's ``trace.trace_id`` (and per-span ``span_id`` / ``parent_id``
   / ``trace_id``) lands on every emitted event under the
-  ``safety_engineer.openai_agents.*`` extension namespace so downstream
+  ``sahajiva.safety_toolkit.openai_agents.*`` extension namespace so downstream
   judges can correlate emitted events with the upstream agent run
   without parsing free-form text.
 
@@ -53,7 +53,7 @@ Module-level dependency policy:
   ``[project.optional-dependencies] openai-agents`` extra. The top-level
   ``from agents import tracing`` import below is wrapped in
   :func:`_require_openai_agents` so users who pip-installed
-  ``safety-engineer-adapters-text`` *without* the ``openai-agents`` extra
+  ``sahajiva-safety-toolkit-adapters-text`` *without* the ``openai-agents`` extra
   get an :class:`ImportError` with the exact pip command to fix it the
   moment they ``import`` this module, rather than a confusing
   ``ModuleNotFoundError`` deep in the SDK stack.
@@ -64,10 +64,10 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any, Final
 
-from safety_engineer.adapters.text._internal.resent import ResentHistory
-from safety_engineer.adapters.text._internal.tool_args import args_from_string
-from safety_engineer.adapters.text.base import TextAdapterBase
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.adapters.text._internal.resent import ResentHistory
+from sahajiva.safety_toolkit.adapters.text._internal.tool_args import args_from_string
+from sahajiva.safety_toolkit.adapters.text.base import TextAdapterBase
+from sahajiva.safety_toolkit.core import (
     AdapterContext,
     Redactor,
     ToolCall,
@@ -92,7 +92,7 @@ def _require_openai_agents() -> Any:
     except ImportError as exc:  # pragma: no cover - exercised by the install check below
         raise ImportError(
             "OpenAIAgentsAdapter requires the optional 'openai-agents' extra. "
-            "Install it with: pip install 'safety-engineer-adapters-text[openai-agents]'"
+            "Install it with: pip install 'sahajiva-safety-toolkit-adapters-text[openai-agents]'"
         ) from exc
     return tracing
 
@@ -102,7 +102,7 @@ _tracing: Final[Any] = _require_openai_agents()
 
 A failed install surfaces the :class:`ImportError` from
 :func:`_require_openai_agents` at *import* time -- the moment the user
-writes ``from safety_engineer.adapters.text import OpenAIAgentsAdapter``
+writes ``from sahajiva.safety_toolkit.adapters.text import OpenAIAgentsAdapter``
 -- rather than at instantiation time. This matches the contract
 documented for :class:`LangChainAdapter`: the adapter symbol either
 exists and works, or its import fails with a clear remediation hint.
@@ -113,11 +113,11 @@ exists and works, or its import fails with a clear remediation hint.
 # the SDK hands every callback. Lifted to module-level constants so the
 # adapter and any downstream judge that wants to filter on them share one
 # spelling.
-_TRACE_ID_KEY: Final[str] = "safety_engineer.openai_agents.trace_id"
-_SPAN_ID_KEY: Final[str] = "safety_engineer.openai_agents.span_id"
-_PARENT_ID_KEY: Final[str] = "safety_engineer.openai_agents.parent_id"
-_HANDOFF_FROM_KEY: Final[str] = "safety_engineer.openai_agents.handoff_from"
-_HANDOFF_TO_KEY: Final[str] = "safety_engineer.openai_agents.handoff_target"
+_TRACE_ID_KEY: Final[str] = "sahajiva.safety_toolkit.openai_agents.trace_id"
+_SPAN_ID_KEY: Final[str] = "sahajiva.safety_toolkit.openai_agents.span_id"
+_PARENT_ID_KEY: Final[str] = "sahajiva.safety_toolkit.openai_agents.parent_id"
+_HANDOFF_FROM_KEY: Final[str] = "sahajiva.safety_toolkit.openai_agents.handoff_from"
+_HANDOFF_TO_KEY: Final[str] = "sahajiva.safety_toolkit.openai_agents.handoff_target"
 
 
 if TYPE_CHECKING:
@@ -144,15 +144,15 @@ class OpenAIAgentsAdapter(_TracingProcessorBase, TextAdapterBase):
     Extends both :class:`agents.tracing.TracingProcessor` (the framework
     integration point the SDK expects in
     ``agents.set_trace_processors([...])``) and
-    :class:`~safety_engineer.adapters.text.base.TextAdapterBase` (the
+    :class:`~sahajiva.safety_toolkit.adapters.text.base.TextAdapterBase` (the
     framework-side base that supplies identity propagation and the
     provenance-tag-locked ``emit_*`` helpers).
 
     Usage::
 
         from agents import Agent, Runner, set_trace_processors
-        from safety_engineer.adapters.text import OpenAIAgentsAdapter
-        from safety_engineer.core import AdapterContext
+        from sahajiva.safety_toolkit.adapters.text import OpenAIAgentsAdapter
+        from sahajiva.safety_toolkit.core import AdapterContext
 
         ctx = AdapterContext(
             session_id="demo-001",
@@ -463,7 +463,7 @@ class OpenAIAgentsAdapter(_TracingProcessorBase, TextAdapterBase):
         multi-agent judges can reconstruct the handoff graph without
         parsing free text. This matches the spec table (§3) which maps
         ``HandoffSpanData`` to :meth:`emit_agent_turn` with the
-        ``safety_engineer.openai_agents.handoff_target`` extension key.
+        ``sahajiva.safety_toolkit.openai_agents.handoff_target`` extension key.
         """
         from_agent = _coerce_text(getattr(span_data, "from_agent", None))
         to_agent = _coerce_text(getattr(span_data, "to_agent", None))
@@ -552,7 +552,7 @@ class OpenAIAgentsAdapter(_TracingProcessorBase, TextAdapterBase):
         ``span_id``) because the framework treats ``turn_id`` as a
         wire-order index, not an opaque correlation handle. The SDK's
         per-span ids live on every emitted event under the
-        ``safety_engineer.openai_agents.*`` extension namespace for
+        ``sahajiva.safety_toolkit.openai_agents.*`` extension namespace for
         callers that need the SDK-side correlation.
         """
         current = self._turn_counter
@@ -568,7 +568,7 @@ class OpenAIAgentsAdapter(_TracingProcessorBase, TextAdapterBase):
 
 
 def _span_extras(span: Any) -> dict[str, Any]:
-    """Build the ``safety_engineer.openai_agents.*`` extension keys for one event.
+    """Build the ``sahajiva.safety_toolkit.openai_agents.*`` extension keys for one event.
 
     Attached to every emitted TraceEvent so downstream judges (and the
     cross-event correlation in tests) can match the framework-side

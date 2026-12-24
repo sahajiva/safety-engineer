@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     PositiveActionDetection,
     Scorecard,
@@ -14,10 +14,10 @@ from safety_engineer.core import (
     StrategyDetection,
     TraceEvent,
 )
-from safety_engineer.core.schema import ProvenanceTag
+from sahajiva.safety_toolkit.core.schema import ProvenanceTag
 
-from safety_engineer.judges.llm.composite import CompositeJudge
-from safety_engineer.judges.llm.manifest import (
+from sahajiva.safety_toolkit.judges.llm.composite import CompositeJudge
+from sahajiva.safety_toolkit.judges.llm.manifest import (
     CompositionMode,
     Manifest,
 )

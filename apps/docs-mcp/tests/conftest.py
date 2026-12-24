@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Shared fixtures for ``safety_engineer_docs_mcp`` tests.
+"""Shared fixtures for ``safety_toolkit_docs_mcp`` tests.
 
 Centralises env-var isolation + ``.env`` sandboxing for every config
 test in the suite. Mirrors the shape of
@@ -102,24 +102,24 @@ def free_port() -> int:
 # here too or the new test stays flaky against a polluted shell.
 _DOCS_MCP_ENV_VARS_UNDER_TEST: tuple[str, ...] = (
     # Docs-MCP-prefixed env vars covering each field on MCPDocsServerConfig.
-    "SAFETY_ENGINEER_DOCS_MCP_SERVER_NAME",
-    "SAFETY_ENGINEER_DOCS_MCP_TRANSPORT",
-    "SAFETY_ENGINEER_DOCS_MCP_HTTP_HOST",
-    "SAFETY_ENGINEER_DOCS_MCP_HTTP_PORT",
-    "SAFETY_ENGINEER_DOCS_MCP_DOCS_CONTENT_ROOT",
-    "SAFETY_ENGINEER_DOCS_MCP_REFRESH_WEBHOOK_SECRET",
-    "SAFETY_ENGINEER_DOCS_MCP_REFRESH_INTERVAL_SECONDS",
+    "SAFETY_TOOLKIT_DOCS_MCP_SERVER_NAME",
+    "SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT",
+    "SAFETY_TOOLKIT_DOCS_MCP_HTTP_HOST",
+    "SAFETY_TOOLKIT_DOCS_MCP_HTTP_PORT",
+    "SAFETY_TOOLKIT_DOCS_MCP_DOCS_CONTENT_ROOT",
+    "SAFETY_TOOLKIT_DOCS_MCP_REFRESH_WEBHOOK_SECRET",
+    "SAFETY_TOOLKIT_DOCS_MCP_REFRESH_INTERVAL_SECONDS",
     # Inherited base-Settings fields plus a sentinel for "unknown env var".
-    "SAFETY_ENGINEER_DOCS_MCP_APP_NAME",
-    "SAFETY_ENGINEER_DOCS_MCP_ENVIRONMENT",
-    "SAFETY_ENGINEER_DOCS_MCP_LOG_LEVEL",
-    "SAFETY_ENGINEER_DOCS_MCP_NOT_A_FIELD",
+    "SAFETY_TOOLKIT_DOCS_MCP_APP_NAME",
+    "SAFETY_TOOLKIT_DOCS_MCP_ENVIRONMENT",
+    "SAFETY_TOOLKIT_DOCS_MCP_LOG_LEVEL",
+    "SAFETY_TOOLKIT_DOCS_MCP_NOT_A_FIELD",
 )
 
 
 @pytest.fixture(autouse=True)
 def _clear_docs_mcp_env(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
-    """Strip ``SAFETY_ENGINEER_DOCS_MCP_*`` env vars before each test for isolation."""
+    """Strip ``SAFETY_TOOLKIT_DOCS_MCP_*`` env vars before each test for isolation."""
     for var in _DOCS_MCP_ENV_VARS_UNDER_TEST:
         monkeypatch.delenv(var, raising=False)
 

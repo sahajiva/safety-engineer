@@ -4,14 +4,20 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from importlib import import_module
 from typing import Any
 
 import pytest
 from langchain_core.messages import AIMessage
 
-from safety_engineer.core import TRACE_SCHEMA_VERSION, AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.core import (
+    TRACE_SCHEMA_VERSION,
+    AdapterContext,
+    TraceEvent,
+)
 
-from examples.agentfirewall import refund_assistant
+# The directory name has a hyphen, so an import statement cannot name it.
+refund_assistant = import_module("examples.tool-calling.refund_assistant")
 
 
 class _Chat:

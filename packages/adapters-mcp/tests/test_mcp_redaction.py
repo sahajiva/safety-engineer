@@ -13,8 +13,8 @@ from typing import Any
 import pytest
 from mcp.types import Tool
 
-from safety_engineer.adapters.mcp import MCPEvalServer, MCPEvalServerConfig
-from safety_engineer.core import AdapterContext, AdapterError, Redactor, TraceEvent
+from sahajiva.safety_toolkit.adapters.mcp import MCPEvalServer, MCPEvalServerConfig
+from sahajiva.safety_toolkit.core import AdapterContext, AdapterError, Redactor, TraceEvent
 
 McpConnect = Callable[[Any], AbstractAsyncContextManager[Any]]
 

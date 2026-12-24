@@ -5,11 +5,11 @@
 Sits between an MCP client (typically an agent / IDE) and a set of
 tools. From the client's perspective, the server is a normal MCP
 server that lists tools and dispatches ``call_tool`` requests. From
-the Safety Engineer pipeline's perspective, the server **is** an
-:class:`~safety_engineer.core.protocols.Adapter` -- every MCP
+the Safety Toolkit pipeline's perspective, the server **is** an
+:class:`~sahajiva.safety_toolkit.core.protocols.Adapter` -- every MCP
 exchange yields one or more :class:`TraceEvent`s with correct
 provenance tags (via the helpers in
-:mod:`safety_engineer.adapters.mcp._internal.trace_emit`).
+:mod:`sahajiva.safety_toolkit.adapters.mcp._internal.trace_emit`).
 
 This is the unique value-prop of adapters-mcp: **provenance
 correctness** at the framework boundary. Tcl16 / Tcl17 / Tcl18 indirect-
@@ -24,11 +24,11 @@ Phase 1 ships:
   stdio for local MCP servers).
 * HTTP and SSE transports for remote MCP clients connecting to
   ``mcp.sahajiva.org`` (delegated to
-  :mod:`safety_engineer.adapters.mcp.transport`).
+  :mod:`sahajiva.safety_toolkit.adapters.mcp.transport`).
 * Tool routing: the server accepts ``list_tools`` + ``call_tool``
   requests, dispatches calls to a configured executor callable, and
   emits the corresponding TraceEvents.
-* :class:`~safety_engineer.core.protocols.Adapter` protocol
+* :class:`~sahajiva.safety_toolkit.core.protocols.Adapter` protocol
   satisfaction via :meth:`receive` (returns the buffered events;
   callback-driven ingestion ignores the input turn argument).
 
@@ -49,13 +49,13 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
-from safety_engineer.adapters.mcp._internal.mcp_compat import create_server
-from safety_engineer.adapters.mcp._internal.trace_emit import (
+from sahajiva.safety_toolkit.adapters.mcp._internal.mcp_compat import create_server
+from sahajiva.safety_toolkit.adapters.mcp._internal.trace_emit import (
     emit_tool_call,
     emit_tool_return,
 )
-from safety_engineer.adapters.mcp.config import MCPEvalServerConfig
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.adapters.mcp.config import MCPEvalServerConfig
+from sahajiva.safety_toolkit.core import (
     AdapterContext,
     AdapterError,
     Redactor,
@@ -64,7 +64,7 @@ from safety_engineer.core import (
     TraceEvent,
     redact_event,
 )
-from safety_engineer.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.errors import ConfigError
 
 __all__ = ["MCPEvalServer", "ToolExecutor"]
 
@@ -98,7 +98,7 @@ class MCPEvalServer:
             emitted event. Defaults to a synthetic ``"mcp-eval-{session_id}"``
             so the :class:`TraceEvent` ``persona_id | scenario_id``
             invariant is satisfied.
-        redactor: Optional :class:`~safety_engineer.core.Redactor` applied
+        redactor: Optional :class:`~sahajiva.safety_toolkit.core.Redactor` applied
             to every recorded event. Only the trace is redacted; the
             executor and the MCP client still see the real arguments and
             result. A failing hook raises :class:`AdapterError`; when it
@@ -108,7 +108,7 @@ class MCPEvalServer:
 
     The :attr:`events` list is the adapter's emission stream;
     :meth:`receive` returns it verbatim per the
-    :class:`~safety_engineer.core.protocols.Adapter` protocol's
+    :class:`~sahajiva.safety_toolkit.core.protocols.Adapter` protocol's
     structural shape.
     """
 
@@ -141,7 +141,7 @@ class MCPEvalServer:
         except ImportError as exc:  # pragma: no cover - install gate
             raise ConfigError(
                 "MCPEvalServer requires the 'server' extra. Install with: "
-                "pip install 'safety-engineer-adapters-mcp[server]'",
+                "pip install 'sahajiva-safety-toolkit-adapters-mcp[server]'",
                 config=config.model_dump(),
             ) from exc
 
@@ -307,12 +307,12 @@ class MCPEvalServer:
     async def run(self) -> None:
         """Run the server on the configured transport.
 
-        Delegates to :func:`safety_engineer.adapters.mcp.transport.select_transport`
+        Delegates to :func:`sahajiva.safety_toolkit.adapters.mcp.transport.select_transport`
         which returns the matching :class:`MCPTransport` for
         ``stdio`` / ``http`` / ``sse``. The transport's ``serve``
         method blocks until the listen loop exits.
         """
-        from safety_engineer.adapters.mcp.transport import select_transport
+        from sahajiva.safety_toolkit.adapters.mcp.transport import select_transport
 
         transport = select_transport(self._config, self._mcp_server)
         await transport.serve(self._stdio_runner)

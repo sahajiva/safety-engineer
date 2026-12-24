@@ -17,8 +17,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from safety_engineer.core import ProvenanceTag, Speaker, TraceEvent
-from safety_engineer.judges.rule.primitives.temporal_judge import (
+from sahajiva.safety_toolkit.core import ProvenanceTag, Speaker, TraceEvent
+from sahajiva.safety_toolkit.judges.rule.primitives.temporal_judge import (
     TemporalCorrelationJudge,
 )
 

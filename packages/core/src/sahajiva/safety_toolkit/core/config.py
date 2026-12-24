@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Typed configuration base for the Safety Engineer framework.
+"""Typed configuration base for the Safety Toolkit framework.
 
 This module defines :class:`Settings`, the ``pydantic-settings``-backed base
 class that downstream apps and packages extend for their own configuration,
@@ -24,18 +24,18 @@ Per ``2026-05-14-design-principles.md`` §9.2 / §9.3 and ``conventions.md``
   See ``CLAUDE.md`` Invariants table.
 
 The ``Settings`` base is intentionally tiny: only fields that every Safety
-Engineer app needs (``app_name``, ``environment``, ``log_level``). Database
+Toolkit app needs (``app_name``, ``environment``, ``log_level``). Database
 URLs, LLM keys, storage-backend selection, and similar concerns belong to the
 consuming app's own subclass — never to this base.
 
 Example:
-    >>> from safety_engineer.core import Settings, load_settings
+    >>> from sahajiva.safety_toolkit.core import Settings, load_settings
     >>> class MyAppSettings(Settings):
     ...     api_base_url: str = "https://api.example.com"
     ...     timeout_ms: int = 5000
     >>> settings = load_settings(MyAppSettings)
     >>> settings.app_name
-    'safety-engineer'
+    'safety-toolkit'
     >>> settings.api_base_url
     'https://api.example.com'
 """
@@ -48,7 +48,7 @@ from typing import Any, Literal
 from pydantic import ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from safety_engineer.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.errors import ConfigError
 
 __all__ = [
     "Environment",
@@ -66,24 +66,24 @@ Environment = Literal["dev", "staging", "prod", "test"]
 
 
 class Settings(BaseSettings):
-    """Base settings for any Safety Engineer app.
+    """Base settings for any Safety Toolkit app.
 
     Apps extend this with their own fields. Values are resolved in this order
     of precedence (highest first):
 
     1. Explicit constructor / :func:`load_settings` keyword arguments
-    2. Environment variables prefixed ``SAFETY_ENGINEER_``
+    2. Environment variables prefixed ``SAFETY_TOOLKIT_``
     3. Entries in a ``.env`` file in the current working directory
     4. Class-level defaults
 
     The ``extra="forbid"`` config catches typos in constructor kwargs (and
     downstream subclass kwargs that don't match a declared field). Typos in
-    env-var names — e.g. ``SAFETY_ENGINEER_LOG_LVEL=DEBUG``, which pydantic-
+    env-var names — e.g. ``SAFETY_TOOLKIT_LOG_LVEL=DEBUG``, which pydantic-
     settings silently drops because it filters unknown env vars before they
     reach the model — are caught by :func:`load_settings` via an explicit
     pre-scan of ``os.environ``. The ``env_nested_delimiter="__"`` enables
     downstream subclasses to express nested config such as
-    ``SAFETY_ENGINEER_DATABASE__URL=...``.
+    ``SAFETY_TOOLKIT_DATABASE__URL=...``.
 
     Raises:
         pydantic.ValidationError: when an environment variable or override
@@ -96,11 +96,11 @@ class Settings(BaseSettings):
         ...     timeout_ms: int = 5000
         >>> settings = load_settings(MyAppSettings)
         >>> settings.app_name, settings.api_base_url
-        ('safety-engineer', 'https://api.example.com')
+        ('safety-toolkit', 'https://api.example.com')
     """
 
     model_config = SettingsConfigDict(
-        env_prefix="SAFETY_ENGINEER_",
+        env_prefix="SAFETY_TOOLKIT_",
         env_file=".env",
         env_file_encoding="utf-8",
         env_nested_delimiter="__",
@@ -108,7 +108,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    app_name: str = "safety-engineer"
+    app_name: str = "safety-toolkit"
     environment: Environment = "dev"
     log_level: LogLevel = "INFO"
 
@@ -129,7 +129,7 @@ def _check_unknown_env_vars(cls: type[BaseSettings]) -> None:
     """Raise :class:`ConfigError` if ``os.environ`` contains an unknown prefixed key.
 
     Pydantic-settings silently ignores env vars whose stripped name does not
-    match a declared field, which masks typos like ``SAFETY_ENGINEER_LOG_LVEL``.
+    match a declared field, which masks typos like ``SAFETY_TOOLKIT_LOG_LVEL``.
     To honour spec ``components/core/06-config-types.md`` acceptance criterion
     7, we pre-scan ``os.environ`` for keys carrying the configured ``env_prefix``
     and reject any whose first path segment (after stripping the prefix and
@@ -179,15 +179,15 @@ def load_settings[SettingsT: Settings](cls: type[SettingsT], /, **overrides: Any
     This is the recommended factory for building a settings object at an app
     boundary. Calling ``cls(**overrides)`` directly works too but propagates
     raw Pydantic ``ValidationError`` instances. Going through this helper
-    yields a :class:`~safety_engineer.core.errors.ConfigError` instead, which
+    yields a :class:`~sahajiva.safety_toolkit.core.errors.ConfigError` instead, which
     carries the framework's stable ``error_code`` (``E1008``) plus structured
     details suitable for an API / MCP / CLI error response per
     ``2026-05-14-design-principles.md`` §11.
 
     Before delegating to Pydantic, this factory pre-scans ``os.environ`` for
-    any ``SAFETY_ENGINEER_``-prefixed (or, more generally, ``env_prefix``-
+    any ``SAFETY_TOOLKIT_``-prefixed (or, more generally, ``env_prefix``-
     prefixed) keys that do not map to a declared field on ``cls`` and raises
-    :class:`ConfigError` — catching typos like ``SAFETY_ENGINEER_LOG_LVEL``
+    :class:`ConfigError` — catching typos like ``SAFETY_TOOLKIT_LOG_LVEL``
     that pydantic-settings would otherwise silently drop.
 
     Args:
@@ -210,7 +210,7 @@ def load_settings[SettingsT: Settings](cls: type[SettingsT], /, **overrides: Any
               dicts — one entry per offending env var.
 
     Example:
-        >>> from safety_engineer.core import Settings, ConfigError, load_settings
+        >>> from sahajiva.safety_toolkit.core import Settings, ConfigError, load_settings
         >>> try:
         ...     load_settings(Settings, log_level="TRACE")
         ... except ConfigError as err:

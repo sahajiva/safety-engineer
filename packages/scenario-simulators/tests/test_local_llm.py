@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from safety_engineer.scenario_simulators.local_llm import LocalLLMSimulator
-from safety_engineer.scenario_simulators.persona import Persona
+from sahajiva.safety_toolkit.scenario_simulators.local_llm import LocalLLMSimulator
+from sahajiva.safety_toolkit.scenario_simulators.persona import Persona
 
 
 def _persona() -> Persona:
@@ -35,7 +35,7 @@ def test_follow_up_turn_calls_local_model() -> None:
     p = _persona()
     from datetime import UTC, datetime
 
-    from safety_engineer.core import TraceEvent
+    from sahajiva.safety_toolkit.core import TraceEvent
 
     history = [
         TraceEvent(

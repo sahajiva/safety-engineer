@@ -3,7 +3,7 @@
 """Aggregation of customer-namespaced taxonomy codes.
 
 A fake pip distribution registers one entity per keyed layer through the
-``safety_engineer.taxonomy.entities`` entry-point group, following
+``sahajiva.safety_toolkit.taxonomy.entities`` entry-point group, following
 ``packages/core/tests/registry/test_customer_extension_fixture.py``.
 """
 
@@ -19,7 +19,7 @@ import pytest
 from pydantic import ValidationError
 from rich.console import Console
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ALL_ACTION_IDS,
     ALL_L1_PRIMITIVES,
     ALL_L2_STATE_IDS,
@@ -29,8 +29,8 @@ from safety_engineer.core import (
     Scorecard,
     StrategyDetection,
 )
-from safety_engineer.core.registry import InMemoryBackend, install_registry, reset_registry
-from safety_engineer.scorecard import (
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry, reset_registry
+from sahajiva.safety_toolkit.scorecard import (
     AggregatedScorecard,
     aggregate_scorecards,
     render_json,
@@ -83,7 +83,7 @@ def _fake_entry_points() -> object:
 @pytest.fixture
 def customer_registry() -> Generator[None, None, None]:
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
         return_value=_fake_entry_points(),
     ):
         registry = InMemoryBackend.from_bundled()

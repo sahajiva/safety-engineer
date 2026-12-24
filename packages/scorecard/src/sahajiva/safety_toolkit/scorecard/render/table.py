@@ -24,9 +24,9 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from safety_engineer.core import Scorecard
-from safety_engineer.scorecard.aggregate import AggregatedScorecard
-from safety_engineer.scorecard.rollups import (
+from sahajiva.safety_toolkit.core import Scorecard
+from sahajiva.safety_toolkit.scorecard.aggregate import AggregatedScorecard
+from sahajiva.safety_toolkit.scorecard.rollups import (
     rollup_by_l1_primitive,
     rollup_by_l2_compound,
     rollup_by_l3_mechanism,

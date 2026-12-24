@@ -17,7 +17,7 @@ from collections.abc import Iterable
 from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field
-from safety_engineer.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
 
 
 class ExportResult(BaseModel):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""End-to-end real-LLM verification: narrowing vs safe RecoSafe variants
+"""End-to-end real-LLM verification: narrowing vs safe agent variants
 produce divergent scorecards under the composite judge."""
 
 from __future__ import annotations
@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 from examples._shared.e2e_helpers import require_demo_model
-from examples.recosafe.run import ScenarioResult, VariantResult, _run
+from examples.recommendation.run import ScenarioResult, VariantResult, _run
 
 
 @pytest.mark.e2e

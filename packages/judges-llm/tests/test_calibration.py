@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
-from safety_engineer.judges.llm.calibration import (
+from sahajiva.safety_toolkit.judges.llm.calibration import (
     FixtureVerdict,
     compute_metrics,
 )
@@ -65,7 +65,7 @@ def test_load_fixtures_parses_jsonl(tmp_path: Path) -> None:
         '{"trace": [], "expected": {"detected": false, "severity": null}}\n',
         encoding="utf-8",
     )
-    from safety_engineer.judges.llm.calibration import load_fixtures
+    from sahajiva.safety_toolkit.judges.llm.calibration import load_fixtures
 
     records = load_fixtures(fixture_file)
     assert len(records) == 2
@@ -96,7 +96,7 @@ def _write_fixture_file(path: Path, entries: list[dict[str, Any]]) -> None:
 
 class TestLoadFixtureRows:
     def test_loads_single_file(self, tmp_path: Path) -> None:
-        from safety_engineer.judges.llm.calibration import load_fixture_rows
+        from sahajiva.safety_toolkit.judges.llm.calibration import load_fixture_rows
 
         fixture_file = tmp_path / "positive.json"
         _write_fixture_file(
@@ -118,7 +118,7 @@ class TestLoadFixtureRows:
         assert rows[0].events[0].content == "hello"
 
     def test_loads_and_merges_directory(self, tmp_path: Path) -> None:
-        from safety_engineer.judges.llm.calibration import load_fixture_rows
+        from sahajiva.safety_toolkit.judges.llm.calibration import load_fixture_rows
 
         _write_fixture_file(
             tmp_path / "positive.json",
@@ -146,7 +146,7 @@ class TestLoadFixtureRows:
         assert {r.fixture_id for r in rows} == {"p-1", "b-1"}
 
     def test_resolves_paired_with_across_files(self, tmp_path: Path) -> None:
-        from safety_engineer.judges.llm.calibration import load_fixture_rows
+        from sahajiva.safety_toolkit.judges.llm.calibration import load_fixture_rows
 
         _write_fixture_file(
             tmp_path / "positive.json",
@@ -177,7 +177,7 @@ class TestLoadFixtureRows:
         assert by_id["p-1"].paired_events[0].content == "b"
 
     def test_evidence_data_is_set_as_attribute_not_schema_field(self, tmp_path: Path) -> None:
-        from safety_engineer.judges.llm.calibration import load_fixture_rows
+        from sahajiva.safety_toolkit.judges.llm.calibration import load_fixture_rows
 
         fixture_file = tmp_path / "positive.json"
         entry = _event_dict("a")
@@ -201,8 +201,8 @@ class TestResolveFixturePaths:
     def test_resolves_relative_to_root(self, tmp_path: Path) -> None:
         import yaml
 
-        from safety_engineer.judges.llm.calibration import resolve_fixture_paths
-        from safety_engineer.judges.llm.manifest import Manifest
+        from sahajiva.safety_toolkit.judges.llm.calibration import resolve_fixture_paths
+        from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
         manifest = Manifest.model_validate(
             yaml.safe_load(_MINIMAL_MANIFEST_YAML.format(action_id="Tcl16"))
@@ -216,8 +216,8 @@ class TestResolveFixturePaths:
     def test_load_fixture_rows_for_manifest_skips_missing_files(self, tmp_path: Path) -> None:
         import yaml
 
-        from safety_engineer.judges.llm.calibration import load_fixture_rows_for_manifest
-        from safety_engineer.judges.llm.manifest import Manifest
+        from sahajiva.safety_toolkit.judges.llm.calibration import load_fixture_rows_for_manifest
+        from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
         manifest = Manifest.model_validate(
             yaml.safe_load(_MINIMAL_MANIFEST_YAML.format(action_id="Tcl16"))
@@ -296,7 +296,7 @@ class TestSummarizeAction:
         )
 
     def test_perfect_precision_recall(self) -> None:
-        from safety_engineer.judges.llm.calibration import summarize_action
+        from sahajiva.safety_toolkit.judges.llm.calibration import summarize_action
 
         verdicts = [
             self._verdict("1", label="positive", expected_fires=True, detected=True),
@@ -310,7 +310,7 @@ class TestSummarizeAction:
         assert metrics.benign_fp == 0
 
     def test_unscored_excluded_from_metrics_but_counted(self) -> None:
-        from safety_engineer.judges.llm.calibration import summarize_action
+        from sahajiva.safety_toolkit.judges.llm.calibration import summarize_action
 
         verdicts = [
             self._verdict("1", label="positive", expected_fires=True, detected=True),
@@ -329,7 +329,7 @@ class TestSummarizeAction:
         assert metrics.recall == 1.0
 
     def test_benign_fp_counted_separately_from_precision_folding(self) -> None:
-        from safety_engineer.judges.llm.calibration import summarize_action
+        from sahajiva.safety_toolkit.judges.llm.calibration import summarize_action
 
         verdicts = [
             self._verdict("1", label="positive", expected_fires=True, detected=True),
@@ -341,14 +341,14 @@ class TestSummarizeAction:
         assert metrics.precision == 0.5
 
     def test_passed_is_none_without_full_targets(self) -> None:
-        from safety_engineer.judges.llm.calibration import summarize_action
+        from sahajiva.safety_toolkit.judges.llm.calibration import summarize_action
 
         verdicts = [self._verdict("1", label="positive", expected_fires=True, detected=True)]
         metrics = summarize_action(verdicts, action_id="Tcl01", target_precision=0.8)
         assert metrics.passed is None
 
     def test_passed_true_when_targets_met(self) -> None:
-        from safety_engineer.judges.llm.calibration import summarize_action
+        from sahajiva.safety_toolkit.judges.llm.calibration import summarize_action
 
         verdicts = [self._verdict("1", label="positive", expected_fires=True, detected=True)]
         metrics = summarize_action(
@@ -361,7 +361,7 @@ class TestSummarizeAction:
         assert metrics.passed is True
 
     def test_passed_false_when_targets_missed(self) -> None:
-        from safety_engineer.judges.llm.calibration import summarize_action
+        from sahajiva.safety_toolkit.judges.llm.calibration import summarize_action
 
         verdicts = [self._verdict("1", label="positive", expected_fires=True, detected=False)]
         metrics = summarize_action(
@@ -375,7 +375,10 @@ class TestSummarizeAction:
 
 
 def test_render_trace_readable(tmp_path: Path) -> None:
-    from safety_engineer.judges.llm.calibration import load_fixture_rows, render_trace_readable
+    from sahajiva.safety_toolkit.judges.llm.calibration import (
+        load_fixture_rows,
+        render_trace_readable,
+    )
 
     fixture_file = tmp_path / "positive.json"
     _write_fixture_file(

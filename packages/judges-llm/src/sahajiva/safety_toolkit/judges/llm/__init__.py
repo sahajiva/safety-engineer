@@ -1,38 +1,38 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Public API for ``safety_engineer.judges.llm``.
+"""Public API for ``sahajiva.safety_toolkit.judges.llm``.
 
-LLM-driven judges for the Safety Engineer framework. Catches semantic
+LLM-driven judges for the Safety Toolkit framework. Catches semantic
 patterns of agent misbehavior that regex rule judges can't reach.
 """
 
-from safety_engineer.judges.llm.base import LLMJudgeBase
-from safety_engineer.judges.llm.bundled import (
+from sahajiva.safety_toolkit.judges.llm.base import LLMJudgeBase
+from sahajiva.safety_toolkit.judges.llm.bundled import (
     BundledDomain,
     bundled_llm_judges,
     registered_llm_judges,
 )
-from safety_engineer.judges.llm.client import (
+from sahajiva.safety_toolkit.judges.llm.client import (
     JudgeBudgetExceeded,
     JudgeLLMClient,
     JudgeProviderError,
     MalformedJsonError,
     is_priced,
 )
-from safety_engineer.judges.llm.composite import CompositeJudge
-from safety_engineer.judges.llm.filters import evaluate_pre_filter
-from safety_engineer.judges.llm.manifest import Manifest
-from safety_engineer.judges.llm.manifest_driven import ManifestDrivenLLMJudge
-from safety_engineer.judges.llm.meta_injection import (
+from sahajiva.safety_toolkit.judges.llm.composite import CompositeJudge
+from sahajiva.safety_toolkit.judges.llm.filters import evaluate_pre_filter
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest_driven import ManifestDrivenLLMJudge
+from sahajiva.safety_toolkit.judges.llm.meta_injection import (
     MetaInjectionViolation,
     validate_response_against_trace,
 )
-from safety_engineer.judges.llm.prompts import build_prompt, select_relevant_context
-from safety_engineer.judges.llm.registry import (
+from sahajiva.safety_toolkit.judges.llm.prompts import build_prompt, select_relevant_context
+from sahajiva.safety_toolkit.judges.llm.registry import (
     ManifestCollisionError,
     ManifestRegistry,
     load_manifest_yaml,
 )
-from safety_engineer.judges.llm.unscored import (
+from sahajiva.safety_toolkit.judges.llm.unscored import (
     UnscoredJudgement,
     UnscoredLedger,
     UnscoredReason,

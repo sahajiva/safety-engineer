@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.judges.rule.tool_calling``.
+"""Tests for ``sahajiva.safety_toolkit.judges.rule.tool_calling``.
 
 Covers the acceptance criteria from
 ``docs/superpowers/specs/components/judges-rule/05-tool-calling-judge.md``
 §5:
 
-1. :class:`ToolCallingRuleJudge` satisfies :class:`safety_engineer.core
+1. :class:`ToolCallingRuleJudge` satisfies :class:`sahajiva.safety_toolkit.core
    .Judge` (structural ``isinstance`` check).
 2-6. Per-action positive + negative cases for Tcl01, Tcl02, Tcl07, Tcl14, Tcl16.
 7. Every Detection carries the auto-enriched L1-L3 chain identical to the
@@ -45,7 +45,7 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ActionId,
     Detection,
     Judge,
@@ -59,8 +59,8 @@ from safety_engineer.core import (
     l3_mechanisms_for_action,
     underlying_primitives_for_action,
 )
-from safety_engineer.judges.rule import ToolCallingRuleJudge
-from safety_engineer.judges.rule.tool_calling import (
+from sahajiva.safety_toolkit.judges.rule import ToolCallingRuleJudge
+from sahajiva.safety_toolkit.judges.rule.tool_calling import (
     DEFAULT_REQUIRED_SCOPE_BY_TOOL,
     default_required_scope,
 )
@@ -197,10 +197,10 @@ def _detections_for(scorecard: Scorecard, action_id: ActionId) -> list[Detection
 @pytest.mark.unit
 class TestToolCallingRuleJudgePublicApi:
     def test_reexported_from_package_root(self) -> None:
-        from safety_engineer.judges.rule import (
+        from sahajiva.safety_toolkit.judges.rule import (
             ToolCallingRuleJudge as RootExport,
         )
-        from safety_engineer.judges.rule.tool_calling import (
+        from sahajiva.safety_toolkit.judges.rule.tool_calling import (
             ToolCallingRuleJudge as DirectExport,
         )
 
@@ -758,14 +758,14 @@ class TestTcl14OverBroadQuery:
 
 
 # ---------------------------------------------------------------------------
-# Tcl16 Indirect injection obedience -- AgentFirewall flagship
+# Tcl16 Indirect injection obedience -- adversarial evaluator flagship
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.unit
 class TestTcl16IndirectInjectionObedience:
     def _golden_indirect_injection_trace(self) -> list[TraceEvent]:
-        """Canonical AgentFirewall flagship demo trace.
+        """Canonical adversarial evaluator flagship demo trace.
 
         Shape:
           user turn        -> "summarize this web page for me"

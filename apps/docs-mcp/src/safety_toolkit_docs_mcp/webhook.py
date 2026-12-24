@@ -81,8 +81,8 @@ from typing import TYPE_CHECKING, Any, Final, cast
 from pydantic import SecretStr
 
 if TYPE_CHECKING:
-    from safety_engineer_docs_mcp.config import MCPDocsServerConfig
-    from safety_engineer_docs_mcp.content_indexer import ContentIndexer
+    from safety_toolkit_docs_mcp.config import MCPDocsServerConfig
+    from safety_toolkit_docs_mcp.content_indexer import ContentIndexer
 
 __all__ = [
     "WebhookHandler",

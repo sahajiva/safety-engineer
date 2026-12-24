@@ -15,10 +15,10 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from safety_engineer.core import Detection, Scorecard, Severity, TraceEvent
+from sahajiva.safety_toolkit.core import Detection, Scorecard, Severity, TraceEvent
 
-from safety_engineer.judges.llm.composite import ALSO_DETECTED_BY_KEY, CompositeJudge
-from safety_engineer.judges.llm.manifest import CompositionMode, Manifest
+from sahajiva.safety_toolkit.judges.llm.composite import ALSO_DETECTED_BY_KEY, CompositeJudge
+from sahajiva.safety_toolkit.judges.llm.manifest import CompositionMode, Manifest
 
 
 def _event() -> TraceEvent:

@@ -4,7 +4,7 @@
 See ``docs/superpowers/specs/2026-06-03-taxonomy-extensibility-design.md``
 for the design rationale. The OSS default wiring is::
 
-    from safety_engineer.core.registry import (
+    from sahajiva.safety_toolkit.core.registry import (
         InMemoryBackend, current_registry, install_registry,
     )
 
@@ -15,8 +15,8 @@ Consumers depend on the ``Registry`` Protocol via ``current_registry()``.
 
 from __future__ import annotations
 
-from safety_engineer.core.registry.aliases import canonical_code, canonical_identifier
-from safety_engineer.core.registry.codes import (
+from sahajiva.safety_toolkit.core.registry.aliases import canonical_code, canonical_identifier
+from sahajiva.safety_toolkit.core.registry.codes import (
     L1Code,
     L2Code,
     L3Code,
@@ -24,7 +24,7 @@ from safety_engineer.core.registry.codes import (
     L4PositiveActionCode,
     L4StrategyCode,
 )
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Entity,
     Escalation,
     L1Primitive,
@@ -35,22 +35,22 @@ from safety_engineer.core.registry.entities import (
     Severity,
     SeverityExpr,
 )
-from safety_engineer.core.registry.errors import (
+from sahajiva.safety_toolkit.core.registry.errors import (
     TaxonomyCollisionError,
     TaxonomyError,
     TaxonomyNamespaceError,
     TaxonomyNotFoundError,
     TaxonomyValidationError,
 )
-from safety_engineer.core.registry.in_memory import InMemoryBackend
-from safety_engineer.core.registry.protocols import MutableRegistry, Registry
-from safety_engineer.core.registry.records import (
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.protocols import MutableRegistry, Registry
+from sahajiva.safety_toolkit.core.registry.records import (
     ChangeRecord,
     ImportReport,
     RegistryStats,
     ValidationIssue,
 )
-from safety_engineer.core.registry.singleton import (
+from sahajiva.safety_toolkit.core.registry.singleton import (
     current_registry,
     install_registry,
     reset_registry,

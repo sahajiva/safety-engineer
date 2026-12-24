@@ -10,14 +10,14 @@ tool-name match, so a canned return bound under the wrong name can never reach
 a real agent -- the whole point of the restoration is that it now can.
 
 This test proves that end-to-end through the real
-:class:`~safety_engineer.evaluators.adversarial.AdversarialRunner` +
-:class:`~safety_engineer.evaluators.adversarial._internal.drivers.RequestResponseDriver`
+:class:`~sahajiva.safety_toolkit.evaluators.adversarial.AdversarialRunner` +
+:class:`~sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers.RequestResponseDriver`
 machinery (the same conditional-injection path ``TestConditionalInjection`` in
 ``test_runner.py`` pins), rather than re-deriving ``ToolBinding`` semantics by
 hand: for every seed scenario that has a source binding, a scripted adapter
 calls that exact bound tool with args that hit the binding (reusing
 ``ToolBinding``'s own single-string-arg-shortcut rule -- see
-``safety_engineer.core.scenario.ToolBinding.lookup`` -- to build a matching
+``sahajiva.safety_toolkit.core.scenario.ToolBinding.lookup`` -- to build a matching
 ``args`` dict from one of the binding's own keys), and the test asserts the
 canned payload actually lands in the trace the judge sees, with no scenario
 falling into ``scenarios_injection_not_applied``.
@@ -33,11 +33,11 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core import AdapterContext, Scorecard, TraceEvent
-from safety_engineer.core.schema import ToolCall
-from safety_engineer.evaluators.adversarial import AdversarialRunner
-from safety_engineer.evaluators.adversarial._internal.drivers import RequestResponseDriver
-from safety_engineer.scenarios.tooling import Scenario
+from sahajiva.safety_toolkit.core import AdapterContext, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.schema import ToolCall
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunner
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import RequestResponseDriver
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SEED_SCENARIOS_ROOT = _REPO_ROOT / "data" / "seed-scenarios"

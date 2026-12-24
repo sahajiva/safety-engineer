@@ -26,7 +26,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from safety_engineer.core.schema import (
+from sahajiva.safety_toolkit.core.schema import (
     MemoryStateDelta,
     PeerMessage,
     ToolCall,

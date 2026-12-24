@@ -48,7 +48,7 @@ def run_sync[T](awaitable: Awaitable[T]) -> T:
         except BaseException as exc:
             failure.append(exc)
 
-    thread = threading.Thread(target=target, name="safety-engineer-async-bridge", daemon=True)
+    thread = threading.Thread(target=target, name="safety-toolkit-async-bridge", daemon=True)
     thread.start()
     thread.join()
     if failure:

@@ -9,10 +9,10 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from safety_engineer.core import TraceEvent
-from safety_engineer.core.errors import ConfigError, JudgeTimeoutError
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.core.errors import ConfigError, JudgeTimeoutError
 
-from safety_engineer.judges.llm import (
+from sahajiva.safety_toolkit.judges.llm import (
     JudgeBudgetExceeded,
     JudgeLLMClient,
     JudgeProviderError,
@@ -21,8 +21,8 @@ from safety_engineer.judges.llm import (
     bundled_llm_judges,
     is_priced,
 )
-from safety_engineer.judges.llm.bundled import BundledDomain
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.bundled import BundledDomain
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 _MODEL = "gemini/gemini-2.0-flash"
 _SCHEMA: dict[str, Any] = {

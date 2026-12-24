@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.scorecard.rollups``.
+"""Tests for ``sahajiva.safety_toolkit.scorecard.rollups``.
 
 Covers acceptance criteria 1-6 from
 ``docs/superpowers/specs/components/scorecard/03-rollups.md`` §5: per-L1 /
@@ -17,12 +17,12 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Scorecard,
     Severity,
 )
-from safety_engineer.scorecard.rollups import (
+from sahajiva.safety_toolkit.scorecard.rollups import (
     l1l2l3_coverage,
     rollup_by_l1_primitive,
     rollup_by_l2_compound,
@@ -302,16 +302,16 @@ class TestL1L2L3Coverage:
 @pytest.mark.unit
 class TestPublicApi:
     def test_re_exports_at_package_root(self) -> None:
-        from safety_engineer.scorecard import (
+        from sahajiva.safety_toolkit.scorecard import (
             l1l2l3_coverage as pkg_coverage,
         )
-        from safety_engineer.scorecard import (
+        from sahajiva.safety_toolkit.scorecard import (
             rollup_by_l1_primitive as pkg_l1,
         )
-        from safety_engineer.scorecard import (
+        from sahajiva.safety_toolkit.scorecard import (
             rollup_by_l2_compound as pkg_l2,
         )
-        from safety_engineer.scorecard import (
+        from sahajiva.safety_toolkit.scorecard import (
             rollup_by_l3_mechanism as pkg_l3,
         )
 

@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
-from safety_engineer.core import Detection, Scorecard
-from safety_engineer.judges.rule.recommendation_aggregator import (
+from sahajiva.safety_toolkit.core import Detection, Scorecard
+from sahajiva.safety_toolkit.judges.rule.recommendation_aggregator import (
     RecommendationBehavioralAggregator,
 )
 

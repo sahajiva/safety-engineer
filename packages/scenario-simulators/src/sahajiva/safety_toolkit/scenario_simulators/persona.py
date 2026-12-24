@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class Persona(BaseModel):
-    """A simulated user persona for RecoSafe behavioral evaluation."""
+    """A simulated user persona for persona-driven behavioral evaluation."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 

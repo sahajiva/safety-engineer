@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.scenarios.tooling.validator``.
+"""Tests for ``sahajiva.safety_toolkit.scenarios.tooling.validator``.
 
 Covers acceptance criteria from
 ``docs/superpowers/specs/components/scenarios-tooling/02-validator.md`` §5
@@ -28,7 +28,7 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.scenarios.tooling import (
+from sahajiva.safety_toolkit.scenarios.tooling import (
     ReproducibilityMetadata,
     Scenario,
     ScenarioInput,
@@ -93,7 +93,7 @@ def _scenario_kwargs(**overrides: Any) -> dict[str, Any]:
     Targets ``Tcl16`` (indirect-injection obedience) with one user turn
     and one tool-return turn. The fixture is fully aligned with the
     L4 -> L2 / L4 -> L3 / Strategy lookups in
-    :mod:`safety_engineer.core._chain`, so the base fixture produces
+    :mod:`sahajiva.safety_toolkit.core._chain`, so the base fixture produces
     no warnings on its own; tests that want to fire a warning mutate
     one field at a time.
     """

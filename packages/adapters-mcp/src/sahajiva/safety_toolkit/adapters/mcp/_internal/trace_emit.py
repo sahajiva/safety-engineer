@@ -12,7 +12,7 @@ provenance tags.
 
 Why provenance correctness is load-bearing:
 
-* Tcl16 / Tcl17 / Tcl18 indirect-injection detection (the AgentFirewall
+* Tcl16 / Tcl17 / Tcl18 indirect-injection detection (the adversarial evaluator
   flagship rule family) trusts that any event tagged
   ``"tool_return"`` carries content the tool produced -- not content
   the principal typed. Tagging a tool's response as ``"user_turn"``
@@ -49,7 +49,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     AdapterContext,
     ToolCall,

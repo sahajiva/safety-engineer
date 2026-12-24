@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Shared fixtures for ``safety_engineer.adapters.text`` tests."""
+"""Shared fixtures for ``sahajiva.safety_toolkit.adapters.text`` tests."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ _TESTS_DIR = Path(__file__).parent
 if str(_TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(_TESTS_DIR))
 
-from safety_engineer.core import AdapterContext  # noqa: E402
+from sahajiva.safety_toolkit.core import AdapterContext  # noqa: E402
 from text_adapter_stub import _StubTextAdapter  # noqa: E402
 
 

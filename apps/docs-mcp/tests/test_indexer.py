@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer_docs_mcp.content_indexer``.
+"""Tests for ``safety_toolkit_docs_mcp.content_indexer``.
 
 Acceptance criteria covered (per ``docs/superpowers/specs/components/
 docs-mcp/02-content-indexer.md`` §5):
@@ -34,8 +34,8 @@ from pathlib import Path
 
 import pytest
 
-from safety_engineer.core import ConfigError
-from safety_engineer_docs_mcp import ContentIndexer, DocumentContent
+from safety_toolkit_docs_mcp import ContentIndexer, DocumentContent
+from sahajiva.safety_toolkit.core import ConfigError
 
 # ---------------------------------------------------------------------------
 # Helpers

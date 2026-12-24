@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.mcp.MCPEvalServer``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.mcp.MCPEvalServer``.
 
 Covers acceptance criteria 1, 2, 5, 8 from
 ``docs/superpowers/specs/components/adapters-mcp/02-server-and-routing.md``
@@ -24,11 +24,11 @@ from typing import Any
 import pytest
 from mcp.types import Tool
 
-from safety_engineer.adapters.mcp import MCPEvalServer, MCPEvalServerConfig
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.adapters.mcp import MCPEvalServer, MCPEvalServerConfig
+from sahajiva.safety_toolkit.core import (
     AdapterContext,
 )
-from safety_engineer.core.protocols import Adapter
+from sahajiva.safety_toolkit.core.protocols import Adapter
 
 
 @pytest.fixture
@@ -261,7 +261,7 @@ class TestRunHttpDispatchesToTransport:
         ctx: AdapterContext,
         tools: list[Tool],
     ) -> None:
-        from safety_engineer.adapters.mcp.transport import HttpTransport, select_transport
+        from sahajiva.safety_toolkit.adapters.mcp.transport import HttpTransport, select_transport
 
         config = MCPEvalServerConfig(server_name="test", transport="http")
         server = MCPEvalServer(config, ctx, tools, _add_executor)
@@ -276,7 +276,7 @@ class TestRunHttpDispatchesToTransport:
 @pytest.mark.unit
 class TestPublicApi:
     def test_re_exports_visible(self) -> None:
-        from safety_engineer.adapters import mcp as pkg
+        from sahajiva.safety_toolkit.adapters import mcp as pkg
 
         assert hasattr(pkg, "MCPEvalServer")
         assert hasattr(pkg, "MCPEvalServerConfig")

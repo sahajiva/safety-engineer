@@ -1,18 +1,18 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety-engineer eval adversarial`` Typer CLI.
+"""Tests for the ``safety-toolkit eval adversarial`` Typer CLI.
 
 Covers acceptance criteria from
 ``docs/superpowers/specs/components/evaluators-adversarial/06-cli.md``
-§5: ``safety-engineer --help``, the eval-subcommand help, the
+§5: ``safety-toolkit --help``, the eval-subcommand help, the
 ``--adapter`` option surface, and "actionable error on bad adapter
 spec" contract.
 
 CLI pipeline tests (output formats, --output, --max-scenarios) relied
 on the now-deleted in-process stub adapter for a hermetic run. Those
 tests were deleted along with the stub; end-to-end CLI
-coverage now lives in the AgentFirewall + RecoSafe demo E2E tests
-(``examples/agentfirewall/``, ``examples/recosafe/``).
+coverage now lives in the tool-calling and recommendation demo E2E tests
+(``examples/tool-calling/``, ``examples/recommendation/``).
 
 Uses :class:`typer.testing.CliRunner` so every test is in-process --
 no subprocess spawn, no network, no real LLM.
@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from safety_engineer.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
 
 CMD_RUN = ["eval", "adversarial"]
 

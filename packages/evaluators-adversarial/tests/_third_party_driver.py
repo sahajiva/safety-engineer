@@ -13,15 +13,15 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     AdapterContext,
     ToolCall,
     TraceEvent,
 )
-from safety_engineer.core.errors import AdapterError, ConfigError
-from safety_engineer.core.scenario import ToolEnvironment
-from safety_engineer.evaluators.adversarial.sandbox_driver import (
+from sahajiva.safety_toolkit.core.errors import AdapterError, ConfigError
+from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver import (
     NOT_EXECUTED,
     CallbackDriver,
     canned_return,

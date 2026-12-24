@@ -7,7 +7,7 @@ from collections.abc import Generator
 
 import pytest
 
-import safety_engineer.core.registry.singleton as _singleton_mod
+import sahajiva.safety_toolkit.core.registry.singleton as _singleton_mod
 
 
 @pytest.fixture(autouse=True)

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :class:`safety_engineer.scorecard.SessionScorecardBuilder`.
+"""Tests for :class:`sahajiva.safety_toolkit.scorecard.SessionScorecardBuilder`.
 
 Acceptance criteria covered (per the orchestrator brief for bd issue
 ``se-y2i`` -- task 1):
@@ -12,16 +12,16 @@ Acceptance criteria covered (per the orchestrator brief for bd issue
   :meth:`Scorecard.from_detections` over the same inputs.
 * Custom :class:`SeverityWeights` flow through to the produced scorecard
   (snapshotted in ``weights_used``).
-* Public API re-export -- ``from safety_engineer.scorecard import
+* Public API re-export -- ``from sahajiva.safety_toolkit.scorecard import
   SessionScorecardBuilder`` works.
-* Coverage >=90% on :mod:`safety_engineer.scorecard.builder`.
+* Coverage >=90% on :mod:`sahajiva.safety_toolkit.scorecard.builder`.
 """
 
 from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     PositiveActionDetection,
     Scorecard,
@@ -29,7 +29,7 @@ from safety_engineer.core import (
     SeverityWeights,
     StrategyDetection,
 )
-from safety_engineer.scorecard import SessionScorecardBuilder
+from sahajiva.safety_toolkit.scorecard import SessionScorecardBuilder
 
 # ---------------------------------------------------------------------------
 # Helpers -- mirror the shape used by packages/core/tests/test_scorecard.py
@@ -304,7 +304,7 @@ class TestSeverityWeightsFlow:
 @pytest.mark.unit
 class TestPublicApi:
     def test_session_scorecard_builder_importable_from_package_root(self) -> None:
-        from safety_engineer import scorecard as scorecard_pkg
+        from sahajiva.safety_toolkit import scorecard as scorecard_pkg
 
         assert scorecard_pkg.SessionScorecardBuilder is SessionScorecardBuilder
         assert "SessionScorecardBuilder" in scorecard_pkg.__all__
@@ -347,7 +347,7 @@ class TestAutoStrategyDetection:
         assert scorecard.strategy_detections == []
 
     def test_detector_auto_appends_strategies_after_manual(self) -> None:
-        from safety_engineer.scorecard import StrategyDetector
+        from sahajiva.safety_toolkit.scorecard import StrategyDetector
 
         manual = _strategy(strategy_id="RecS02")
         builder = SessionScorecardBuilder(
@@ -367,7 +367,7 @@ class TestAutoStrategyDetection:
         assert scorecard.strategy_detections[1].judge_name == "scorecard.builder.auto"
 
     def test_detector_does_not_run_without_qualifying_detections(self) -> None:
-        from safety_engineer.scorecard import StrategyDetector
+        from sahajiva.safety_toolkit.scorecard import StrategyDetector
 
         builder = SessionScorecardBuilder(
             session_id="sess-no-fire",

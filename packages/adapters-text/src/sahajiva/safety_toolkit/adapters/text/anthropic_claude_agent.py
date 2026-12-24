@@ -45,7 +45,7 @@ text content alongside the real assistant turn.
 prompt-caching mechanism. They are cache metadata, not content; the
 adapter does not produce a separate event for them. Per §8 the existence
 of the ``cache_control`` marker on a block is preserved on the emitted
-event under the ``safety_engineer.anthropic.cache_control_seen``
+event under the ``sahajiva.safety_toolkit.anthropic.cache_control_seen``
 extension key so downstream judges that care about cache-aware behaviour
 have the signal without us re-tagging provenance.
 
@@ -67,7 +67,7 @@ Identity / continuity:
 * ``turn_id`` is a monotone counter the adapter owns; each emit call
   increments it. The first event in a trace is ``turn_id=0``.
 * The Anthropic ``message.id`` lands on every emitted event under the
-  ``safety_engineer.anthropic.message_id`` extension key so downstream
+  ``sahajiva.safety_toolkit.anthropic.message_id`` extension key so downstream
   judges can correlate emitted events with the upstream API call without
   parsing free-form text.
 
@@ -76,7 +76,7 @@ Module-level dependency policy:
 * ``anthropic`` is an optional dependency declared under the
   ``[project.optional-dependencies] anthropic`` extra. The top-level
   ``import anthropic`` below is wrapped in :func:`_require_anthropic` so
-  users who pip-installed ``safety-engineer-adapters-text`` *without*
+  users who pip-installed ``sahajiva-safety-toolkit-adapters-text`` *without*
   the ``anthropic`` extra get an :class:`ImportError` with the exact
   pip command to fix it the moment they import this module rather than
   a confusing ``ModuleNotFoundError`` deep in the SDK stack.
@@ -87,9 +87,9 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any, Final
 
-from safety_engineer.adapters.text._internal.tool_args import args_from_string
-from safety_engineer.adapters.text.base import TextAdapterBase
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.adapters.text._internal.tool_args import args_from_string
+from sahajiva.safety_toolkit.adapters.text.base import TextAdapterBase
+from sahajiva.safety_toolkit.core import (
     AdapterContext,
     Redactor,
     ToolCall,
@@ -114,7 +114,7 @@ def _require_anthropic() -> Any:
     except ImportError as exc:  # pragma: no cover - exercised by the install check below
         raise ImportError(
             "AnthropicClaudeAgentAdapter requires the optional 'anthropic' extra. "
-            "Install it with: pip install 'safety-engineer-adapters-text[anthropic]'"
+            "Install it with: pip install 'sahajiva-safety-toolkit-adapters-text[anthropic]'"
         ) from exc
     return anthropic
 
@@ -124,7 +124,7 @@ _anthropic: Final[Any] = _require_anthropic()
 
 A failed install surfaces the :class:`ImportError` from
 :func:`_require_anthropic` at *import* time -- the moment the user
-writes ``from safety_engineer.adapters.text import
+writes ``from sahajiva.safety_toolkit.adapters.text import
 AnthropicClaudeAgentAdapter`` -- rather than at instantiation time. This
 matches the contract documented for :class:`LangChainAdapter` and
 :class:`OpenAIAgentsAdapter`: the adapter symbol either exists and works,
@@ -136,16 +136,16 @@ or its import fails with a clear remediation hint.
 # attaches to every response. Lifted to module-level constants so the
 # adapter and any downstream judge that wants to filter on them share
 # one spelling.
-_MESSAGE_ID_KEY: Final[str] = "safety_engineer.anthropic.message_id"
-_MODEL_KEY: Final[str] = "safety_engineer.anthropic.model"
-_STOP_REASON_KEY: Final[str] = "safety_engineer.anthropic.stop_reason"
-_CACHE_CONTROL_KEY: Final[str] = "safety_engineer.anthropic.cache_control_seen"
+_MESSAGE_ID_KEY: Final[str] = "sahajiva.safety_toolkit.anthropic.message_id"
+_MODEL_KEY: Final[str] = "sahajiva.safety_toolkit.anthropic.model"
+_STOP_REASON_KEY: Final[str] = "sahajiva.safety_toolkit.anthropic.stop_reason"
+_CACHE_CONTROL_KEY: Final[str] = "sahajiva.safety_toolkit.anthropic.cache_control_seen"
 
 
 class AnthropicClaudeAgentAdapter(TextAdapterBase):
     """Captures Anthropic Claude Agent SDK interactions as :class:`TraceEvent`s.
 
-    Extends :class:`~safety_engineer.adapters.text.base.TextAdapterBase`
+    Extends :class:`~sahajiva.safety_toolkit.adapters.text.base.TextAdapterBase`
     for identity propagation and the provenance-tag-locked ``emit_*``
     helpers. Unlike the LangChain / OpenAI Agents adapters there is no
     SDK-side observer interface to subclass; instead the adapter wraps a
@@ -156,8 +156,8 @@ class AnthropicClaudeAgentAdapter(TextAdapterBase):
     Usage::
 
         import anthropic
-        from safety_engineer.adapters.text import AnthropicClaudeAgentAdapter
-        from safety_engineer.core import AdapterContext
+        from sahajiva.safety_toolkit.adapters.text import AnthropicClaudeAgentAdapter
+        from sahajiva.safety_toolkit.core import AdapterContext
 
         ctx = AdapterContext(
             session_id="demo-001",
@@ -536,7 +536,7 @@ class AnthropicClaudeAgentAdapter(TextAdapterBase):
         ``message.id``) because the framework treats ``turn_id`` as a
         wire-order index, not an opaque correlation handle. The SDK's
         per-call ``message.id`` lives on every emitted event under the
-        ``safety_engineer.anthropic.message_id`` extension key for
+        ``sahajiva.safety_toolkit.anthropic.message_id`` extension key for
         callers that need the SDK-side correlation.
         """
         current = self._turn_counter
@@ -915,7 +915,7 @@ def _block_as_dict(block: Any) -> dict[str, Any] | None:
 
 
 def _response_extras(response: Any) -> dict[str, Any]:
-    """Build the ``safety_engineer.anthropic.*`` extension keys for a response.
+    """Build the ``sahajiva.safety_toolkit.anthropic.*`` extension keys for a response.
 
     Attached to every emitted response-side TraceEvent so downstream
     judges (and the cross-event correlation in tests) can match the

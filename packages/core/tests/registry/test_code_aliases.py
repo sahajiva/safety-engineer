@@ -15,7 +15,7 @@ import pytest
 import yaml
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     AggregatedScorecard,
     Detection,
     Scorecard,
@@ -24,7 +24,7 @@ from safety_engineer.core import (
     l2_compounds_for_action,
     strategy_composing_actions_index,
 )
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     L1Primitive,
     L4ActionCode,
@@ -231,7 +231,7 @@ class _EntryPoint:
 
 def _from_bundled_with_pack(path: Path) -> InMemoryBackend:
     group = type("G", (), {"select": lambda self, group: [_EntryPoint(path)]})()  # pyright: ignore
-    with patch("safety_engineer.core.registry.loader.entry_points", return_value=group):
+    with patch("sahajiva.safety_toolkit.core.registry.loader.entry_points", return_value=group):
         return InMemoryBackend.from_bundled()
 
 

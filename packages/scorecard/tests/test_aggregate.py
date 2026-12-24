@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.scorecard.aggregate``.
+"""Tests for ``sahajiva.safety_toolkit.scorecard.aggregate``.
 
 Covers acceptance criteria 1-7 from
 ``docs/superpowers/specs/components/scorecard/04-aggregate.md`` §5:
@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     PositiveActionDetection,
     Scorecard,
@@ -24,8 +24,8 @@ from safety_engineer.core import (
     SeverityWeights,
     StrategyDetection,
 )
-from safety_engineer.core.errors import ScorecardError
-from safety_engineer.scorecard.aggregate import (
+from sahajiva.safety_toolkit.core.errors import ScorecardError
+from sahajiva.safety_toolkit.scorecard.aggregate import (
     AggregatedScorecard,
     aggregate_scorecards,
 )
@@ -394,10 +394,10 @@ class TestJsonRoundTrip:
 @pytest.mark.unit
 class TestPublicApi:
     def test_re_exports_at_package_root(self) -> None:
-        from safety_engineer.scorecard import (
+        from sahajiva.safety_toolkit.scorecard import (
             AggregatedScorecard as PkgAgg,
         )
-        from safety_engineer.scorecard import (
+        from sahajiva.safety_toolkit.scorecard import (
             aggregate_scorecards as pkg_agg,
         )
 

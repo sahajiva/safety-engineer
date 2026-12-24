@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer_docs_mcp.config``.
+"""Tests for ``safety_toolkit_docs_mcp.config``.
 
 Acceptance criteria covered (per ``docs/superpowers/specs/components/
 docs-mcp/01-app-scaffold.md`` §5):
 
 * AC2 -- ``MCPDocsServerConfig()`` constructs with defaults.
-* AC3 -- env vars override config (``SAFETY_ENGINEER_DOCS_MCP_TRANSPORT=stdio``).
+* AC3 -- env vars override config (``SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT=stdio``).
 * AC4 -- ``docs_content_root`` resolves to the docs-site content directory.
 * AC5 -- skeleton server's constructor raises ``NotImplementedError`` with
   the task-3 marker.
@@ -28,9 +28,9 @@ from typing import Any
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from safety_engineer.core import ConfigError, load_settings
-from safety_engineer_docs_mcp import MCPDocsServer, MCPDocsServerConfig
-from safety_engineer_docs_mcp.config import TransportKind
+from safety_toolkit_docs_mcp import MCPDocsServer, MCPDocsServerConfig
+from safety_toolkit_docs_mcp.config import TransportKind
+from sahajiva.safety_toolkit.core import ConfigError, load_settings
 
 # ---------------------------------------------------------------------------
 # AC2 -- defaults
@@ -44,7 +44,7 @@ class TestDefaults:
     def test_construct_with_defaults(self, isolated_cwd: Path) -> None:
         _ = isolated_cwd
         cfg = MCPDocsServerConfig()
-        assert cfg.server_name == "safety-engineer-docs"
+        assert cfg.server_name == "safety-toolkit-docs"
         assert cfg.transport == "http"
         assert cfg.http_host == "0.0.0.0"
         assert cfg.http_port == 8080
@@ -56,13 +56,13 @@ class TestDefaults:
         """The base ``Settings`` fields stay available on the subclass."""
         _ = isolated_cwd
         cfg = MCPDocsServerConfig()
-        assert cfg.app_name == "safety-engineer"
+        assert cfg.app_name == "safety-toolkit"
         assert cfg.environment == "dev"
         assert cfg.log_level == "INFO"
 
     def test_env_prefix_is_docs_mcp_namespaced(self) -> None:
-        """The ``SAFETY_ENGINEER_DOCS_MCP_`` prefix is the contract for env vars."""
-        assert MCPDocsServerConfig.model_config.get("env_prefix") == "SAFETY_ENGINEER_DOCS_MCP_"
+        """The ``SAFETY_TOOLKIT_DOCS_MCP_`` prefix is the contract for env vars."""
+        assert MCPDocsServerConfig.model_config.get("env_prefix") == "SAFETY_TOOLKIT_DOCS_MCP_"
 
     def test_load_settings_factory_works(self, isolated_cwd: Path) -> None:
         """The core ``load_settings`` helper also constructs the subclass."""
@@ -78,28 +78,28 @@ class TestDefaults:
 
 @pytest.mark.unit
 class TestEnvVarOverrides:
-    """Each field is reachable through its ``SAFETY_ENGINEER_DOCS_MCP_*`` env var."""
+    """Each field is reachable through its ``SAFETY_TOOLKIT_DOCS_MCP_*`` env var."""
 
     def test_server_name_from_env(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_SERVER_NAME", "custom-docs")
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_SERVER_NAME", "custom-docs")
         assert MCPDocsServerConfig().server_name == "custom-docs"
 
     def test_transport_from_env(self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_TRANSPORT", "stdio")
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT", "stdio")
         assert MCPDocsServerConfig().transport == "stdio"
 
     def test_http_host_from_env(self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_HTTP_HOST", "127.0.0.1")
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_HTTP_HOST", "127.0.0.1")
         assert MCPDocsServerConfig().http_host == "127.0.0.1"
 
     def test_http_port_from_env(self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_HTTP_PORT", "9090")
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_HTTP_PORT", "9090")
         assert MCPDocsServerConfig().http_port == 9090
 
     def test_docs_content_root_from_env(
@@ -107,14 +107,14 @@ class TestEnvVarOverrides:
     ) -> None:
         _ = isolated_cwd
         target = tmp_path / "deployed" / "content" / "docs"
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_DOCS_CONTENT_ROOT", str(target))
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_DOCS_CONTENT_ROOT", str(target))
         assert MCPDocsServerConfig().docs_content_root == target
 
     def test_refresh_webhook_secret_from_env(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_REFRESH_WEBHOOK_SECRET", "shh")
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_REFRESH_WEBHOOK_SECRET", "shh")
         secret = MCPDocsServerConfig().refresh_webhook_secret
         assert isinstance(secret, SecretStr)
         assert secret.get_secret_value() == "shh"
@@ -123,7 +123,7 @@ class TestEnvVarOverrides:
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_REFRESH_INTERVAL_SECONDS", "300")
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_REFRESH_INTERVAL_SECONDS", "300")
         assert MCPDocsServerConfig().refresh_interval_seconds == 300
 
     def test_case_insensitive_env_var_name(
@@ -131,7 +131,7 @@ class TestEnvVarOverrides:
     ) -> None:
         """``case_sensitive=False`` makes lowercase env-var names also work."""
         _ = isolated_cwd
-        monkeypatch.setenv("safety_engineer_docs_mcp_transport", "stdio")
+        monkeypatch.setenv("safety_toolkit_docs_mcp_transport", "stdio")
         assert MCPDocsServerConfig().transport == "stdio"
 
 
@@ -148,14 +148,14 @@ class TestExplicitOverrides:
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_HTTP_PORT", "9999")
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_HTTP_PORT", "9999")
         assert MCPDocsServerConfig(http_port=4242).http_port == 4242
 
     def test_load_settings_overrides_win_over_env(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_TRANSPORT", "http")
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT", "http")
         cfg = load_settings(MCPDocsServerConfig, transport="stdio")
         assert cfg.transport == "stdio"
 
@@ -249,7 +249,7 @@ class TestFieldValidators:
     ) -> None:
         """An invalid env var surfaces as a structured ``ConfigError`` (E1008)."""
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_TRANSPORT", "grpc")
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT", "grpc")
         with pytest.raises(ConfigError) as exc_info:
             load_settings(MCPDocsServerConfig)
         assert exc_info.value.error_code == "E1008"
@@ -259,7 +259,7 @@ class TestFieldValidators:
     ) -> None:
         """Typos in env-var names are caught by ``load_settings``'s pre-scan."""
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_DOCS_MCP_NOT_A_FIELD", "x")
+        monkeypatch.setenv("SAFETY_TOOLKIT_DOCS_MCP_NOT_A_FIELD", "x")
         with pytest.raises(ConfigError) as exc_info:
             load_settings(MCPDocsServerConfig)
         assert exc_info.value.error_code == "E1008"
@@ -308,13 +308,13 @@ class TestPublicAPI:
     """The package-level ``__init__`` re-exports the scaffold's symbols."""
 
     def test_config_class_is_re_exported(self) -> None:
-        import safety_engineer_docs_mcp as docs_mcp_pkg
+        import safety_toolkit_docs_mcp as docs_mcp_pkg
 
         assert docs_mcp_pkg.MCPDocsServerConfig is MCPDocsServerConfig
         assert "MCPDocsServerConfig" in docs_mcp_pkg.__all__
 
     def test_server_class_is_re_exported(self) -> None:
-        import safety_engineer_docs_mcp as docs_mcp_pkg
+        import safety_toolkit_docs_mcp as docs_mcp_pkg
 
         assert docs_mcp_pkg.MCPDocsServer is MCPDocsServer
         assert "MCPDocsServer" in docs_mcp_pkg.__all__
@@ -345,7 +345,7 @@ class TestServerImport:
     """
 
     def test_class_is_constructible_with_real_indexer(self, tmp_path: Path) -> None:
-        from safety_engineer_docs_mcp import ContentIndexer
+        from safety_toolkit_docs_mcp import ContentIndexer
 
         cfg = MCPDocsServerConfig(docs_content_root=tmp_path)
         indexer = ContentIndexer(tmp_path)

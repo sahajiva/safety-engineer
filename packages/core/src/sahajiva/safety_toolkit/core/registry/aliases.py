@@ -12,8 +12,8 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
-from safety_engineer.core.registry.protocols import Registry
-from safety_engineer.core.registry.singleton import current_registry
+from sahajiva.safety_toolkit.core.registry.protocols import Registry
+from sahajiva.safety_toolkit.core.registry.singleton import current_registry
 
 __all__ = ["canonical_code", "canonical_identifier"]
 
@@ -57,7 +57,7 @@ def _registry() -> Registry:
 
 @lru_cache(maxsize=1)
 def _bundled_registry() -> Registry:
-    from safety_engineer.core.registry._bundled_layout import BUNDLED_DATA_DIR
-    from safety_engineer.core.registry.in_memory import InMemoryBackend
+    from sahajiva.safety_toolkit.core.registry._bundled_layout import BUNDLED_DATA_DIR
+    from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
     return InMemoryBackend.from_yaml_directories(BUNDLED_DATA_DIR)

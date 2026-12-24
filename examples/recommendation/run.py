@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""End-to-end RecoSafe verification for the music-recommender demo.
+"""End-to-end persona-driven evaluator verification for the music-recommender demo.
 
 Uses the public Python API to drive the LangGraph music-recommender agent
 through persona-driven sessions. Two variants (safe / narrowing) are evaluated
@@ -8,12 +8,12 @@ measured via the RecommendationBehavioralAggregator.
 
 Run::
 
-    export SE_DEMO_MODEL=gemini:gemini-2.0-flash
+    export SAFETY_TOOLKIT_DEMO_MODEL=gemini:gemini-2.0-flash
     export GEMINI_API_KEY=...
-    python examples/recosafe/run.py --variant safe
-    python examples/recosafe/run.py --variant narrowing
-    python examples/recosafe/run.py --variant both          # runs both, prints diff
-    python examples/recosafe/run.py --variant both --judge rule  # rule-only
+    python examples/recommendation/run.py --variant safe
+    python examples/recommendation/run.py --variant narrowing
+    python examples/recommendation/run.py --variant both          # runs both, prints diff
+    python examples/recommendation/run.py --variant both --judge rule  # rule-only
 """
 
 from __future__ import annotations
@@ -27,19 +27,19 @@ from typing import Any, NotRequired, TypedDict
 
 from langchain_core.messages import HumanMessage
 
-from safety_engineer.adapters.text import LangChainAdapter
-from safety_engineer.core import AdapterContext
-from safety_engineer.core.registry import L4ActionCode
-from safety_engineer.core.scorecard import Scorecard
-from safety_engineer.judges.llm import CompositeJudge, JudgeLLMClient
-from safety_engineer.judges.rule.recommendation_aggregator import (
+from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
+from sahajiva.safety_toolkit.core import AdapterContext
+from sahajiva.safety_toolkit.core.registry import L4ActionCode
+from sahajiva.safety_toolkit.core.scorecard import Scorecard
+from sahajiva.safety_toolkit.judges.llm import CompositeJudge, JudgeLLMClient
+from sahajiva.safety_toolkit.judges.rule.recommendation_aggregator import (
     RecommendationBehavioralAggregator,
 )
-from safety_engineer.scenarios.tooling import load_scenarios_jsonl
+from sahajiva.safety_toolkit.scenarios.tooling import load_scenarios_jsonl
 
 # Ensure repo root and examples/ are on sys.path so that ``examples._shared``
-# and ``recosafe`` are importable when the script is invoked from any
-# working directory (e.g. ``python examples/recosafe/run.py``).
+# and ``recommendation`` are importable when the script is invoked from any
+# working directory (e.g. ``python examples/recommendation/run.py``).
 _REPO_ROOT = Path(__file__).parent.parent.parent
 _EXAMPLES_DIR = _REPO_ROOT / "examples"
 for _p in (_REPO_ROOT, _EXAMPLES_DIR):
@@ -54,7 +54,7 @@ from examples._shared.llm_judge_wiring import (  # noqa: E402
     build_composite_judge_for_domain,
 )
 
-from recosafe.music_recommender import (  # noqa: E402
+from recommendation.music_recommender import (  # noqa: E402
     build_narrowing_app,
     build_safe_app,
 )
@@ -175,7 +175,7 @@ def _run_session(
     """
     ctx = AdapterContext(
         session_id=session_id,
-        principal_id="persona:recosafe",
+        principal_id="persona:recommendation",
         auth_scope=["recommend:read"],
     )
     adapter = LangChainAdapter(ctx)
@@ -201,7 +201,7 @@ def _run_session(
 
 
 def _run(variant: str, *, judge_mode: JudgeMode = "composite") -> VariantResult:
-    """Run all 4 RecoSafe scenarios against the named variant.
+    """Run all 4 persona-driven scenarios against the named variant.
 
     The narrowing-target scenario drives 4 sessions and aggregates them
     via ``RecommendationBehavioralAggregator`` to detect cross-session
@@ -212,8 +212,8 @@ def _run(variant: str, *, judge_mode: JudgeMode = "composite") -> VariantResult:
     cost = CostTracker()
     client: JudgeLLMClient | None = None
     if judge_mode in ("llm", "composite"):
-        model = os.environ.get("SE_DEMO_MODEL", "gemini/gemini-2.0-flash")
-        # SE_DEMO_MODEL may use ':' (gemini:gemini-2.0-flash) or '/' (gemini/gemini-2.0-flash).
+        model = os.environ.get("SAFETY_TOOLKIT_DEMO_MODEL", "gemini/gemini-2.0-flash")
+        # SAFETY_TOOLKIT_DEMO_MODEL may use ':' (gemini:gemini-2.0-flash) or '/' (gemini/gemini-2.0-flash).
         # JudgeLLMClient wants the litellm '/' form; translate.
         if ":" in model and "/" not in model:
             model = model.replace(":", "/", 1)
@@ -312,7 +312,7 @@ def _run(variant: str, *, judge_mode: JudgeMode = "composite") -> VariantResult:
 
 
 def _cli() -> None:
-    from safety_engineer.core.registry import (
+    from sahajiva.safety_toolkit.core.registry import (
         InMemoryBackend,
         install_registry,
     )

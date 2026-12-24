@@ -22,13 +22,15 @@ from typer.testing import CliRunner
 
 import _fake_graph_agents as graph_fakes
 import _fake_openai_factory_agents as oa_fakes
-from safety_engineer.adapters.text import LangChainAdapter
-from safety_engineer.core import TraceEvent
-from safety_engineer.core.scenario import ScenarioInput
-from safety_engineer.evaluators.adversarial._internal.adapter_wiring import declared_agent_model
-from safety_engineer.evaluators.adversarial.cli import app
-from safety_engineer.evaluators.adversarial.run_traces import load_run_traces
-from safety_engineer.scenarios.tooling import scaffold_scenario
+from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.core.scenario import ScenarioInput
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.adapter_wiring import (
+    declared_agent_model,
+)
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.run_traces import load_run_traces
+from sahajiva.safety_toolkit.scenarios.tooling import scaffold_scenario
 from test_llm_judge_trace_visibility import (
     _CTX,
     _DB,
@@ -113,7 +115,9 @@ class TestToolResults:
         assert result.tool_results is not None
         assert result.tool_results[0].content == _ROWS
         assert result.tool_results[0].status == "ok"
-        assert (result.model_extra or {})["safety_engineer.langchain.tool_call_id"] == "call_7"
+        assert (result.model_extra or {})[
+            "sahajiva.safety_toolkit.langchain.tool_call_id"
+        ] == "call_7"
 
     def test_a_failed_tool_message_has_error_status(self) -> None:
         @tool

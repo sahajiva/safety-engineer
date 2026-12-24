@@ -8,12 +8,12 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from safety_engineer.scenarios.tooling import (
+from sahajiva.safety_toolkit.scenarios.tooling import (
     ScenarioValidator,
     load_scenarios_jsonl,
     scaffold_scenario,
 )
-from safety_engineer.scenarios.tooling.cli import app
+from sahajiva.safety_toolkit.scenarios.tooling.cli import app
 
 pytestmark = pytest.mark.unit
 

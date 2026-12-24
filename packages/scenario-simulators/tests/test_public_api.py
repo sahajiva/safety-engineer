@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Locks the public API surface of safety_engineer.scenario_simulators."""
+"""Locks the public API surface of sahajiva.safety_toolkit.scenario_simulators."""
 
 from __future__ import annotations
 
-import safety_engineer.scenario_simulators as pkg
+import sahajiva.safety_toolkit.scenario_simulators as pkg
 
 EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
     {
@@ -26,7 +26,7 @@ def test_every_symbol_is_importable_from_package() -> None:
         assert hasattr(pkg, name), f"missing: {name}"
 
 
-def test_safety_engineer_namespace_has_no_dunder_init() -> None:
+def test_safety_toolkit_namespace_has_no_dunder_init() -> None:
     """PEP 420 namespace package invariant."""
     from pathlib import Path
 

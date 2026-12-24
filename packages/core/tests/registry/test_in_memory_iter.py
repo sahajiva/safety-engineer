@@ -5,12 +5,12 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     L1Primitive,
     L3Mechanism,
     L4Entity,
 )
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def _build() -> InMemoryBackend:

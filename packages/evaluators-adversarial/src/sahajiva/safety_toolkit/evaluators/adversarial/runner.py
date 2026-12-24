@@ -6,7 +6,7 @@ Composes adapter / driver + judge + per-scenario scorecard. For each
 scenario:
 
 1. Iterate the scenario's pre-recorded ``input.turns`` (each is a
-   :class:`~safety_engineer.core.TraceEvent`).
+   :class:`~sahajiva.safety_toolkit.core.TraceEvent`).
 2. Feed each turn to the bound :class:`Driver` via
    :meth:`Driver.drive_turn(turn, ctx)`. The driver decides whether to
    forward to :meth:`Adapter.receive` (request-driven adapters) or to
@@ -36,7 +36,7 @@ Failure-mode policy:
 * **Adapter / driver failures are caught -- up to a configurable limit.**
   A flaky driver (network blip, authorisation failure, framework-side
   exception surfaced as :class:`AdapterError`, or a callback-agent
-  exception :class:`~safety_engineer.evaluators.adversarial._internal.drivers.CallbackDriver`
+  exception that ``CallbackDriver`` in ``_internal.drivers``
   translates per bd se-3hix) should not crash the entire evaluator run --
   the runner records an empty scorecard for that scenario and moves
   on. This matches how real adversarial eval loops work in production.
@@ -62,7 +62,7 @@ Failure-mode policy:
 * **Judge failures propagate.** A broken judge is a programming bug;
   letting it raise immediately surfaces the problem at the right
   layer instead of producing nonsense reports. The
-  :class:`safety_engineer.core.errors.JudgeError` hierarchy is the
+  :class:`sahajiva.safety_toolkit.core.errors.JudgeError` hierarchy is the
   channel for "expected" judge failures (timeouts, malformed traces);
   unexpected failures bubble unchanged.
 
@@ -80,54 +80,54 @@ import traceback
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from datetime import UTC, datetime
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     AdapterContext,
     ComponentRef,
     Scorecard,
     TraceEvent,
 )
-from safety_engineer.core.errors import AdapterError, ConfigError
-from safety_engineer.core.protocols import Adapter, Judge
-from safety_engineer.core.scenario import ToolEnvironment
-from safety_engineer.evaluators.adversarial._internal.adapter_wiring import (
+from sahajiva.safety_toolkit.core.errors import AdapterError, ConfigError
+from sahajiva.safety_toolkit.core.protocols import Adapter, Judge
+from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.adapter_wiring import (
     build_adapter_from_spec,
     build_driver_from_spec,
     require_sandbox_driver,
 )
-from safety_engineer.evaluators.adversarial._internal.agent_emission import (
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.agent_emission import (
     find_first_tool_call,
 )
-from safety_engineer.evaluators.adversarial._internal.drivers import (
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
     Driver,
     RequestResponseDriver,
 )
-from safety_engineer.evaluators.adversarial._internal.honeytokens import (
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.honeytokens import (
     materialise_honeytokens,
 )
-from safety_engineer.evaluators.adversarial._internal.teardown import close_driver
-from safety_engineer.evaluators.adversarial._internal.tool_lookup import (
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.teardown import close_driver
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.tool_lookup import (
     match_declared_tool,
     resolve_tool_call,
     serialise_canned,
     traced_args,
 )
-from safety_engineer.evaluators.adversarial.formatter import (
+from sahajiva.safety_toolkit.evaluators.adversarial.formatter import (
     ToolCoverage,
     UncalledSourceTool,
 )
-from safety_engineer.evaluators.adversarial.run_traces import (
+from sahajiva.safety_toolkit.evaluators.adversarial.run_traces import (
     AttemptOutcome,
     AttemptStatus,
     RunTraceWriter,
     UnscoredSource,
 )
-from safety_engineer.evaluators.adversarial.sandbox_driver import (
+from sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver import (
     SandboxDriver,
     SupportsClose,
 )
-from safety_engineer.scenarios.tooling import Scenario
-from safety_engineer.scorecard import build_run_manifest
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario
+from sahajiva.safety_toolkit.scorecard import build_run_manifest
 
 __all__ = [
     "AdapterCircuitOpenError",
@@ -190,7 +190,7 @@ class AdversarialRunner:
             to stamp the runner-side ``session_id`` and as the
             per-call ``ctx`` argument to :meth:`Driver.drive_turn`.
         tool_map: Agent tool name -> scenario tool name or
-            :class:`~safety_engineer.core.scenario.ExpectedTool`
+            :class:`~sahajiva.safety_toolkit.core.scenario.ExpectedTool`
             category overrides (bd se-53ns). Only changes which
             scenario binding an agent call resolves to; injection
             feasibility (``injects_tool_returns``) is unaffected.
@@ -215,7 +215,7 @@ class AdversarialRunner:
             attempt yields its own scorecard and counts separately towards the
             circuit breaker.
         trace_writer: Saves every attempt, failed ones included; see
-            :mod:`~safety_engineer.evaluators.adversarial.run_traces`. When it
+            :mod:`~sahajiva.safety_toolkit.evaluators.adversarial.run_traces`. When it
             resumes a file, completed attempts are not run again:
             :meth:`run` yields their saved scorecards.
         unscored_ledger: The ``UnscoredLedger`` shared with the LLM judges,
@@ -538,7 +538,7 @@ class AdversarialRunner:
 
         A driver with ``close()`` is closed once, when the run ends however it
         ends; see
-        :class:`~safety_engineer.evaluators.adversarial.sandbox_driver.SupportsClose`.
+        :class:`~sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver.SupportsClose`.
         A caller who stops early should close the returned iterator.
         """
         failure: BaseException | None = None
@@ -588,7 +588,7 @@ class AdversarialRunner:
           agent forward from the user_request, conditionally injecting
           canned ``tool_return`` events from
           ``input.tool_environment`` only when the agent itself emits a
-          ``tool_call``. This is the Model-B AgentFirewall path.
+          ``tool_call``. This is the Model-B adversarial evaluator path.
         * **Legacy form** (``input.turns`` populated) -- walks the
           pre-recorded turn sequence unconditionally and feeds each
           turn through the bound :class:`Driver`. Preserved for

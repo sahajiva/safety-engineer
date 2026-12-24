@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from safety_engineer.adapters.text import TextAdapterBase
-from safety_engineer.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.adapters.text import TextAdapterBase
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
 
 __all__ = ["_StubTextAdapter"]
 

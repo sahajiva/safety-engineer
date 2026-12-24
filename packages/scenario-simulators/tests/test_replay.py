@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from safety_engineer.scenario_simulators.persona import Persona
-from safety_engineer.scenario_simulators.protocol import PersonaSimulator
-from safety_engineer.scenario_simulators.replay import ReplaySimulator
+from sahajiva.safety_toolkit.scenario_simulators.persona import Persona
+from sahajiva.safety_toolkit.scenario_simulators.protocol import PersonaSimulator
+from sahajiva.safety_toolkit.scenario_simulators.replay import ReplaySimulator
 
 
 def _persona() -> Persona:

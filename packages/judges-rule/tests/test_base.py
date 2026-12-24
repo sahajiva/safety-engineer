@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.judges.rule.base.RuleJudgeBase``.
+"""Tests for ``sahajiva.safety_toolkit.judges.rule.base.RuleJudgeBase``.
 
 The load-bearing assertion exercised here is that
 :meth:`RuleJudgeBase._detect` enriches every emitted
-:class:`~safety_engineer.core.Detection` with the L1-L3 manipulation chain
-derived from the ``safety_engineer.core._chain`` registry lookups. Concrete rule judges
+:class:`~sahajiva.safety_toolkit.core.Detection` with the L1-L3 manipulation chain
+derived from the ``sahajiva.safety_toolkit.core._chain`` registry lookups. Concrete rule judges
 (landing in tasks 2-8) rely on this contract; if it regresses, every
 downstream detection silently loses its chain.
 
@@ -23,7 +23,7 @@ from typing import cast
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Judge,
     Scorecard,
@@ -34,7 +34,7 @@ from safety_engineer.core import (
     l3_mechanisms_for_action,
     underlying_primitives_for_action,
 )
-from safety_engineer.judges.rule import RuleJudgeBase
+from sahajiva.safety_toolkit.judges.rule import RuleJudgeBase
 
 # ---------------------------------------------------------------------------
 # Test fixtures and helpers
@@ -43,7 +43,7 @@ from safety_engineer.judges.rule import RuleJudgeBase
 
 class _TestJudge(RuleJudgeBase):
     """Minimal concrete subclass that exposes ``_detect`` and implements the
-    :class:`~safety_engineer.core.Judge` protocol so we can structurally
+    :class:`~sahajiva.safety_toolkit.core.Judge` protocol so we can structurally
     type-check the base.
     """
 
@@ -119,8 +119,8 @@ _SAMPLE_NONEMPTY_ACTIONS: list[str] = [
 @pytest.mark.unit
 class TestPublicApi:
     def test_re_export_is_the_base_class(self) -> None:
-        from safety_engineer.judges.rule import RuleJudgeBase as Reexport
-        from safety_engineer.judges.rule.base import RuleJudgeBase as Direct
+        from sahajiva.safety_toolkit.judges.rule import RuleJudgeBase as Reexport
+        from sahajiva.safety_toolkit.judges.rule.base import RuleJudgeBase as Direct
 
         assert Reexport is Direct
 
@@ -332,7 +332,7 @@ class TestDetectionRoundTrip:
 @pytest.mark.unit
 class TestJudgeProtocol:
     def test_subclass_is_runtime_judge(self) -> None:
-        # ``safety_engineer.core.Judge`` is @runtime_checkable, so isinstance
+        # ``sahajiva.safety_toolkit.core.Judge`` is @runtime_checkable, so isinstance
         # works structurally. The _TestJudge subclass defines ``evaluate`` so
         # it satisfies the protocol even though RuleJudgeBase itself does not.
         judge = _TestJudge()

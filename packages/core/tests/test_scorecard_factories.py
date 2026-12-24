@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import inspect
 
-from safety_engineer.core.scorecard import (
+from sahajiva.safety_toolkit.core.scorecard import (
     Detection,
     PositiveActionDetection,
     StrategyDetection,

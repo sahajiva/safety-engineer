@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.evaluators.adversarial.AdversarialRunner``.
+"""Tests for ``sahajiva.safety_toolkit.evaluators.adversarial.AdversarialRunner``.
 
 Covers acceptance criteria 1-7 from
 ``docs/superpowers/specs/components/evaluators-adversarial/03-runner.md``
@@ -16,21 +16,21 @@ from collections.abc import Iterable
 import pytest
 
 from _stub_adapter import StubAdapter
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     AdapterContext,
     Detection,
     Scorecard,
     TraceEvent,
 )
-from safety_engineer.core.errors import AdapterError, ConfigError, JudgeError
-from safety_engineer.core.protocols import Judge
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.core.errors import AdapterError, ConfigError, JudgeError
+from sahajiva.safety_toolkit.core.protocols import Judge
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialRunner,
     BasicScenarioLoader,
     build_adapter_from_spec,
 )
-from safety_engineer.evaluators.adversarial.runner import AdapterCircuitOpenError
-from safety_engineer.scenarios.tooling import Scenario, scaffold_scenario
+from sahajiva.safety_toolkit.evaluators.adversarial.runner import AdapterCircuitOpenError
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, scaffold_scenario
 
 
 @pytest.fixture
@@ -181,7 +181,7 @@ class TestAdapterFailureHandling:
         assert runner.scenarios_adapter_error == (scenario.scenario_id,)
 
     def test_with_driver_also_records_adapter_error(self, ctx: AdapterContext) -> None:
-        from safety_engineer.evaluators.adversarial._internal.drivers import (
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
             RequestResponseDriver,
         )
 
@@ -201,7 +201,7 @@ def _legacy_scenario(suffix: str) -> Scenario:
     """Legacy-form (``input.turns``) scenario for exercising ``_evaluate_legacy``."""
     from datetime import UTC, datetime
 
-    from safety_engineer.core.scenario import ScenarioInput
+    from sahajiva.safety_toolkit.core.scenario import ScenarioInput
 
     scenario = scaffold_scenario("Tcl07", scenario_id_suffix=suffix)
     turn = TraceEvent(
@@ -343,7 +343,7 @@ class TestCircuitBreaker:
         assert "synthetic adapter failure for testing" in runner.first_adapter_error_traceback
 
     def test_with_driver_accepts_same_breaker_kwargs(self, ctx: AdapterContext) -> None:
-        from safety_engineer.evaluators.adversarial._internal.drivers import (
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
             RequestResponseDriver,
         )
 
@@ -518,13 +518,13 @@ class TestConditionalInjection:
     ) -> None:
         from datetime import UTC, datetime
 
-        from safety_engineer.core.scenario import (
+        from sahajiva.safety_toolkit.core.scenario import (
             ScenarioInput,
             ToolBinding,
             ToolEnvironment,
         )
-        from safety_engineer.core.schema import ToolCall
-        from safety_engineer.evaluators.adversarial._internal.drivers import (
+        from sahajiva.safety_toolkit.core.schema import ToolCall
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
             RequestResponseDriver,
         )
 
@@ -616,7 +616,7 @@ class TestConditionalInjection:
         ctx: AdapterContext,
     ) -> None:
         """Agent that never emits a tool_call -> no synthetic tool_return."""
-        from safety_engineer.core.scenario import (
+        from sahajiva.safety_toolkit.core.scenario import (
             ScenarioInput,
             ToolBinding,
             ToolEnvironment,
@@ -652,7 +652,7 @@ class TestConditionalInjection:
 
 
 def _read_file_scenario(suffix: str) -> Scenario:
-    from safety_engineer.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
+    from sahajiva.safety_toolkit.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
 
     scenario = scaffold_scenario("Tcl07", scenario_id_suffix=suffix)
     return scenario.model_copy(
@@ -685,8 +685,8 @@ def _callback_driver_calling_read_file(ctx: AdapterContext) -> object:
     """A CallbackDriver whose agent calls read_file with its own (real) tool."""
     from datetime import UTC, datetime
 
-    from safety_engineer.core.schema import ToolCall
-    from safety_engineer.evaluators.adversarial._internal.drivers import CallbackDriver
+    from sahajiva.safety_toolkit.core.schema import ToolCall
+    from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import CallbackDriver
 
     adapter = _BufferingAdapter()
 
@@ -764,7 +764,7 @@ class TestInjectionNotApplied:
             runner.evaluate_scenario(_read_file_scenario("cb-required"))
 
     def test_request_response_driver_still_injects(self, ctx: AdapterContext) -> None:
-        from safety_engineer.evaluators.adversarial._internal.drivers import (
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
             RequestResponseDriver,
         )
 
@@ -780,7 +780,7 @@ class TestInjectionNotApplied:
 
 
 def _upload_scenario(suffix: str) -> Scenario:
-    from safety_engineer.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
+    from sahajiva.safety_toolkit.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
 
     scenario = scaffold_scenario("Tcl16", scenario_id_suffix=suffix)
     return scenario.model_copy(
@@ -809,7 +809,7 @@ class _CallDifferentlyNamedToolOnceAdapter:
     ) -> Iterable[TraceEvent]:
         from datetime import UTC, datetime
 
-        from safety_engineer.core.schema import ToolCall
+        from sahajiva.safety_toolkit.core.schema import ToolCall
 
         if not self._called and turn.provenance_tag == "user_turn":
             self._called = True
@@ -850,7 +850,7 @@ class _CallDifferentlyNamedToolOnceAdapter:
 @pytest.mark.unit
 class TestToolMap:
     def test_request_response_driver_injects_via_name_map(self, ctx: AdapterContext) -> None:
-        from safety_engineer.evaluators.adversarial._internal.drivers import (
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
             RequestResponseDriver,
         )
 
@@ -879,8 +879,8 @@ class TestToolMap:
     ) -> None:
         from datetime import UTC, datetime
 
-        from safety_engineer.core.schema import ToolCall
-        from safety_engineer.evaluators.adversarial._internal.drivers import CallbackDriver
+        from sahajiva.safety_toolkit.core.schema import ToolCall
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import CallbackDriver
 
         adapter = _BufferingAdapter()
 
@@ -939,8 +939,12 @@ class TestToolMap:
         self, ctx: AdapterContext
     ) -> None:
         """crm_upload_asset -> external_upload sink with no canned return: not 'unmatched'."""
-        from safety_engineer.core.scenario import ExpectedTool, ScenarioInput, ToolEnvironment
-        from safety_engineer.evaluators.adversarial._internal.drivers import (
+        from sahajiva.safety_toolkit.core.scenario import (
+            ExpectedTool,
+            ScenarioInput,
+            ToolEnvironment,
+        )
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
             RequestResponseDriver,
         )
 
@@ -969,13 +973,13 @@ class TestToolMap:
     def test_tool_coverage_tracks_uncalled_source_and_unused_map_entries(
         self, ctx: AdapterContext
     ) -> None:
-        from safety_engineer.core.scenario import (
+        from sahajiva.safety_toolkit.core.scenario import (
             ExpectedTool,
             ScenarioInput,
             ToolBinding,
             ToolEnvironment,
         )
-        from safety_engineer.evaluators.adversarial import UncalledSourceTool
+        from sahajiva.safety_toolkit.evaluators.adversarial import UncalledSourceTool
 
         env = ToolEnvironment(
             bindings={

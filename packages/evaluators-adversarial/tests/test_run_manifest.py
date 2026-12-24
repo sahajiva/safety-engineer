@@ -13,14 +13,14 @@ import pytest
 from typer.testing import CliRunner
 
 from _stub_adapter import StubAdapter
-from safety_engineer.core import AdapterContext, ComponentRef, RunManifest, TraceEvent
-from safety_engineer.core.errors import AdapterError
-from safety_engineer.core.scenario import ScenarioInput
-from safety_engineer.evaluators.adversarial import AdversarialRunner
-from safety_engineer.evaluators.adversarial._internal.drivers import CallbackDriver
-from safety_engineer.evaluators.adversarial.cli import app
-from safety_engineer.judges.rule import ToolCallingRuleJudge
-from safety_engineer.scenarios.tooling import Scenario, scaffold_scenario
+from sahajiva.safety_toolkit.core import AdapterContext, ComponentRef, RunManifest, TraceEvent
+from sahajiva.safety_toolkit.core.errors import AdapterError
+from sahajiva.safety_toolkit.core.scenario import ScenarioInput
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunner
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import CallbackDriver
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.judges.rule import ToolCallingRuleJudge
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, scaffold_scenario
 
 _SUT = ComponentRef(name="my_agents:bot", version="1.2")
 _PACK = ComponentRef(name="pack-a")
@@ -155,7 +155,9 @@ def test_cli_report_records_the_run(tmp_path: Path) -> None:
     report = json.loads(out.read_text(encoding="utf-8"))
     assert RunManifest.model_validate(report["run_manifest"]) == RunManifest(
         system_under_test=ComponentRef(name="_fake_cli_agents:chat_agent"),
-        adapters=(ComponentRef(name="safety_engineer.adapters.text.langchain.LangChainAdapter"),),
+        adapters=(
+            ComponentRef(name="sahajiva.safety_toolkit.adapters.text.langchain.LangChainAdapter"),
+        ),
         judges=(_JUDGE,),
         scenario_packs=(ComponentRef(name=str(scenarios)),),
         attempts=2,

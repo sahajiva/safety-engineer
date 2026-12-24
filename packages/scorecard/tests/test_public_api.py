@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Pin the public API of ``safety_engineer.scorecard``.
+"""Pin the public API of ``sahajiva.safety_toolkit.scorecard``.
 
 Per ``docs/superpowers/specs/components/scorecard/08-public-api-and-readme.md``
 §5 acceptance criterion 1: ``__init__`` re-exports the documented v0.1.0
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-import safety_engineer.scorecard as pkg
+import sahajiva.safety_toolkit.scorecard as pkg
 
 EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
     {

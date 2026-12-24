@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.judges.llm import JudgeLLMClient, bundled_llm_judges
+from sahajiva.safety_toolkit.judges.llm import JudgeLLMClient, bundled_llm_judges
 
 
 @pytest.mark.unit

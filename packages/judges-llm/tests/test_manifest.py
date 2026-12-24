@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.judges.llm.manifest import (
+from sahajiva.safety_toolkit.judges.llm.manifest import (
     CompositionMode,
     Manifest,
 )

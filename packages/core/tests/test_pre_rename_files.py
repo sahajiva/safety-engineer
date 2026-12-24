@@ -13,7 +13,7 @@ from uuid import UUID
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ALL_ACTION_IDS,
     ALL_POSITIVE_ACTION_IDS,
     ALL_STRATEGY_IDS,
@@ -27,7 +27,7 @@ from safety_engineer.core import (
     is_valid_positive_action_id,
     is_valid_strategy_id,
 )
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     canonical_code,
     current_registry,
     install_registry,

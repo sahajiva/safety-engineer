@@ -12,7 +12,7 @@ from typing import Required, TypedDict
 
 import yaml
 
-from safety_engineer.judges.llm._internal.manifests.advisory import GUIDELINES_DIR
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.advisory import GUIDELINES_DIR
 
 
 class GuidelineEntry(TypedDict, total=False):

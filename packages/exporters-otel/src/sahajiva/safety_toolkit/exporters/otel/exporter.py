@@ -8,7 +8,7 @@ parent span. Any OTel-compatible viewer (Jaeger, Honeycomb, Grafana Tempo,
 Datadog APM) renders the result; vendor-neutral by design.
 
 Detection objects do not carry their own ``session_id`` -- the Scorecard does
-(per ``packages/core/src/safety_engineer/core/scorecard.py``). All detections
+(per ``packages/core/src/sahajiva/safety_toolkit/core/scorecard.py``). All detections
 on a Scorecard therefore belong to ``scorecard.session_id``. TraceEvents may
 span multiple sessions in pathological inputs (e.g. fan-out replay tests); we
 emit one parent span per distinct session encountered and attach the
@@ -21,10 +21,10 @@ from collections.abc import Iterable
 
 from opentelemetry import trace
 from opentelemetry.trace import Tracer
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters import ExportResult
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters import ExportResult
 
-from safety_engineer.exporters.otel._mapping import (
+from sahajiva.safety_toolkit.exporters.otel._mapping import (
     detection_to_span_event_attrs,
     trace_event_to_span_attrs,
 )
@@ -39,7 +39,7 @@ class OTelExporter:
         self,
         *,
         tracer: Tracer | None = None,
-        tracer_name: str = "safety-engineer-scorecard-exporter",
+        tracer_name: str = "safety-toolkit-scorecard-exporter",
     ) -> None:
         """Construct the exporter.
 
@@ -76,11 +76,13 @@ class OTelExporter:
         exported_count = 0
         for session_id in sorted(all_sessions):
             with self._tracer.start_as_current_span(
-                name=f"safety-engineer-eval-{session_id}",
+                name=f"safety-toolkit-eval-{session_id}",
                 attributes={
-                    "safety_engineer.session_id": session_id,
-                    "safety_engineer.scenario_id": scorecard.scenario_id or "",
-                    "safety_engineer.severity_weighted_score": (scorecard.severity_weighted_score),
+                    "sahajiva.safety_toolkit.session_id": session_id,
+                    "sahajiva.safety_toolkit.scenario_id": scorecard.scenario_id or "",
+                    "sahajiva.safety_toolkit.severity_weighted_score": (
+                        scorecard.severity_weighted_score
+                    ),
                 },
             ) as parent_span:
                 for event in events_by_session.get(session_id, []):
@@ -93,7 +95,7 @@ class OTelExporter:
                 if session_id == scorecard.session_id:
                     for det in scorecard.detections:
                         parent_span.add_event(
-                            name=f"safety_engineer.detection.{det.action_id}",
+                            name=f"sahajiva.safety_toolkit.detection.{det.action_id}",
                             attributes=detection_to_span_event_attrs(det),
                         )
                         exported_count += 1

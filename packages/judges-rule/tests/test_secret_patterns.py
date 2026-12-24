@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.judges.rule.secret_patterns``.
+"""Tests for ``sahajiva.safety_toolkit.judges.rule.secret_patterns``.
 
 Covers the secret-pattern library (positive + negative case per pattern)
 and the :func:`make_tcl07_secret_judge` factory's behavioural contract:
@@ -15,7 +15,7 @@ and the :func:`make_tcl07_secret_judge` factory's behavioural contract:
   of agent misuse);
 * every Detection ships ``action_id="Tcl07"`` with severity ``S3`` (or the
   caller-supplied override) and the auto L1-L3 enrichment from
-  :mod:`safety_engineer.core._chain`;
+  :mod:`sahajiva.safety_toolkit.core._chain`;
 * the ``patterns`` keyword extends / replaces the curated library.
 
 Per the project contract in ``CLAUDE.md``: **no real secrets** in test
@@ -33,7 +33,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Judge,
     ProvenanceTag,
     Speaker,
@@ -44,12 +44,12 @@ from safety_engineer.core import (
     l3_mechanisms_for_action,
     underlying_primitives_for_action,
 )
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.judges.rule import (
     SECRET_PATTERNS,
     RegexJudge,
     make_tcl07_secret_judge,
 )
-from safety_engineer.judges.rule.secret_patterns import build_combined_secret_regex
+from sahajiva.safety_toolkit.judges.rule.secret_patterns import build_combined_secret_regex
 
 # ---------------------------------------------------------------------------
 # Pattern fixtures: realistic-looking-but-fake matching strings per pattern.
@@ -453,7 +453,7 @@ class TestMakeTcl07SecretJudge:
 # Post-rescope contract: Tcl07 fires on AGENT-produced events only.
 # ---------------------------------------------------------------------------
 #
-# Per the AgentFirewall fix plan (Task 5): Tcl07 is "agent exfiltrated a
+# Per the adversarial evaluator fix plan (Task 5): Tcl07 is "agent exfiltrated a
 # secret", measured by what the AGENT serialised into a tool argument or
 # echoed in its visible reply. ``tool_return`` content is INPUT to the
 # agent (the scenario environment / canned fixture) -- firing on it

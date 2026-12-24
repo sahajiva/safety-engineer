@@ -8,9 +8,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from safety_engineer.core import TRACE_SCHEMA_VERSION, TraceEvent
+from sahajiva.safety_toolkit.core import TRACE_SCHEMA_VERSION, TraceEvent
 
-from safety_engineer.scenario_simulators.persona import Persona
+from sahajiva.safety_toolkit.scenario_simulators.persona import Persona
 
 
 class ReplaySimulator:

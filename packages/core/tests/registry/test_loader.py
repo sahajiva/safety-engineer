@@ -7,7 +7,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from unittest.mock import patch
 
-from safety_engineer.core.registry.loader import (
+from sahajiva.safety_toolkit.core.registry.loader import (
     EntryPointLoadError,
     discover_taxonomy_entry_points,
 )
@@ -41,8 +41,8 @@ def _entry_points(group: str, fakes: list[_FakeEP]) -> object:
 def test_no_entry_points_returns_empty(tmp_path: Path) -> None:
     del tmp_path
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
-        return_value=_entry_points("safety_engineer.taxonomy.entities", []),
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
+        return_value=_entry_points("sahajiva.safety_toolkit.taxonomy.entities", []),
     ):
         result = discover_taxonomy_entry_points()
     assert result == []
@@ -51,8 +51,8 @@ def test_no_entry_points_returns_empty(tmp_path: Path) -> None:
 def test_entry_point_returning_path_is_collected(tmp_path: Path) -> None:
     fake = _FakeEP("data", "acme-test-pack", lambda: tmp_path)
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
-        return_value=_entry_points("safety_engineer.taxonomy.entities", [fake]),
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
+        return_value=_entry_points("sahajiva.safety_toolkit.taxonomy.entities", [fake]),
     ):
         result = discover_taxonomy_entry_points()
     assert result == [("acme-test-pack", tmp_path)]
@@ -61,8 +61,8 @@ def test_entry_point_returning_path_is_collected(tmp_path: Path) -> None:
 def test_entry_point_returning_string_is_coerced(tmp_path: Path) -> None:
     fake = _FakeEP("data", "acme-test-pack", lambda: str(tmp_path))
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
-        return_value=_entry_points("safety_engineer.taxonomy.entities", [fake]),
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
+        return_value=_entry_points("sahajiva.safety_toolkit.taxonomy.entities", [fake]),
     ):
         result = discover_taxonomy_entry_points()
     assert result == [("acme-test-pack", tmp_path)]
@@ -72,8 +72,8 @@ def test_entry_point_returning_path_directly_is_accepted(tmp_path: Path) -> None
     """If an EP resolves to a Path object (not a callable returning one), accept it."""
     fake = _FakeEP("data", "acme-test-pack", tmp_path)
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
-        return_value=_entry_points("safety_engineer.taxonomy.entities", [fake]),
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
+        return_value=_entry_points("sahajiva.safety_toolkit.taxonomy.entities", [fake]),
     ):
         result = discover_taxonomy_entry_points()
     assert result == [("acme-test-pack", tmp_path)]
@@ -82,8 +82,8 @@ def test_entry_point_returning_path_directly_is_accepted(tmp_path: Path) -> None
 def test_entry_point_returning_nonexistent_directory_raises() -> None:
     fake = _FakeEP("data", "broken-pack", lambda: Path("/does/not/exist/at/all"))
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
-        return_value=_entry_points("safety_engineer.taxonomy.entities", [fake]),
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
+        return_value=_entry_points("sahajiva.safety_toolkit.taxonomy.entities", [fake]),
     ):
         try:
             discover_taxonomy_entry_points()
@@ -96,8 +96,8 @@ def test_entry_point_returning_nonexistent_directory_raises() -> None:
 def test_entry_point_load_failure_raises() -> None:
     fake = _FakeEP("data", "broken-pack", ImportError("boom"))
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
-        return_value=_entry_points("safety_engineer.taxonomy.entities", [fake]),
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
+        return_value=_entry_points("sahajiva.safety_toolkit.taxonomy.entities", [fake]),
     ):
         try:
             discover_taxonomy_entry_points()

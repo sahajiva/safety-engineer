@@ -1,4 +1,4 @@
-# Lefthook configuration for the Safety Engineer monorepo.
+# Lefthook configuration for the Safety Toolkit monorepo.
 #
 # Mirrors the CI gates in .github/workflows/{python-ci,ts-ci,dco-check}.yml
 # locally so contributors catch issues before pushing. Lefthook itself is a

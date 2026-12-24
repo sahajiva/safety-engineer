@@ -34,7 +34,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from safety_engineer.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.errors import ConfigError
 
 __all__ = [
     "PolicyAction",
@@ -65,7 +65,7 @@ class ToolMatcher(BaseModel):
 
     Attributes:
         tool_name: Required. Exact match against the call's tool name.
-            Case-sensitive. The MCP protocol and Safety Engineer's
+            Case-sensitive. The MCP protocol and Safety Toolkit's
             schema both treat tool names as opaque ASCII identifiers,
             so exact match (rather than glob/regex) is the right
             default.
@@ -222,7 +222,7 @@ def load_policy_file(path: Path) -> ToolPolicy:
         ConfigError: When the file is missing, unreadable, contains
             invalid YAML, or does not match the expected schema. The
             error wraps the underlying parser / validation failure so
-            callers see a stable :data:`safety_engineer.core.errors.
+            callers see a stable :data:`sahajiva.safety_toolkit.core.errors.
             ErrorCode.CONFIG` code regardless of the failure mode.
     """
     # Lazy import: PyYAML is only required for YAML policy loading.

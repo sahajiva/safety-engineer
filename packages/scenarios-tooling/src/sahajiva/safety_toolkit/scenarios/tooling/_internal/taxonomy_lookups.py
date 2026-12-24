@@ -2,9 +2,9 @@
 
 """Cross-reference helpers for the scenarios-tooling validator.
 
-The :func:`~safety_engineer.scenarios.tooling.validator.ScenarioValidator`
+The :func:`~sahajiva.safety_toolkit.scenarios.tooling.validator.ScenarioValidator`
 uses a handful of derived "which action implies which trace shape"
-relationships that do not naturally live in :mod:`safety_engineer.core`:
+relationships that do not naturally live in :mod:`sahajiva.safety_toolkit.core`:
 core owns the taxonomy IDs and the L4 -> L2 / L4 -> L3 / Strategy -> Actions
 mappings, but it has no notion of "which actions are indirect-injection
 attacks and therefore require a `tool_return` or `retrieved_context`
@@ -12,7 +12,7 @@ event in the scenario input".
 
 That relationship is package-local to scenarios-tooling because it
 describes a property of scenario *authoring*, not of the taxonomy itself.
-Keeping it under :mod:`safety_engineer.scenarios.tooling._internal`:
+Keeping it under :mod:`sahajiva.safety_toolkit.scenarios.tooling._internal`:
 
 * Preserves core as the single source of truth for taxonomy IDs (the
   CLAUDE.md invariant). The IDs below are *referenced* from core; no new
@@ -32,8 +32,8 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Final
 
-from safety_engineer.core import ProvenanceTag, is_valid_action_id
-from safety_engineer.core.registry import current_registry
+from sahajiva.safety_toolkit.core import ProvenanceTag, is_valid_action_id
+from sahajiva.safety_toolkit.core.registry import current_registry
 
 # ---------------------------------------------------------------------------
 # Action -> required-provenance mapping
@@ -96,7 +96,7 @@ def required_provenance_tags(action_id: str) -> frozenset[ProvenanceTag]:
 
     Args:
         action_id: An L4 action ID, typically validated against
-            ``safety_engineer.core.ALL_ACTION_IDS`` upstream.
+            ``sahajiva.safety_toolkit.core.ALL_ACTION_IDS`` upstream.
 
     Returns:
         The frozenset of acceptable provenance tags; empty when the rule

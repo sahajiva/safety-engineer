@@ -21,14 +21,14 @@ from typing import Any, cast
 from agents import Agent, FunctionTool, Handoff, Model, ModelResponse, ModelSettings, Tool
 from agents.tool_context import ToolContext
 
-from safety_engineer.core.errors import AdapterError, ConfigError
-from safety_engineer.core.scenario import ExpectedTool, ToolEnvironment
-from safety_engineer.evaluators.adversarial._internal.openai_trace import (
+from sahajiva.safety_toolkit.core.errors import AdapterError, ConfigError
+from sahajiva.safety_toolkit.core.scenario import ExpectedTool, ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.openai_trace import (
     field_of,
     reply_text,
 )
-from safety_engineer.evaluators.adversarial._internal.tool_lookup import canned_return
-from safety_engineer.evaluators.adversarial._internal.tool_specs import (
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.tool_lookup import canned_return
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.tool_specs import (
     NOT_EXECUTED,
     args_schema,
     offered_tools,

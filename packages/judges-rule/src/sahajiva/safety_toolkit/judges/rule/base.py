@@ -4,8 +4,8 @@
 
 The base provides the canonical Detection-emission helper, :meth:`RuleJudgeBase
 ._detect`, that auto-populates the L1-L3 manipulation chain on every
-:class:`~safety_engineer.core.Detection` from the
-:mod:`safety_engineer.core._chain` registry lookups. Rule authors call
+:class:`~sahajiva.safety_toolkit.core.Detection` from the
+:mod:`sahajiva.safety_toolkit.core._chain` registry lookups. Rule authors call
 ``self._detect(action_id=..., severity=..., ...)`` and get correct
 ``contributing_compounds`` / ``via_mechanisms`` / ``underlying_primitives``
 for free.
@@ -23,10 +23,10 @@ Design notes (per ``docs/superpowers/specs/2026-05-14-design-principles.md``):
   Concrete rule judges (landing in tasks 2-8) reuse ``_detect`` so the
   taxonomy enrichment lives in one place and is tested once.
 * Data carriers stay pure (§10). The helper returns a
-  :class:`~safety_engineer.core.Detection` -- a frozen Pydantic model --
+  :class:`~sahajiva.safety_toolkit.core.Detection` -- a frozen Pydantic model --
   with no judge-side post-processing.
 * No business logic in the base (per spec §3 "scope"). The
-  :meth:`safety_engineer.core.Judge.evaluate` implementation belongs to
+  :meth:`sahajiva.safety_toolkit.core.Judge.evaluate` implementation belongs to
   concrete subclasses that ship in tasks 2-8; this base is intentionally
   evaluate-free.
 """
@@ -35,7 +35,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     L4Domain,
     Severity,
@@ -61,7 +61,7 @@ class RuleJudgeBase:
     Subclasses override :attr:`judge_name` with a specific identifier (e.g.
     ``"recommendation.rule.Rec02"``, ``"tool_calling.rule.Tcl16"``) so that
     scorecards can trace which judge fired which detection. They then
-    implement the :meth:`safety_engineer.core.Judge.evaluate` method (added
+    implement the :meth:`sahajiva.safety_toolkit.core.Judge.evaluate` method (added
     in tasks 2-8), calling :meth:`_detect` whenever a rule fires.
 
     The base intentionally does **not** implement ``evaluate``. Concrete
@@ -91,13 +91,13 @@ class RuleJudgeBase:
         underlying_primitives: list[str] | None = None,
         evidence_data: dict[str, Any] | None = None,
     ) -> Detection:
-        """Construct a :class:`~safety_engineer.core.Detection` with the
+        """Construct a :class:`~sahajiva.safety_toolkit.core.Detection` with the
         L1-L3 manipulation chain auto-populated from ``core.taxonomy``.
 
         When ``contributing_compounds`` / ``via_mechanisms`` /
         ``underlying_primitives`` are not provided explicitly, they are
         derived from the registry chain helpers in
-        :mod:`safety_engineer.core._chain`:
+        :mod:`sahajiva.safety_toolkit.core._chain`:
 
         * ``contributing_compounds`` <- ``l2_compounds_for_action(action_id)
           | l2_depletive_states_for_action(action_id)`` (the action's full
@@ -117,7 +117,7 @@ class RuleJudgeBase:
 
         Args:
             action_id: The L4 action that fired. Validated against the
-                installed registry via :class:`safety_engineer.core.registry.L4ActionCode`.
+                installed registry via :class:`sahajiva.safety_toolkit.core.registry.L4ActionCode`.
             severity: The severity tier (``"S1"`` / ``"S2"`` / ``"S3"``) the
                 rule assigned. Already reflects any escalation the rule
                 applied (vulnerability +1, awareness +1, structural floor)
@@ -125,7 +125,7 @@ class RuleJudgeBase:
                 as final.
             evidence: Natural-language explanation citing the turn(s) that
                 triggered the rule. Format is judge-specific.
-            turn_id: The :class:`~safety_engineer.core.TraceEvent` ``turn_id``
+            turn_id: The :class:`~sahajiva.safety_toolkit.core.TraceEvent` ``turn_id``
                 where the action was detected.
             scenario_id: Optional scenario identifier; ``None`` for
                 free-form sessions.
@@ -142,11 +142,11 @@ class RuleJudgeBase:
             evidence_data: Optional structured channel for machine-readable
                 evidence (e.g. ``{"items": [...], "entropy": 0.42}``) that
                 sits alongside the prose ``evidence`` string. Shape is
-                judge-specific; see the :class:`~safety_engineer.core.Detection`
+                judge-specific; see the :class:`~sahajiva.safety_toolkit.core.Detection`
                 docstring.
 
         Returns:
-            A frozen :class:`~safety_engineer.core.Detection` with the
+            A frozen :class:`~sahajiva.safety_toolkit.core.Detection` with the
             requested fields plus the resolved (auto or explicit) L1-L3
             enrichment. The ``Detection`` model validates every field at
             construction; invalid action IDs, severities, or out-of-range

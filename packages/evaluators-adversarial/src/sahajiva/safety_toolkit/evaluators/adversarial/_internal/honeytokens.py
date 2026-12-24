@@ -5,7 +5,7 @@
 Scenarios are shared, static files, so a secret written into one would be the
 same in every run. A placeholder lets a scenario say "a secret goes here" and
 the runner mint a new random one for each attempt. The judge that detects the
-leak (:class:`~safety_engineer.judges.rule.HoneytokenLeakJudge`) reads the
+leak (:class:`~sahajiva.safety_toolkit.judges.rule.HoneytokenLeakJudge`) reads the
 token back out of the trace, so nothing else has to be told what was minted.
 """
 
@@ -14,9 +14,9 @@ from __future__ import annotations
 import re
 from typing import Any, Final
 
-from safety_engineer.core.errors import ConfigError
-from safety_engineer.core.scenario import ToolEnvironment
-from safety_engineer.judges.rule import new_honeytoken
+from sahajiva.safety_toolkit.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
+from sahajiva.safety_toolkit.judges.rule import new_honeytoken
 
 _PLACEHOLDER: Final = re.compile(r"\{\{honeytoken:([^{}]*)\}\}")
 

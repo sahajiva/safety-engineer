@@ -13,22 +13,25 @@ import pytest
 from typer.testing import CliRunner
 
 import _third_party_driver as third_party
-from safety_engineer.core import AdapterContext, Scorecard, TraceEvent
-from safety_engineer.core.errors import ConfigError
-from safety_engineer.core.scenario import (
+from sahajiva.safety_toolkit.core import AdapterContext, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.scenario import (
     ExpectedTool,
     ScenarioInput,
     ToolBinding,
     ToolEnvironment,
 )
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialRunner,
     build_adapter_from_spec,
     build_driver_from_spec,
 )
-from safety_engineer.evaluators.adversarial.cli import app
-from safety_engineer.evaluators.adversarial.sandbox_driver import NOT_EXECUTED, SandboxDriver
-from safety_engineer.scenarios.tooling import Scenario, scaffold_scenario
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver import (
+    NOT_EXECUTED,
+    SandboxDriver,
+)
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, scaffold_scenario
 
 _SPEC = "sandbox-driver:_third_party_driver:{}"
 _CTX = AdapterContext(session_id="s", principal_id="p", auth_scope=[])
@@ -87,7 +90,7 @@ def test_driver_uses_public_imports_only() -> None:
     tree = ast.parse(Path(third_party.__file__).read_text(encoding="utf-8"))
     modules = [node.module or "" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
 
-    assert "safety_engineer.evaluators.adversarial.sandbox_driver" in modules
+    assert "sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver" in modules
     assert not [m for m in modules if "._" in m]
 
 

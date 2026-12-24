@@ -26,14 +26,14 @@ from pathlib import Path
 
 import pytest
 
-from safety_engineer.adapters.mcp._internal.trace_emit import (
+from sahajiva.safety_toolkit.adapters.mcp._internal.trace_emit import (
     emit_retrieved_context,
     emit_system_prompt,
     emit_tool_call,
     emit_tool_return,
     emit_user_turn,
 )
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     AdapterContext,
     ToolCall,
@@ -68,7 +68,7 @@ class TestToolReturnAlwaysTaggedToolReturn:
     Every code path that emits a tool's response MUST tag it
     ``"tool_return"``. Tagging it ``"user_turn"`` would silently
     disable Tcl16 / Tcl17 / Tcl18 indirect-injection detection -- the
-    flagship AgentFirewall rule family. Pin the contract here so
+    flagship adversarial evaluator rule family. Pin the contract here so
     a future regression surfaces loudly.
     """
 
@@ -233,7 +233,12 @@ class TestNoDirectTraceEventConstructionInSrc:
         import ast
 
         src_root = (
-            Path(__file__).resolve().parent.parent / "src" / "safety_engineer" / "adapters" / "mcp"
+            Path(__file__).resolve().parent.parent
+            / "src"
+            / "sahajiva"
+            / "safety_toolkit"
+            / "adapters"
+            / "mcp"
         )
         offenders: list[tuple[Path, int]] = []
         for path in src_root.rglob("*.py"):

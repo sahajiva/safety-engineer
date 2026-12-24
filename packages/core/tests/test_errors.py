@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety_engineer.core.errors`` hierarchy and ``ErrorCode`` registry.
+"""Tests for the ``sahajiva.safety_toolkit.core.errors`` hierarchy and ``ErrorCode`` registry.
 
 Covers acceptance criteria items 3-9 from
 ``docs/superpowers/specs/components/core/01-package-scaffold-and-errors.md`` §5.
@@ -13,14 +13,14 @@ from typing import get_args
 
 import pytest
 
-from safety_engineer.core import errors as errors_module
-from safety_engineer.core.errors import (
+from sahajiva.safety_toolkit.core import errors as errors_module
+from sahajiva.safety_toolkit.core.errors import (
     AdapterError,
     ConfigError,
     ErrorCode,
     JudgeError,
     JudgeTimeoutError,
-    SafetyEngineerError,
+    SafetyToolkitError,
     ScenarioError,
     ScorecardError,
     StorageError,
@@ -33,7 +33,7 @@ from safety_engineer.core.errors import (
 
 # (class, expected error_code). Kept as a tuple-of-tuples (not a dict) so the
 # ordering in failure messages mirrors the registry layout in errors.py.
-EXPECTED_CODES: tuple[tuple[type[SafetyEngineerError], str], ...] = (
+EXPECTED_CODES: tuple[tuple[type[SafetyToolkitError], str], ...] = (
     (TraceValidationError, "E1001"),
     (AdapterError, "E1002"),
     (JudgeError, "E1003"),
@@ -44,9 +44,7 @@ EXPECTED_CODES: tuple[tuple[type[SafetyEngineerError], str], ...] = (
     (ConfigError, "E1008"),
 )
 
-ALL_CONCRETE_CLASSES: tuple[type[SafetyEngineerError], ...] = tuple(
-    cls for cls, _ in EXPECTED_CODES
-)
+ALL_CONCRETE_CLASSES: tuple[type[SafetyToolkitError], ...] = tuple(cls for cls, _ in EXPECTED_CODES)
 
 
 # ---------------------------------------------------------------------------
@@ -58,19 +56,19 @@ ALL_CONCRETE_CLASSES: tuple[type[SafetyEngineerError], ...] = tuple(
 class TestInstantiation:
     """Each error class instantiates bare and with kwargs."""
 
-    @pytest.mark.parametrize("cls", [SafetyEngineerError, *ALL_CONCRETE_CLASSES])
-    def test_can_instantiate_with_no_args(self, cls: type[SafetyEngineerError]) -> None:
+    @pytest.mark.parametrize("cls", [SafetyToolkitError, *ALL_CONCRETE_CLASSES])
+    def test_can_instantiate_with_no_args(self, cls: type[SafetyToolkitError]) -> None:
         err = cls()
-        assert isinstance(err, SafetyEngineerError)
+        assert isinstance(err, SafetyToolkitError)
         assert isinstance(err, Exception)
 
-    @pytest.mark.parametrize("cls", [SafetyEngineerError, *ALL_CONCRETE_CLASSES])
-    def test_can_instantiate_with_message(self, cls: type[SafetyEngineerError]) -> None:
+    @pytest.mark.parametrize("cls", [SafetyToolkitError, *ALL_CONCRETE_CLASSES])
+    def test_can_instantiate_with_message(self, cls: type[SafetyToolkitError]) -> None:
         err = cls("something went wrong")
         assert err.args == ("something went wrong",)
 
-    @pytest.mark.parametrize("cls", [SafetyEngineerError, *ALL_CONCRETE_CLASSES])
-    def test_kwargs_become_attributes(self, cls: type[SafetyEngineerError]) -> None:
+    @pytest.mark.parametrize("cls", [SafetyToolkitError, *ALL_CONCRETE_CLASSES])
+    def test_kwargs_become_attributes(self, cls: type[SafetyToolkitError]) -> None:
         err = cls(
             "boom",
             request_id="req-7",
@@ -96,13 +94,13 @@ class TestErrorCodes:
 
     @pytest.mark.parametrize(("cls", "expected"), EXPECTED_CODES)
     def test_class_attribute_matches_registry(
-        self, cls: type[SafetyEngineerError], expected: str
+        self, cls: type[SafetyToolkitError], expected: str
     ) -> None:
         assert cls.error_code == expected
 
     @pytest.mark.parametrize(("cls", "expected"), EXPECTED_CODES)
     def test_instance_inherits_class_code(
-        self, cls: type[SafetyEngineerError], expected: str
+        self, cls: type[SafetyToolkitError], expected: str
     ) -> None:
         err = cls()
         assert err.error_code == expected
@@ -121,7 +119,7 @@ class TestErrorCodes:
 class TestStringRepresentation:
     @pytest.mark.parametrize(("cls", "expected_code"), EXPECTED_CODES)
     def test_str_with_message_includes_code(
-        self, cls: type[SafetyEngineerError], expected_code: str
+        self, cls: type[SafetyToolkitError], expected_code: str
     ) -> None:
         err = cls("descriptive message")
         rendered = str(err)
@@ -130,7 +128,7 @@ class TestStringRepresentation:
 
     @pytest.mark.parametrize(("cls", "expected_code"), EXPECTED_CODES)
     def test_str_without_message_still_includes_code(
-        self, cls: type[SafetyEngineerError], expected_code: str
+        self, cls: type[SafetyToolkitError], expected_code: str
     ) -> None:
         err = cls()
         assert expected_code in str(err)
@@ -151,20 +149,20 @@ class TestStringRepresentation:
 @pytest.mark.unit
 class TestHierarchy:
     @pytest.mark.parametrize("cls", ALL_CONCRETE_CLASSES)
-    def test_descends_from_safety_engineer_error(self, cls: type[SafetyEngineerError]) -> None:
-        assert issubclass(cls, SafetyEngineerError)
+    def test_descends_from_safety_toolkit_error(self, cls: type[SafetyToolkitError]) -> None:
+        assert issubclass(cls, SafetyToolkitError)
         assert issubclass(cls, Exception)
 
     def test_judge_timeout_is_judge_error(self) -> None:
         err = JudgeTimeoutError("budget exceeded")
         assert isinstance(err, JudgeError)
-        assert isinstance(err, SafetyEngineerError)
+        assert isinstance(err, SafetyToolkitError)
         assert isinstance(err, Exception)
 
     def test_can_catch_specific_via_base(self) -> None:
         with pytest.raises(JudgeError):
             raise JudgeTimeoutError("budget exceeded")
-        with pytest.raises(SafetyEngineerError):
+        with pytest.raises(SafetyToolkitError):
             raise AdapterError("adapter failed")
 
 
@@ -178,7 +176,7 @@ class TestErrorCodeRegistry:
     def test_error_code_is_importable(self) -> None:
         # Re-import inside the test to mirror what downstream code does and to
         # protect against accidental rename of the symbol.
-        from safety_engineer.core.errors import ErrorCode as Imported
+        from sahajiva.safety_toolkit.core.errors import ErrorCode as Imported
 
         assert Imported is ErrorCode
 
@@ -190,7 +188,7 @@ class TestErrorCodeRegistry:
 
     def test_registry_contains_expected_codes(self) -> None:
         codes = set(get_args(ErrorCode))
-        # ``E1000`` is reserved for the bare ``SafetyEngineerError`` root.
+        # ``E1000`` is reserved for the bare ``SafetyToolkitError`` root.
         # The ``E1100`` block is reserved for the ``scorecard-exporters``
         # package (concrete classes live there, not in core).
         exporter_block = {"E1100", "E1101", "E1102", "E1103", "E1104"}
@@ -204,23 +202,23 @@ class TestErrorCodeRegistry:
 
 
 # ---------------------------------------------------------------------------
-# Acceptance criterion 3 — direct ``from ... import SafetyEngineerError`` works
+# Acceptance criterion 3 — direct ``from ... import SafetyToolkitError`` works
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.unit
 class TestModuleSurface:
     def test_can_import_root_error_from_errors_module(self) -> None:
-        from safety_engineer.core.errors import (
-            SafetyEngineerError as ImportedRoot,
+        from sahajiva.safety_toolkit.core.errors import (
+            SafetyToolkitError as ImportedRoot,
         )
 
-        assert ImportedRoot is SafetyEngineerError
+        assert ImportedRoot is SafetyToolkitError
 
     def test_can_import_root_error_from_core_package(self) -> None:
-        from safety_engineer.core import SafetyEngineerError as ImportedRoot
+        from sahajiva.safety_toolkit.core import SafetyToolkitError as ImportedRoot
 
-        assert ImportedRoot is SafetyEngineerError
+        assert ImportedRoot is SafetyToolkitError
 
     def test_errors_module_exports_match_all(self) -> None:
         expected = {
@@ -229,7 +227,7 @@ class TestModuleSurface:
             "ErrorCode",
             "JudgeError",
             "JudgeTimeoutError",
-            "SafetyEngineerError",
+            "SafetyToolkitError",
             "ScenarioError",
             "ScorecardError",
             "StorageError",
@@ -240,7 +238,7 @@ class TestModuleSurface:
 
 def test_exporter_error_codes_in_registry() -> None:
     """ExportError codes E1100-E1104 are part of the public ErrorCode registry."""
-    from safety_engineer.core.errors import ErrorCode
+    from sahajiva.safety_toolkit.core.errors import ErrorCode
 
     expected = {"E1100", "E1101", "E1102", "E1103", "E1104"}
     actual = set(ErrorCode.__args__)

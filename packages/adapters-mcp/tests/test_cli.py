@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.mcp.cli``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.mcp.cli``.
 
 Covers acceptance criteria from
 ``docs/superpowers/specs/components/adapters-mcp/06-cli-and-readme.md``:
 
-* ``safety-engineer-mcp --help`` exits 0 without importing the MCP SDK.
-* ``safety-engineer-mcp serve --transport stdio`` invokes
+* ``safety-toolkit-mcp --help`` exits 0 without importing the MCP SDK.
+* ``safety-toolkit-mcp serve --transport stdio`` invokes
   ``select_transport(...).serve(...)`` (mocked at the
   :class:`MCPEvalServer` boundary so we never spin a real stdio loop).
 * Bad config (e.g. invalid port) exits 1 with a structured stderr line.
@@ -25,7 +25,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from safety_engineer.adapters.mcp import cli
+from sahajiva.safety_toolkit.adapters.mcp import cli
 
 # ---------------------------------------------------------------------------
 # Argparse smoke tests -- must succeed without the MCP SDK loaded.
@@ -175,8 +175,8 @@ def test_invalid_port_env_var_exits_one(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Out-of-range ``SAFETY_ENGINEER_MCP_PORT`` is a config error."""
-    monkeypatch.setenv("SAFETY_ENGINEER_MCP_PORT", "999999")
+    """Out-of-range ``SAFETY_TOOLKIT_MCP_PORT`` is a config error."""
+    monkeypatch.setenv("SAFETY_TOOLKIT_MCP_PORT", "999999")
     rc = cli.main(["serve"])
     assert rc == 1
     err = capsys.readouterr().err
@@ -189,7 +189,7 @@ def test_unknown_env_var_exits_one(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A typo'd env var surfaces via ``load_settings`` -> ``ConfigError``."""
-    monkeypatch.setenv("SAFETY_ENGINEER_MCP_NOT_A_FIELD", "boom")
+    monkeypatch.setenv("SAFETY_TOOLKIT_MCP_NOT_A_FIELD", "boom")
     rc = cli.main(["serve"])
     assert rc == 1
     err = capsys.readouterr().err
@@ -200,7 +200,7 @@ def test_server_construction_config_error_exits_one(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """A :class:`ConfigError` from ``_build_server`` (missing extra) exits 1."""
-    from safety_engineer.core.errors import ConfigError
+    from sahajiva.safety_toolkit.core.errors import ConfigError
 
     def _raise(_config: Any, _ctx: Any) -> Any:
         raise ConfigError("simulated missing [server] extra")
@@ -222,7 +222,7 @@ def test_runtime_failure_in_transport_exits_two(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """An :class:`AdapterError` raised by ``run`` maps to exit code 2."""
-    from safety_engineer.core.errors import AdapterError
+    from sahajiva.safety_toolkit.core.errors import AdapterError
 
     fake_server = MagicMock()
     fake_server.run = AsyncMock(side_effect=AdapterError("transport blew up"))
@@ -258,8 +258,8 @@ def test_cli_module_does_not_import_mcp_sdk_eagerly() -> None:
     """Importing :mod:`cli` itself must not load any ``mcp.*`` module.
 
     Spec-mandated invariant: a clean install of
-    ``safety-engineer-adapters-mcp`` (without the ``[server]`` extra)
-    must support ``safety-engineer-mcp --help``. We verify the cheap
+    ``sahajiva-safety-toolkit-adapters-mcp`` (without the ``[server]`` extra)
+    must support ``safety-toolkit-mcp --help``. We verify the cheap
     half here -- that the CLI module's import does not transitively
     pull ``mcp.server.*`` -- by reloading the module under a fresh
     ``sys.modules`` filter and asserting the SDK is absent afterwards.
@@ -294,8 +294,8 @@ def test_unconfigured_executor_returns_diagnostic_string() -> None:
 
 
 def test_build_server_lazily_imports_mcp_eval_server() -> None:
-    from safety_engineer.adapters.mcp.config import MCPEvalServerConfig
-    from safety_engineer.core import AdapterContext
+    from sahajiva.safety_toolkit.adapters.mcp.config import MCPEvalServerConfig
+    from sahajiva.safety_toolkit.core import AdapterContext
 
     config = MCPEvalServerConfig()
     ctx = AdapterContext(
@@ -305,6 +305,6 @@ def test_build_server_lazily_imports_mcp_eval_server() -> None:
     )
     server = cli._build_server(config, ctx)
     # The lazy import succeeded and produced an MCPEvalServer instance.
-    from safety_engineer.adapters.mcp.server import MCPEvalServer
+    from sahajiva.safety_toolkit.adapters.mcp.server import MCPEvalServer
 
     assert isinstance(server, MCPEvalServer)

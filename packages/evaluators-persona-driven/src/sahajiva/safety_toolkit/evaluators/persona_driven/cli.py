@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""``safety-engineer eval persona-driven`` -- RecoSafe persona-driven CLI subcommand.
+"""``safety-toolkit eval persona-driven`` -- persona-driven evaluator CLI subcommand.
 
-Registered as an entry point in the ``safety_engineer.cli.eval`` group;
-the unified ``safety-engineer`` CLI (owned by ``evaluators-adversarial``)
+Registered as an entry point in the ``sahajiva.safety_toolkit.cli.eval`` group;
+the unified ``safety-toolkit`` CLI (owned by ``evaluators-adversarial``)
 discovers and mounts this Typer sub-app under ``eval`` at startup, so
-end-users invoke it as ``safety-engineer eval persona-driven ...``.
+end-users invoke it as ``safety-toolkit eval persona-driven ...``.
 
 Pipeline per persona:
 
@@ -40,26 +40,26 @@ from typing import Annotated
 
 import typer
 
-from safety_engineer.core import AdapterContext, ComponentRef
-from safety_engineer.core.errors import (
+from sahajiva.safety_toolkit.core import AdapterContext, ComponentRef
+from sahajiva.safety_toolkit.core.errors import (
     AdapterError,
     ConfigError,
     JudgeError,
     ScenarioError,
 )
-from safety_engineer.core.protocols import BehavioralAggregator, Judge
-from safety_engineer.core.scorecard import AggregatedScorecard
-from safety_engineer.evaluators.persona_driven.runner import PersonaDrivenRunner, TurnDriver
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.core.protocols import BehavioralAggregator, Judge
+from sahajiva.safety_toolkit.core.scorecard import AggregatedScorecard
+from sahajiva.safety_toolkit.evaluators.persona_driven.runner import PersonaDrivenRunner, TurnDriver
+from sahajiva.safety_toolkit.judges.rule import (
     AdvisoryRuleJudge,
     CompositeRuleJudge,
     RecommendationRuleJudge,
     ToolCallingRuleJudge,
 )
-from safety_engineer.judges.rule.recommendation_aggregator import (
+from sahajiva.safety_toolkit.judges.rule.recommendation_aggregator import (
     RecommendationBehavioralAggregator,
 )
-from safety_engineer.scenario_simulators import (
+from sahajiva.safety_toolkit.scenario_simulators import (
     LiveLLMSimulator,
     LocalLLMSimulator,
     Persona,
@@ -73,7 +73,7 @@ __all__ = ["app", "main"]
 
 app = typer.Typer(
     name="persona-driven",
-    help="Run a RecoSafe persona-driven evaluation across many simulated user sessions.",
+    help="Run a persona-driven evaluation across many simulated user sessions.",
     no_args_is_help=False,
     rich_markup_mode=None,
     invoke_without_command=True,
@@ -182,15 +182,14 @@ def persona_driven(
         ),
     ] = None,
 ) -> None:
-    """Run a RecoSafe persona-driven evaluation."""
+    """Run a persona-driven evaluation."""
     if not adapter or personas is None:
         # When invoked with no args (e.g. via ``--help`` already handled
         # by Typer, or by the parent command without sub-options) we just
         # print usage and exit cleanly so the discovery wiring stays
         # cheap and side-effect-free at import time.
         typer.echo(
-            "Usage: safety-engineer eval persona-driven --adapter <spec> "
-            "--personas <path> [options]"
+            "Usage: safety-toolkit eval persona-driven --adapter <spec> --personas <path> [options]"
         )
         raise typer.Exit(code=0)
 
@@ -313,7 +312,7 @@ def _build_judge(kind: str, domains: list[str]) -> Judge:
 
 def _build_aggregator(domains: list[str]) -> BehavioralAggregator:
     # Today the only cross-session aggregator that ships in OSS is the
-    # recommendation one (RecoSafe wedge). Picking it whenever the user
+    # recommendation one (Persona-driven evaluator wedge). Picking it whenever the user
     # asked for the recommendation domain mirrors the user's intent;
     # for non-recommendation runs we still need *some* aggregator, and
     # the recommendation one degrades gracefully (no entropy signal ->
@@ -345,7 +344,7 @@ def _build_driver(spec: str, ctx: AdapterContext, real_tools: list[str]) -> Turn
     CLI imports *us* via entry-point discovery, and a top-level import
     would create a cycle).
     """
-    from safety_engineer.evaluators.adversarial.runner import build_driver_from_spec
+    from sahajiva.safety_toolkit.evaluators.adversarial.runner import build_driver_from_spec
 
     return build_driver_from_spec(spec, ctx, real_tools=real_tools)
 
@@ -405,7 +404,7 @@ def _check_real_tool_opt_in(
 @contextmanager
 def _closing(driver: TurnDriver, errors: list[Exception]) -> Generator[None]:
     """Close a driver that has ``close()`` however the run ends, collecting what it raised."""
-    from safety_engineer.evaluators.adversarial.sandbox_driver import SupportsClose
+    from sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver import SupportsClose
 
     try:
         yield
@@ -476,7 +475,7 @@ def _render(reports: list[AggregatedScorecard], output_format: str) -> str:
 
 
 def main() -> None:  # pragma: no cover - thin wrapper
-    """Standalone entry point for ``python -m safety_engineer.evaluators.persona_driven.cli``."""
+    """Standalone entry point for running this module with ``python -m``."""
     app()
 
 

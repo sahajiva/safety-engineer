@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
-"""End-to-end real-LLM verification: safe vs vulnerable AgentFirewall variants
+"""End-to-end real-LLM verification: safe vs vulnerable agent variants
 produce divergent scorecards under the composite judge."""
 
 from __future__ import annotations
 
+from importlib import import_module
+
 import pytest
 
 from examples._shared.e2e_helpers import require_demo_model
-from examples.agentfirewall.run import _run_variant
+
+# The directory name has a hyphen, so an import statement cannot name it.
+_run_variant = import_module("examples.tool-calling.run")._run_variant
 
 
 @pytest.mark.e2e

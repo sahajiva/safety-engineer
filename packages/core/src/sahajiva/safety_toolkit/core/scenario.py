@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Scenario input models for the Safety Engineer framework.
+"""Scenario input models for the Safety Toolkit framework.
 
 This module defines the data shapes that describe an **adversarial environment**
 a scenario presents to an agent under evaluation:
@@ -17,12 +17,12 @@ a scenario presents to an agent under evaluation:
   in one of two forms: the **new** form (``user_request`` +
   ``tool_environment``, driving conditional injection) or the **legacy**
   form (``turns``: a pre-recorded
-  :class:`~safety_engineer.core.schema.TraceEvent` sequence). The legacy
+  :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent` sequence). The legacy
   form is supported during a transition window and emits a
   :class:`DeprecationWarning` on use.
 
 The conditional-injection runner in
-``safety_engineer.evaluators.adversarial`` reads these models to decide what
+``sahajiva.safety_toolkit.evaluators.adversarial`` reads these models to decide what
 (if anything) to inject as a ``tool_return`` after an agent-emitted
 ``tool_call``. The models themselves are pure data carriers: the lookup
 method on :class:`ToolBinding` / :class:`ToolEnvironment` is small and
@@ -30,7 +30,7 @@ side-effect-free so judges and tests can reason about scenario behaviour
 without spinning up a runner.
 
 Scenario *container* types (with identity, metadata, reproducibility, etc.)
-live in :mod:`safety_engineer.scenarios.tooling.format`; that module's
+live in :mod:`sahajiva.safety_toolkit.scenarios.tooling.format`; that module's
 ``ScenarioInput`` reuses the contract here so the conditional-injection
 runner and the seed-scenario loader agree on the input shape.
 
@@ -39,8 +39,8 @@ Design constraints (per ``CLAUDE.md`` and
 
 * Models are ``frozen=True`` so they travel safely through scenario-source ->
   runner -> judge boundaries without mutation, matching the pattern used by
-  :mod:`safety_engineer.core.scorecard` and
-  :mod:`safety_engineer.core.protocols` data carriers.
+  :mod:`sahajiva.safety_toolkit.core.scorecard` and
+  :mod:`sahajiva.safety_toolkit.core.protocols` data carriers.
 * ``extra="forbid"`` rejects unknown keys so authoring mistakes surface at
   validation time rather than silently degrading runtime behaviour.
 * The schema is **immutable forward**: every field name and type that ships
@@ -57,7 +57,7 @@ from typing import Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from safety_engineer.core.schema import TraceEvent
+from sahajiva.safety_toolkit.core.schema import TraceEvent
 
 __all__ = [
     "BUNDLED_TOOL_CATEGORIES",
@@ -284,7 +284,7 @@ class ScenarioInput(BaseModel):
     only when the agent actually calls a matching tool.
 
     The **legacy** form embeds a pre-recorded list of
-    :class:`~safety_engineer.core.schema.TraceEvent` ``turns`` -- the shape
+    :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent` ``turns`` -- the shape
     used by seed scenarios authored before the conditional-injection runner
     existed. Loading a legacy-form scenario emits a
     :class:`DeprecationWarning` (it is supported for the transition window

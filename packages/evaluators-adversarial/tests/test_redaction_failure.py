@@ -12,9 +12,9 @@ import pytest
 from agents import tracing
 from agents.tracing.provider import SynchronousMultiTracingProcessor
 
-from safety_engineer.adapters.text import OpenAIAgentsAdapter
-from safety_engineer.core import AdapterContext, AdapterError, TraceEvent
-from safety_engineer.evaluators.adversarial._internal.drivers import CallbackDriver
+from sahajiva.safety_toolkit.adapters.text import OpenAIAgentsAdapter
+from sahajiva.safety_toolkit.core import AdapterContext, AdapterError, TraceEvent
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import CallbackDriver
 
 
 class Boom:

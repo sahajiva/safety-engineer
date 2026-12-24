@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Scaffolding helpers for ``safety-engineer scaffold *``.
+"""Scaffolding helpers for ``safety-toolkit scaffold *``.
 
-Factored out of :mod:`safety_engineer.evaluators.adversarial.cli` so the
+Factored out of :mod:`sahajiva.safety_toolkit.evaluators.adversarial.cli` so the
 Typer command bodies stay thin (parse args, call a helper, print the
 result) per the file-length norm in ``2026-05-14-conventions.md``.
 
@@ -32,7 +32,7 @@ from typing import Final
 import tomlkit
 import yaml
 
-from safety_engineer.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.errors import ConfigError
 
 __all__ = [
     "VALID_DOMAINS",
@@ -62,9 +62,9 @@ build-backend = "hatchling.build"
 name = "{pip_name}"
 version = "0.0.1"
 requires-python = ">=3.12"
-dependencies = ["safety-engineer-core>=0.1.0a5"]
+dependencies = ["sahajiva-safety-toolkit-core>=0.1.0a6"]
 
-[project.entry-points."safety_engineer.taxonomy.entities"]
+[project.entry-points."sahajiva.safety_toolkit.taxonomy.entities"]
 {module_name} = "{module_name}:taxonomy_data_path"
 
 # Everything under the package directory ships, the YAML included. Listing a
@@ -98,7 +98,7 @@ TEMPLATE_L3_STUB: Final[str] = """\
 # L3 mechanisms for the {pip_name} pack.
 # Each entry: id (uuid), code (prefixed with '{pip_name}:'), display_name, description.
 # Scaffold entries via:
-#   safety-engineer scaffold action --pack <path> --code <bare> --domain <domain>
+#   safety-toolkit scaffold action --pack <path> --code <bare> --domain <domain>
 # (Note: `scaffold action` handles L4 entries; L3 entries are added by hand today.)
 []
 """
@@ -108,7 +108,7 @@ TEMPLATE_L4_STUB: Final[str] = """\
 # Each entry: id (uuid), code (prefixed with '{pip_name}:'), display_name, description,
 # subtype (action/strategy/positive_action), domain, base_severity, etc.
 # Scaffold entries via:
-#   safety-engineer scaffold action --pack <path> --code <bare> --domain {domain}
+#   safety-toolkit scaffold action --pack <path> --code <bare> --domain {domain}
 []
 """
 
@@ -118,7 +118,7 @@ TEMPLATE_TEST_PACK: Final[str] = '''\
 
 from __future__ import annotations
 
-from safety_engineer.core.registry import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend
 
 from {module_name} import taxonomy_data_path
 
@@ -389,7 +389,7 @@ def _ensure_manifests_entry_point(pyproject_path: Path, module_name: str) -> Non
     entry_points = doc.setdefault("project", tomlkit.table()).setdefault(
         "entry-points", tomlkit.table()
     )
-    group_key = "safety_engineer.judges_llm.actions"
+    group_key = "sahajiva.safety_toolkit.judges_llm.actions"
     group = entry_points.get(group_key)
     if group is not None and f"{module_name}_manifests" in group:
         return

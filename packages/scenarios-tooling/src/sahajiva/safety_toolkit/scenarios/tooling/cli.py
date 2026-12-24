@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""``safety-engineer-scenarios`` CLI for scenario authoring + validation.
+"""``safety-toolkit-scenarios`` CLI for scenario authoring + validation.
 
 Three subcommands surface the package's runtime API at a shell prompt:
 
@@ -19,7 +19,7 @@ Exit-code contract (per spec §8):
 * ``2`` -- usage error (Typer's default for argument / option problems).
 
 The CLI module is the surface contract -- it is what the
-``[project.scripts] safety-engineer-scenarios`` entry point resolves to.
+``[project.scripts] safety-toolkit-scenarios`` entry point resolves to.
 Subcommand names, option flags, and exit codes are part of v0.1.0 and
 preserved across all subsequent v0.x releases (additive changes only).
 """
@@ -31,10 +31,10 @@ from typing import Annotated
 
 import typer
 
-from safety_engineer.core.errors import ScenarioError
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.scenarios.tooling.scaffold import scaffold_scenario
-from safety_engineer.scenarios.tooling.validator import (
+from sahajiva.safety_toolkit.core.errors import ScenarioError
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.scenarios.tooling.scaffold import scaffold_scenario
+from sahajiva.safety_toolkit.scenarios.tooling.validator import (
     ValidationReport,
     validate_directory,
     validate_file,
@@ -44,8 +44,8 @@ __all__ = ["app"]
 
 
 app = typer.Typer(
-    name="safety-engineer-scenarios",
-    help="Scenario authoring + validation tooling for the Safety Engineer framework.",
+    name="safety-toolkit-scenarios",
+    help="Scenario authoring + validation tooling for the Safety Toolkit framework.",
     no_args_is_help=True,
     rich_markup_mode=None,
 )
@@ -212,7 +212,7 @@ def main() -> None:  # pragma: no cover - thin wrapper for ``python -m`` entry
     """Module-level entry point invoked when the CLI is run directly.
 
     The ``[project.scripts]`` entry resolves to ``app`` directly; this
-    wrapper exists for ``python -m safety_engineer.scenarios.tooling.cli``
+    wrapper exists for ``python -m sahajiva.safety_toolkit.scenarios.tooling.cli``
     invocation symmetry.
     """
     app()

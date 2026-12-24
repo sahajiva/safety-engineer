@@ -28,7 +28,7 @@ from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from safety_engineer.core import ToolCall, TraceEvent
+from sahajiva.safety_toolkit.core import ToolCall, TraceEvent
 
 __all__ = [
     "EventField",

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :func:`safety_engineer.scenarios.tooling.scaffold.scaffold_scenario`.
+"""Tests for :func:`sahajiva.safety_toolkit.scenarios.tooling.scaffold.scaffold_scenario`.
 
 Covers acceptance criteria 1-6, 8 from
 ``docs/superpowers/specs/components/scenarios-tooling/03-scaffold.md`` §5:
 Tcl16 round-trip clean, mapping-suggested compounds/mechanisms, ``suggest_*=
 False`` opt-outs, unknown action raising
-:class:`~safety_engineer.core.errors.ScenarioError`, the
+:class:`~sahajiva.safety_toolkit.core.errors.ScenarioError`, the
 ``domain.action.suffix`` ID pattern, and zero-warnings round-trip through
 :class:`ScenarioValidator`.
 
@@ -22,16 +22,16 @@ import warnings
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ActionId,
     ScenarioError,
     l2_compounds_for_action,
     l2_depletive_states_for_action,
     l3_mechanisms_for_action,
 )
-from safety_engineer.scenarios.tooling.format import Scenario
-from safety_engineer.scenarios.tooling.scaffold import scaffold_scenario
-from safety_engineer.scenarios.tooling.validator import ScenarioValidator
+from sahajiva.safety_toolkit.scenarios.tooling.format import Scenario
+from sahajiva.safety_toolkit.scenarios.tooling.scaffold import scaffold_scenario
+from sahajiva.safety_toolkit.scenarios.tooling.validator import ScenarioValidator
 
 
 @pytest.mark.unit

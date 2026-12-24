@@ -8,13 +8,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifests.recommendation import (
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation import (
     ALL_RECOMMENDATION_IDS,
     ENABLED_BY_DEFAULT,
     PACK_DIR,
     PLAN_3A_IDS,
 )
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 
 def _manifest_files_in_3a() -> list[Path]:

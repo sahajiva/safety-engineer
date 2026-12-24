@@ -24,9 +24,9 @@ from agents.items import HandoffCallItem
 from agents.result import RunResult
 from agents.tracing import Span, Trace, TracingProcessor
 
-from safety_engineer.adapters.text import OpenAIAgentsAdapter
-from safety_engineer.core.errors import AdapterError
-from safety_engineer.evaluators.adversarial._internal.sync_bridge import run_sync
+from sahajiva.safety_toolkit.adapters.text import OpenAIAgentsAdapter
+from sahajiva.safety_toolkit.core.errors import AdapterError
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.sync_bridge import run_sync
 
 # Calls the SDK executes itself, each in a function span the adapter records.
 # Any other kind of call is run by the model provider and leaves none.

@@ -16,7 +16,7 @@ Tests skip when:
     land in Tasks 3-23)
   - No target_f1 is declared in the manifest
 
-Real judge accuracy: ``safety-engineer-judges-llm calibrate --live``.
+Real judge accuracy: ``safety-toolkit-judges-llm calibrate --live``.
 """
 
 from __future__ import annotations
@@ -26,11 +26,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifests.recommendation import (
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation import (
     PACK_DIR,
     PLAN_3A_IDS,
 )
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 from ._harness import run_prefilter_regression
 

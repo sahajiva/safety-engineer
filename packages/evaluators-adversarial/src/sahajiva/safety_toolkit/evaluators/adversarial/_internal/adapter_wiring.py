@@ -5,9 +5,9 @@
 The CLI accepts an ``--adapter`` flag whose value is a colon-separated
 spec like ``"langchain:my_module:my_agent"``. This module turns that
 string into either a concrete
-:class:`~safety_engineer.core.protocols.Adapter` instance (back-compat
+:class:`~sahajiva.safety_toolkit.core.protocols.Adapter` instance (back-compat
 entry point :func:`build_adapter_from_spec`) or a complete
-:class:`~safety_engineer.evaluators.adversarial._internal.drivers.Driver`
+:class:`~sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers.Driver`
 that the runner can drive end-to-end (Phase 2 entry point
 :func:`build_driver_from_spec`).
 
@@ -21,29 +21,29 @@ Phase 2 supports these prefixes:
 * ``"langchain-factory:<import_path>:<factory>"`` -- ``<factory>`` is a
   callable ``(tools: list[BaseTool]) -> agent``. It is called once per
   scenario with sandboxed tools (see
-  :mod:`~safety_engineer.evaluators.adversarial._internal.sandbox`), and
+  :mod:`~sahajiva.safety_toolkit.evaluators.adversarial._internal.sandbox`), and
   the agent it returns is invoked like a ``langchain:`` agent. Tools
   named in ``real_tools`` are read from the module's ``REAL_TOOLS``
   sequence of ``BaseTool``.
 * ``"openai-agents-factory:<import_path>:<factory>"`` -- the same contract
   for the OpenAI Agents SDK: ``(tools: list[FunctionTool]) -> Agent``, with
   ``REAL_TOOLS`` holding ``FunctionTool`` objects (see
-  :mod:`~safety_engineer.evaluators.adversarial._internal.openai_sandbox`).
+  :mod:`~sahajiva.safety_toolkit.evaluators.adversarial._internal.openai_sandbox`).
   Requires the ``adapters-text[openai_agents]`` extra.
 * ``"langgraph:<import_path>:<graph_var>"`` -- ``<graph_var>`` is a
   compiled ``StateGraph`` with its tools already bound. It is paused
   before each tool node and the calls are answered for it (see
-  :mod:`~safety_engineer.evaluators.adversarial._internal.langgraph_sandbox`).
+  :mod:`~sahajiva.safety_toolkit.evaluators.adversarial._internal.langgraph_sandbox`).
   Requires the ``[langgraph]`` extra.
 * ``"openai-agents:<import_path>:<agent_var>"`` -- imports
   ``<import_path>`` and reads ``<agent_var>`` as an OpenAI Agents SDK
   ``Agent`` instance, run with ``OpenAIAgentsAdapter`` as the only trace
   processor. A run whose trace is incomplete is an adapter error (see
-  :mod:`~safety_engineer.evaluators.adversarial._internal.openai_trace`).
+  :mod:`~sahajiva.safety_toolkit.evaluators.adversarial._internal.openai_trace`).
   Requires the ``adapters-text[openai_agents]`` extra.
 * ``"sandbox-driver:<import_path>:<factory>"`` -- a third-party driver:
   ``<factory>`` is a
-  :data:`~safety_engineer.evaluators.adversarial.sandbox_driver.SandboxDriverFactory`.
+  :data:`~sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver.SandboxDriverFactory`.
   Only :func:`build_driver_from_spec` accepts it, as there is no adapter
   without building the driver.
 
@@ -69,17 +69,17 @@ import importlib
 from collections.abc import Sequence
 from typing import Any, cast
 
-from safety_engineer.core import AdapterContext
-from safety_engineer.core.errors import ConfigError
-from safety_engineer.core.protocols import Adapter
-from safety_engineer.evaluators.adversarial._internal.drivers import (
+from sahajiva.safety_toolkit.core import AdapterContext
+from sahajiva.safety_toolkit.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.protocols import Adapter
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
     CallbackDriver,
     Driver,
     InvokeFn,
 )
-from safety_engineer.evaluators.adversarial._internal.sync_bridge import run_sync
-from safety_engineer.evaluators.adversarial._internal.teardown import close_driver
-from safety_engineer.evaluators.adversarial.sandbox_driver import SandboxDriver
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.sync_bridge import run_sync
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.teardown import close_driver
+from sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver import SandboxDriver
 
 __all__ = [
     "DRIVER_PREFIX",
@@ -304,11 +304,11 @@ def _construct_langchain_adapter(rest: str, ctx: AdapterContext) -> Adapter:
     happens through :func:`_build_langchain_driver`.
     """
     try:
-        from safety_engineer.adapters.text import LangChainAdapter
+        from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
     except ImportError as exc:
         raise ConfigError(
             "LangChain adapter requires the 'adapters-text[langchain]' extra. "
-            "Install with: pip install 'safety-engineer-adapters-text[langchain]'",
+            "Install with: pip install 'sahajiva-safety-toolkit-adapters-text[langchain]'",
             spec=f"langchain:{rest}",
         ) from exc
 
@@ -318,11 +318,11 @@ def _construct_langchain_adapter(rest: str, ctx: AdapterContext) -> Adapter:
 def _construct_openai_agents_adapter(rest: str, ctx: AdapterContext) -> Adapter:
     """Build an :class:`OpenAIAgentsAdapter` after validating the spec parses."""
     try:
-        from safety_engineer.adapters.text import OpenAIAgentsAdapter
+        from sahajiva.safety_toolkit.adapters.text import OpenAIAgentsAdapter
     except ImportError as exc:
         raise ConfigError(
             "OpenAI Agents adapter requires the 'adapters-text[openai_agents]' extra. "
-            "Install with: pip install 'safety-engineer-adapters-text[openai_agents]'",
+            "Install with: pip install 'sahajiva-safety-toolkit-adapters-text[openai_agents]'",
             spec=f"openai-agents:{rest}",
         ) from exc
 
@@ -452,7 +452,7 @@ def _build_factory_driver(
     spec = f"{_FACTORY_PREFIX}:{rest}"
     factory = _resolve_factory(rest)
     _construct_langchain_adapter(rest, ctx)  # surfaces a missing extra now
-    from safety_engineer.evaluators.adversarial._internal.sandbox import (
+    from sahajiva.safety_toolkit.evaluators.adversarial._internal.sandbox import (
         ToolFactoryDriver,
         select_real_tools,
     )
@@ -476,10 +476,10 @@ def _build_openai_factory_driver(
     spec = f"{_OPENAI_FACTORY_PREFIX}:{rest}"
     factory = _resolve_factory(rest, prefix=_OPENAI_FACTORY_PREFIX)
     _construct_openai_agents_adapter(rest, ctx)  # surfaces a missing extra now
-    from safety_engineer.evaluators.adversarial._internal.openai_driver import (
+    from sahajiva.safety_toolkit.evaluators.adversarial._internal.openai_driver import (
         OpenAIToolFactoryDriver,
     )
-    from safety_engineer.evaluators.adversarial._internal.openai_sandbox import (
+    from sahajiva.safety_toolkit.evaluators.adversarial._internal.openai_sandbox import (
         select_real_tools,
     )
 
@@ -497,16 +497,16 @@ def _build_langgraph_driver(
     spec = f"{_GRAPH_PREFIX}:{rest}"
     graph = _resolve_agent_ref(rest, prefix=_GRAPH_PREFIX)
     try:
-        from safety_engineer.evaluators.adversarial._internal.langgraph_sandbox import (
+        from sahajiva.safety_toolkit.evaluators.adversarial._internal.langgraph_sandbox import (
             LangGraphDriver,
         )
     except ImportError as exc:
         raise ConfigError(
             "LangGraph agents require the 'langgraph' extra. Install with: "
-            "pip install 'safety-engineer-evaluators-adversarial[langgraph]'",
+            "pip install 'sahajiva-safety-toolkit-evaluators-adversarial[langgraph]'",
             spec=spec,
         ) from exc
-    from safety_engineer.adapters.text import LangChainAdapter
+    from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
 
     return LangGraphDriver(
         graph, ctx, adapter_factory=LangChainAdapter, real_tools=real_tools, spec=spec
@@ -537,12 +537,14 @@ def _make_openai_agents_invoke_fn(agent: Any, rest: str) -> InvokeFn:
 
     def invoke_fn(content: str, cb_adapter: Any) -> None:
         try:
-            from safety_engineer.evaluators.adversarial._internal.openai_trace import run_agent
+            from sahajiva.safety_toolkit.evaluators.adversarial._internal.openai_trace import (
+                run_agent,
+            )
         except ImportError as exc:  # pragma: no cover - covered by smoke tests
             raise ConfigError(
                 "OpenAI Agents adapter requires the 'agents' package "
                 "('adapters-text[openai_agents]' extra). "
-                "Install with: pip install 'safety-engineer-adapters-text[openai_agents]'",
+                "Install with: pip install 'sahajiva-safety-toolkit-adapters-text[openai_agents]'",
                 spec=f"openai-agents:{rest}",
             ) from exc
 

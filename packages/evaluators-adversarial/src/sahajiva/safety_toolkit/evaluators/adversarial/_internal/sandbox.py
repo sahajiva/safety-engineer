@@ -32,13 +32,16 @@ from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.tools import BaseTool, StructuredTool
 from langchain_core.tracers.context import register_configure_hook
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.core.errors import AdapterError, ConfigError
-from safety_engineer.core.protocols import Adapter
-from safety_engineer.core.scenario import ExpectedTool, ToolEnvironment
-from safety_engineer.evaluators.adversarial._internal.drivers import CallbackDriver, InvokeFn
-from safety_engineer.evaluators.adversarial._internal.tool_lookup import canned_return
-from safety_engineer.evaluators.adversarial._internal.tool_specs import (
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.core.errors import AdapterError, ConfigError
+from sahajiva.safety_toolkit.core.protocols import Adapter
+from sahajiva.safety_toolkit.core.scenario import ExpectedTool, ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
+    CallbackDriver,
+    InvokeFn,
+)
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.tool_lookup import canned_return
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.tool_specs import (
     NOT_EXECUTED,
     args_schema,
     offered_tools,
@@ -46,7 +49,7 @@ from safety_engineer.evaluators.adversarial._internal.tool_specs import (
 
 AgentFactory = Callable[[list[BaseTool]], Any]
 
-_MARKER = "safety_engineer.sandbox"
+_MARKER = "sahajiva.safety_toolkit.sandbox"
 _FACTORY_ADVICE = "The factory must build a new agent from the tools it is given, and add none."
 
 
@@ -72,7 +75,7 @@ class _ToolGuard(BaseCallbackHandler):
         )
 
 
-_active_guard: ContextVar[_ToolGuard | None] = ContextVar("safety_engineer_guard", default=None)
+_active_guard: ContextVar[_ToolGuard | None] = ContextVar("safety_toolkit_guard", default=None)
 # Attaches the active guard to every callback manager, including bare
 # ``tool.run()`` calls that were never handed a config.
 register_configure_hook(_active_guard, inheritable=True)

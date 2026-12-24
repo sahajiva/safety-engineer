@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.scorecard.render.table``.
+"""Tests for ``sahajiva.safety_toolkit.scorecard.render.table``.
 
 Covers acceptance criteria 1-5 from
 ``docs/superpowers/specs/components/scorecard/07-render-table.md`` §5:
@@ -16,8 +16,8 @@ import pytest
 from rich.console import Console
 from rich.table import Table
 
-from safety_engineer.core import Detection, Scorecard, Severity
-from safety_engineer.scorecard import (
+from sahajiva.safety_toolkit.core import Detection, Scorecard, Severity
+from sahajiva.safety_toolkit.scorecard import (
     aggregate_scorecards,
     render_table,
     render_table_to_console,

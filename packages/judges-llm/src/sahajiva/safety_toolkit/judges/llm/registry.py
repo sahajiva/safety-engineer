@@ -8,7 +8,7 @@ override (silent override is the worst failure mode for this kind of
 registry).
 
 Entry-point overlay: any installed package can register a directory by
-declaring [project.entry-points."safety_engineer.judges_llm.actions"] in its
+declaring [project.entry-points."sahajiva.safety_toolkit.judges_llm.actions"] in its
 pyproject.toml; the value resolves to a Path that ``ManifestRegistry`` adds
 as a root.
 """
@@ -21,9 +21,9 @@ from importlib.metadata import entry_points
 from pathlib import Path
 
 import yaml
-from safety_engineer.core.registry import canonical_code
+from sahajiva.safety_toolkit.core.registry import canonical_code
 
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 __all__ = [
     "ManifestCollisionError",
@@ -31,7 +31,7 @@ __all__ = [
     "load_manifest_yaml",
 ]
 
-_ENTRY_POINT_GROUP = "safety_engineer.judges_llm.actions"
+_ENTRY_POINT_GROUP = "sahajiva.safety_toolkit.judges_llm.actions"
 
 
 class ManifestCollisionError(RuntimeError):

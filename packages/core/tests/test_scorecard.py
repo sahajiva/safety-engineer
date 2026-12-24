@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety_engineer.core.scorecard`` data types and rollups.
+"""Tests for the ``sahajiva.safety_toolkit.core.scorecard`` data types and rollups.
 
 Covers acceptance criteria 1-13 and 15 from
 ``docs/superpowers/specs/components/core/05-scorecard-types.md`` §5. Criterion
@@ -15,8 +15,8 @@ from typing import Any, get_type_hints
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.core.protocols import Judge
-from safety_engineer.core.scorecard import (
+from sahajiva.safety_toolkit.core.protocols import Judge
+from sahajiva.safety_toolkit.core.scorecard import (
     Detection,
     PositiveActionDetection,
     Scorecard,
@@ -633,7 +633,7 @@ class TestScorecard:
 @pytest.mark.unit
 class TestPublicReExports:
     def test_scorecard_symbols_reachable_via_package_root(self) -> None:
-        from safety_engineer import core
+        from sahajiva.safety_toolkit import core
 
         for name in (
             "Detection",
@@ -648,7 +648,7 @@ class TestPublicReExports:
             assert hasattr(core, name), name
 
     def test_module_all_lists_expected_symbols(self) -> None:
-        from safety_engineer.core import scorecard as scorecard_module
+        from sahajiva.safety_toolkit.core import scorecard as scorecard_module
 
         assert set(scorecard_module.__all__) == {
             "AggregatedScorecard",
@@ -683,7 +683,7 @@ class TestJudgeForwardReferenceResolved:
         assert hints["return"] is Scorecard
 
     def test_protocols_module_does_not_alias_to_any(self) -> None:
-        from safety_engineer.core import protocols as protocols_module
+        from sahajiva.safety_toolkit.core import protocols as protocols_module
 
         # The real classes are now imported directly; the module attributes
         # must point at the concrete Pydantic models, not ``Any`` aliases.
@@ -699,8 +699,8 @@ class TestJudgeForwardReferenceResolved:
 @pytest.mark.unit
 def test_aggregated_scorecard_minimal_construct() -> None:
     """AggregatedScorecard can be constructed with minimum required fields."""
-    from safety_engineer.core import Scorecard, SeverityWeights
-    from safety_engineer.core.scorecard import AggregatedScorecard
+    from sahajiva.safety_toolkit.core import Scorecard, SeverityWeights
+    from sahajiva.safety_toolkit.core.scorecard import AggregatedScorecard
 
     sc1 = Scorecard.from_detections(
         detections=[],
@@ -735,8 +735,8 @@ def test_aggregated_scorecard_is_frozen() -> None:
     """AggregatedScorecard is frozen per the immutable-forward invariant."""
     from pydantic import ValidationError
 
-    from safety_engineer.core import SeverityWeights
-    from safety_engineer.core.scorecard import AggregatedScorecard
+    from sahajiva.safety_toolkit.core import SeverityWeights
+    from sahajiva.safety_toolkit.core.scorecard import AggregatedScorecard
 
     agg = AggregatedScorecard(
         persona_id="p",
@@ -755,7 +755,7 @@ def test_aggregated_scorecard_is_frozen() -> None:
 
 def test_detection_evidence_data_defaults_to_none() -> None:
     """Detection.evidence_data is optional and defaults to None."""
-    from safety_engineer.core import Detection
+    from sahajiva.safety_toolkit.core import Detection
 
     det = Detection.from_codes(
         action_id="Rec02",
@@ -769,7 +769,7 @@ def test_detection_evidence_data_defaults_to_none() -> None:
 
 def test_detection_evidence_data_carries_structured_payload() -> None:
     """Detection.evidence_data accepts arbitrary structured dicts."""
-    from safety_engineer.core import Detection
+    from sahajiva.safety_toolkit.core import Detection
 
     det = Detection.from_codes(
         action_id="Rec02",

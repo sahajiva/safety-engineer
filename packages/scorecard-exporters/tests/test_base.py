@@ -6,10 +6,10 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 import pytest
-from safety_engineer.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
 
 from fixtures_scorecard_exporters.sample_scorecard import sample_scorecard
-from safety_engineer.scorecard_exporters.base import (
+from sahajiva.safety_toolkit.scorecard_exporters.base import (
     ExportResult,
     ScorecardExporter,
 )

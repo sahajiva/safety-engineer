@@ -14,8 +14,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from safety_engineer.core import ProvenanceTag, Speaker, ToolCall, TraceEvent
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.core import ProvenanceTag, Speaker, ToolCall, TraceEvent
+from sahajiva.safety_toolkit.judges.rule import (
     HONEYTOKEN_PATTERN,
     HoneytokenLeakJudge,
     new_honeytoken,

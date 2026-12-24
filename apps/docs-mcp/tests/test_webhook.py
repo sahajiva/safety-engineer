@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer_docs_mcp.webhook``.
+"""Tests for ``safety_toolkit_docs_mcp.webhook``.
 
 Acceptance criteria covered (per the orchestrator brief for ``se-5dh``
 and ``docs/superpowers/specs/components/docs-mcp/05-webhook-refresh.md``
@@ -36,7 +36,7 @@ from typing import Any
 import pytest
 from pydantic import SecretStr
 
-from safety_engineer_docs_mcp import (
+from safety_toolkit_docs_mcp import (
     ContentIndexer,
     MCPDocsServerConfig,
     WebhookHandler,
@@ -545,7 +545,7 @@ def test_handler_uses_constant_time_compare(monkeypatch: pytest.MonkeyPatch) -> 
         return real_compare(a, b)  # type: ignore[arg-type]
 
     monkeypatch.setattr(
-        "safety_engineer_docs_mcp.webhook.hmac.compare_digest",
+        "safety_toolkit_docs_mcp.webhook.hmac.compare_digest",
         _counting_compare,
     )
     handler, _ = _make_handler()

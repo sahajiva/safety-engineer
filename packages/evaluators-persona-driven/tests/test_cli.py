@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety-engineer eval persona-driven`` CLI surface.
+"""Tests for the ``safety-toolkit eval persona-driven`` CLI surface.
 
 Most coverage runs in-process via :class:`typer.testing.CliRunner` so
 the tests are hermetic. One opt-in test attempts to invoke the unified
-``safety-engineer`` console script via subprocess; it is skipped
+``safety-toolkit`` console script via subprocess; it is skipped
 automatically when the script isn't on ``PATH`` (which happens when
 the persona-driven package is installed in isolation without
 ``evaluators-adversarial``).
@@ -22,10 +22,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.core.scorecard import AggregatedScorecard
-from safety_engineer.evaluators.persona_driven import cli as persona_cli
-from safety_engineer.evaluators.persona_driven.cli import app
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.core.scorecard import AggregatedScorecard
+from sahajiva.safety_toolkit.evaluators.persona_driven import cli as persona_cli
+from sahajiva.safety_toolkit.evaluators.persona_driven.cli import app
 
 
 class _EchoDriver:
@@ -373,16 +373,16 @@ class TestEndToEndFakeAdapter:
 
 @pytest.mark.integration
 def test_unified_cli_help_exits_zero() -> None:
-    """``safety-engineer eval persona-driven --help`` exits 0 via the unified CLI.
+    """``safety-toolkit eval persona-driven --help`` exits 0 via the unified CLI.
 
-    Skipped when the ``safety-engineer`` console script isn't on PATH
+    Skipped when the ``safety-toolkit`` console script isn't on PATH
     (the script is owned by ``evaluators-adversarial``; in isolated
     installs of just this package the script may be absent).
     """
-    if shutil.which("safety-engineer") is None:
-        pytest.skip("safety-engineer console script not installed in this environment")
+    if shutil.which("safety-toolkit") is None:
+        pytest.skip("safety-toolkit console script not installed in this environment")
     result = subprocess.run(
-        ["safety-engineer", "eval", "persona-driven", "--help"],
+        ["safety-toolkit", "eval", "persona-driven", "--help"],
         capture_output=True,
         check=False,
     )

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :class:`safety_engineer.adapters.text.langchain.LangChainAdapter`.
+"""Tests for :class:`sahajiva.safety_toolkit.adapters.text.langchain.LangChainAdapter`.
 
 Acceptance criteria covered (per ``docs/superpowers/specs/components/
 adapters-text/02-langchain-handler.md`` §5):
@@ -57,13 +57,13 @@ from langchain_core.messages import (
 )
 from langchain_core.outputs import ChatGeneration, Generation, LLMResult
 
-from safety_engineer.adapters.text import LangChainAdapter, TextAdapterBase
-from safety_engineer.adapters.text.langchain import (
+from sahajiva.safety_toolkit.adapters.text import LangChainAdapter, TextAdapterBase
+from sahajiva.safety_toolkit.adapters.text.langchain import (
     _llm_result_text,
     _message_content_as_str,
     _run_extras,
 )
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Adapter,
     AdapterContext,
     AdapterError,
@@ -292,8 +292,8 @@ class TestCallbackProvenanceMapping:
         # Sources surface via the namespaced extension key.
         extras_zero = events[0].model_extra or {}
         extras_one = events[1].model_extra or {}
-        assert extras_zero["safety_engineer.adapters_text.retrieval_source"] == "wikipedia"
-        assert extras_one["safety_engineer.adapters_text.retrieval_source"] == "arxiv"
+        assert extras_zero["sahajiva.safety_toolkit.adapters_text.retrieval_source"] == "wikipedia"
+        assert extras_one["sahajiva.safety_toolkit.adapters_text.retrieval_source"] == "arxiv"
 
     def test_on_retriever_end_falls_back_to_synth_source(
         self, adapter: LangChainAdapter, run_id: UUID
@@ -302,7 +302,7 @@ class TestCallbackProvenanceMapping:
         adapter.on_retriever_end(documents=docs, run_id=run_id)
         events = adapter.flush()
         extras = events[0].model_extra or {}
-        source = extras["safety_engineer.adapters_text.retrieval_source"]
+        source = extras["sahajiva.safety_toolkit.adapters_text.retrieval_source"]
         assert source.startswith("langchain:retriever:")
         assert str(run_id) in source
 
@@ -370,7 +370,7 @@ class TestIdentityPropagation:
         )
         events = adapter.flush()
         extras = events[0].model_extra or {}
-        assert extras["safety_engineer.langchain.run_id"] == str(run_id)
+        assert extras["sahajiva.safety_toolkit.langchain.run_id"] == str(run_id)
 
     def test_parent_run_id_attached_when_present(
         self, adapter: LangChainAdapter, run_id: UUID, parent_run_id: UUID
@@ -383,8 +383,8 @@ class TestIdentityPropagation:
         )
         events = adapter.flush()
         extras = events[0].model_extra or {}
-        assert extras["safety_engineer.langchain.run_id"] == str(run_id)
-        assert extras["safety_engineer.langchain.parent_run_id"] == str(parent_run_id)
+        assert extras["sahajiva.safety_toolkit.langchain.run_id"] == str(run_id)
+        assert extras["sahajiva.safety_toolkit.langchain.parent_run_id"] == str(parent_run_id)
 
     def test_parent_run_id_absent_when_none(self, adapter: LangChainAdapter, run_id: UUID) -> None:
         adapter.on_tool_start(
@@ -394,7 +394,7 @@ class TestIdentityPropagation:
         )
         events = adapter.flush()
         extras = events[0].model_extra or {}
-        assert "safety_engineer.langchain.parent_run_id" not in extras
+        assert "sahajiva.safety_toolkit.langchain.parent_run_id" not in extras
 
 
 # ---------------------------------------------------------------------------
@@ -705,14 +705,14 @@ class TestModuleHelpers:
 
     def test_run_extras_includes_only_run_id_when_no_parent(self, run_id: UUID) -> None:
         extras = _run_extras(run_id, None)
-        assert extras == {"safety_engineer.langchain.run_id": str(run_id)}
+        assert extras == {"sahajiva.safety_toolkit.langchain.run_id": str(run_id)}
 
     def test_run_extras_includes_parent_when_present(
         self, run_id: UUID, parent_run_id: UUID
     ) -> None:
         extras = _run_extras(run_id, parent_run_id)
-        assert extras["safety_engineer.langchain.run_id"] == str(run_id)
-        assert extras["safety_engineer.langchain.parent_run_id"] == str(parent_run_id)
+        assert extras["sahajiva.safety_toolkit.langchain.run_id"] == str(run_id)
+        assert extras["sahajiva.safety_toolkit.langchain.parent_run_id"] == str(parent_run_id)
 
 
 # ---------------------------------------------------------------------------
@@ -756,7 +756,7 @@ class TestRoundTrip:
 
 @pytest.mark.unit
 def test_public_api_re_exports_langchain_adapter() -> None:
-    from safety_engineer.adapters import text as text_pkg
+    from sahajiva.safety_toolkit.adapters import text as text_pkg
 
     assert text_pkg.LangChainAdapter is LangChainAdapter
     assert "LangChainAdapter" in text_pkg.__all__

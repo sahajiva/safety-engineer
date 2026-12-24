@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Error hierarchy and ``ErrorCode`` registry for the Safety Engineer framework.
+"""Error hierarchy and ``ErrorCode`` registry for the Safety Toolkit framework.
 
-Every error raised by ``safety_engineer.core`` (and consumers that adopt the
-framework convention) descends from :class:`SafetyEngineerError`. Each subclass
+Every error raised by ``sahajiva.safety_toolkit.core`` (and consumers that adopt the
+framework convention) descends from :class:`SafetyToolkitError`. Each subclass
 carries a stable ``error_code`` class attribute drawn from the :data:`ErrorCode`
 registry so that API, MCP, and CLI boundaries can translate raised exceptions
 into structured error responses (see ``2026-05-14-design-principles.md`` §11).
@@ -30,7 +30,7 @@ __all__ = [
     "ErrorCode",
     "JudgeError",
     "JudgeTimeoutError",
-    "SafetyEngineerError",
+    "SafetyToolkitError",
     "ScenarioError",
     "ScorecardError",
     "StorageError",
@@ -61,7 +61,7 @@ be renamed or repurposed. New codes are appended; deprecated codes stay in the
 union with a docstring note. Boundary code (HTTP / MCP / CLI handlers) keys off
 this value to populate the ``error_code`` field in structured responses.
 
-``E1000`` is reserved as the catch-all code for bare :class:`SafetyEngineerError`
+``E1000`` is reserved as the catch-all code for bare :class:`SafetyToolkitError`
 instances raised before a more specific subclass is chosen. Concrete subclasses
 use ``E1001`` and above.
 
@@ -87,8 +87,8 @@ _CODE_STORAGE: Final[ErrorCode] = "E1007"
 _CODE_CONFIG: Final[ErrorCode] = "E1008"
 
 
-class SafetyEngineerError(Exception):
-    """Root of the Safety Engineer error hierarchy.
+class SafetyToolkitError(Exception):
+    """Root of the Safety Toolkit error hierarchy.
 
     All framework errors descend from this class. Every concrete subclass sets
     a class-level :attr:`error_code` drawn from :data:`ErrorCode`. Keyword
@@ -100,7 +100,7 @@ class SafetyEngineerError(Exception):
     therefore become the human-readable message available via ``args``.
 
     Example:
-        >>> err = SafetyEngineerError("boom", request_id="abc-123")
+        >>> err = SafetyToolkitError("boom", request_id="abc-123")
         >>> err.request_id
         'abc-123'
         >>> err.error_code in str(err)
@@ -131,7 +131,7 @@ class SafetyEngineerError(Exception):
         return f"{type(self).__name__}({', '.join(parts)})"
 
 
-class TraceValidationError(SafetyEngineerError):
+class TraceValidationError(SafetyToolkitError):
     """Raised when a trace event fails schema validation.
 
     Use at every boundary that ingests a trace from outside the process —
@@ -142,7 +142,7 @@ class TraceValidationError(SafetyEngineerError):
     error_code: ClassVar[ErrorCode] = _CODE_TRACE_VALIDATION
 
 
-class AdapterError(SafetyEngineerError):
+class AdapterError(SafetyToolkitError):
     """Base for adapter-layer failures.
 
     Raised by adapter implementations when they cannot translate between the
@@ -153,7 +153,7 @@ class AdapterError(SafetyEngineerError):
     error_code: ClassVar[ErrorCode] = _CODE_ADAPTER
 
 
-class JudgeError(SafetyEngineerError):
+class JudgeError(SafetyToolkitError):
     """Base for judge-layer failures.
 
     Raised when a judge cannot complete its evaluation due to internal failure
@@ -175,7 +175,7 @@ class JudgeTimeoutError(JudgeError):
     error_code: ClassVar[ErrorCode] = _CODE_JUDGE_TIMEOUT
 
 
-class ScorecardError(SafetyEngineerError):
+class ScorecardError(SafetyToolkitError):
     """Base for scorecard-aggregation failures.
 
     Raised when the scorecard cannot be assembled from a set of detections —
@@ -186,7 +186,7 @@ class ScorecardError(SafetyEngineerError):
     error_code: ClassVar[ErrorCode] = _CODE_SCORECARD
 
 
-class ScenarioError(SafetyEngineerError):
+class ScenarioError(SafetyToolkitError):
     """Base for scenario-loading or scenario-execution failures.
 
     Raised by scenario sources when a scenario definition is malformed,
@@ -197,10 +197,10 @@ class ScenarioError(SafetyEngineerError):
     error_code: ClassVar[ErrorCode] = _CODE_SCENARIO
 
 
-class StorageError(SafetyEngineerError):
+class StorageError(SafetyToolkitError):
     """Base for storage-layer failures.
 
-    Raised by :class:`~safety_engineer.core.protocols.Storage` implementations
+    Raised by :class:`~sahajiva.safety_toolkit.core.protocols.Storage` implementations
     when a read or write cannot be completed. Specific storage backends may
     subclass for more granular error codes (e.g. transient network failures vs
     permanent schema mismatches).
@@ -209,7 +209,7 @@ class StorageError(SafetyEngineerError):
     error_code: ClassVar[ErrorCode] = _CODE_STORAGE
 
 
-class ConfigError(SafetyEngineerError):
+class ConfigError(SafetyToolkitError):
     """Raised when configuration loading or validation fails.
 
     Boundary code wraps Pydantic / pydantic-settings validation errors in this

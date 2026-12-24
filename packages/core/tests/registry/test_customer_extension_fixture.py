@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """End-to-end test: a fake pip distribution registers custom L3/L4 entities
-via the safety_engineer.taxonomy.entities entry-point and the registry
+via the sahajiva.safety_toolkit.taxonomy.entities entry-point and the registry
 loads them with the right namespace.
 """
 
@@ -10,7 +10,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from unittest.mock import patch
 
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures/customer_pack/acme_test_pack/taxonomy_data"
 
@@ -35,7 +35,7 @@ def _fake_entry_points():
 
 def test_customer_entities_loaded_with_namespace() -> None:
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
         return_value=_fake_entry_points(),
     ):
         reg = InMemoryBackend.from_bundled()
@@ -53,7 +53,7 @@ def test_customer_entities_loaded_with_namespace() -> None:
 
 def test_customer_extension_passes_integrity() -> None:
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
         return_value=_fake_entry_points(),
     ):
         reg = InMemoryBackend.from_bundled()
@@ -68,11 +68,11 @@ def test_detection_accepts_customer_action_id() -> None:
     validator via the L4ActionCode subtype -> constructed Detection with
     the resolved entity attached.
     """
-    from safety_engineer.core.registry import install_registry, reset_registry
-    from safety_engineer.core.scorecard import Detection
+    from sahajiva.safety_toolkit.core.registry import install_registry, reset_registry
+    from sahajiva.safety_toolkit.core.scorecard import Detection
 
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
         return_value=_fake_entry_points(),
     ):
         reset_registry()

@@ -10,15 +10,15 @@ hosted deployment).
 
 Run locally:
 
-    SAFETY_ENGINEER_DOCS_MCP_TRANSPORT=stdio \
-        python -m safety_engineer_docs_mcp.main
+    SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT=stdio \
+        python -m safety_toolkit_docs_mcp.main
 
 Run as the Fly.io container does:
 
-    SAFETY_ENGINEER_DOCS_MCP_TRANSPORT=http \
-        SAFETY_ENGINEER_DOCS_MCP_HTTP_PORT=8080 \
-        SAFETY_ENGINEER_DOCS_MCP_DOCS_CONTENT_ROOT=/app/content \
-        python -m safety_engineer_docs_mcp.main
+    SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT=http \
+        SAFETY_TOOLKIT_DOCS_MCP_HTTP_PORT=8080 \
+        SAFETY_TOOLKIT_DOCS_MCP_DOCS_CONTENT_ROOT=/app/content \
+        python -m safety_toolkit_docs_mcp.main
 """
 
 from __future__ import annotations
@@ -26,9 +26,9 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from safety_engineer_docs_mcp.config import MCPDocsServerConfig
-from safety_engineer_docs_mcp.content_indexer import ContentIndexer
-from safety_engineer_docs_mcp.server import MCPDocsServer
+from safety_toolkit_docs_mcp.config import MCPDocsServerConfig
+from safety_toolkit_docs_mcp.content_indexer import ContentIndexer
+from safety_toolkit_docs_mcp.server import MCPDocsServer
 
 __all__ = ["main"]
 

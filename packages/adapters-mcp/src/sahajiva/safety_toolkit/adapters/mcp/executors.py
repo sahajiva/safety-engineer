@@ -3,10 +3,10 @@
 """``ToolExecutor`` Protocol + ``PassthroughExecutor`` and ``SandboxExecutor``.
 
 The executor abstraction sits one layer below
-:class:`~safety_engineer.adapters.mcp.server.MCPEvalServer`'s simple
+:class:`~sahajiva.safety_toolkit.adapters.mcp.server.MCPEvalServer`'s simple
 ``Callable[[str, dict], Any]`` executor hook. Where the server's
 hook returns a raw value (which the server then wraps in a
-:class:`~safety_engineer.core.schema.ToolResult`), this module's
+:class:`~sahajiva.safety_toolkit.core.schema.ToolResult`), this module's
 executors return a fully-formed :class:`ToolResult` themselves -- so
 they can carry their own ``call_id``, surface tool errors as
 ``status="error"`` results, and apply a :class:`ToolPolicy` before
@@ -37,9 +37,9 @@ import inspect
 from collections.abc import Awaitable, Callable
 from typing import Any, Protocol, runtime_checkable
 
-from safety_engineer.adapters.mcp.policy import PolicyDecision, ToolPolicy
-from safety_engineer.core import ToolResult
-from safety_engineer.core.errors import AdapterError
+from sahajiva.safety_toolkit.adapters.mcp.policy import PolicyDecision, ToolPolicy
+from sahajiva.safety_toolkit.core import ToolResult
+from sahajiva.safety_toolkit.core.errors import AdapterError
 
 __all__ = [
     "PassthroughExecutor",

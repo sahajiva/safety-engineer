@@ -17,22 +17,22 @@ import pytest
 from typer.testing import CliRunner
 
 from _stub_adapter import StubAdapter
-from safety_engineer.core import AdapterContext, Scorecard, TraceEvent
-from safety_engineer.core.errors import ConfigError
-from safety_engineer.evaluators.adversarial import AdversarialRunner
-from safety_engineer.evaluators.adversarial.cli import app
-from safety_engineer.evaluators.adversarial.formatter import AdversarialEvalReport
-from safety_engineer.evaluators.adversarial.run_traces import (
+from sahajiva.safety_toolkit.core import AdapterContext, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.errors import ConfigError
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunner
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.formatter import AdversarialEvalReport
+from sahajiva.safety_toolkit.evaluators.adversarial.run_traces import (
     RunTraceWriter,
     load_run_traces,
     rejudge,
 )
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.judges.rule import (
     CompositeRuleJudge,
     RecommendationRuleJudge,
     ToolCallingRuleJudge,
 )
-from safety_engineer.scenarios.tooling import load_scenarios_jsonl
+from sahajiva.safety_toolkit.scenarios.tooling import load_scenarios_jsonl
 
 pytestmark = pytest.mark.unit
 

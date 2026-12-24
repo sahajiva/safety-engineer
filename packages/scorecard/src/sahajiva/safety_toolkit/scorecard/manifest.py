@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Build and combine :class:`~safety_engineer.core.RunManifest` records.
+"""Build and combine :class:`~sahajiva.safety_toolkit.core.RunManifest` records.
 
 Evaluators call :func:`build_run_manifest` with the objects they actually
 drive; aggregations call :func:`combine_run_manifests`. Both record only what
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 
-from safety_engineer.core import ComponentRef, RunManifest
+from sahajiva.safety_toolkit.core import ComponentRef, RunManifest
 
 __all__ = ["build_run_manifest", "combine_run_manifests"]
 

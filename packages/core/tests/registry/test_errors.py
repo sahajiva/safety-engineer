@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core.errors import SafetyEngineerError
-from safety_engineer.core.registry.errors import (
+from sahajiva.safety_toolkit.core.errors import SafetyToolkitError
+from sahajiva.safety_toolkit.core.registry.errors import (
     TaxonomyCollisionError,
     TaxonomyError,
     TaxonomyNamespaceError,
@@ -25,8 +25,8 @@ def test_all_subclass_taxonomy_error() -> None:
         assert issubclass(cls, TaxonomyError)
 
 
-def test_taxonomy_error_subclasses_safety_engineer_error() -> None:
-    assert issubclass(TaxonomyError, SafetyEngineerError)
+def test_taxonomy_error_subclasses_safety_toolkit_error() -> None:
+    assert issubclass(TaxonomyError, SafetyToolkitError)
 
 
 def test_collision_error_carries_offending_id() -> None:

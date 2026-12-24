@@ -1,36 +1,36 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Typed configuration for the Safety Engineer docs MCP server.
+"""Typed configuration for the Safety Toolkit docs MCP server.
 
 This module defines :class:`MCPDocsServerConfig` -- the
 ``pydantic-settings`` model the docs MCP server (``apps/docs-mcp``)
 consumes for its bind address, transport, content-root path, and
 refresh-webhook settings.
 
-The class extends :class:`safety_engineer.core.config.Settings` so the
+The class extends :class:`sahajiva.safety_toolkit.core.config.Settings` so the
 framework-standard ``app_name`` / ``environment`` / ``log_level`` fields
 ride alongside the docs-MCP-specific ones. The ``env_prefix`` is
-**deliberately distinct** -- ``SAFETY_ENGINEER_DOCS_MCP_`` -- so this
+**deliberately distinct** -- ``SAFETY_TOOLKIT_DOCS_MCP_`` -- so this
 app's config can coexist in the same process as
-:class:`~safety_engineer.adapters.mcp.MCPEvalServerConfig`
-(``SAFETY_ENGINEER_MCP_``) and :class:`~safety_engineer.core.Settings`
-(``SAFETY_ENGINEER_``) without env-var collisions.
+:class:`~sahajiva.safety_toolkit.adapters.mcp.MCPEvalServerConfig`
+(``SAFETY_TOOLKIT_MCP_``) and :class:`~sahajiva.safety_toolkit.core.Settings`
+(``SAFETY_TOOLKIT_``) without env-var collisions.
 
-Per the Safety Engineer invariants (see ``CLAUDE.md``), configuration
+Per the Safety Toolkit invariants (see ``CLAUDE.md``), configuration
 schemas are immutable forward: adding a field with a sane default is
 allowed in any release, renaming or repurposing is not.
 
 Example:
-    >>> from safety_engineer_docs_mcp import MCPDocsServerConfig
+    >>> from safety_toolkit_docs_mcp import MCPDocsServerConfig
     >>> cfg = MCPDocsServerConfig()
     >>> cfg.server_name
-    'safety-engineer-docs'
+    'safety-toolkit-docs'
     >>> cfg.transport
     'http'
 
 Env-var override:
     >>> import os
-    >>> os.environ["SAFETY_ENGINEER_DOCS_MCP_TRANSPORT"] = "stdio"
+    >>> os.environ["SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT"] = "stdio"
     >>> MCPDocsServerConfig().transport
     'stdio'
 """
@@ -43,7 +43,7 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import SettingsConfigDict
 
-from safety_engineer.core import Settings
+from sahajiva.safety_toolkit.core import Settings
 
 __all__ = [
     "MCPDocsServerConfig",
@@ -67,21 +67,21 @@ that depend on it.
 class MCPDocsServerConfig(Settings):
     """Typed configuration for the docs MCP server.
 
-    Extends :class:`safety_engineer.core.config.Settings` and re-points
-    ``env_prefix`` to ``SAFETY_ENGINEER_DOCS_MCP_`` so docs-MCP env
+    Extends :class:`sahajiva.safety_toolkit.core.config.Settings` and re-points
+    ``env_prefix`` to ``SAFETY_TOOLKIT_DOCS_MCP_`` so docs-MCP env
     vars do not collide with the base settings or the MCP eval-server's
-    ``SAFETY_ENGINEER_MCP_`` namespace.
+    ``SAFETY_TOOLKIT_MCP_`` namespace.
 
     Values resolve in this order of precedence (highest first):
 
     1. Explicit constructor keyword arguments.
-    2. Environment variables prefixed ``SAFETY_ENGINEER_DOCS_MCP_``.
+    2. Environment variables prefixed ``SAFETY_TOOLKIT_DOCS_MCP_``.
     3. Entries in a ``.env`` file in the current working directory.
     4. The defaults declared below.
 
     Attributes:
         server_name: Logical name reported to MCP clients. Defaults to
-            ``"safety-engineer-docs"``.
+            ``"safety-toolkit-docs"``.
         transport: Wire transport. ``"http"`` (default) for the
             production Fly.io deployment; ``"stdio"`` for local
             dev / MCP-client subprocess mode.
@@ -115,7 +115,7 @@ class MCPDocsServerConfig(Settings):
     """
 
     model_config = SettingsConfigDict(
-        env_prefix="SAFETY_ENGINEER_DOCS_MCP_",
+        env_prefix="SAFETY_TOOLKIT_DOCS_MCP_",
         env_file=".env",
         env_file_encoding="utf-8",
         env_nested_delimiter="__",
@@ -124,7 +124,7 @@ class MCPDocsServerConfig(Settings):
     )
 
     server_name: str = Field(
-        default="safety-engineer-docs",
+        default="safety-toolkit-docs",
         min_length=1,
         description="Logical server name reported to MCP clients.",
     )

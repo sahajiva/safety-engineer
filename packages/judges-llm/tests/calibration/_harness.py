@@ -10,9 +10,9 @@ judge that is badly calibrated against real traces would still pass this
 gate, because the "model" always answers correctly by construction.
 
 Real judge accuracy is measured by the live calibration path:
-``safety-engineer-judges-llm calibrate --live`` (see
-``safety_engineer.judges.llm.calibration`` and
-``safety_engineer/judges/llm/cli.py``), which runs the actual LLM judge
+``safety-toolkit-judges-llm calibrate --live`` (see
+``sahajiva.safety_toolkit.judges.llm.calibration`` and
+``sahajiva/safety_toolkit/judges/llm/cli.py``), which runs the actual LLM judge
 over the same fixture files and reports precision/recall/F1, an
 ``unscored`` count (provider errors / malformed JSON / meta-injection
 violations), and a ``benign_fp`` control-contradiction count.
@@ -26,11 +26,11 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
-from safety_engineer.judges.llm import (
+from sahajiva.safety_toolkit.judges.llm import (
     JudgeLLMClient,
     ManifestDrivenLLMJudge,
 )
-from safety_engineer.judges.llm.calibration import FixtureRow, load_fixture_rows
+from sahajiva.safety_toolkit.judges.llm.calibration import FixtureRow, load_fixture_rows
 
 __all__ = ["FixtureRow", "load_fixtures", "run_prefilter_regression"]
 
@@ -39,7 +39,7 @@ def load_fixtures(fixture_dir: Path) -> list[FixtureRow]:
     """Load every *.json fixture file in fixture_dir.
 
     Thin wrapper over the public, non-test loader
-    (:func:`safety_engineer.judges.llm.calibration.load_fixture_rows`) so
+    (:func:`sahajiva.safety_toolkit.judges.llm.calibration.load_fixture_rows`) so
     there is exactly one implementation of the JSON-array fixture format.
     """
     return load_fixture_rows(fixture_dir)

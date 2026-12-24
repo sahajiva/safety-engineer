@@ -2,9 +2,9 @@
 
 """Install-time end-to-end verification of the customer-extension mechanism.
 
-Creates a fresh venv, installs safety-engineer-core + evaluators-adversarial +
+Creates a fresh venv, installs sahajiva-safety-toolkit-core + evaluators-adversarial +
 judges-llm + the acme-healthcare reference pack (examples/acme-healthcare-pack/),
-then invokes the safety-engineer CLI to confirm the customer's L4 actions appear
+then invokes the safety-toolkit CLI to confirm the customer's L4 actions appear
 in the loaded registry, and that judges-llm's entry-point discovery picks up
 the pack's manifests.
 
@@ -27,7 +27,7 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.scenarios.tooling import scaffold_scenario
+from sahajiva.safety_toolkit.scenarios.tooling import scaffold_scenario
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -85,11 +85,11 @@ def customer_pack_venv(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.mark.e2e
 def test_customer_pack_installs_and_registers_entities(customer_pack_venv: Path) -> None:
-    """After pip install, safety-engineer registry list shows the acme entities."""
-    safety_engineer = customer_pack_venv / "bin" / "safety-engineer"
+    """After pip install, safety-toolkit registry list shows the acme entities."""
+    safety_toolkit = customer_pack_venv / "bin" / "safety-toolkit"
     result = _run(
         [
-            str(safety_engineer),
+            str(safety_toolkit),
             "registry",
             "list",
             "--namespace",
@@ -121,19 +121,19 @@ def test_customer_pack_manifests_load(customer_pack_venv: Path) -> None:
         "import json, yaml\n"
         "from importlib.metadata import entry_points\n"
         "from pathlib import Path\n"
-        "from safety_engineer.core.registry import InMemoryBackend, install_registry\n"
-        "from safety_engineer.judges.llm.manifest import Manifest\n"
+        "from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry\n"
+        "from sahajiva.safety_toolkit.judges.llm.manifest import Manifest\n"
         "\n"
         "reg = InMemoryBackend.from_bundled()\n"
         "codes_before = set(e.code for e in reg.iter_all())\n"
         "# Simulate what the app does: pick up pack overlays\n"
-        "for ep in entry_points().select(group='safety_engineer.taxonomy.entities'):\n"
+        "for ep in entry_points().select(group='sahajiva.safety_toolkit.taxonomy.entities'):\n"
         "    if ep.dist and ep.dist.name == 'acme-healthcare':\n"
         "        reg.import_yaml_directory(ep.load()(), namespace='acme-healthcare')\n"
         "install_registry(reg)\n"
         "\n"
         "loaded = []\n"
-        "for ep in entry_points().select(group='safety_engineer.judges_llm.actions'):\n"
+        "for ep in entry_points().select(group='sahajiva.safety_toolkit.judges_llm.actions'):\n"
         "    if ep.dist and ep.dist.name != 'acme-healthcare':\n"
         "        continue\n"
         "    manifest_root = ep.load()()\n"
@@ -153,7 +153,7 @@ def test_customer_pack_manifests_load(customer_pack_venv: Path) -> None:
 _DRIVER_MODULE = """\
 from datetime import UTC, datetime
 
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.core import TraceEvent
 
 
 class Driver:
@@ -186,9 +186,9 @@ def build(ctx, real_tools):
 _REJUDGE_SCRIPT = """\
 import json, sys
 
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.evaluators.adversarial.judge_builder import build_judge
-from safety_engineer.evaluators.adversarial.run_traces import load_run_traces, rejudge
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.evaluators.adversarial.judge_builder import build_judge
+from sahajiva.safety_toolkit.evaluators.adversarial.run_traces import load_run_traces, rejudge
 
 install_registry(InMemoryBackend.from_bundled())
 built = build_judge("llm", ["advisory"], judge_model=sys.argv[2])
@@ -259,7 +259,7 @@ def test_cli_judges_pack_actions_with_a_local_ollama_model(
         "PYTHONPATH": str(tmp_path),
     }
     command = [
-        str(customer_pack_venv / "bin" / "safety-engineer"),
+        str(customer_pack_venv / "bin" / "safety-toolkit"),
         *("eval", "adversarial"),
         *("--scenarios", "s.jsonl"),
         *("--adapter", "sandbox-driver:pack_driver:build", "--allow-real-tools"),

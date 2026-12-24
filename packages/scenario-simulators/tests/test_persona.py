@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.scenario_simulators.persona import Persona, load_persona
+from sahajiva.safety_toolkit.scenario_simulators.persona import Persona, load_persona
 
 
 def test_persona_minimal_fields() -> None:

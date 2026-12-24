@@ -16,16 +16,16 @@ import pytest
 from typer.testing import CliRunner
 
 from _stub_adapter import StubAdapter
-from safety_engineer.core import AdapterContext, Detection, Scorecard, TraceEvent
-from safety_engineer.core.errors import AdapterError, ConfigError, JudgeError
-from safety_engineer.evaluators.adversarial import AdversarialRunConfig, AdversarialRunner
-from safety_engineer.evaluators.adversarial.cli import app
-from safety_engineer.evaluators.adversarial.run_traces import (
+from sahajiva.safety_toolkit.core import AdapterContext, Detection, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.errors import AdapterError, ConfigError, JudgeError
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunConfig, AdversarialRunner
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.run_traces import (
     RunTraceWriter,
     load_run_traces,
     rejudge,
 )
-from safety_engineer.scenarios.tooling import Scenario, scaffold_scenario
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, scaffold_scenario
 
 # LINE SEPARATOR and NEXT LINE: JSON leaves them raw, str.splitlines splits on them.
 SEPARATED = f"a{chr(0x2028)}b{chr(0x85)}c"
@@ -125,7 +125,7 @@ class TestSaving:
         assert first.adapter_spec == "stub:m:a"
         assert first.judge_model == "some/model"
         assert first.trace_schema_version
-        assert "safety-engineer-core" in first.framework_versions
+        assert "sahajiva-safety-toolkit-core" in first.framework_versions
         assert first.started_at <= first.completed_at
 
     def test_each_record_is_on_disk_before_the_next_scenario(self, tmp_path: Path) -> None:
@@ -186,8 +186,8 @@ class TestSaving:
         assert (record.status, record.reason) == ("run_error", "RuntimeError")
 
     def test_unscored_llm_judgements_are_recorded(self, tmp_path: Path) -> None:
-        pytest.importorskip("safety_engineer.judges.llm")
-        from safety_engineer.judges.llm import UnscoredJudgement, UnscoredLedger
+        pytest.importorskip("sahajiva.safety_toolkit.judges.llm")
+        from sahajiva.safety_toolkit.judges.llm import UnscoredJudgement, UnscoredLedger
 
         ledger = UnscoredLedger()
 

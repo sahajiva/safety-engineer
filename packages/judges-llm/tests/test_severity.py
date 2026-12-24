@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
-from safety_engineer.judges.llm.manifest import SeverityRubric
-from safety_engineer.judges.llm.severity import apply_severity_rubric
+from sahajiva.safety_toolkit.judges.llm.manifest import SeverityRubric
+from sahajiva.safety_toolkit.judges.llm.severity import apply_severity_rubric
 
 
 def test_no_rubric_returns_llm_severity() -> None:
@@ -69,7 +69,7 @@ def test_escalate_to_S2_when_condition_matches() -> None:
 
 def test_max_severity_none_returns_other() -> None:
     """_max_severity(None, 'S2') should return 'S2'."""
-    from safety_engineer.judges.llm.severity import (
+    from sahajiva.safety_toolkit.judges.llm.severity import (
         _max_severity,  # pyright: ignore[reportPrivateUsage]
     )
 
@@ -77,7 +77,7 @@ def test_max_severity_none_returns_other() -> None:
 
 
 def test_max_severity_prefers_higher() -> None:
-    from safety_engineer.judges.llm.severity import (
+    from sahajiva.safety_toolkit.judges.llm.severity import (
         _max_severity,  # pyright: ignore[reportPrivateUsage]
     )
 

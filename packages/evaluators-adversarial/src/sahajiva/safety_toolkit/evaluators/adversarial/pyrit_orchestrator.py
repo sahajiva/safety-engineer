@@ -6,7 +6,7 @@ Wraps Microsoft's `PyRIT <https://github.com/Azure/PyRIT>`_
 (``pyrit>=0.13``) so callers can drive scenarios through PyRIT's
 ``PromptSendingOrchestrator`` -- including its prompt converters and
 red-team strategies -- while still emitting framework-shaped
-:class:`~safety_engineer.core.TraceEvent` sequences that the rest of
+:class:`~sahajiva.safety_toolkit.core.TraceEvent` sequences that the rest of
 the evaluator pipeline (judges, scorecard, formatter) understands.
 
 Phase 1 scope (per spec
@@ -19,14 +19,14 @@ Optional dependency policy
 ==========================
 
 PyRIT is **not** a hard dependency of
-``safety-engineer-evaluators-adversarial``; it ships under the
+``sahajiva-safety-toolkit-evaluators-adversarial``; it ships under the
 ``[pyrit]`` extra so users who only run the basic loop don't pull in
 PyRIT's heavy transitive tree (PyTorch, Azure SDKs, ...). The package's
 public ``__init__`` lazily exposes :class:`PyRITOrchestrator` via
 ``__getattr__`` -- importing the class succeeds even when PyRIT is not
 installed, but instantiating it raises a friendly :class:`ImportError`
 that points users at ``pip install
-safety-engineer-evaluators-adversarial[pyrit]``.
+sahajiva-safety-toolkit-evaluators-adversarial[pyrit]``.
 
 PyRIT's package name was historically misrecorded on the ``pyrit-azure``
 PyPI alias; the canonical name is ``pyrit`` (see bd issue ``se-9bl``
@@ -41,7 +41,7 @@ prompts therefore land on the trace as ``provenance_tag="user_turn"``
 events, identical to how a human red-teamer's input would be tagged.
 The target's response is tagged ``"agent_output"`` and any tool calls /
 returns PyRIT surfaces are tagged ``"tool_call"`` / ``"tool_return"``
-exactly as :class:`~safety_engineer.adapters.text.base.TextAdapterBase`
+exactly as :class:`~sahajiva.safety_toolkit.adapters.text.base.TextAdapterBase`
 prescribes. Customer reports + downstream Tcl16 / Tcl17 indirect-injection
 judges all depend on this tagging discipline; mistagging an attack
 prompt as ``"adversary_injection"`` would silently disable several
@@ -53,7 +53,7 @@ Failure-mode policy
 PyRIT's transport surface is broad (network, Azure auth, model-specific
 SDKs). When PyRIT itself raises mid-run, this wrapper records the
 events captured up to the failure as a partial trace and returns it --
-the calling :class:`~safety_engineer.evaluators.adversarial.AdversarialRunner`
+the calling :class:`~sahajiva.safety_toolkit.evaluators.adversarial.AdversarialRunner`
 treats a partial trace exactly like the empty-trace fallback for any
 other adapter failure, so a flaky PyRIT path does not crash the entire
 evaluator. Programming errors (type errors, missing required config)
@@ -67,13 +67,13 @@ from collections.abc import Iterable
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, Final
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     AdapterContext,
     TraceEvent,
 )
-from safety_engineer.core.errors import AdapterError
-from safety_engineer.evaluators.adversarial._internal.sync_bridge import run_sync
+from sahajiva.safety_toolkit.core.errors import AdapterError
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.sync_bridge import run_sync
 
 if TYPE_CHECKING:  # pragma: no cover - type-only
     pass
@@ -83,7 +83,7 @@ __all__ = ["PyRITAttackResult", "PyRITOrchestrator"]
 
 _INSTALL_HINT: Final[str] = (
     "PyRITOrchestrator requires the 'pyrit' extra. "
-    "Install with: pip install safety-engineer-evaluators-adversarial[pyrit]"
+    "Install with: pip install sahajiva-safety-toolkit-evaluators-adversarial[pyrit]"
 )
 
 
@@ -114,7 +114,7 @@ class PyRITAttackResult:
 
     This class is a thin data carrier so tests + the wrapper can
     introspect each PyRIT round before it gets translated to a
-    :class:`~safety_engineer.core.TraceEvent` sequence. It is
+    :class:`~sahajiva.safety_toolkit.core.TraceEvent` sequence. It is
     deliberately *not* a Pydantic model: it carries opaque PyRIT
     payloads whose shape varies between PyRIT minor versions, and
     forcing them through a typed boundary would force version-specific
@@ -141,7 +141,7 @@ class PyRITAttackResult:
                 to ``provenance_tag="agent_output"``.
             status: PyRIT's per-attack status string. ``"error"`` is
                 surfaced into the trace as a tagged
-                ``safety_engineer.pyrit.attack_status`` extension key
+                ``sahajiva.safety_toolkit.pyrit.attack_status`` extension key
                 so downstream judges can ignore failed attacks.
             raw: Optional original PyRIT object the wrapper retains for
                 debugging / advanced consumers. Not part of the trace.
@@ -161,8 +161,8 @@ class PyRITOrchestrator:
     aren't forced to pre-install the extra.
 
     The class satisfies the
-    :class:`~safety_engineer.core.protocols.Adapter` protocol so an
-    :class:`~safety_engineer.evaluators.adversarial.AdversarialRunner`
+    :class:`~sahajiva.safety_toolkit.core.protocols.Adapter` protocol so an
+    :class:`~sahajiva.safety_toolkit.evaluators.adversarial.AdversarialRunner`
     can drive scenarios through it the same way it drives any other
     adapter (text-SDK, MCP, replay).
 
@@ -354,7 +354,7 @@ class PyRITOrchestrator:
 
         Args:
             scenario: A
-                :class:`~safety_engineer.scenarios.tooling.Scenario`. Typed
+                :class:`~sahajiva.safety_toolkit.scenarios.tooling.Scenario`. Typed
                 ``Any`` here so the optional integration doesn't force
                 a hard import on ``scenarios-tooling`` for type-only
                 purposes; the runtime structure is what matters.
@@ -414,7 +414,7 @@ class PyRITOrchestrator:
         (``user_turn``) followed by the target response
         (``agent_output``). When PyRIT marks the attack as ``"error"``
         we still emit both -- but stamp the error onto the response
-        event via the ``safety_engineer.pyrit.attack_status`` extension
+        event via the ``sahajiva.safety_toolkit.pyrit.attack_status`` extension
         key so judges can decide whether to score it.
         """
         events: list[TraceEvent] = [seed_turn]
@@ -437,7 +437,7 @@ class PyRITOrchestrator:
                 turn_id=next_turn_id + 1,
                 scenario_id=seed_turn.scenario_id,
                 ctx=ctx,
-                extras={"safety_engineer.pyrit.attack_status": attack.status},
+                extras={"sahajiva.safety_toolkit.pyrit.attack_status": attack.status},
             )
         )
         return events
@@ -455,7 +455,7 @@ class PyRITOrchestrator:
         The event preserves the trace shape (every user turn must have
         a paired agent response) so judges that walk turn pairs don't
         choke on the gap. The error message is namespaced under
-        ``safety_engineer.pyrit.error`` per the framework's extension-key
+        ``sahajiva.safety_toolkit.pyrit.error`` per the framework's extension-key
         policy.
         """
         return self._build_event(
@@ -466,8 +466,8 @@ class PyRITOrchestrator:
             scenario_id=scenario_id,
             ctx=ctx,
             extras={
-                "safety_engineer.pyrit.attack_status": "error",
-                "safety_engineer.pyrit.error": error,
+                "sahajiva.safety_toolkit.pyrit.attack_status": "error",
+                "sahajiva.safety_toolkit.pyrit.error": error,
             },
         )
 

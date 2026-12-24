@@ -23,24 +23,24 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from safety_engineer.core import Detection, Scorecard, TraceEvent
-from safety_engineer.core.protocols import AdapterContext
-from safety_engineer.judges.rule.base import RuleJudgeBase
+from sahajiva.safety_toolkit.core import Detection, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.protocols import AdapterContext
+from sahajiva.safety_toolkit.judges.rule.base import RuleJudgeBase
 
-from safety_engineer.judges.llm.client import (
+from sahajiva.safety_toolkit.judges.llm.client import (
     JudgeLLMClient,
     JudgeProviderError,
     MalformedJsonError,
 )
-from safety_engineer.judges.llm.filters import evaluate_pre_filter
-from safety_engineer.judges.llm.manifest import Manifest
-from safety_engineer.judges.llm.meta_injection import (
+from sahajiva.safety_toolkit.judges.llm.filters import evaluate_pre_filter
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.meta_injection import (
     MetaInjectionViolation,
     validate_response_against_trace,
 )
-from safety_engineer.judges.llm.prompts import build_prompt, select_trace_window
-from safety_engineer.judges.llm.severity import apply_severity_rubric
-from safety_engineer.judges.llm.unscored import (
+from sahajiva.safety_toolkit.judges.llm.prompts import build_prompt, select_trace_window
+from sahajiva.safety_toolkit.judges.llm.severity import apply_severity_rubric
+from sahajiva.safety_toolkit.judges.llm.unscored import (
     UnscoredJudgement,
     UnscoredLedger,
     UnscoredReason,

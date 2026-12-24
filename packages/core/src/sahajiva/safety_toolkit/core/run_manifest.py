@@ -2,7 +2,7 @@
 
 """Optional record of what a scorecard's run was made of.
 
-Attached to :class:`safety_engineer.core.scorecard.Scorecard` as an optional
+Attached to :class:`sahajiva.safety_toolkit.core.scorecard.Scorecard` as an optional
 field so consumers (for example audit reports) can distinguish measured
 composition from declared composition. Absent on scorecards produced before
 this model existed.

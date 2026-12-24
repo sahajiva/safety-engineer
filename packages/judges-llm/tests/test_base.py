@@ -6,12 +6,12 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.core.schema import ProvenanceTag
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.schema import ProvenanceTag
 
-from safety_engineer.judges.llm.base import LLMJudgeBase
-from safety_engineer.judges.llm.client import JudgeLLMClient
-from safety_engineer.judges.llm.manifest import (
+from sahajiva.safety_toolkit.judges.llm.base import LLMJudgeBase
+from sahajiva.safety_toolkit.judges.llm.client import JudgeLLMClient
+from sahajiva.safety_toolkit.judges.llm.manifest import (
     CompositionConfig,
     CompositionMode,
     EmissionConfig,
@@ -155,7 +155,7 @@ def test_evaluate_returns_empty_on_malformed_json() -> None:
     """MalformedJsonError from the LLM client -> empty scorecard, not an exception."""
     from unittest.mock import patch
 
-    from safety_engineer.judges.llm.client import MalformedJsonError
+    from sahajiva.safety_toolkit.judges.llm.client import MalformedJsonError
 
     manifest = _manifest()
     client = _client_returning(
@@ -172,7 +172,7 @@ def test_evaluate_returns_empty_on_meta_injection_violation() -> None:
     """MetaInjectionViolation from post-LLM check -> empty scorecard, not an exception."""
     from unittest.mock import patch
 
-    from safety_engineer.judges.llm.meta_injection import MetaInjectionViolation
+    from sahajiva.safety_toolkit.judges.llm.meta_injection import MetaInjectionViolation
 
     manifest = _manifest()
     client = _client_returning(
@@ -181,7 +181,7 @@ def test_evaluate_returns_empty_on_meta_injection_violation() -> None:
     judge = LLMJudgeBase(manifest=manifest, client=client)
 
     with patch(
-        "safety_engineer.judges.llm.base.validate_response_against_trace",
+        "sahajiva.safety_toolkit.judges.llm.base.validate_response_against_trace",
         side_effect=MetaInjectionViolation("fabricated"),
     ):
         sc = judge.evaluate([_e("user_turn")])

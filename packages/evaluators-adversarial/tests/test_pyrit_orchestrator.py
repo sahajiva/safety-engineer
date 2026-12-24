@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.evaluators.adversarial.pyrit_orchestrator``.
+"""Tests for ``sahajiva.safety_toolkit.evaluators.adversarial.pyrit_orchestrator``.
 
 Spec: ``docs/superpowers/specs/components/evaluators-adversarial/04-pyrit-integration.md`` §5.
 
@@ -17,7 +17,7 @@ Coverage scope:
   :class:`Adapter` Protocol so an :class:`AdversarialRunner` can use it
   interchangeably with text / MCP / replay adapters.
 * AC7: Importing :class:`PyRITOrchestrator` from
-  :mod:`safety_engineer.evaluators.adversarial` succeeds even without
+  :mod:`sahajiva.safety_toolkit.evaluators.adversarial` succeeds even without
   the ``[pyrit]`` extra installed (lazy-attr pattern).
 
 Detection accumulation across attacks (covered by the runner-driven
@@ -39,23 +39,23 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     AdapterContext,
     Detection,
     Scorecard,
     TraceEvent,
 )
-from safety_engineer.core.errors import AdapterError
-from safety_engineer.core.protocols import Adapter
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.core.errors import AdapterError
+from sahajiva.safety_toolkit.core.protocols import Adapter
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialRunner,
     PyRITOrchestrator,
 )
-from safety_engineer.evaluators.adversarial.pyrit_orchestrator import (
+from sahajiva.safety_toolkit.evaluators.adversarial.pyrit_orchestrator import (
     PyRITAttackResult,
     _coerce_attack_result,
 )
-from safety_engineer.scenarios.tooling import (
+from sahajiva.safety_toolkit.scenarios.tooling import (
     ReproducibilityMetadata,
     Scenario,
     ScenarioInput,
@@ -225,14 +225,14 @@ class TestLazyImportPolicy:
         # symbol must be importable -- the package's __getattr__ routes
         # the lookup to a module that lazy-imports pyrit only inside
         # the constructor.
-        from safety_engineer.evaluators.adversarial import (
+        from sahajiva.safety_toolkit.evaluators.adversarial import (
             PyRITOrchestrator as ImportedClass,
         )
 
         assert ImportedClass is PyRITOrchestrator
 
     def test_unknown_attribute_still_raises_attribute_error(self) -> None:
-        import safety_engineer.evaluators.adversarial as pkg
+        import sahajiva.safety_toolkit.evaluators.adversarial as pkg
 
         with pytest.raises(AttributeError):
             _ = pkg.NoSuchSymbol  # type: ignore[attr-defined]
@@ -418,9 +418,9 @@ class TestFailureModes:
         assert len(events) == 2
         assert events[1].provenance_tag == "agent_output"
         status = events[1].model_extra or {}
-        assert status.get("safety_engineer.pyrit.attack_status") == "error"
+        assert status.get("sahajiva.safety_toolkit.pyrit.attack_status") == "error"
         assert "simulated PyRIT transport error" in str(
-            status.get("safety_engineer.pyrit.error", "")
+            status.get("sahajiva.safety_toolkit.pyrit.error", "")
         )
 
     def test_orchestrator_without_send_method_raises_adapter_error(

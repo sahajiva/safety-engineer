@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from safety_engineer.judges.llm.client import (
+from sahajiva.safety_toolkit.judges.llm.client import (
     JudgeLLMClient,
     LLMCallResult,
     MalformedJsonError,

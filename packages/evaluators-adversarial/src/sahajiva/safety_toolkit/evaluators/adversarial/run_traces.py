@@ -31,16 +31,16 @@ from typing import Annotated, Any, Literal, Protocol
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, ValidationError
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     Redactor,
     Scorecard,
     TraceEvent,
     redact_event,
 )
-from safety_engineer.core.errors import ConfigError
-from safety_engineer.core.protocols import Judge
-from safety_engineer.core.registry import canonical_code, canonical_identifier
+from sahajiva.safety_toolkit.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.protocols import Judge
+from sahajiva.safety_toolkit.core.registry import canonical_code, canonical_identifier
 
 __all__ = [
     "RUN_TRACE_FORMAT_VERSION",
@@ -188,7 +188,7 @@ class RunTraceWriter:
             adapter saw on the events.
         redactor: Applied to event content and detection evidence before
             writing. Identifiers are left as they are (see
-            :func:`safety_engineer.core.redact_event`).
+            :func:`sahajiva.safety_toolkit.core.redact_event`).
         resume: Append to an existing file and let the runner skip the
             attempts it already completed. A half-written last line is dropped.
 
@@ -404,7 +404,7 @@ def _key(scenario_id: str, attempt: int) -> tuple[str, int]:
 def _framework_versions() -> dict[str, str]:
     found: dict[str, str] = {}
     for name in _PACKAGES:
-        distribution = f"safety-engineer-{name}"
+        distribution = f"sahajiva-safety-toolkit-{name}"
         try:
             found[distribution] = version(distribution)
         except PackageNotFoundError:
@@ -426,7 +426,7 @@ def _redact_scorecard(scorecard: Scorecard, redactor: Redactor) -> Scorecard:
 def _redact_value(value: Any, redactor: Redactor) -> Any:
     # Core redacts events, not bare values, so carry the value on one; this
     # keeps core's fail-closed behaviour.
-    key = "safety_engineer.run_traces.value"
+    key = "sahajiva.safety_toolkit.run_traces.value"
     carrier = TraceEvent.model_validate(
         {
             "session_id": "redaction",

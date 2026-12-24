@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :class:`safety_engineer.evaluators.adversarial.AdversarialRunConfig`.
+"""Tests for :class:`sahajiva.safety_toolkit.evaluators.adversarial.AdversarialRunConfig`.
 
 Covers acceptance criteria 4-5 from
 ``docs/superpowers/specs/components/evaluators-adversarial/01-package-scaffold.md``
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from safety_engineer.evaluators.adversarial import AdversarialRunConfig
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunConfig
 
 
 @pytest.mark.unit
@@ -53,21 +53,21 @@ class TestDefaults:
 @pytest.mark.unit
 class TestEnvVarOverrides:
     def test_judge_kind_overridden_by_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("SAFETY_ENGINEER_ADV_JUDGE_KIND", "composite")
+        monkeypatch.setenv("SAFETY_TOOLKIT_ADV_JUDGE_KIND", "composite")
 
         config = AdversarialRunConfig()
 
         assert config.judge_kind == "composite"
 
     def test_output_format_overridden_by_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("SAFETY_ENGINEER_ADV_OUTPUT_FORMAT", "json")
+        monkeypatch.setenv("SAFETY_TOOLKIT_ADV_OUTPUT_FORMAT", "json")
 
         config = AdversarialRunConfig()
 
         assert config.output_format == "json"
 
     def test_max_scenarios_overridden_by_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("SAFETY_ENGINEER_ADV_MAX_SCENARIOS", "25")
+        monkeypatch.setenv("SAFETY_TOOLKIT_ADV_MAX_SCENARIOS", "25")
 
         config = AdversarialRunConfig()
 
@@ -76,7 +76,7 @@ class TestEnvVarOverrides:
     def test_explicit_kwarg_overrides_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
         # Explicit kwargs win over environment values, mirroring how
         # `pydantic-settings` documents precedence.
-        monkeypatch.setenv("SAFETY_ENGINEER_ADV_JUDGE_KIND", "composite")
+        monkeypatch.setenv("SAFETY_TOOLKIT_ADV_JUDGE_KIND", "composite")
 
         config = AdversarialRunConfig(judge_kind="rule")
 

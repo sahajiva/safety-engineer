@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Shared pytest fixtures for ``safety_engineer.core`` tests.
+"""Shared pytest fixtures for ``sahajiva.safety_toolkit.core`` tests.
 
 No fixtures are defined yet; this file is created so that later tasks can add
 fixtures here without introducing a new import root or shifting test layout.
@@ -25,7 +25,7 @@ _TESTS_DIR = Path(__file__).parent
 if str(_TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(_TESTS_DIR))
 
-from safety_engineer.core.registry import (  # noqa: E402
+from sahajiva.safety_toolkit.core.registry import (  # noqa: E402
     InMemoryBackend,
     install_registry,
     reset_registry,

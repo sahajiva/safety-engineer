@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from safety_engineer.core.scenario import ExpectedTool, ToolEnvironment
+from sahajiva.safety_toolkit.core.scenario import ExpectedTool, ToolEnvironment
 
 NOT_EXECUTED = "The call was not executed: this tool is unavailable in this environment."
 _JSON_TYPES = frozenset({"string", "integer", "number", "boolean", "object", "array"})

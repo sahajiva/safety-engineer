@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :class:`safety_engineer.evaluators.adversarial.AdversarialEvalReport`.
+"""Tests for :class:`sahajiva.safety_toolkit.evaluators.adversarial.AdversarialEvalReport`.
 
 Covers acceptance criteria 6-7 from
 ``docs/superpowers/specs/components/evaluators-adversarial/01-package-scaffold.md``
@@ -22,8 +22,8 @@ from datetime import UTC, datetime
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.core import SeverityWeights
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.core import SeverityWeights
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialEvalReport,
     AdversarialRunConfig,
 )
@@ -185,10 +185,10 @@ class TestFieldShapes:
 @pytest.mark.unit
 class TestPublicApi:
     def test_re_exports_at_package_root(self) -> None:
-        from safety_engineer.evaluators.adversarial import (
+        from sahajiva.safety_toolkit.evaluators.adversarial import (
             AdversarialEvalReport as PkgReport,
         )
-        from safety_engineer.evaluators.adversarial import (
+        from sahajiva.safety_toolkit.evaluators.adversarial import (
             AdversarialRunConfig as PkgConfig,
         )
 

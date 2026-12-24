@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from safety_engineer.core.registry.entities import L4Entity
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.entities import L4Entity
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def test_all_bundled_yaml_files_load() -> None:

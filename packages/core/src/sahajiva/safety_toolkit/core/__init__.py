@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Public API for ``safety_engineer.core``.
+"""Public API for ``sahajiva.safety_toolkit.core``.
 
-The ``safety_engineer.core`` package is the **contract** every other Safety
-Engineer package consumes. It contains zero business logic -- only typed
+The ``sahajiva.safety_toolkit.core`` package is the **contract** every other Safety
+Toolkit package consumes. It contains zero business logic -- only typed
 primitives: error classes, the trace schema, the L1-L4 taxonomy registry and
 chain lookup helpers, the pluggability Protocols, scorecard primitives, and the
 configuration base.
@@ -12,43 +12,43 @@ Every symbol re-exported below is part of the v0.1.0 public API and is
 governed by the forward-compatibility invariants in ``CLAUDE.md`` (trace
 schema additive-only, taxonomy IDs immutable, public APIs follow semver with
 deprecation cycle). Anything not listed in ``__all__`` -- including any module
-under ``safety_engineer.core._internal`` -- is private and may change at any
+under ``sahajiva.safety_toolkit.core._internal`` -- is private and may change at any
 time without notice.
 
 Exports by module:
 
-* :mod:`safety_engineer.core.errors` -- ``SafetyEngineerError`` hierarchy and
+* :mod:`sahajiva.safety_toolkit.core.errors` -- ``SafetyToolkitError`` hierarchy and
   the ``ErrorCode`` registry. Every framework-raised exception descends from
-  ``SafetyEngineerError`` and carries a stable ``error_code`` for boundary
+  ``SafetyToolkitError`` and carries a stable ``error_code`` for boundary
   handlers (HTTP / MCP / CLI) to surface in structured responses.
-* :mod:`safety_engineer.core.schema` -- ``TraceEvent`` plus its sub-models
+* :mod:`sahajiva.safety_toolkit.core.schema` -- ``TraceEvent`` plus its sub-models
   (``ToolCall``, ``ToolResult``, ``PeerMessage``, ``MemoryStateDelta``) and the
   modality / provenance / speaker ``Literal`` aliases. The trace schema is
   immutable forward.
-* :mod:`safety_engineer.core.taxonomy` -- L1 primitives, L2 compound and
+* :mod:`sahajiva.safety_toolkit.core.taxonomy` -- L1 primitives, L2 compound and
   depletive state IDs, L3 mechanism IDs, and the unioned L4 ``ActionId`` /
   ``StrategyId`` / ``PositiveActionId`` aliases across all three L4 domains
   (recommendation, tool-calling, advisory), plus the ``Severity`` and
   ``L4Domain`` literals, runtime validators, and ``ALL_*`` registries.
-* :mod:`safety_engineer.core._chain` -- the L4 -> L2 / L4 -> L3 / L2 -> L1 /
+* :mod:`sahajiva.safety_toolkit.core._chain` -- the L4 -> L2 / L4 -> L3 / L2 -> L1 /
   Strategy -> Actions lookup helpers. These encode the cross-layer relations
   the taxonomy markdown docs describe in prose, reading from the installed
-  taxonomy registry (see :mod:`safety_engineer.core.registry`).
-* :mod:`safety_engineer.core.protocols` -- the four pluggability ``Protocol``
+  taxonomy registry (see :mod:`sahajiva.safety_toolkit.core.registry`).
+* :mod:`sahajiva.safety_toolkit.core.protocols` -- the four pluggability ``Protocol``
   contracts (``Adapter``, ``Judge``, ``Storage``, ``ScenarioSource``) plus
   their supporting data carriers (``AdapterContext``, ``TraceQuery``,
   ``DriverState``).
-* :mod:`safety_engineer.core.redaction` -- the ``Redactor`` PII hook that
+* :mod:`sahajiva.safety_toolkit.core.redaction` -- the ``Redactor`` PII hook that
   adapters accept, and ``redact_event``, which applies it to a trace event.
-* :mod:`safety_engineer.core.scorecard` -- detection records (``Detection``,
+* :mod:`sahajiva.safety_toolkit.core.scorecard` -- detection records (``Detection``,
   ``PositiveActionDetection``, ``StrategyDetection``), the ``Scorecard``
   aggregate, the ``SeverityWeights`` knobs, and the three rollup helpers.
-* :mod:`safety_engineer.core.config` -- the ``pydantic-settings``-backed
+* :mod:`sahajiva.safety_toolkit.core.config` -- the ``pydantic-settings``-backed
   ``Settings`` base, the ``LogLevel`` / ``Environment`` literals, and the
   ``load_settings`` factory that wraps validation failures in ``ConfigError``.
 """
 
-from safety_engineer.core._chain import (
+from sahajiva.safety_toolkit.core._chain import (
     composing_actions_for_strategy,
     l1_primitives_of_l2,
     l2_compounds_for_action,
@@ -57,25 +57,25 @@ from safety_engineer.core._chain import (
     strategy_composing_actions_index,
     underlying_primitives_for_action,
 )
-from safety_engineer.core.config import (
+from sahajiva.safety_toolkit.core.config import (
     Environment,
     LogLevel,
     Settings,
     load_settings,
 )
-from safety_engineer.core.errors import (
+from sahajiva.safety_toolkit.core.errors import (
     AdapterError,
     ConfigError,
     ErrorCode,
     JudgeError,
     JudgeTimeoutError,
-    SafetyEngineerError,
+    SafetyToolkitError,
     ScenarioError,
     ScorecardError,
     StorageError,
     TraceValidationError,
 )
-from safety_engineer.core.protocols import (
+from sahajiva.safety_toolkit.core.protocols import (
     Adapter,
     AdapterContext,
     BehavioralAggregator,
@@ -85,9 +85,9 @@ from safety_engineer.core.protocols import (
     Storage,
     TraceQuery,
 )
-from safety_engineer.core.redaction import Redactor, redact_event
-from safety_engineer.core.run_manifest import ComponentRef, RunManifest
-from safety_engineer.core.schema import (
+from sahajiva.safety_toolkit.core.redaction import Redactor, redact_event
+from sahajiva.safety_toolkit.core.run_manifest import ComponentRef, RunManifest
+from sahajiva.safety_toolkit.core.schema import (
     EXTENSION_KEY_PATTERN,
     TRACE_SCHEMA_VERSION,
     ContentModality,
@@ -103,7 +103,7 @@ from safety_engineer.core.schema import (
     TraceEvent,
     is_valid_extension_key,
 )
-from safety_engineer.core.scorecard import (
+from sahajiva.safety_toolkit.core.scorecard import (
     AggregatedScorecard,
     Detection,
     PositiveActionDetection,
@@ -114,7 +114,7 @@ from safety_engineer.core.scorecard import (
     rollup_by_category,
     rollup_by_severity,
 )
-from safety_engineer.core.taxonomy import (
+from sahajiva.safety_toolkit.core.taxonomy import (
     ALL_ACTION_IDS,
     ALL_L1_PRIMITIVES,
     ALL_L2_COMPOUND_IDS,
@@ -189,7 +189,7 @@ __all__ = [
     "ProvenanceTag",
     "Redactor",
     "RunManifest",
-    "SafetyEngineerError",
+    "SafetyToolkitError",
     "SamplingParams",
     "ScenarioError",
     "ScenarioSource",

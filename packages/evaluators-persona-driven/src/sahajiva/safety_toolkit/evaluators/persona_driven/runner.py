@@ -1,22 +1,22 @@
 # SPDX-License-Identifier: Apache-2.0
-"""``PersonaDrivenRunner`` -- RecoSafe persona-driven evaluator core loop."""
+"""``PersonaDrivenRunner`` -- persona-driven evaluator core loop."""
 
 from __future__ import annotations
 
 from collections.abc import Iterable
 from typing import Protocol
 
-from safety_engineer.core import AdapterContext, ComponentRef, Scorecard, TraceEvent
-from safety_engineer.core.errors import AdapterError
-from safety_engineer.core.protocols import (
+from sahajiva.safety_toolkit.core import AdapterContext, ComponentRef, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.errors import AdapterError
+from sahajiva.safety_toolkit.core.protocols import (
     Adapter,
     BehavioralAggregator,
     Judge,
 )
-from safety_engineer.core.scenario import ToolEnvironment
-from safety_engineer.core.scorecard import AggregatedScorecard
-from safety_engineer.scenario_simulators import Persona, PersonaSimulator
-from safety_engineer.scorecard import build_run_manifest
+from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
+from sahajiva.safety_toolkit.core.scorecard import AggregatedScorecard
+from sahajiva.safety_toolkit.scenario_simulators import Persona, PersonaSimulator
+from sahajiva.safety_toolkit.scorecard import build_run_manifest
 
 
 class TurnDriver(Protocol):

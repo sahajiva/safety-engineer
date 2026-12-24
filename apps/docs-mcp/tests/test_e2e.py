@@ -9,7 +9,7 @@ Python SDK's in-memory transport:
 1. ``list_resources`` returns one resource per indexed page (>=
    ``_MIN_RESOURCES`` against the real ``apps/docs-site`` content
    tree).
-2. ``read_resource("docs://safety-engineer/<known-page>")`` returns
+2. ``read_resource("docs://safety-toolkit/<known-page>")`` returns
    well-formed markdown content.
 3. ``call_tool("search", {"query": ...})`` returns a non-empty JSON
    array of hits whose paths are also in the resource list.
@@ -35,7 +35,7 @@ from typing import Any, cast
 
 import pytest
 
-from safety_engineer_docs_mcp import (
+from safety_toolkit_docs_mcp import (
     BM25Search,
     ContentIndexer,
     MCPDocsServer,
@@ -61,7 +61,7 @@ _MIN_RESOURCES = 5
 # read_resource + get_page round-trip behaviour without depending on
 # the indexer's exact frontmatter handling of nested sections.
 _KNOWN_PAGE_PATH = "start/adversarial/quickstart"
-_KNOWN_PAGE_URI = f"docs://safety-engineer/{_KNOWN_PAGE_PATH}"
+_KNOWN_PAGE_URI = f"docs://safety-toolkit/{_KNOWN_PAGE_PATH}"
 
 # A search term that appears in many docs pages. The docs ship enough
 # coverage of the taxonomy that BM25 will return at least one hit
@@ -126,7 +126,7 @@ async def test_e2e_list_resources_returns_indexed_pages(
 
     assert len(resources) >= _MIN_RESOURCES
     for resource in resources:
-        assert resource["uri"].startswith("docs://safety-engineer/")
+        assert resource["uri"].startswith("docs://safety-toolkit/")
         assert resource["name"]
         assert resource["mimeType"] == "text/markdown"
 
@@ -171,7 +171,7 @@ async def test_e2e_search_returns_hits_for_known_query(
         resources = _wire(await session.list_resources())["resources"]
         tool_result = _wire(await session.call_tool("search", {"query": _SEARCH_QUERY, "limit": 5}))
 
-    resource_paths = {r["uri"].removeprefix("docs://safety-engineer/") for r in resources}
+    resource_paths = {r["uri"].removeprefix("docs://safety-toolkit/") for r in resources}
     assert tool_result["isError"] is False
     assert len(tool_result["content"]) == 1
     assert tool_result["content"][0]["type"] == "text"

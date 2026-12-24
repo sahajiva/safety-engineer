@@ -30,14 +30,14 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from typing import Any, Protocol
 
-from safety_engineer.core import Detection, Scorecard, TraceEvent
-from safety_engineer.core.protocols import AdapterContext
+from sahajiva.safety_toolkit.core import Detection, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.protocols import AdapterContext
 
-from safety_engineer.judges.llm.manifest import CompositionMode
+from sahajiva.safety_toolkit.judges.llm.manifest import CompositionMode
 
 __all__ = ["ALSO_DETECTED_BY_KEY", "CompositeJudge"]
 
-ALSO_DETECTED_BY_KEY = "safety_engineer.composite.also_detected_by"
+ALSO_DETECTED_BY_KEY = "sahajiva.safety_toolkit.composite.also_detected_by"
 """``evidence_data`` key listing the other records of the same incident."""
 
 _SEVERITY_RANK = {"S1": 1, "S2": 2, "S3": 3}

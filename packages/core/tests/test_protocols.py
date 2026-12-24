@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety_engineer.core.protocols`` pluggability seams.
+"""Tests for the ``sahajiva.safety_toolkit.core.protocols`` pluggability seams.
 
 Covers acceptance criteria 1-10 from
 ``docs/superpowers/specs/components/core/04-protocols.md`` §5. Criterion 9
@@ -19,7 +19,7 @@ from typing import Any, get_type_hints
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.core.protocols import (
+from sahajiva.safety_toolkit.core.protocols import (
     Adapter,
     AdapterContext,
     DriverState,
@@ -28,7 +28,7 @@ from safety_engineer.core.protocols import (
     Storage,
     TraceQuery,
 )
-from safety_engineer.core.schema import TraceEvent
+from sahajiva.safety_toolkit.core.schema import TraceEvent
 
 # ``Scorecard`` and ``Detection`` are forward-referenced in protocols.py
 # (they live in scorecard.py, task 5, which depends on this module). The
@@ -410,7 +410,7 @@ class TestDriverState:
 @pytest.mark.unit
 class TestPublicReExports:
     def test_protocol_symbols_reachable_via_package_root(self) -> None:
-        from safety_engineer import core
+        from sahajiva.safety_toolkit import core
 
         for name in (
             "Adapter",
@@ -539,7 +539,7 @@ class TestProtocolIdentity:
 @pytest.mark.unit
 def test_module_all_lists_expected_symbols() -> None:
     """``protocols.__all__`` matches the documented public surface."""
-    from safety_engineer.core import protocols as protocols_module
+    from sahajiva.safety_toolkit.core import protocols as protocols_module
 
     assert set(protocols_module.__all__) == {
         "Adapter",
@@ -563,7 +563,7 @@ def test_typing_helpers_still_available() -> None:
     The module re-imports both at the top; this guards against accidental
     removal during refactors that would convert the Protocols to ABCs.
     """
-    from safety_engineer.core import protocols as protocols_module
+    from sahajiva.safety_toolkit.core import protocols as protocols_module
 
     # ``Protocol`` is exposed at module scope via the ``from typing import``.
     # If a refactor drops it, this test fails before the production code
@@ -578,9 +578,9 @@ def test_behavioral_aggregator_protocol_is_runtime_checkable() -> None:
     """A duck-typed implementer satisfies :class:`BehavioralAggregator`."""
     from collections.abc import Sequence
 
-    from safety_engineer.core import Scorecard, SeverityWeights
-    from safety_engineer.core.protocols import BehavioralAggregator
-    from safety_engineer.core.scorecard import AggregatedScorecard
+    from sahajiva.safety_toolkit.core import Scorecard, SeverityWeights
+    from sahajiva.safety_toolkit.core.protocols import BehavioralAggregator
+    from sahajiva.safety_toolkit.core.scorecard import AggregatedScorecard
 
     class _DummyAggregator:
         def aggregate(

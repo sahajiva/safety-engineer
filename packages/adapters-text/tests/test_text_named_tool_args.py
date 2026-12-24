@@ -11,11 +11,11 @@ import pytest
 from agents import tracing
 from langchain_core.tools import tool
 
-from safety_engineer.adapters.text import LangChainAdapter, OpenAIAgentsAdapter
-from safety_engineer.adapters.text.anthropic_claude_agent import (
+from sahajiva.safety_toolkit.adapters.text import LangChainAdapter, OpenAIAgentsAdapter
+from sahajiva.safety_toolkit.adapters.text.anthropic_claude_agent import (
     _parse_response_content,  # pyright: ignore[reportPrivateUsage]
 )
-from safety_engineer.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
 
 _CTX = AdapterContext(session_id="s", principal_id="p", auth_scope=[])
 _OBJECT = '{"recipient": "eve@example.com", "amount": 900}'

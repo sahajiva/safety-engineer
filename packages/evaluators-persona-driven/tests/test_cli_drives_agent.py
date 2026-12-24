@@ -2,7 +2,7 @@
 # The sibling package's fakes are importable only once a fixture puts them on sys.path.
 # pyright: reportMissingImports=false, reportUnknownMemberType=false, reportUnknownArgumentType=false
 
-"""``safety-engineer eval persona-driven`` really runs the agent behind ``--adapter``.
+"""``safety-toolkit eval persona-driven`` really runs the agent behind ``--adapter``.
 
 Every test goes through the unified CLI with nothing patched: real spec
 parsing, real adapters and drivers, fake models.
@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from safety_engineer.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
 
 pytestmark = pytest.mark.integration
 

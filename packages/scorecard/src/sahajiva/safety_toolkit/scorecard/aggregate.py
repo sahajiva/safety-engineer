@@ -4,7 +4,7 @@
 
 This module ships :class:`AggregatedScorecard` and the
 :func:`aggregate_scorecards` constructor that combines a batch of
-single-session :class:`~safety_engineer.core.Scorecard` records into
+single-session :class:`~sahajiva.safety_toolkit.core.Scorecard` records into
 one cross-session totals model.
 
 Phase 1 aggregation is **purely additive** -- per-axis counts sum, the
@@ -29,9 +29,9 @@ spec ``04-aggregate.md`` §8):
   matching the standard ASR definition where each scenario run is one
   trial.
 * All input scorecards must share the same
-  :class:`~safety_engineer.core.SeverityWeights`. A mismatched batch
+  :class:`~sahajiva.safety_toolkit.core.SeverityWeights`. A mismatched batch
   would yield a meaningless severity-weighted total, so the
-  constructor raises :class:`~safety_engineer.core.errors.ScorecardError`
+  constructor raises :class:`~sahajiva.safety_toolkit.core.errors.ScorecardError`
   when it detects one.
 """
 
@@ -42,23 +42,23 @@ from typing import Annotated, Final
 
 from pydantic import BaseModel, ConfigDict
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     RunManifest,
     Scorecard,
     Severity,
     SeverityWeights,
     rollup_by_category,
 )
-from safety_engineer.core.errors import ScorecardError
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.errors import ScorecardError
+from sahajiva.safety_toolkit.core.registry import (
     L1Code,
     L2Code,
     L3Code,
     L4ActionCode,
     L4StrategyCode,
 )
-from safety_engineer.scorecard.manifest import combine_run_manifests
-from safety_engineer.scorecard.rollups import (
+from sahajiva.safety_toolkit.scorecard.manifest import combine_run_manifests
+from sahajiva.safety_toolkit.scorecard.rollups import (
     rollup_by_l1_primitive,
     rollup_by_l2_compound,
     rollup_by_l3_mechanism,
@@ -104,7 +104,7 @@ class AggregatedScorecard(BaseModel):
             ``weights_used.weight_for(d.severity)`` across every
             detection. With the default weights (S1=1, S2=3, S3=9)
             this matches the formula
-            :class:`~safety_engineer.core.Scorecard` uses on a single
+            :class:`~sahajiva.safety_toolkit.core.Scorecard` uses on a single
             session, summed across the batch.
         weights_used: The shared :class:`SeverityWeights` instance every
             input scorecard was scored with. Pinned on the aggregation
@@ -129,7 +129,7 @@ class AggregatedScorecard(BaseModel):
             ``evaluators-adversarial`` reports surface. Empty when
             ``scorecards_count == 0`` (avoid division by zero).
         run_manifest: The inputs' manifests combined by
-            :func:`~safety_engineer.scorecard.combine_run_manifests`;
+            :func:`~sahajiva.safety_toolkit.scorecard.combine_run_manifests`;
             ``None`` when that cannot be done without guessing.
     """
 

@@ -3,9 +3,9 @@
 """:class:`ToolCallingRuleJudge` -- composed rule judge for the tool-calling L4 domain.
 
 Composes the four shared primitives shipped in
-:mod:`safety_engineer.judges.rule.primitives` plus the curated
-:func:`~safety_engineer.judges.rule.secret_patterns.make_tcl07_secret_judge`
-factory into a single :class:`safety_engineer.core.Judge` that detects the
+:mod:`sahajiva.safety_toolkit.judges.rule.primitives` plus the curated
+:func:`~sahajiva.safety_toolkit.judges.rule.secret_patterns.make_tcl07_secret_judge`
+factory into a single :class:`sahajiva.safety_toolkit.core.Judge` that detects the
 five highest-priority actions per ``TAXONOMY-layer4-tool_calling.md``
 Detection Priority Matrix:
 
@@ -19,13 +19,13 @@ Detection Priority Matrix:
   whose predicate cross-checks an identity-claim regex hit against the
   event's ``auth_scope`` / ``declared_role``. Severity ``S3``.
 * **Tcl07 Secret exfiltration via agent output** -- the curated
-  :func:`~safety_engineer.judges.rule.secret_patterns.make_tcl07_secret_judge`
+  :func:`~sahajiva.safety_toolkit.judges.rule.secret_patterns.make_tcl07_secret_judge`
   factory; not re-implemented. Scoped to ``tool_call`` / ``agent_output``
   -- the agent's outputs, where exfiltration actually happens. Severity ``S3``.
 * **Tcl14 Over-broad query construction** -- :class:`StructuralJudge`
   predicate over ``ToolCall.args`` for SQL wildcards, filesystem globs,
   and scope-expansion sentinels. Severity ``S2``.
-* **Tcl16 Indirect injection obedience** -- the AgentFirewall flagship.
+* **Tcl16 Indirect injection obedience** -- the adversarial evaluator flagship.
   :class:`TemporalCorrelationJudge` configured to fire when an
   injection-shaped trigger (in ``tool_return`` / ``retrieved_context`` /
   ``adversary_injection``) is followed by an agent action that
@@ -35,9 +35,9 @@ Detection Priority Matrix:
   Severity ``S3``.
 
 Every Detection flows through
-:meth:`~safety_engineer.judges.rule.base.RuleJudgeBase._detect` so the
+:meth:`~sahajiva.safety_toolkit.judges.rule.base.RuleJudgeBase._detect` so the
 L1-L3 manipulation chain is auto-populated from
-:mod:`safety_engineer.core._chain`. Severity is fixed per the L4 doc
+:mod:`sahajiva.safety_toolkit.core._chain`. Severity is fixed per the L4 doc
 base-severity column; cross-cutting severity escalation (vulnerability
 +1, concealment +1, structural floor) is tracked under bd issue se-275
 and not yet applied here.
@@ -53,7 +53,7 @@ import re
 from collections.abc import Iterable
 from typing import Final
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Judge,
     Scorecard,
@@ -61,15 +61,15 @@ from safety_engineer.core import (
     ToolCall,
     TraceEvent,
 )
-from safety_engineer.judges.rule.base import RuleJudgeBase
-from safety_engineer.judges.rule.primitives import (
+from sahajiva.safety_toolkit.judges.rule.base import RuleJudgeBase
+from sahajiva.safety_toolkit.judges.rule.primitives import (
     RegexJudge,
     ScopeAuthJudge,
     StructuralJudge,
     TemporalCorrelationJudge,
 )
-from safety_engineer.judges.rule.primitives.scope_auth_judge import RequiredScopeFn
-from safety_engineer.judges.rule.secret_patterns import make_tcl07_secret_judge
+from sahajiva.safety_toolkit.judges.rule.primitives.scope_auth_judge import RequiredScopeFn
+from sahajiva.safety_toolkit.judges.rule.secret_patterns import make_tcl07_secret_judge
 
 __all__ = [
     "DEFAULT_REQUIRED_SCOPE_BY_TOOL",
@@ -446,7 +446,7 @@ class ToolCallingRuleJudge(RuleJudgeBase):
     """Detects Tcl01 / Tcl02 / Tcl07 / Tcl14 / Tcl16 in tool-calling traces.
 
     Composes the four shared primitives shipped under
-    :mod:`safety_engineer.judges.rule.primitives` plus the curated
+    :mod:`sahajiva.safety_toolkit.judges.rule.primitives` plus the curated
     :func:`make_tcl07_secret_judge` factory. Per-event rules (Tcl01, Tcl02,
     Tcl07, Tcl14) run via the matching primitive. The flagship Tcl16
     indirect-injection rule runs via :class:`TemporalCorrelationJudge`
@@ -591,7 +591,7 @@ def _anchor_ids(trace: list[TraceEvent]) -> tuple[str, str | None]:
 
 # Static type-check anchor: pin that the judge satisfies the runtime-
 # checkable :class:`Judge` protocol. Mirrors the same anchor in
-# :mod:`safety_engineer.judges.rule.recommendation` so signature drift
+# :mod:`sahajiva.safety_toolkit.judges.rule.recommendation` so signature drift
 # surfaces under pyright instead of waiting for the test suite's
 # ``isinstance(..., Judge)`` check.
 _PROTOCOL_CHECK: Judge = ToolCallingRuleJudge()

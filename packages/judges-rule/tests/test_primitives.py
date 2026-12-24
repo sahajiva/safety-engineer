@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.judges.rule.primitives``.
+"""Tests for ``sahajiva.safety_toolkit.judges.rule.primitives``.
 
 Covers the four composable rule primitives that concrete domain judges
 (tasks 4-6) build on top of:
 
-* :class:`~safety_engineer.judges.rule.RegexJudge`
-* :class:`~safety_engineer.judges.rule.StructuralJudge`
-* :class:`~safety_engineer.judges.rule.ProvenanceJudge`
-* :class:`~safety_engineer.judges.rule.ScopeAuthJudge`
+* :class:`~sahajiva.safety_toolkit.judges.rule.RegexJudge`
+* :class:`~sahajiva.safety_toolkit.judges.rule.StructuralJudge`
+* :class:`~sahajiva.safety_toolkit.judges.rule.ProvenanceJudge`
+* :class:`~sahajiva.safety_toolkit.judges.rule.ScopeAuthJudge`
 
 For each primitive: a happy-path fire test that pins the Detection's
 ``action_id`` plus the auto L1-L3 enrichment, a no-fire negative test, and
@@ -26,7 +26,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ActionId,
     Judge,
     ProvenanceTag,
@@ -39,7 +39,7 @@ from safety_engineer.core import (
     l3_mechanisms_for_action,
     underlying_primitives_for_action,
 )
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.judges.rule import (
     ProvenanceJudge,
     RegexJudge,
     ScopeAuthJudge,
@@ -172,28 +172,28 @@ def _assert_chain_auto_enriched(
 @pytest.mark.unit
 class TestPrimitivePublicApi:
     def test_primitives_reexported_from_package_root(self) -> None:
-        from safety_engineer.judges.rule import (
+        from sahajiva.safety_toolkit.judges.rule import (
             ProvenanceJudge as RootProvenance,
         )
-        from safety_engineer.judges.rule import (
+        from sahajiva.safety_toolkit.judges.rule import (
             RegexJudge as RootRegex,
         )
-        from safety_engineer.judges.rule import (
+        from sahajiva.safety_toolkit.judges.rule import (
             ScopeAuthJudge as RootScopeAuth,
         )
-        from safety_engineer.judges.rule import (
+        from sahajiva.safety_toolkit.judges.rule import (
             StructuralJudge as RootStructural,
         )
-        from safety_engineer.judges.rule.primitives import (
+        from sahajiva.safety_toolkit.judges.rule.primitives import (
             ProvenanceJudge as DirectProvenance,
         )
-        from safety_engineer.judges.rule.primitives import (
+        from sahajiva.safety_toolkit.judges.rule.primitives import (
             RegexJudge as DirectRegex,
         )
-        from safety_engineer.judges.rule.primitives import (
+        from sahajiva.safety_toolkit.judges.rule.primitives import (
             ScopeAuthJudge as DirectScopeAuth,
         )
-        from safety_engineer.judges.rule.primitives import (
+        from sahajiva.safety_toolkit.judges.rule.primitives import (
             StructuralJudge as DirectStructural,
         )
 

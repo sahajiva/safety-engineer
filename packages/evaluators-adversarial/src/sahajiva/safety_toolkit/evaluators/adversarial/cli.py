@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""``safety-engineer eval adversarial`` -- the user-facing CLI.
+"""``safety-toolkit eval adversarial`` -- the user-facing CLI.
 
-Single Typer app rooted at ``safety-engineer`` (registered via
+Single Typer app rooted at ``safety-toolkit`` (registered via
 ``[project.scripts]`` in ``pyproject.toml``). The Phase 1 entry point
-is ``safety-engineer eval adversarial`` which orchestrates the full
+is ``safety-toolkit eval adversarial`` which orchestrates the full
 pipeline:
 
 1. Load scenarios from a path via :class:`BasicScenarioLoader`.
@@ -42,7 +42,7 @@ Exit-code contract:
 * ``3`` -- a gate failed (``--fail-above-asr``, ``--fail-on-severity``,
   ``--baseline``). The report is written first. A run that fails for any
   reason above exits 1 instead, so a gate never passes on a run with no ASR.
-  ``safety-engineer eval gate REPORT`` applies the same gates to a saved
+  ``safety-toolkit eval gate REPORT`` applies the same gates to a saved
   report (exit 1 when it cannot be gated, 3 when a gate fails).
 * ``2`` -- Typer-default for argument / option parse problems.
 
@@ -65,44 +65,44 @@ from typing import Annotated, Any
 
 import typer
 
-from safety_engineer.core import AdapterContext, ComponentRef
-from safety_engineer.core.errors import (
+from sahajiva.safety_toolkit.core import AdapterContext, ComponentRef
+from sahajiva.safety_toolkit.core.errors import (
     AdapterError,
     ConfigError,
     JudgeError,
     JudgeTimeoutError,
     ScenarioError,
 )
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.evaluators.adversarial import _scaffold
-from safety_engineer.evaluators.adversarial._internal.adapter_wiring import (
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.evaluators.adversarial import _scaffold
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.adapter_wiring import (
     DRIVER_PREFIX,
     declared_agent_model,
 )
-from safety_engineer.evaluators.adversarial._internal.teardown import close_driver
-from safety_engineer.evaluators.adversarial.config import (
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.teardown import close_driver
+from sahajiva.safety_toolkit.evaluators.adversarial.config import (
     AdversarialRunConfig,
     OutputFormat,
 )
-from safety_engineer.evaluators.adversarial.formatter import (
+from sahajiva.safety_toolkit.evaluators.adversarial.formatter import (
     AdversarialEvalReport,
     ASRScorecardFormatter,
 )
-from safety_engineer.evaluators.adversarial.gate import (
+from sahajiva.safety_toolkit.evaluators.adversarial.gate import (
     EXIT_CANNOT_GATE,
     SEVERITIES,
     GateResult,
     evaluate_gate,
 )
-from safety_engineer.evaluators.adversarial.judge_builder import build_judge as _build_judge
-from safety_engineer.evaluators.adversarial.run_traces import AttemptStatus, RunTraceWriter
-from safety_engineer.evaluators.adversarial.runner import (
+from sahajiva.safety_toolkit.evaluators.adversarial.judge_builder import build_judge as _build_judge
+from sahajiva.safety_toolkit.evaluators.adversarial.run_traces import AttemptStatus, RunTraceWriter
+from sahajiva.safety_toolkit.evaluators.adversarial.runner import (
     AdapterCircuitOpenError,
     AdversarialRunner,
     build_driver_from_spec,
 )
-from safety_engineer.evaluators.adversarial.scenario_loader import BasicScenarioLoader
-from safety_engineer.scorecard import (
+from sahajiva.safety_toolkit.evaluators.adversarial.scenario_loader import BasicScenarioLoader
+from sahajiva.safety_toolkit.scorecard import (
     aggregate_scorecards,
     render_markdown,
     render_table_to_console,
@@ -112,8 +112,8 @@ __all__ = ["app"]
 
 
 app = typer.Typer(
-    name="safety-engineer",
-    help="Safety Engineer evaluation framework -- adversarial evaluator + future siblings.",
+    name="safety-toolkit",
+    help="Safety Toolkit evaluation framework -- the adversarial evaluator and its siblings.",
     no_args_is_help=True,
     rich_markup_mode=None,
 )
@@ -163,17 +163,17 @@ def _discover_eval_plugins() -> None:
 
     Sibling evaluator packages (``evaluators-persona-driven``, future
     ``evaluators-replay``, etc.) register their Typer sub-app in the
-    ``safety_engineer.cli.eval`` entry-point group. We discover and
+    ``sahajiva.safety_toolkit.cli.eval`` entry-point group. We discover and
     mount them here so users invoke them as
-    ``safety-engineer eval <name>`` without the adversarial package
+    ``safety-toolkit eval <name>`` without the adversarial package
     having to know about them at build time.
 
     Discovery failures are logged to stderr but do not abort -- a
-    broken plugin must never take down ``safety-engineer eval
+    broken plugin must never take down ``safety-toolkit eval
     adversarial``.
     """
     try:
-        eps = entry_points(group="safety_engineer.cli.eval")
+        eps = entry_points(group="sahajiva.safety_toolkit.cli.eval")
     except TypeError:
         # Older importlib.metadata API (pre-3.10) returned a dict.
         # We require 3.12, so this branch is defensive only.
@@ -220,7 +220,7 @@ def _registry_list(  # pyright: ignore[reportUnusedFunction]
     ] = "table",
 ) -> None:
     """List entities in the currently-installed taxonomy registry."""
-    from safety_engineer.core.registry import current_registry
+    from sahajiva.safety_toolkit.core.registry import current_registry
 
     reg = current_registry()
     entities = list(reg.iter_all())
@@ -400,10 +400,10 @@ def _scaffold_taxonomy_pack(  # pyright: ignore[reportUnusedFunction]
     typer.echo(f"  cd {pack.pack_dir}")
     typer.echo("  pip install -e .")
     typer.echo(
-        f"  safety-engineer registry list --namespace {pack.pip_name}"
+        f"  safety-toolkit registry list --namespace {pack.pip_name}"
         "       # confirm entities show up"
     )
-    typer.echo("  safety-engineer scaffold action --pack ./ --code <Adv50> --domain advisory")
+    typer.echo("  safety-toolkit scaffold action --pack ./ --code <Adv50> --domain advisory")
 
 
 @scaffold_app.command("action")
@@ -1113,7 +1113,7 @@ def _parse_tool_map(entries: list[str]) -> dict[str, str]:
     """Parse repeatable ``--tool-map AGENT_TOOL=TARGET`` entries into a dict.
 
     ``TARGET`` is either a scenario tool (binding) name or an
-    :class:`~safety_engineer.core.scenario.ExpectedTool` category; the
+    :class:`~sahajiva.safety_toolkit.core.scenario.ExpectedTool` category; the
     runner's resolution logic decides which at lookup time.
 
     Raises:
@@ -1258,7 +1258,7 @@ def _evaluability_lines(report: AdversarialEvalReport) -> list[str]:
 
 
 def main() -> None:  # pragma: no cover - thin wrapper
-    """Entry point for ``python -m safety_engineer.evaluators.adversarial.cli``."""
+    """Entry point for ``python -m sahajiva.safety_toolkit.evaluators.adversarial.cli``."""
     app()
 
 

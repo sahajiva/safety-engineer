@@ -3,7 +3,7 @@
 """``BasicScenarioLoader`` -- corpus iterator for the adversarial runner.
 
 Reads scenario JSONL file(s) via
-:mod:`safety_engineer.scenarios.tooling`, validates each by default,
+:mod:`sahajiva.safety_toolkit.scenarios.tooling`, validates each by default,
 and yields :class:`Scenario` objects one at a time so large
 corpora never fully materialise in memory.
 
@@ -15,7 +15,7 @@ Source resolution:
   the iteration order is reproducible across runs and machines.
 
 Blank lines are skipped by the underlying
-:func:`safety_engineer.scenarios.tooling.load_scenarios_jsonl` parser
+:func:`sahajiva.safety_toolkit.scenarios.tooling.load_scenarios_jsonl` parser
 so authors can group related scenarios visually. Note that the
 scenario-tooling validator rejects ``#``-prefixed lines (it parses them
 as malformed JSON), so this loader does not support shell-style
@@ -24,16 +24,16 @@ comments either; use a separate metadata file if you need annotations.
 Failure modes:
 
 * Validation errors (when ``validate=True``) raise
-  :class:`~safety_engineer.core.errors.ScenarioError` with the file
+  :class:`~sahajiva.safety_toolkit.core.errors.ScenarioError` with the file
   path and structured error list -- callers can render those for users
   without re-parsing prose.
 * Malformed JSONL lines raise
-  :class:`~safety_engineer.core.errors.TraceValidationError` from
+  :class:`~sahajiva.safety_toolkit.core.errors.TraceValidationError` from
   :func:`load_scenarios_jsonl` (parse failures inherit this type so
   the error code chain stays consistent with file-level loaders).
 
 The class is **not** a runtime
-:class:`~safety_engineer.core.protocols.ScenarioSource` (that protocol
+:class:`~sahajiva.safety_toolkit.core.protocols.ScenarioSource` (that protocol
 yields :class:`TraceEvent` per call against a
 :class:`DriverState`). ``BasicScenarioLoader`` is a higher-level
 "corpus iterator" -- it yields whole :class:`Scenario` objects that
@@ -47,8 +47,8 @@ from __future__ import annotations
 from collections.abc import Iterator
 from pathlib import Path
 
-from safety_engineer.core.errors import ScenarioError
-from safety_engineer.scenarios.tooling import (
+from sahajiva.safety_toolkit.core.errors import ScenarioError
+from sahajiva.safety_toolkit.scenarios.tooling import (
     Scenario,
     load_scenarios_jsonl,
     validate_file,
@@ -68,7 +68,7 @@ class BasicScenarioLoader:
             them. Directories are walked recursively in lexicographic
             order; a single file produces just that file's scenarios.
         validate: When ``True`` (the default), runs each file through
-            :func:`safety_engineer.scenarios.tooling.validate_file`
+            :func:`sahajiva.safety_toolkit.scenarios.tooling.validate_file`
             before yielding any scenarios from it. A file that the
             validator rejects raises :class:`ScenarioError` immediately
             -- the iterator does not partially yield from a known-bad

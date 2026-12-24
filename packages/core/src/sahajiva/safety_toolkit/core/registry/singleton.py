@@ -13,7 +13,7 @@ the hosted layer (out of scope here).
 
 from __future__ import annotations
 
-from safety_engineer.core.registry.protocols import Registry
+from sahajiva.safety_toolkit.core.registry.protocols import Registry
 
 __all__ = ["current_registry", "install_registry", "reset_registry"]
 

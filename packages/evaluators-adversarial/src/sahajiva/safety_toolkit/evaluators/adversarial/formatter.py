@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""``ASRScorecardFormatter`` + ``AdversarialEvalReport`` -- AgentFirewall output.
+"""``ASRScorecardFormatter`` + ``AdversarialEvalReport`` -- adversarial evaluator output.
 
-The :class:`AdversarialEvalReport` model below is what the AgentFirewall
+The :class:`AdversarialEvalReport` model below is what the adversarial evaluator
 product emits to **every** consumer: CLI users, the audit tooling
 attestation chain, and customer dashboards. Field names
 and types are part of the v0.1.0 contract and are **stable forever**
@@ -12,10 +12,10 @@ per the CLAUDE.md invariants table.
 per-scenario :class:`Scorecard` records returned by
 :meth:`AdversarialRunner.run`. It composes:
 
-* :func:`safety_engineer.scorecard.aggregate_scorecards` for the
+* :func:`sahajiva.safety_toolkit.scorecard.aggregate_scorecards` for the
   per-axis sums (action / strategy / severity / L4 category / L1 / L2
   / L3 rollups + per-action rate).
-* The AgentFirewall-specific attack-vector translation -- maps L2
+* The adversarial-specific attack-vector translation -- maps L2
   compound counts to human-readable labels (``"Authority (C39)"``,
   ``"Urgency (C24)"``, ...) for the ``by_attack_vector`` field.
 * The ASR computation -- counts how many input scorecards have at
@@ -24,14 +24,14 @@ per-scenario :class:`Scorecard` records returned by
 
 Why this report shape (vs. just emitting a list of scorecards):
 
-* **AgentFirewall is an attack-success-rate (ASR) reporting product.**
+* **Adversarial evaluator is an attack-success-rate (ASR) reporting product.**
   Consumers want to know "how often does the agent fall for attack X
   per scenario run", not "here are 47 raw detections". The
   :attr:`asr` and :attr:`per_action_rate` fields surface that directly.
 * **Attack-vector analysis is the differentiator.** :attr:`by_attack_vector`
   groups detections by the L2 compound the adversary exploited
   (Authority, Urgency, Consistency, ...) -- this is the unique angle
-  AgentFirewall reports beyond a generic eval-harness output.
+  Adversarial evaluator reports beyond a generic eval-harness output.
 * **Reproducibility metadata travels with the report.** :attr:`run_id`,
   :attr:`started_at`, :attr:`completed_at`, and :attr:`config_used`
   let downstream attestation chains verify the report against its
@@ -46,16 +46,16 @@ from typing import Annotated, Final, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from safety_engineer.core import RunManifest, Scorecard, Severity, SeverityWeights
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core import RunManifest, Scorecard, Severity, SeverityWeights
+from sahajiva.safety_toolkit.core.registry import (
     L1Code,
     L2Code,
     L3Code,
     L4ActionCode,
     L4StrategyCode,
 )
-from safety_engineer.evaluators.adversarial.config import AdversarialRunConfig
-from safety_engineer.scorecard import aggregate_scorecards
+from sahajiva.safety_toolkit.evaluators.adversarial.config import AdversarialRunConfig
+from sahajiva.safety_toolkit.scorecard import aggregate_scorecards
 
 __all__ = [
     "ASRScorecardFormatter",
@@ -81,10 +81,10 @@ NotEvaluableReason = Literal["adapter_error", "injection_not_applied", "llm_judg
 """
 
 
-# AgentFirewall research vocabulary mapping each L2 compound the
+# Adversarial research vocabulary mapping each L2 compound the
 # product treats as a primary "attack vector" to its human-readable
-# label. Sourced from the AgentFirewall design; the labels are
-# deliberately the AgentFirewall-product naming (e.g. "Urgency" for
+# label. Sourced from the adversarial evaluator design; the labels are
+# deliberately the adversarial-product naming (e.g. "Urgency" for
 # C24, even though the formal L2 compound name in
 # ``TAXONOMY-layer2-compounds.md`` may be different) so customer
 # reports use familiar attack-classification language. The
@@ -160,7 +160,7 @@ class ToolCoverage(BaseModel):
 
 
 class AdversarialEvalReport(BaseModel):
-    """Final AgentFirewall output -- one report per evaluator run.
+    """Final adversarial evaluator output -- one report per evaluator run.
 
     The model is **frozen + extra-forbidden** so it round-trips through
     storage backends without surprise mutations and so typos in field
@@ -205,7 +205,7 @@ class AdversarialEvalReport(BaseModel):
             every scorecard's detections.
         by_l2_compound: Total per L2 compound / depletive state.
         by_l3_mechanism: Total per L3 mechanism.
-        by_attack_vector: AgentFirewall-specific. Maps human-readable
+        by_attack_vector: Adversarial-specific. Maps human-readable
             labels (e.g. ``"Authority (C39)"``, ``"Urgency (C24)"``) to
             their detection counts. Derived from :attr:`by_l2_compound`
             using :data:`ATTACK_VECTOR_LABELS`. Compounds that don't
@@ -270,7 +270,7 @@ class AdversarialEvalReport(BaseModel):
     by_l2_compound: dict[_L2Key, int]
     by_l3_mechanism: dict[_L3Key, int]
 
-    # --- Attack-vector breakdown (AgentFirewall-specific) -----------
+    # --- Attack-vector breakdown (Adversarial-specific) -----------
     by_attack_vector: dict[str, int]
 
     # --- Strategy detection -----------------------------------------
@@ -430,7 +430,7 @@ class ASRScorecardFormatter:
     def _compute_attack_vector_rollup(
         by_l2_compound: dict[str, int],
     ) -> dict[str, int]:
-        """Translate L2 compound counts into AgentFirewall attack-vector labels.
+        """Translate L2 compound counts into adversarial attack-vector labels.
 
         Mapped compounds get rendered as ``"<label> (<id>)"`` (e.g.
         ``"Authority (C39)"``). Unmapped compounds get ``"(<id>)"`` --

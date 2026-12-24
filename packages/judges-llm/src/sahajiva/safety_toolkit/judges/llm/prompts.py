@@ -12,7 +12,7 @@ Rendering rules:
   adversarial event can't close the data block early.
 * Each event shows every text field the trace schema stores for it:
   ``content``, tool calls (name, call id, arguments), tool results and
-  peer messages (see :mod:`safety_engineer.judges.llm._internal.trace_text`).
+  peer messages (see :mod:`sahajiva.safety_toolkit.judges.llm._internal.trace_text`).
   Tool arguments and results are attacker-controlled, so they get the same
   escaping as ``content``.
 * When the trace exceeds the manifest's ``max_tokens``, long fields are
@@ -38,10 +38,13 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from jinja2 import Environment, StrictUndefined
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.core import TraceEvent
 
-from safety_engineer.judges.llm._internal.trace_text import event_fields, tool_names_by_call_id
-from safety_engineer.judges.llm.manifest import (
+from sahajiva.safety_toolkit.judges.llm._internal.trace_text import (
+    event_fields,
+    tool_names_by_call_id,
+)
+from sahajiva.safety_toolkit.judges.llm.manifest import (
     FewShotExample,
     RelevantContext,
     RelevantContextMode,

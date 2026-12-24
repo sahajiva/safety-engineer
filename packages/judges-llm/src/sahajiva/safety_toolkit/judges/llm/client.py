@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 import jsonschema
-from safety_engineer.core.errors import ConfigError, JudgeError, JudgeTimeoutError
+from sahajiva.safety_toolkit.core.errors import ConfigError, JudgeError, JudgeTimeoutError
 
 __all__ = [
     "JudgeBudgetExceeded",

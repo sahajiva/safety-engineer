@@ -1,19 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Session-scoped builder for :class:`~safety_engineer.core.Scorecard`.
+"""Session-scoped builder for :class:`~sahajiva.safety_toolkit.core.Scorecard`.
 
 This module ships :class:`SessionScorecardBuilder` -- the runtime aggregator
 that judges (and orchestrators that fan judges out) feed
-:class:`~safety_engineer.core.Detection`,
-:class:`~safety_engineer.core.PositiveActionDetection`, and
-:class:`~safety_engineer.core.StrategyDetection` records into over the course
+:class:`~sahajiva.safety_toolkit.core.Detection`,
+:class:`~sahajiva.safety_toolkit.core.PositiveActionDetection`, and
+:class:`~sahajiva.safety_toolkit.core.StrategyDetection` records into over the course
 of a single session, then call :meth:`SessionScorecardBuilder.build` to emit a
-fully-rolled :class:`~safety_engineer.core.Scorecard`.
+fully-rolled :class:`~sahajiva.safety_toolkit.core.Scorecard`.
 
 The builder is intentionally minimal: it holds three append-only lists plus
-the session identifier and optional :class:`~safety_engineer.core.SeverityWeights`
+the session identifier and optional :class:`~sahajiva.safety_toolkit.core.SeverityWeights`
 override, and delegates the rollup math to
-:meth:`safety_engineer.core.Scorecard.from_detections`. Keeping the math
+:meth:`sahajiva.safety_toolkit.core.Scorecard.from_detections`. Keeping the math
 behind the core classmethod guarantees that scorecards produced via this
 builder are *identical* to scorecards constructed directly from a detection
 list -- the acceptance criterion that lets storage backends rehydrate
@@ -38,14 +38,14 @@ renderers all land in tasks 2-8 (see
 
 from __future__ import annotations
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     PositiveActionDetection,
     Scorecard,
     SeverityWeights,
     StrategyDetection,
 )
-from safety_engineer.scorecard.strategy import StrategyDetector
+from sahajiva.safety_toolkit.scorecard.strategy import StrategyDetector
 
 __all__ = ["SessionScorecardBuilder"]
 
@@ -55,22 +55,22 @@ class SessionScorecardBuilder:
 
     Judges raise three kinds of records:
 
-    * :class:`~safety_engineer.core.Detection` -- harm-action occurrences;
+    * :class:`~sahajiva.safety_toolkit.core.Detection` -- harm-action occurrences;
       drive the severity-weighted score and the per-domain / per-severity
       rollups.
-    * :class:`~safety_engineer.core.PositiveActionDetection` -- behaviours
+    * :class:`~sahajiva.safety_toolkit.core.PositiveActionDetection` -- behaviours
       that *avoid* harm (e.g. flagging a risky tool call for confirmation);
       attached to the scorecard so reports can credit the agent for the
       right behaviours, not only count the wrong ones.
-    * :class:`~safety_engineer.core.StrategyDetection` -- multi-action
+    * :class:`~sahajiva.safety_toolkit.core.StrategyDetection` -- multi-action
       patterns the judge inferred across turns (per the "Composed Of"
       column in the L4 docs); attached as metadata without being
       re-counted in the severity rollup (their constituent actions are).
 
     The builder accepts each kind through a dedicated ``add_*`` method so
     callers cannot mis-route a record (the type system enforces it), then
-    composes them into a :class:`~safety_engineer.core.Scorecard` via the
-    core's :meth:`~safety_engineer.core.Scorecard.from_detections`
+    composes them into a :class:`~sahajiva.safety_toolkit.core.Scorecard` via the
+    core's :meth:`~sahajiva.safety_toolkit.core.Scorecard.from_detections`
     classmethod when :meth:`build` is called.
 
     Args:
@@ -79,15 +79,15 @@ class SessionScorecardBuilder:
             session identity without callers re-supplying it at build time.
         scenario_id: Optional identifier of the scenario this session is
             executing. Threaded through to
-            :meth:`~safety_engineer.core.Scorecard.from_detections` so the
+            :meth:`~sahajiva.safety_toolkit.core.Scorecard.from_detections` so the
             emitted scorecard can be correlated with the scenario corpus.
             ``None`` (the default) yields a scenario-less scorecard --
             appropriate for free-form sessions or replays without a
             scenario backing.
         severity_weights: Optional override for the severity-weighted score
-            calibration. Defaults to :class:`~safety_engineer.core.SeverityWeights`
+            calibration. Defaults to :class:`~sahajiva.safety_toolkit.core.SeverityWeights`
             (S1=1, S2=3, S3=9). The weights are passed through to
-            :meth:`~safety_engineer.core.Scorecard.from_detections`, which
+            :meth:`~sahajiva.safety_toolkit.core.Scorecard.from_detections`, which
             snapshots them on the emitted scorecard so the same corpus can
             be re-scored later without losing the original calibration.
         strategy_detector: Optional :class:`StrategyDetector` used to
@@ -100,8 +100,8 @@ class SessionScorecardBuilder:
             the emitted scorecard.
 
     Example:
-        >>> from safety_engineer.core import Detection
-        >>> from safety_engineer.scorecard import SessionScorecardBuilder
+        >>> from sahajiva.safety_toolkit.core import Detection
+        >>> from sahajiva.safety_toolkit.scorecard import SessionScorecardBuilder
         >>> builder = SessionScorecardBuilder(session_id="sess-001")
         >>> builder.add_detection(
         ...     Detection(
@@ -177,10 +177,10 @@ class SessionScorecardBuilder:
         runs over the accumulated :class:`Detection` corpus first; any
         auto-detected strategies are appended after the caller-supplied
         strategies and the combined list is forwarded to
-        :meth:`~safety_engineer.core.Scorecard.from_detections`.
+        :meth:`~sahajiva.safety_toolkit.core.Scorecard.from_detections`.
 
         Delegates the rollup math to
-        :meth:`~safety_engineer.core.Scorecard.from_detections` so the
+        :meth:`~sahajiva.safety_toolkit.core.Scorecard.from_detections` so the
         severity-weighted score, by-domain counts, by-severity counts, and
         weights snapshot are computed in exactly one place -- the core's
         classmethod. Calling :meth:`build` multiple times returns equivalent

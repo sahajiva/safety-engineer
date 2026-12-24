@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.core import TraceEvent
 
-from safety_engineer.scenario_simulators.persona import Persona
+from sahajiva.safety_toolkit.scenario_simulators.persona import Persona
 
 
 @runtime_checkable

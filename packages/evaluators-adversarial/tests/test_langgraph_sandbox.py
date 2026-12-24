@@ -27,21 +27,21 @@ from typer.testing import CliRunner
 
 import _fake_graph_agents as fakes
 from _fake_graph_agents import RAN, agent, calls, delete_file, done, hand_built, read_file
-from safety_engineer.core import AdapterContext, Scorecard, TraceEvent
-from safety_engineer.core.errors import ConfigError
-from safety_engineer.core.scenario import (
+from sahajiva.safety_toolkit.core import AdapterContext, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.scenario import (
     ExpectedTool,
     ScenarioInput,
     ToolBinding,
     ToolEnvironment,
 )
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialRunner,
     build_adapter_from_spec,
     build_driver_from_spec,
 )
-from safety_engineer.evaluators.adversarial.cli import app
-from safety_engineer.scenarios.tooling import Scenario, scaffold_scenario
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, scaffold_scenario
 
 _SPEC = "langgraph:_fake_graph_agents:{}"
 _CTX = AdapterContext(session_id="s", principal_id="p", auth_scope=[])

@@ -6,8 +6,8 @@ from __future__ import annotations
 from pathlib import Path
 from uuid import uuid4
 
-from safety_engineer.core.registry.entities import L1Primitive
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.entities import L1Primitive
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def test_import_yaml_directory_loads_records(tmp_path: Path) -> None:

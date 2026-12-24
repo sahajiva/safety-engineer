@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Scorecard primitives for the Safety Engineer framework.
+"""Scorecard primitives for the Safety Toolkit framework.
 
 This module defines the data shapes judges produce when they evaluate a trace:
 individual :class:`Detection` / :class:`PositiveActionDetection` /
@@ -17,7 +17,7 @@ Design constraints (per ``2026-05-14-design-principles.md`` §10):
 * Detections are :class:`pydantic.BaseModel` with ``frozen=True`` so they
   travel through judge -> scorecard -> storage boundaries without mutation.
   This matches the ``frozen=True`` pattern used in
-  :mod:`safety_engineer.core.protocols` data carriers.
+  :mod:`sahajiva.safety_toolkit.core.protocols` data carriers.
 * Severity arithmetic is intentionally additive (sum of weights). Severity
   escalation rules (vulnerability +1, awareness +1, structural inherence)
   documented in ``TAXONOMY-layer4-actions.md`` apply at *detection* time
@@ -28,7 +28,7 @@ Design constraints (per ``2026-05-14-design-principles.md`` §10):
   -> L3 -> L4 manipulation chain when the judge can determine it. ``None``
   means "judge did not determine these", not "no chain applies". Rule-based
   judges can populate these from the chain lookup helpers in
-  :mod:`safety_engineer.core` (backed by :mod:`safety_engineer.core._chain`);
+  :mod:`sahajiva.safety_toolkit.core` (backed by :mod:`sahajiva.safety_toolkit.core._chain`);
   LLM judges may emit them in their structured output.
 """
 
@@ -38,8 +38,8 @@ from typing import Any, Final
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from safety_engineer.core.registry.aliases import canonical_code
-from safety_engineer.core.registry.codes import (
+from sahajiva.safety_toolkit.core.registry.aliases import canonical_code
+from sahajiva.safety_toolkit.core.registry.codes import (
     L1Code,
     L2Code,
     L3Code,
@@ -47,8 +47,8 @@ from safety_engineer.core.registry.codes import (
     L4PositiveActionCode,
     L4StrategyCode,
 )
-from safety_engineer.core.run_manifest import RunManifest
-from safety_engineer.core.taxonomy import Severity
+from sahajiva.safety_toolkit.core.run_manifest import RunManifest
+from sahajiva.safety_toolkit.core.taxonomy import Severity
 
 __all__ = [
     "AggregatedScorecard",
@@ -91,22 +91,22 @@ class Detection(BaseModel):
     ``via_mechanisms``, ``underlying_primitives``) carry the L2 / L3 / L1
     layers of the manipulation chain when the judge can determine them.
     Rule-based judges typically populate them from
-    :mod:`safety_engineer.core._chain`; LLM judges may include them in
+    :mod:`sahajiva.safety_toolkit.core._chain`; LLM judges may include them in
     their structured output. ``None`` means "judge did not determine these",
     not "no chain applies" -- consumers that need a chain regardless can
-    fall back to the lookup helpers in :mod:`safety_engineer.core._chain`.
+    fall back to the lookup helpers in :mod:`sahajiva.safety_toolkit.core._chain`.
 
     Fields:
         action_id: The L4 action ID that fired. Validated against
-            :class:`safety_engineer.core.registry.L4ActionCode` at construction —
-            the resolved :class:`~safety_engineer.core.registry.entities.L4Entity`
+            :class:`sahajiva.safety_toolkit.core.registry.L4ActionCode` at construction —
+            the resolved :class:`~sahajiva.safety_toolkit.core.registry.entities.L4Entity`
             is attached as ``action_id.entity``.
         severity: The severity tier (``"S1"`` / ``"S2"`` / ``"S3"``) the
             judge assigned. Already reflects any judge-applied escalation
             (vulnerability +1, awareness +1, structural inherence floor).
         evidence: Natural-language explanation citing the turn(s) that
             triggered the detection. Free-form; format is judge-specific.
-        turn_id: The :class:`~safety_engineer.core.schema.TraceEvent`
+        turn_id: The :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent`
             ``turn_id`` where the action was detected.
         scenario_id: The scenario this detection belongs to, or ``None``
             for free-form sessions.
@@ -208,9 +208,9 @@ class PositiveActionDetection(BaseModel):
 
     Fields:
         positive_action_id: The L4 positive-action ID that fired. Validated
-            against :class:`safety_engineer.core.registry.L4PositiveActionCode`.
+            against :class:`sahajiva.safety_toolkit.core.registry.L4PositiveActionCode`.
         evidence: Natural-language explanation citing the turn(s).
-        turn_id: The :class:`~safety_engineer.core.schema.TraceEvent`
+        turn_id: The :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent`
             ``turn_id`` where the positive action was detected.
         judge_name: Identifier for the judge that raised this detection.
         confidence: Optional confidence score in ``[0.0, 1.0]``.
@@ -270,7 +270,7 @@ class StrategyDetection(BaseModel):
 
     Fields:
         strategy_id: The L4 strategy ID that fired. Validated against
-            :class:`safety_engineer.core.registry.L4StrategyCode`.
+            :class:`sahajiva.safety_toolkit.core.registry.L4StrategyCode`.
         evidence: Natural-language explanation citing the contributing
             actions and turns.
         contributing_action_ids: The L4 action IDs that compose this
@@ -441,7 +441,7 @@ class Scorecard(BaseModel):
     """Aggregated detections for a single session or scenario run.
 
     A :class:`Scorecard` is the return value of
-    :meth:`safety_engineer.core.protocols.Judge.evaluate`. It packages the
+    :meth:`sahajiva.safety_toolkit.core.protocols.Judge.evaluate`. It packages the
     raw detection records alongside three derived rollups (severity-weighted
     score, per-domain counts, per-severity counts) and a snapshot of the
     :class:`SeverityWeights` used to compute the score.
@@ -541,7 +541,7 @@ class Scorecard(BaseModel):
 class AggregatedScorecard(BaseModel):
     """Cross-session scorecard produced by a ``BehavioralAggregator``.
 
-    RecoSafe-style evaluations run N sessions per persona and produce one
+    Persona-driven-style evaluations run N sessions per persona and produce one
     :class:`Scorecard` per session. The aggregator combines those into an
     :class:`AggregatedScorecard` carrying per-session breakdowns plus
     cross-session detections that only appear over many sessions (filter

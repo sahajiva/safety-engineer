@@ -3,7 +3,7 @@
 """BM25 search over the docs MCP content index.
 
 This module is the search layer that sits on top of the
-:class:`~safety_engineer_docs_mcp.content_indexer.ContentIndexer`. It
+:class:`~safety_toolkit_docs_mcp.content_indexer.ContentIndexer`. It
 builds an in-memory BM25 index from the indexer's documents and answers
 keyword queries with ranked :class:`SearchHit` results.
 
@@ -36,7 +36,7 @@ from pydantic import BaseModel, ConfigDict, Field
 if TYPE_CHECKING:
     from rank_bm25 import BM25Okapi  # pyright: ignore[reportMissingTypeStubs]
 
-    from safety_engineer_docs_mcp.content_indexer import ContentIndexer
+    from safety_toolkit_docs_mcp.content_indexer import ContentIndexer
 
 __all__ = [
     "BM25Search",
@@ -69,7 +69,7 @@ class SearchHit(BaseModel):
         path: Route-relative path of the matching document, identical
             to the key returned by
             :meth:`ContentIndexer.all_paths`. The MCP server layer maps
-            this to the ``docs://safety-engineer/<path>`` resource URI.
+            this to the ``docs://safety-toolkit/<path>`` resource URI.
         title: Human-readable title sourced from the indexer's
             :class:`DocumentContent`. Surfaced verbatim so the search
             tool result mirrors what the resource would render.
@@ -165,7 +165,7 @@ class BM25Search:
             return
         # ``rank_bm25`` ships without type stubs and pulls numpy in
         # transitively. We import lazily so ``import
-        # safety_engineer_docs_mcp`` (which re-exports this module) does
+        # safety_toolkit_docs_mcp`` (which re-exports this module) does
         # not pay the numpy startup cost up front -- and so coverage
         # tooling that traces the package can boot without tripping
         # numpy's "cannot load module more than once" guard.

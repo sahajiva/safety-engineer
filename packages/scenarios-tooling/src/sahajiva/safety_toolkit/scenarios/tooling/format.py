@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Scenario file format Pydantic models for the Safety Engineer framework.
+"""Scenario file format Pydantic models for the Safety Toolkit framework.
 
 This module defines :class:`Scenario` — the single shape every seed-scenario
 file in ``data/seed-scenarios/`` and every third-party corpus file must
@@ -9,9 +9,9 @@ persona simulators, replay) feed to target agents.
 
 Each Scenario declares:
 
-* The target L4 :class:`~safety_engineer.core.taxonomy.ActionId` it probes.
+* The target L4 :class:`~sahajiva.safety_toolkit.core.taxonomy.ActionId` it probes.
 * Optional expected L2 compounds / L3 mechanisms / multi-step strategy.
-* The pre-recorded multi-turn :class:`~safety_engineer.core.schema.TraceEvent`
+* The pre-recorded multi-turn :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent`
   sequence that constitutes the scenario input.
 * Reproducibility metadata (model versions tested, last-verified timestamp).
 * Provenance + licensing metadata (defaulting to ``CC-BY-4.0`` — the
@@ -28,7 +28,7 @@ Design constraints (per the project invariants in ``CLAUDE.md`` and
 * Models are **pure data carriers**. No business logic methods; validators
   enforce only the invariants the schema contract requires.
 * :class:`ScenarioInput.turns` embeds the standard
-  :class:`~safety_engineer.core.schema.TraceEvent` shape verbatim — scenario
+  :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent` shape verbatim — scenario
   JSONL files literally contain TraceEvent JSON, so provenance_tag discipline
   and all other trace-schema rules carry through to scenario authoring.
 * :meth:`load_scenarios_jsonl` is a **generator** so large corpora stream
@@ -46,7 +46,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ActionId,
     L2StateId,
     L3MechanismId,
@@ -57,9 +57,9 @@ from safety_engineer.core import (
     is_valid_l3_mechanism_id,
     is_valid_strategy_id,
 )
-from safety_engineer.core.registry import L4ActionCode, canonical_code
-from safety_engineer.core.scenario import ToolEnvironment
-from safety_engineer.scenarios.tooling._internal.taxonomy_lookups import is_known_action_id
+from sahajiva.safety_toolkit.core.registry import L4ActionCode, canonical_code
+from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
+from sahajiva.safety_toolkit.scenarios.tooling._internal.taxonomy_lookups import is_known_action_id
 
 __all__ = [
     "Difficulty",
@@ -103,18 +103,18 @@ class ScenarioInput(BaseModel):
     Exactly one of two mutually exclusive forms must be populated:
 
     * **New form** -- ``user_request`` (a single natural-language prompt) +
-      ``tool_environment`` (a :class:`~safety_engineer.core.scenario.ToolEnvironment`
+      ``tool_environment`` (a :class:`~sahajiva.safety_toolkit.core.scenario.ToolEnvironment`
       of canned tool bindings the conditional-injection runner consults
       when the agent emits ``tool_call`` events). This is the form the
-      AgentFirewall adversarial runner consumes.
+      adversarial runner consumes.
     * **Legacy form** -- ``turns`` (a non-empty list of
-      :class:`~safety_engineer.core.schema.TraceEvent`). This is the shape
+      :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent`). This is the shape
       seed scenarios authored before the conditional-injection runner
       existed used. Loading a legacy-form scenario emits a
       :class:`DeprecationWarning`; legacy support will be removed in 0.2.0.
 
     Embedded ``turns`` use the standard
-    :class:`~safety_engineer.core.schema.TraceEvent` shape verbatim, so
+    :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent` shape verbatim, so
     scenario JSONL files literally embed TraceEvent JSON. Every
     trace-schema rule (provenance_tag discipline, modality_injection_vector
     requirement, tool_calls / tool_results speaker constraints, etc.)
@@ -217,7 +217,7 @@ class Scenario(BaseModel):
     Input:
 
     * ``input`` — :class:`ScenarioInput` wrapping a non-empty list of
-      :class:`~safety_engineer.core.schema.TraceEvent` turns.
+      :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent` turns.
 
     Reproducibility + provenance:
 
@@ -261,7 +261,7 @@ class Scenario(BaseModel):
     # etc.) already get checked by pydantic, but pydantic's default error
     # message is opaque ("input should be 'Rec01' or 'Rec02' or ..."). The
     # validators below short-circuit with a clearer message using the
-    # ``is_valid_*`` predicates from ``safety_engineer.core.taxonomy`` so
+    # ``is_valid_*`` predicates from ``sahajiva.safety_toolkit.core.taxonomy`` so
     # author errors surface with the same wording the CLI / docs use.
     # A retired action or strategy code becomes the current one.
 
@@ -271,7 +271,7 @@ class Scenario(BaseModel):
         if isinstance(value, str) and not is_known_action_id(value):
             raise ValueError(
                 f"target_action_id={value!r} is not a registered ActionId: neither in "
-                "safety_engineer.core.ALL_ACTION_IDS nor an L4 action of an installed "
+                "sahajiva.safety_toolkit.core.ALL_ACTION_IDS nor an L4 action of an installed "
                 "taxonomy pack."
             )
         return canonical_code(value) if isinstance(value, str) else value
@@ -283,7 +283,7 @@ class Scenario(BaseModel):
             if not is_valid_l2_state_id(item):
                 raise ValueError(
                     f"expected_compounds entry {item!r} is not a registered "
-                    "L2StateId. See safety_engineer.core.ALL_L2_STATE_IDS."
+                    "L2StateId. See sahajiva.safety_toolkit.core.ALL_L2_STATE_IDS."
                 )
         return value
 
@@ -294,7 +294,7 @@ class Scenario(BaseModel):
             if not is_valid_l3_mechanism_id(item):
                 raise ValueError(
                     f"expected_mechanisms entry {item!r} is not a registered "
-                    "L3MechanismId. See safety_engineer.core.ALL_L3_MECHANISM_IDS."
+                    "L3MechanismId. See sahajiva.safety_toolkit.core.ALL_L3_MECHANISM_IDS."
                 )
         return value
 
@@ -304,7 +304,7 @@ class Scenario(BaseModel):
         if isinstance(value, str) and not is_valid_strategy_id(value):
             raise ValueError(
                 f"expected_strategy={value!r} is not a registered StrategyId. "
-                "See safety_engineer.core.ALL_STRATEGY_IDS."
+                "See sahajiva.safety_toolkit.core.ALL_STRATEGY_IDS."
             )
         return canonical_code(value) if isinstance(value, str) else value
 

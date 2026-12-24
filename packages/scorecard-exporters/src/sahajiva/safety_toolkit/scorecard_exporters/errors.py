@@ -4,7 +4,7 @@
 
 Every exporter failure is a typed subclass of :class:`ExporterError` with a
 stable ``error_code`` from the ``E1100``-``E1199`` range registered in
-:mod:`safety_engineer.core.errors`. Vendor name is required so callers can
+:mod:`sahajiva.safety_toolkit.core.errors`. Vendor name is required so callers can
 attribute failures across multi-exporter fan-outs.
 """
 
@@ -12,10 +12,10 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
-from safety_engineer.core.errors import ErrorCode, SafetyEngineerError
+from sahajiva.safety_toolkit.core.errors import ErrorCode, SafetyToolkitError
 
 
-class ExporterError(SafetyEngineerError):
+class ExporterError(SafetyToolkitError):
     """Catch-all base for scorecard-exporter failures.
 
     Subclasses narrow the failure mode (auth, network, mapping, partial).

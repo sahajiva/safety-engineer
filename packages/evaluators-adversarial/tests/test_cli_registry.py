@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety-engineer registry list`` and ``safety-engineer registry validate``."""
+"""Tests for ``safety-toolkit registry list`` and ``safety-toolkit registry validate``."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from safety_engineer.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
 
 
 @pytest.fixture
@@ -79,7 +79,7 @@ class TestRegistryList:
 class TestRegistryValidate:
     def test_bundled_yaml_directory(self) -> None:
         """Validate the bundled taxonomy_data directory itself as a smoke test."""
-        from safety_engineer.core.registry._bundled_layout import BUNDLED_DATA_DIR
+        from sahajiva.safety_toolkit.core.registry._bundled_layout import BUNDLED_DATA_DIR
 
         runner = CliRunner()
         result = runner.invoke(app, ["registry", "validate", str(BUNDLED_DATA_DIR)])
@@ -91,7 +91,7 @@ class TestRegistryValidate:
     def test_missing_directory_exits_with_error(self, tmp_path: Path) -> None:
         """A path that isn't a directory (or doesn't exist) exits 1.
 
-        Prevents ``safety-engineer registry validate /typo/path`` from
+        Prevents ``safety-toolkit registry validate /typo/path`` from
         silently reporting OK when the caller pointed at nothing.
         """
         runner = CliRunner()

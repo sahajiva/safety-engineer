@@ -12,13 +12,13 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     install_registry,
     reset_registry,
 )
-from safety_engineer.core.registry.entities import L4Entity
-from safety_engineer.scenarios.tooling import (
+from sahajiva.safety_toolkit.core.registry.entities import L4Entity
+from sahajiva.safety_toolkit.scenarios.tooling import (
     Scenario,
     ScenarioValidator,
     load_scenarios_jsonl,

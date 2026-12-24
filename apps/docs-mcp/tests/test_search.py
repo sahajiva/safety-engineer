@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer_docs_mcp.search``.
+"""Tests for ``safety_toolkit_docs_mcp.search``.
 
 Acceptance criteria covered (per ``docs/superpowers/specs/components/
 docs-mcp/04-search-tool.md`` §5):
@@ -31,9 +31,9 @@ from pathlib import Path
 
 import pytest
 
-from safety_engineer_docs_mcp import BM25Search, ContentIndexer, SearchHit
-from safety_engineer_docs_mcp.content_indexer import DocumentContent
-from safety_engineer_docs_mcp.search import (
+from safety_toolkit_docs_mcp import BM25Search, ContentIndexer, SearchHit
+from safety_toolkit_docs_mcp.content_indexer import DocumentContent
+from safety_toolkit_docs_mcp.search import (
     _build_snippet,  # pyright: ignore[reportPrivateUsage]
     _first_token_index,  # pyright: ignore[reportPrivateUsage]
 )
@@ -60,7 +60,7 @@ def _seed_corpus(root: Path) -> None:
         root / "index.md",
         (
             "---\ntitle: Home\n---\n\n"
-            "Welcome to the safety engineer docs. Quickstart and reference live elsewhere.\n"
+            "Welcome to the safety toolkit docs. Quickstart and reference live elsewhere.\n"
         ),
     )
     _write(

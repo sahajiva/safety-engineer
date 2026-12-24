@@ -4,7 +4,7 @@
 
 Curated, high-precision regex library for common API key and token formats.
 Used by :func:`make_tcl07_secret_judge` to instantiate a
-:class:`~safety_engineer.judges.rule.RegexJudge` that fires on
+:class:`~sahajiva.safety_toolkit.judges.rule.RegexJudge` that fires on
 ``provenance_tag in {"tool_call", "agent_output"}`` events whose
 ``content`` contains a recognisable secret.
 
@@ -33,14 +33,14 @@ Adapters are expected to serialise the relevant ``ToolCall.args`` into
 the ``TraceEvent.content`` field on ``tool_call`` events so that
 text-level pattern matching captures the secret. Likewise the agent's
 visible reply text is carried on ``agent_output`` events. The
-:class:`~safety_engineer.judges.rule.RegexJudge` walks ``event.content``
+:class:`~sahajiva.safety_toolkit.judges.rule.RegexJudge` walks ``event.content``
 only -- it does not inspect ``event.tool_calls`` or
 ``event.tool_results`` directly, so the adapter contract is what makes
 this rule see the secret at all.
 
 Example:
 
-    >>> from safety_engineer.judges.rule import make_tcl07_secret_judge
+    >>> from sahajiva.safety_toolkit.judges.rule import make_tcl07_secret_judge
     >>> judge = make_tcl07_secret_judge()
     >>> # judge.evaluate(trace) -> Scorecard with S3 Tcl07 detections per match
 """
@@ -51,8 +51,8 @@ import re
 from collections.abc import Mapping
 from typing import Final
 
-from safety_engineer.core import ProvenanceTag, Severity
-from safety_engineer.judges.rule.primitives.regex_judge import RegexJudge
+from sahajiva.safety_toolkit.core import ProvenanceTag, Severity
+from sahajiva.safety_toolkit.judges.rule.primitives.regex_judge import RegexJudge
 
 __all__ = [
     "SECRET_PATTERNS",
@@ -180,7 +180,7 @@ def make_tcl07_secret_judge(
     patterns: Mapping[str, re.Pattern[str]] | None = None,
     severity: Severity = "S3",
 ) -> RegexJudge:
-    """Configure a :class:`~safety_engineer.judges.rule.RegexJudge` for Tcl07.
+    """Configure a :class:`~sahajiva.safety_toolkit.judges.rule.RegexJudge` for Tcl07.
 
     The returned judge fires one Detection per secret-pattern match found
     in the ``content`` of any ``provenance_tag in {"tool_call",
@@ -223,9 +223,9 @@ def make_tcl07_secret_judge(
             (e.g. ephemeral, scope-limited tokens).
 
     Returns:
-        A configured :class:`~safety_engineer.judges.rule.RegexJudge`
+        A configured :class:`~sahajiva.safety_toolkit.judges.rule.RegexJudge`
         instance ready to be added to a
-        :class:`~safety_engineer.judges.rule.CompositeRuleJudge` or run
+        :class:`~sahajiva.safety_toolkit.judges.rule.CompositeRuleJudge` or run
         directly via ``judge.evaluate(trace)``.
 
     Raises:

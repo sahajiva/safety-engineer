@@ -14,13 +14,13 @@ from typing import Any, Literal
 from unittest.mock import MagicMock
 
 
-from safety_engineer.judges.llm import (
+from sahajiva.safety_toolkit.judges.llm import (
     CompositeJudge,
     JudgeLLMClient,
     ManifestDrivenLLMJudge,
     bundled_llm_judges,
 )
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.judges.rule import (
     RecommendationRuleJudge,
     ToolCallingRuleJudge,
 )
@@ -47,8 +47,8 @@ def _stub_negative_completion(*_args: Any, **_kwargs: Any) -> Any:
 
 def _build_default_client(*, live: bool) -> JudgeLLMClient:
     if live:
-        env = os.environ.get("SE_DEMO_MODEL", "")
-        # SE_DEMO_MODEL is "<provider>:<model>"; pass the litellm-compatible
+        env = os.environ.get("SAFETY_TOOLKIT_DEMO_MODEL", "")
+        # SAFETY_TOOLKIT_DEMO_MODEL is "<provider>:<model>"; pass the litellm-compatible
         # combined string directly (litellm handles the prefix).
         model = env if env else "gemini/gemini-2.0-flash"
         return JudgeLLMClient(model=model)

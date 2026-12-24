@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Pytest configuration for ``safety_engineer.scorecard.exporters`` tests."""
+"""Pytest configuration for ``sahajiva.safety_toolkit.scorecard.exporters`` tests."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ _TESTS_DIR = Path(__file__).parent
 if str(_TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(_TESTS_DIR))
 
-from safety_engineer.core.registry import (  # noqa: E402
+from sahajiva.safety_toolkit.core.registry import (  # noqa: E402
     InMemoryBackend,
     install_registry,
     reset_registry,

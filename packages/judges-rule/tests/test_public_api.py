@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Pin the public API of ``safety_engineer.judges.rule``.
+"""Pin the public API of ``sahajiva.safety_toolkit.judges.rule``.
 
 The set below is part of the v0.1.0 contract. Every name in
 ``__all__`` ships in ``0.1.0`` and is preserved across all subsequent
@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import pytest
 
-import safety_engineer.judges.rule as pkg
+import sahajiva.safety_toolkit.judges.rule as pkg
 
 EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
     {

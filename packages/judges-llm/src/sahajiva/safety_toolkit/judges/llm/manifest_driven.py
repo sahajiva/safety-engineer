@@ -13,11 +13,11 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from safety_engineer.judges.llm.base import LLMJudgeBase
-from safety_engineer.judges.llm.client import JudgeLLMClient
-from safety_engineer.judges.llm.manifest import Manifest
-from safety_engineer.judges.llm.registry import load_manifest_yaml
-from safety_engineer.judges.llm.unscored import UnscoredLedger
+from sahajiva.safety_toolkit.judges.llm.base import LLMJudgeBase
+from sahajiva.safety_toolkit.judges.llm.client import JudgeLLMClient
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.registry import load_manifest_yaml
+from sahajiva.safety_toolkit.judges.llm.unscored import UnscoredLedger
 
 __all__ = ["ManifestDrivenLLMJudge"]
 

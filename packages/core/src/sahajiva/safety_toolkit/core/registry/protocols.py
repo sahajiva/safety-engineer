@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 from uuid import UUID
 
-from safety_engineer.core.registry.entities import Entity, L1Primitive, L4Entity, Layer
-from safety_engineer.core.registry.records import (
+from sahajiva.safety_toolkit.core.registry.entities import Entity, L1Primitive, L4Entity, Layer
+from sahajiva.safety_toolkit.core.registry.records import (
     ChangeRecord,
     ImportReport,
     RegistryStats,
@@ -29,7 +29,7 @@ __all__ = ["MutableRegistry", "Registry"]
 @runtime_checkable
 class Registry(Protocol):
     """Read-only registry. The default OSS wiring is via
-    :class:`safety_engineer.core.registry.in_memory.InMemoryBackend`."""
+    :class:`sahajiva.safety_toolkit.core.registry.in_memory.InMemoryBackend`."""
 
     # ---- Lookup ----------------------------------------------------------
     def get(self, uuid: UUID) -> Entity | None: ...

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety-engineer-scenarios`` Typer CLI.
+"""Tests for the ``safety-toolkit-scenarios`` Typer CLI.
 
 Covers acceptance criteria 1-7 from
 ``docs/superpowers/specs/components/scenarios-tooling/04-cli.md`` §5:
@@ -22,8 +22,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from safety_engineer.scenarios.tooling.cli import app
-from safety_engineer.scenarios.tooling.scaffold import scaffold_scenario
+from sahajiva.safety_toolkit.scenarios.tooling.cli import app
+from sahajiva.safety_toolkit.scenarios.tooling.scaffold import scaffold_scenario
 
 
 @pytest.fixture
@@ -211,7 +211,7 @@ class TestScaffold:
 def test_scaffold_round_trips_in_a_fresh_process(tmp_path: Path) -> None:
     # A subprocess does not inherit the conftest registry, so this
     # exercises the CLI exactly as a shell user runs it.
-    cli = [sys.executable, "-m", "safety_engineer.scenarios.tooling.cli"]
+    cli = [sys.executable, "-m", "sahajiva.safety_toolkit.scenarios.tooling.cli"]
     out = str(tmp_path / "stub.jsonl")
 
     for args in (["scaffold", "Tcl16", "--output", out], ["validate", out]):

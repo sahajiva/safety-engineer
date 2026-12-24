@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Locks the public API of safety_engineer.core.registry."""
+"""Locks the public API of sahajiva.safety_toolkit.core.registry."""
 
 from __future__ import annotations
 
-import safety_engineer.core.registry as pkg
+import sahajiva.safety_toolkit.core.registry as pkg
 
 EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
     {

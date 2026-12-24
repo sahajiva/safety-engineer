@@ -7,12 +7,12 @@ from uuid import uuid4
 
 import pytest
 
-from safety_engineer.core.registry.entities import L1Primitive
-from safety_engineer.core.registry.errors import (
+from sahajiva.safety_toolkit.core.registry.entities import L1Primitive
+from sahajiva.safety_toolkit.core.registry.errors import (
     TaxonomyCollisionError,
     TaxonomyNotFoundError,
 )
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def test_add_collision_on_uuid() -> None:

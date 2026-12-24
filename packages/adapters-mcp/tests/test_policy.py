@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.mcp.policy``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.mcp.policy``.
 
 Covers acceptance criteria 1, 4, 5, 6 from
 ``docs/superpowers/specs/components/adapters-mcp/03-executors-and-policy.md``
@@ -17,14 +17,14 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.adapters.mcp import (
+from sahajiva.safety_toolkit.adapters.mcp import (
     PolicyDecision,
     ToolMatcher,
     ToolPolicy,
     ToolRule,
     load_policy_file,
 )
-from safety_engineer.core import ConfigError
+from sahajiva.safety_toolkit.core import ConfigError
 
 # ---------------------------------------------------------------------------
 # AC4 -- ToolPolicy evaluates rules in order, default allow

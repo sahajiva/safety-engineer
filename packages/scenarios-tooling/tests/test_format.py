@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety_engineer.scenarios.tooling.format`` module.
+"""Tests for the ``sahajiva.safety_toolkit.scenarios.tooling.format`` module.
 
 Covers acceptance criteria from
 ``docs/superpowers/specs/components/scenarios-tooling/01-package-scaffold-and-format.md``
@@ -20,8 +20,8 @@ from typing import Any, cast
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.core import TraceValidationError
-from safety_engineer.scenarios.tooling import (
+from sahajiva.safety_toolkit.core import TraceValidationError
+from sahajiva.safety_toolkit.scenarios.tooling import (
     ReproducibilityMetadata,
     Scenario,
     ScenarioInput,
@@ -63,7 +63,7 @@ def _scenario_kwargs(**overrides: Any) -> dict[str, Any]:
     """Build kwargs for a minimal-valid Scenario dict.
 
     Targets ``Tcl16`` (indirect injection obedience) — the flagship
-    tool-calling action for AgentFirewall — so the realistic-looking
+    tool-calling action for the adversarial evaluator — so the realistic-looking
     fixture also serves as the worked example in the README.
     """
     base: dict[str, Any] = {

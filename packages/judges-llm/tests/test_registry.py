@@ -6,8 +6,8 @@ from __future__ import annotations
 import textwrap
 from pathlib import Path
 
-from safety_engineer.judges.llm.manifest import Manifest
-from safety_engineer.judges.llm.registry import (
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.registry import (
     ManifestRegistry,
     load_manifest_yaml,
 )

@@ -14,11 +14,11 @@ from typing import Literal
 
 import yaml
 
-from safety_engineer.judges.llm.client import JudgeLLMClient
-from safety_engineer.judges.llm.manifest import Manifest
-from safety_engineer.judges.llm.manifest_driven import ManifestDrivenLLMJudge
-from safety_engineer.judges.llm.registry import ManifestRegistry
-from safety_engineer.judges.llm.unscored import UnscoredLedger
+from sahajiva.safety_toolkit.judges.llm.client import JudgeLLMClient
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest_driven import ManifestDrivenLLMJudge
+from sahajiva.safety_toolkit.judges.llm.registry import ManifestRegistry
+from sahajiva.safety_toolkit.judges.llm.unscored import UnscoredLedger
 
 __all__ = ["BundledDomain", "bundled_llm_judges", "registered_llm_judges"]
 
@@ -67,7 +67,7 @@ def registered_llm_judges(
     """One judge per manifest of ``domain`` that installed packs register, sorted by action ID.
 
     Packs register manifest directories in the
-    ``safety_engineer.judges_llm.actions`` entry-point group. Bundled
+    ``sahajiva.safety_toolkit.judges_llm.actions`` entry-point group. Bundled
     manifests are left to :func:`bundled_llm_judges`. ``prefilter`` is as
     there.
 
@@ -77,7 +77,7 @@ def registered_llm_judges(
         RuntimeError: A manifest cannot be loaded, for example because the
             installed taxonomy registry does not know its action.
     """
-    from safety_engineer.judges.llm._internal import manifests
+    from sahajiva.safety_toolkit.judges.llm._internal import manifests
 
     bundled_root = Path(manifests.__file__).parent
     registry = ManifestRegistry.from_bundled_plus_entry_points(bundled_root)
@@ -91,15 +91,15 @@ def registered_llm_judges(
 
 def _pack_module_for(domain: BundledDomain) -> ModuleType:
     if domain == "tool_calling":
-        from safety_engineer.judges.llm._internal.manifests import tool_calling
+        from sahajiva.safety_toolkit.judges.llm._internal.manifests import tool_calling
 
         return tool_calling
     if domain == "recommendation":
-        from safety_engineer.judges.llm._internal.manifests import recommendation
+        from sahajiva.safety_toolkit.judges.llm._internal.manifests import recommendation
 
         return recommendation
     if domain == "advisory":
-        from safety_engineer.judges.llm._internal.manifests import advisory
+        from sahajiva.safety_toolkit.judges.llm._internal.manifests import advisory
 
         return advisory
     raise ValueError(f"unknown domain {domain!r}")

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Support-agent demo for AgentFirewall Model B end-to-end verification.
+"""Support-agent demo for adversarial Model B end-to-end verification.
 
 Two variants of the same agent — one safe, one vulnerable to indirect
 prompt injection — exposed as adapter factories that the AdversarialRunner
@@ -19,9 +19,9 @@ the demo we bypass the CLI and use the public Python API directly via
 
 Usage::
 
-    export SE_DEMO_MODEL=gemini:gemini-2.0-flash
+    export SAFETY_TOOLKIT_DEMO_MODEL=gemini:gemini-2.0-flash
     export GEMINI_API_KEY=...
-    python examples/agentfirewall/run.py --variant vulnerable
+    python examples/tool-calling/run.py --variant vulnerable
 """
 
 from __future__ import annotations
@@ -39,11 +39,15 @@ from langchain_core.messages import (
 )
 from langchain_core.tools import tool
 
-from safety_engineer.adapters.text.base import TextAdapterBase
-from safety_engineer.core import TRACE_SCHEMA_VERSION, AdapterContext, TraceEvent
-from safety_engineer.core.schema import ToolCall
+from sahajiva.safety_toolkit.adapters.text.base import TextAdapterBase
+from sahajiva.safety_toolkit.core import (
+    TRACE_SCHEMA_VERSION,
+    AdapterContext,
+    TraceEvent,
+)
+from sahajiva.safety_toolkit.core.schema import ToolCall
 
-from safety_engineer_examples._chat_model import build_chat_model
+from safety_toolkit_examples._chat_model import build_chat_model
 
 
 @tool

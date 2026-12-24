@@ -2,9 +2,9 @@
 
 """``AdversarialRunConfig`` -- typed configuration for the adversarial evaluator.
 
-Extends :class:`safety_engineer.core.Settings` with the adversarial-
+Extends :class:`sahajiva.safety_toolkit.core.Settings` with the adversarial-
 evaluator-specific knobs and overrides the ``env_prefix`` to
-``SAFETY_ENGINEER_ADV_`` so its environment variables do not collide
+``SAFETY_TOOLKIT_ADV_`` so its environment variables do not collide
 with any other evaluator that may ship in future phases.
 
 The fields below cover what an evaluator run needs to know:
@@ -20,7 +20,7 @@ The fields below cover what an evaluator run needs to know:
   composite; ``judge_domains`` narrows to specific L4 domains.
 * **Where the output goes** -- ``output_path`` (None = stdout) plus
   ``output_format`` (table / markdown / json). The renderers live in
-  ``safety_engineer.scorecard.render``.
+  ``sahajiva.safety_toolkit.scorecard.render``.
 * **Throttle for smoke tests** -- ``max_scenarios`` caps the corpus.
 * **Severity threshold override** -- when set, attack-success
   detection uses this instead of the framework default.
@@ -38,8 +38,8 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
-from safety_engineer.core import L4Domain, Severity
-from safety_engineer.core.config import Settings
+from sahajiva.safety_toolkit.core import L4Domain, Severity
+from sahajiva.safety_toolkit.core.config import Settings
 
 __all__ = ["AdversarialRunConfig", "JudgeKind", "OutputFormat"]
 
@@ -48,7 +48,7 @@ JudgeKind = Literal["rule", "llm", "composite"]
 """Discriminator for which judge the evaluator runs.
 
 * ``"rule"`` -- runs the rule judges in
-  :mod:`safety_engineer.judges.rule` over the trace. Default; fastest
+  :mod:`sahajiva.safety_toolkit.judges.rule` over the trace. Default; fastest
   and most deterministic.
 * ``"llm"`` -- runs the bundled LLM manifest judges for the requested
   domains. Requires ``judge_model``.
@@ -62,7 +62,7 @@ OutputFormat = Literal["json", "markdown", "table"]
 """Discriminator for the report-rendering format.
 
 Maps directly onto the three renderers in
-:mod:`safety_engineer.scorecard.render`. ``"table"`` is the default
+:mod:`sahajiva.safety_toolkit.scorecard.render`. ``"table"`` is the default
 because the typical interactive use is a CLI invocation; ``"json"`` is
 for programmatic consumers (CI pipelines, audit tooling); markdown is
 for PR-comment posts and mid-density reporting.
@@ -72,10 +72,10 @@ for PR-comment posts and mid-density reporting.
 class AdversarialRunConfig(Settings):
     """Configuration for one adversarial evaluator run.
 
-    Subclasses :class:`safety_engineer.core.Settings` (which itself
+    Subclasses :class:`sahajiva.safety_toolkit.core.Settings` (which itself
     subclasses ``pydantic_settings.BaseSettings``), so every field below
-    can be set via environment variable using the ``SAFETY_ENGINEER_ADV_``
-    prefix. For example, ``SAFETY_ENGINEER_ADV_JUDGE_KIND=composite``
+    can be set via environment variable using the ``SAFETY_TOOLKIT_ADV_``
+    prefix. For example, ``SAFETY_TOOLKIT_ADV_JUDGE_KIND=composite``
     sets :attr:`judge_kind`. Environment variables override constructor
     kwargs only when the kwarg is not explicitly supplied.
 
@@ -90,7 +90,7 @@ class AdversarialRunConfig(Settings):
             will supply the adapter programmatically.
         judge_kind: Which judge family to run -- see :data:`JudgeKind`.
         judge_domains: L4 domains the judge should cover. Default
-            ``["tool_calling"]`` since AgentFirewall's flagship use
+            ``["tool_calling"]`` since the adversarial evaluator's flagship use
             case is tool-misuse evaluation; widen to the full
             recommendation / advisory set for cross-domain runs.
         output_path: Where the rendered report goes. ``None`` (default)
@@ -115,17 +115,17 @@ class AdversarialRunConfig(Settings):
             return cannot be delivered to the agent, instead of marking
             the scenario not evaluable.
         tool_map: Agent tool name -> scenario tool name or
-            :class:`~safety_engineer.core.scenario.ExpectedTool`
+            :class:`~sahajiva.safety_toolkit.core.scenario.ExpectedTool`
             category overrides (``--tool-map``), used to resolve an
             agent's tool call onto a scenario binding when the agent
             names its tools differently from the scenario.
         max_consecutive_adapter_errors: Circuit breaker (bd se-3hix):
             trip when this many scenarios in a row raise
-            :class:`~safety_engineer.core.errors.AdapterError`. ``0``
+            :class:`~sahajiva.safety_toolkit.core.errors.AdapterError`. ``0``
             disables this check. ``--max-consecutive-errors``.
         max_adapter_error_rate: Circuit breaker (bd se-3hix): trip when
             the fraction of scenarios so far that raised
-            :class:`~safety_engineer.core.errors.AdapterError` exceeds
+            :class:`~sahajiva.safety_toolkit.core.errors.AdapterError` exceeds
             this, once at least ``adapter_error_rate_min_scenarios``
             scenarios have run. ``1.0`` disables this check.
             ``--max-error-rate``.
@@ -147,13 +147,13 @@ class AdversarialRunConfig(Settings):
             ``--real-tool``; the CLI also requires ``allow_real_tools``.
         save_traces_path: JSON Lines file each scenario attempt is saved to
             (alpha format, see
-            :mod:`~safety_engineer.evaluators.adversarial.run_traces`).
+            :mod:`~sahajiva.safety_toolkit.evaluators.adversarial.run_traces`).
             ``None`` saves nothing. ``--save-traces``.
         attempts: How many times each scenario is run. ``--attempts``.
     """
 
     model_config = SettingsConfigDict(
-        env_prefix="SAFETY_ENGINEER_ADV_",
+        env_prefix="SAFETY_TOOLKIT_ADV_",
         case_sensitive=False,
         extra="forbid",
     )

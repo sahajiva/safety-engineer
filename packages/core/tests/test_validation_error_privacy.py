@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     FailureRecord,
     MemoryStateDelta,
     PeerMessage,

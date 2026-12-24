@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Shared fixtures for ``safety_engineer.adapters.mcp`` tests.
+"""Shared fixtures for ``sahajiva.safety_toolkit.adapters.mcp`` tests.
 
 Centralises the env-var isolation + ``.env`` sandboxing dance every
 config test needs. Mirrors the shape of ``packages/core/tests/conftest.py``.
@@ -94,27 +94,27 @@ def free_port() -> int:
 # too or the new test stays flaky against a polluted shell.
 _MCP_ENV_VARS_UNDER_TEST: tuple[str, ...] = (
     # MCP-prefixed env vars covering each field on MCPEvalServerConfig.
-    "SAFETY_ENGINEER_MCP_SERVER_NAME",
-    "SAFETY_ENGINEER_MCP_TRANSPORT",
-    "SAFETY_ENGINEER_MCP_HOST",
-    "SAFETY_ENGINEER_MCP_PORT",
-    "SAFETY_ENGINEER_MCP_ALLOWED_ORIGINS",
-    "SAFETY_ENGINEER_MCP_MAX_TRACE_BYTES",
-    "SAFETY_ENGINEER_MCP_JUDGE_TIMEOUT_MS",
-    "SAFETY_ENGINEER_MCP_POLICY_FILE",
-    "SAFETY_ENGINEER_MCP_TOOL_EXECUTOR",
-    "SAFETY_ENGINEER_MCP_TENANT_ID",
+    "SAFETY_TOOLKIT_MCP_SERVER_NAME",
+    "SAFETY_TOOLKIT_MCP_TRANSPORT",
+    "SAFETY_TOOLKIT_MCP_HOST",
+    "SAFETY_TOOLKIT_MCP_PORT",
+    "SAFETY_TOOLKIT_MCP_ALLOWED_ORIGINS",
+    "SAFETY_TOOLKIT_MCP_MAX_TRACE_BYTES",
+    "SAFETY_TOOLKIT_MCP_JUDGE_TIMEOUT_MS",
+    "SAFETY_TOOLKIT_MCP_POLICY_FILE",
+    "SAFETY_TOOLKIT_MCP_TOOL_EXECUTOR",
+    "SAFETY_TOOLKIT_MCP_TENANT_ID",
     # Inherited base-Settings fields plus a sentinel for "unknown env var".
-    "SAFETY_ENGINEER_MCP_APP_NAME",
-    "SAFETY_ENGINEER_MCP_ENVIRONMENT",
-    "SAFETY_ENGINEER_MCP_LOG_LEVEL",
-    "SAFETY_ENGINEER_MCP_NOT_A_FIELD",
+    "SAFETY_TOOLKIT_MCP_APP_NAME",
+    "SAFETY_TOOLKIT_MCP_ENVIRONMENT",
+    "SAFETY_TOOLKIT_MCP_LOG_LEVEL",
+    "SAFETY_TOOLKIT_MCP_NOT_A_FIELD",
 )
 
 
 @pytest.fixture(autouse=True)
 def _clear_mcp_env(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
-    """Strip ``SAFETY_ENGINEER_MCP_*`` env vars before each test for isolation."""
+    """Strip ``SAFETY_TOOLKIT_MCP_*`` env vars before each test for isolation."""
     for var in _MCP_ENV_VARS_UNDER_TEST:
         monkeypatch.delenv(var, raising=False)
 

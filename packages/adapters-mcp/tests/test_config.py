@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.mcp.config``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.mcp.config``.
 
 Acceptance criteria covered (per ``docs/superpowers/specs/components/
 adapters-mcp/01-package-scaffold.md`` §5 + the user prompt's per-task
 brief):
 
 * AC4 -- ``MCPEvalServerConfig()`` constructs cleanly with defaults.
-* AC5 -- env vars prefixed ``SAFETY_ENGINEER_MCP_`` override the
+* AC5 -- env vars prefixed ``SAFETY_TOOLKIT_MCP_`` override the
   declared defaults for every field.
 * AC8 -- coverage >=90% on ``config.py`` (the user prompt elevated
   the spec's >=85% target).
@@ -28,9 +28,9 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.adapters.mcp import MCPEvalServerConfig
-from safety_engineer.adapters.mcp.config import ToolExecutorKind, TransportKind
-from safety_engineer.core import ConfigError, load_settings
+from sahajiva.safety_toolkit.adapters.mcp import MCPEvalServerConfig
+from sahajiva.safety_toolkit.adapters.mcp.config import ToolExecutorKind, TransportKind
+from sahajiva.safety_toolkit.core import ConfigError, load_settings
 
 # ---------------------------------------------------------------------------
 # AC4 -- defaults
@@ -44,7 +44,7 @@ class TestDefaults:
     def test_construct_with_defaults(self, isolated_cwd: Path) -> None:
         _ = isolated_cwd
         cfg = MCPEvalServerConfig()
-        assert cfg.server_name == "safety-engineer-mcp-server"
+        assert cfg.server_name == "safety-toolkit-mcp-server"
         assert cfg.transport == "stdio"
         assert cfg.host == "127.0.0.1"
         assert cfg.port == 8000
@@ -59,13 +59,13 @@ class TestDefaults:
         """The base ``Settings`` fields stay available on the subclass."""
         _ = isolated_cwd
         cfg = MCPEvalServerConfig()
-        assert cfg.app_name == "safety-engineer"
+        assert cfg.app_name == "safety-toolkit"
         assert cfg.environment == "dev"
         assert cfg.log_level == "INFO"
 
     def test_env_prefix_is_mcp_namespaced(self) -> None:
-        """The ``SAFETY_ENGINEER_MCP_`` prefix is the contract for env vars."""
-        assert MCPEvalServerConfig.model_config.get("env_prefix") == "SAFETY_ENGINEER_MCP_"
+        """The ``SAFETY_TOOLKIT_MCP_`` prefix is the contract for env vars."""
+        assert MCPEvalServerConfig.model_config.get("env_prefix") == "SAFETY_TOOLKIT_MCP_"
 
     def test_load_settings_factory_works(self, isolated_cwd: Path) -> None:
         """The core ``load_settings`` helper also constructs the subclass."""
@@ -81,28 +81,28 @@ class TestDefaults:
 
 @pytest.mark.unit
 class TestEnvVarOverrides:
-    """Each field is reachable through its ``SAFETY_ENGINEER_MCP_*`` env var."""
+    """Each field is reachable through its ``SAFETY_TOOLKIT_MCP_*`` env var."""
 
     def test_server_name_from_env(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_SERVER_NAME", "custom-mcp")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_SERVER_NAME", "custom-mcp")
         assert MCPEvalServerConfig().server_name == "custom-mcp"
 
     def test_transport_from_env(self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_TRANSPORT", "http")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_TRANSPORT", "http")
         assert MCPEvalServerConfig().transport == "http"
 
     def test_host_from_env(self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_HOST", "0.0.0.0")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_HOST", "0.0.0.0")
         assert MCPEvalServerConfig().host == "0.0.0.0"
 
     def test_port_from_env(self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_PORT", "9100")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_PORT", "9100")
         assert MCPEvalServerConfig().port == 9100
 
     def test_allowed_origins_from_env_json(
@@ -110,7 +110,7 @@ class TestEnvVarOverrides:
     ) -> None:
         _ = isolated_cwd
         monkeypatch.setenv(
-            "SAFETY_ENGINEER_MCP_ALLOWED_ORIGINS",
+            "SAFETY_TOOLKIT_MCP_ALLOWED_ORIGINS",
             '["https://app.example.com", "https://admin.example.com"]',
         )
         assert MCPEvalServerConfig().allowed_origins == [
@@ -122,14 +122,14 @@ class TestEnvVarOverrides:
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_MAX_TRACE_BYTES", "2097152")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_MAX_TRACE_BYTES", "2097152")
         assert MCPEvalServerConfig().max_trace_bytes == 2_097_152
 
     def test_judge_timeout_ms_from_env(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_JUDGE_TIMEOUT_MS", "15000")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_JUDGE_TIMEOUT_MS", "15000")
         assert MCPEvalServerConfig().judge_timeout_ms == 15_000
 
     def test_policy_file_from_env(
@@ -137,19 +137,19 @@ class TestEnvVarOverrides:
     ) -> None:
         _ = isolated_cwd
         policy_path = tmp_path / "policy.yml"
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_POLICY_FILE", str(policy_path))
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_POLICY_FILE", str(policy_path))
         assert MCPEvalServerConfig().policy_file == policy_path
 
     def test_tool_executor_from_env(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_TOOL_EXECUTOR", "passthrough")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_TOOL_EXECUTOR", "passthrough")
         assert MCPEvalServerConfig().tool_executor == "passthrough"
 
     def test_tenant_id_from_env(self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_TENANT_ID", "tenant-alpha")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_TENANT_ID", "tenant-alpha")
         assert MCPEvalServerConfig().tenant_id == "tenant-alpha"
 
     def test_case_insensitive_env_var_name(
@@ -157,7 +157,7 @@ class TestEnvVarOverrides:
     ) -> None:
         """``case_sensitive=False`` makes lowercase env-var names also work."""
         _ = isolated_cwd
-        monkeypatch.setenv("safety_engineer_mcp_transport", "sse")
+        monkeypatch.setenv("safety_toolkit_mcp_transport", "sse")
         assert MCPEvalServerConfig().transport == "sse"
 
 
@@ -174,14 +174,14 @@ class TestExplicitOverrides:
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_PORT", "9999")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_PORT", "9999")
         assert MCPEvalServerConfig(port=4242).port == 4242
 
     def test_load_settings_overrides_win_over_env(
         self, isolated_cwd: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_TRANSPORT", "http")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_TRANSPORT", "http")
         cfg = load_settings(MCPEvalServerConfig, transport="sse")
         assert cfg.transport == "sse"
 
@@ -253,7 +253,7 @@ class TestFieldValidators:
     ) -> None:
         """An invalid env var surfaces as a structured ``ConfigError``."""
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_TRANSPORT", "grpc")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_TRANSPORT", "grpc")
         with pytest.raises(ConfigError) as exc_info:
             load_settings(MCPEvalServerConfig)
         assert exc_info.value.error_code == "E1008"
@@ -263,7 +263,7 @@ class TestFieldValidators:
     ) -> None:
         """Typos in env-var names are caught by ``load_settings``'s pre-scan."""
         _ = isolated_cwd
-        monkeypatch.setenv("SAFETY_ENGINEER_MCP_NOT_A_FIELD", "x")
+        monkeypatch.setenv("SAFETY_TOOLKIT_MCP_NOT_A_FIELD", "x")
         with pytest.raises(ConfigError) as exc_info:
             load_settings(MCPEvalServerConfig)
         assert exc_info.value.error_code == "E1008"
@@ -317,7 +317,7 @@ class TestPublicAPI:
     """The package-level ``__init__`` re-exports the scaffold's symbols."""
 
     def test_config_class_is_re_exported(self) -> None:
-        import safety_engineer.adapters.mcp as mcp_pkg
+        import sahajiva.safety_toolkit.adapters.mcp as mcp_pkg
 
         assert mcp_pkg.MCPEvalServerConfig is MCPEvalServerConfig
         assert "MCPEvalServerConfig" in mcp_pkg.__all__

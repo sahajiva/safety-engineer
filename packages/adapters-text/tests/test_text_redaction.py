@@ -17,12 +17,18 @@ from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.outputs import Generation, LLMResult
 
-from safety_engineer.adapters.text import (
+from sahajiva.safety_toolkit.adapters.text import (
     AnthropicClaudeAgentAdapter,
     LangChainAdapter,
     OpenAIAgentsAdapter,
 )
-from safety_engineer.core import AdapterContext, AdapterError, ToolCall, ToolResult, TraceEvent
+from sahajiva.safety_toolkit.core import (
+    AdapterContext,
+    AdapterError,
+    ToolCall,
+    ToolResult,
+    TraceEvent,
+)
 from text_adapter_stub import _StubTextAdapter
 
 SECRET = "alice@example.com"

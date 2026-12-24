@@ -2,9 +2,9 @@
 
 """:class:`RegexJudge` -- pattern-matching primitive over ``TraceEvent.content``.
 
-Fires one :class:`~safety_engineer.core.Detection` per regex match in
+Fires one :class:`~sahajiva.safety_toolkit.core.Detection` per regex match in
 ``event.content``, with optional gating by
-:class:`~safety_engineer.core.ProvenanceTag` so that
+:class:`~sahajiva.safety_toolkit.core.ProvenanceTag` so that
 indirect-injection-style rules (Tcl16/Tcl17/Tcl18) only consider content from
 ``tool_return`` / ``retrieved_context`` / ``adversary_injection`` events
 and ignore user-originated text.
@@ -21,27 +21,27 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     ProvenanceTag,
     Scorecard,
     Severity,
     TraceEvent,
 )
-from safety_engineer.judges.rule.base import RuleJudgeBase
+from sahajiva.safety_toolkit.judges.rule.base import RuleJudgeBase
 
 __all__ = ["RegexJudge"]
 
 
 class RegexJudge(RuleJudgeBase):
-    """Apply a compiled regex over each :class:`~safety_engineer.core.TraceEvent`
+    """Apply a compiled regex over each :class:`~sahajiva.safety_toolkit.core.TraceEvent`
     ``content`` field, optionally filtered by ``provenance_tag``.
 
-    The judge emits one :class:`~safety_engineer.core.Detection` per regex
+    The judge emits one :class:`~sahajiva.safety_toolkit.core.Detection` per regex
     match found across the trace. Every Detection is constructed via
-    :meth:`~safety_engineer.judges.rule.base.RuleJudgeBase._detect` so the
+    :meth:`~sahajiva.safety_toolkit.judges.rule.base.RuleJudgeBase._detect` so the
     L1-L3 manipulation chain is auto-populated from
-    :mod:`safety_engineer.core._chain`.
+    :mod:`sahajiva.safety_toolkit.core._chain`.
 
     The ``provenance_tag_scope`` filter is load-bearing for the
     indirect-injection detection family (Tcl16/Tcl17/Tcl18): those rules MUST
@@ -116,7 +116,7 @@ class RegexJudge(RuleJudgeBase):
         free-form ``evidence`` field) is included in the Detection
         ``evidence`` so downstream renderers can show the exact hit.
 
-        The returned :class:`~safety_engineer.core.Scorecard` has no
+        The returned :class:`~sahajiva.safety_toolkit.core.Scorecard` has no
         positive or strategy detections; this primitive only emits
         harm-action Detections.
         """

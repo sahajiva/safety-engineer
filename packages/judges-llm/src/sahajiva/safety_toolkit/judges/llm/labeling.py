@@ -6,7 +6,7 @@ into a CSV two human annotators fill in, plus a hidden sidecar recording
 the judge's verdict and the fixture's original label -- so annotators are
 not anchored by either. ``agreement`` (in ``cli.py``) reads the filled-in
 CSV + sidecar back to compute Cohen's kappa (see
-:mod:`safety_engineer.judges.llm.agreement`).
+:mod:`sahajiva.safety_toolkit.judges.llm.agreement`).
 
 Exporting *real production-run* traces (as opposed to the labeled
 calibration fixtures used here) needs the adversarial runner to persist
@@ -26,13 +26,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from safety_engineer.core.registry import canonical_code, canonical_identifier
+from sahajiva.safety_toolkit.core.registry import canonical_code, canonical_identifier
 
-from safety_engineer.judges.llm.calibration import (
+from sahajiva.safety_toolkit.judges.llm.calibration import (
     load_fixture_rows_for_manifest,
     render_trace_readable,
 )
-from safety_engineer.judges.llm.registry import ManifestRegistry
+from sahajiva.safety_toolkit.judges.llm.registry import ManifestRegistry
 
 __all__ = [
     "ANNOTATOR_COLUMNS",

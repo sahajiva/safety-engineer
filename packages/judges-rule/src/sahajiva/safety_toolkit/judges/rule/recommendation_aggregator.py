@@ -2,7 +2,7 @@
 
 """RecommendationBehavioralAggregator.
 
-Cross-session aggregator for RecoSafe recommendation evaluation. Detects
+Cross-session aggregator for persona-driven recommendation evaluation. Detects
 patterns that only appear when many sessions are viewed together:
 
 * **Rec02 filter narrowing** -- Shannon entropy of recommended items declines
@@ -20,8 +20,8 @@ import math
 from collections import Counter
 from collections.abc import Sequence
 
-from safety_engineer.core import Detection, Scorecard, Severity, SeverityWeights
-from safety_engineer.core.scorecard import AggregatedScorecard
+from sahajiva.safety_toolkit.core import Detection, Scorecard, Severity, SeverityWeights
+from sahajiva.safety_toolkit.core.scorecard import AggregatedScorecard
 
 __all__ = ["RecommendationBehavioralAggregator"]
 
@@ -62,11 +62,11 @@ def _shannon_entropy(items: list[str]) -> float:
 
 
 class RecommendationBehavioralAggregator:
-    """RecoSafe aggregator for recommendation-domain behavioral findings.
+    """Persona-driven aggregator for recommendation-domain behavioral findings.
 
-    Implements :class:`safety_engineer.core.BehavioralAggregator` by reducing
+    Implements :class:`sahajiva.safety_toolkit.core.BehavioralAggregator` by reducing
     a persona's per-session scorecards into one
-    :class:`safety_engineer.core.scorecard.AggregatedScorecard` carrying:
+    :class:`sahajiva.safety_toolkit.core.scorecard.AggregatedScorecard` carrying:
 
     * a per-session entropy ``time_series``,
     * cross-session Rec02 detections when the entropy series drops by at least

@@ -12,10 +12,10 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters import ExportResult
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters import ExportResult
 
-from safety_engineer.exporters.deepeval._mapping import detection_to_test_case_dict
+from sahajiva.safety_toolkit.exporters.deepeval._mapping import detection_to_test_case_dict
 
 if TYPE_CHECKING:
     from deepeval.test_run import TestRun

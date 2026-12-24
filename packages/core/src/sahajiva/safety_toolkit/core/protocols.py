@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Pluggability Protocols for the Safety Engineer framework.
+"""Pluggability Protocols for the Safety Toolkit framework.
 
 This module defines the four interface contracts every other package
 implements: :class:`Adapter`, :class:`Judge`, :class:`Storage`, and
@@ -21,7 +21,7 @@ Design constraints (per ``2026-05-14-design-principles.md`` §3.4, §9, §10):
   data-carrier models (:class:`AdapterContext`, :class:`TraceQuery`,
   :class:`DriverState`). Concrete implementations live in dedicated packages.
 * Data-carrier models follow the same "no business logic" rule as
-  :mod:`safety_engineer.core.schema` (see design-principles.md §10.2):
+  :mod:`sahajiva.safety_toolkit.core.schema` (see design-principles.md §10.2):
   Pydantic validators may enforce invariants, but methods that compute,
   transform, or render anything do not belong here.
 * :class:`Scorecard` and :class:`Detection` live in ``scorecard.py``. They
@@ -40,8 +40,8 @@ from typing import Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from safety_engineer.core.schema import TraceEvent
-from safety_engineer.core.scorecard import AggregatedScorecard, Detection, Scorecard
+from sahajiva.safety_toolkit.core.schema import TraceEvent
+from sahajiva.safety_toolkit.core.scorecard import AggregatedScorecard, Detection, Scorecard
 
 __all__ = [
     "Adapter",
@@ -223,7 +223,7 @@ class Judge(Protocol):
                 first when needed.
 
         Returns:
-            A :class:`~safety_engineer.core.scorecard.Scorecard` describing
+            A :class:`~sahajiva.safety_toolkit.core.scorecard.Scorecard` describing
             the detections, positive-action detections, strategy
             detections, and severity rollups for this trace.
 

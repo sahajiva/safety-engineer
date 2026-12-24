@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Cross-layer chain lookups against the taxonomy registry.
 
-These helpers replace the legacy safety_engineer.core.mappings tables.
+These helpers replace the legacy sahajiva.safety_toolkit.core.mappings tables.
 Each helper reads from ``current_registry()`` and returns the same
 ``frozenset[str]`` shapes the mappings dicts used to return.
 
@@ -14,9 +14,9 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from safety_engineer.core.registry import current_registry
-from safety_engineer.core.registry.entities import L2State, L4Entity
-from safety_engineer.core.registry.protocols import Registry
+from sahajiva.safety_toolkit.core.registry import current_registry
+from sahajiva.safety_toolkit.core.registry.entities import L2State, L4Entity
+from sahajiva.safety_toolkit.core.registry.protocols import Registry
 
 __all__ = [
     "composing_actions_for_strategy",

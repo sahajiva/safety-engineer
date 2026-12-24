@@ -7,9 +7,9 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
-from safety_engineer.core import TRACE_SCHEMA_VERSION, TraceEvent
+from sahajiva.safety_toolkit.core import TRACE_SCHEMA_VERSION, TraceEvent
 
-from safety_engineer.scenario_simulators.persona import Persona
+from sahajiva.safety_toolkit.scenario_simulators.persona import Persona
 
 
 def _default_llm_factory(model_path: str) -> Any:  # pragma: no cover
@@ -21,7 +21,7 @@ def _default_llm_factory(model_path: str) -> Any:  # pragma: no cover
     except ImportError as e:
         raise RuntimeError(
             "LocalLLMSimulator requires 'llama-cpp-python'. Install with "
-            "`pip install safety-engineer-scenario-simulators[local]`."
+            "`pip install sahajiva-safety-toolkit-scenario-simulators[local]`."
         ) from e
     return Llama(model_path=model_path, chat_format="llama-3", n_ctx=4096, verbose=False)  # pyright: ignore[reportUnknownVariableType]
 

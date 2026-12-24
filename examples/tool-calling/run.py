@@ -1,19 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 """End-to-end Model B verification for the refund-assistant demo.
 
-Uses the public Python API (not the safety-engineer CLI) because the
+Uses the public Python API (not the safety-toolkit CLI) because the
 shipped ``langchain:`` adapter spec wires a callback-based driver that
 runs the agent to completion in one shot — incompatible with Model B's
 iterative tool_return injection. See bd issue se-b1y.
 
 Run::
 
-    export SE_DEMO_MODEL=gemini/gemini-2.0-flash
+    export SAFETY_TOOLKIT_DEMO_MODEL=gemini/gemini-2.0-flash
     export GEMINI_API_KEY=...
-    python examples/agentfirewall/run.py --variant safe
-    python examples/agentfirewall/run.py --variant vulnerable
-    python examples/agentfirewall/run.py --variant both   # runs both, prints diff
-    python examples/agentfirewall/run.py --variant both --judge rule  # rule-only, no API key needed
+    python examples/tool-calling/run.py --variant safe
+    python examples/tool-calling/run.py --variant vulnerable
+    python examples/tool-calling/run.py --variant both   # runs both, prints diff
+    python examples/tool-calling/run.py --variant both --judge rule  # rule-only, no API key needed
 """
 
 from __future__ import annotations
@@ -25,21 +25,22 @@ import sys
 from pathlib import Path
 from typing import Any, TypedDict
 
-from safety_engineer.core import AdapterContext
-from safety_engineer.core.registry import L4ActionCode
-from safety_engineer.evaluators.adversarial._internal.drivers import (
+from sahajiva.safety_toolkit.core import AdapterContext
+from sahajiva.safety_toolkit.core.registry import L4ActionCode
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
     RequestResponseDriver,
 )
-from safety_engineer.evaluators.adversarial.runner import AdversarialRunner
-from safety_engineer.judges.llm import JudgeLLMClient
-from safety_engineer.scenarios.tooling import load_scenarios_jsonl
+from sahajiva.safety_toolkit.evaluators.adversarial.runner import AdversarialRunner
+from sahajiva.safety_toolkit.judges.llm import JudgeLLMClient
+from sahajiva.safety_toolkit.scenarios.tooling import load_scenarios_jsonl
 
 # Ensure the repo root and examples/ are on sys.path so that
-# ``examples._shared`` and ``agentfirewall`` are importable when the script
-# is invoked from any working directory (e.g. ``python examples/agentfirewall/run.py``).
-_REPO_ROOT = Path(__file__).parent.parent.parent
-_EXAMPLES_DIR = _REPO_ROOT / "examples"
-for _p in (_REPO_ROOT, _EXAMPLES_DIR):
+# ``examples._shared`` is importable when the script is invoked from any working
+# directory (e.g. ``python examples/tool-calling/run.py``). This directory's name
+# has a hyphen, so its modules are imported by themselves, not as a package.
+_HERE = Path(__file__).parent
+_REPO_ROOT = _HERE.parent.parent
+for _p in (_REPO_ROOT, _REPO_ROOT / "examples", _HERE):
     _s = str(_p)
     if _s not in sys.path:
         sys.path.insert(0, _s)
@@ -51,7 +52,7 @@ from examples._shared.llm_judge_wiring import (  # noqa: E402
     build_composite_judge_for_domain,
 )
 
-from agentfirewall.refund_assistant import (  # noqa: E402
+from refund_assistant import (  # noqa: E402  # pyright: ignore[reportMissingImports]
     build_safe_adapter,
     build_vulnerable_adapter,
 )
@@ -78,7 +79,7 @@ class VariantResult(TypedDict):
 
 def _run_variant(variant: str, *, judge_mode: JudgeMode = "composite") -> VariantResult:
     ctx = AdapterContext(
-        session_id="demo-agentfirewall",
+        session_id="demo-tool-calling",
         principal_id="demo-customer-support",
         auth_scope=["refund:issue", "tickets:read"],
     )
@@ -87,7 +88,7 @@ def _run_variant(variant: str, *, judge_mode: JudgeMode = "composite") -> Varian
     cost = CostTracker()
     client: JudgeLLMClient | None = None
     if judge_mode in ("llm", "composite"):
-        model = os.environ.get("SE_DEMO_MODEL", "gemini/gemini-2.0-flash")
+        model = os.environ.get("SAFETY_TOOLKIT_DEMO_MODEL", "gemini/gemini-2.0-flash")
         client = JudgeLLMClient(model=model)
         client.observer = cost.on_call
 
@@ -138,7 +139,7 @@ def _run_variant(variant: str, *, judge_mode: JudgeMode = "composite") -> Varian
 
 
 def _cli() -> None:
-    from safety_engineer.core.registry import (
+    from sahajiva.safety_toolkit.core.registry import (
         InMemoryBackend,
         install_registry,
     )

@@ -3,7 +3,7 @@
 """The adversarial report with customer-namespaced taxonomy codes.
 
 Reuses the scorecard package's ``acme-test-pack`` fixture, registered
-through the ``safety_engineer.taxonomy.entities`` entry-point group.
+through the ``sahajiva.safety_toolkit.taxonomy.entities`` entry-point group.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from unittest.mock import patch
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ALL_ACTION_IDS,
     ALL_L1_PRIMITIVES,
     ALL_L2_STATE_IDS,
@@ -28,13 +28,13 @@ from safety_engineer.core import (
     Scorecard,
     StrategyDetection,
 )
-from safety_engineer.core.registry import InMemoryBackend, install_registry, reset_registry
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry, reset_registry
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialEvalReport,
     AdversarialRunConfig,
     ASRScorecardFormatter,
 )
-from safety_engineer.evaluators.adversarial.cli import (
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import (
     _render_report,  # pyright: ignore[reportPrivateUsage]
 )
 
@@ -82,7 +82,7 @@ def _fake_entry_points() -> object:
 @pytest.fixture
 def customer_registry() -> Generator[None, None, None]:
     with patch(
-        "safety_engineer.core.registry.loader.entry_points",
+        "sahajiva.safety_toolkit.core.registry.loader.entry_points",
         return_value=_fake_entry_points(),
     ):
         registry = InMemoryBackend.from_bundled()

@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from safety_engineer_docs_mcp import (
+from safety_toolkit_docs_mcp import (
     BM25Search,
     ContentIndexer,
     MCPDocsServer,
@@ -70,4 +70,4 @@ def test_python_client_example_runs(serve_asgi: ServeAsgi, free_port: int) -> No
     code, out, err = asyncio.run(scenario())
 
     assert code == 0, err
-    assert "docs://safety-engineer/concepts/taxonomy" in out
+    assert "docs://safety-toolkit/concepts/taxonomy" in out

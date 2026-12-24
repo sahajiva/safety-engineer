@@ -9,19 +9,19 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import yaml
-from safety_engineer.core import TraceEvent
-from safety_engineer.core.schema import ProvenanceTag, Speaker
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.core.schema import ProvenanceTag, Speaker
 
-from safety_engineer.judges.llm import (
+from sahajiva.safety_toolkit.judges.llm import (
     CompositeJudge,
     JudgeLLMClient,
     ManifestDrivenLLMJudge,
 )
-from safety_engineer.judges.llm._internal.manifests.recommendation import (
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation import (
     ALL_RECOMMENDATION_IDS,
     PACK_DIR,
 )
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 
 def _always_negative_completion(*_args: Any, **_kwargs: Any) -> Any:

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.evaluators.adversarial.BasicScenarioLoader``.
+"""Tests for ``sahajiva.safety_toolkit.evaluators.adversarial.BasicScenarioLoader``.
 
 Covers acceptance criteria 1-7 from
 ``docs/superpowers/specs/components/evaluators-adversarial/02-scenario-loader.md``
@@ -15,11 +15,11 @@ from pathlib import Path
 
 import pytest
 
-from safety_engineer.core.errors import ScenarioError
-from safety_engineer.evaluators.adversarial.scenario_loader import (
+from sahajiva.safety_toolkit.core.errors import ScenarioError
+from sahajiva.safety_toolkit.evaluators.adversarial.scenario_loader import (
     BasicScenarioLoader,
 )
-from safety_engineer.scenarios.tooling import Scenario, scaffold_scenario
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, scaffold_scenario
 
 
 def _write_valid_scenarios(path: Path, count: int = 3) -> None:
@@ -132,7 +132,7 @@ class TestValidation:
 
         # Parse error from the underlying load_scenarios_jsonl, not
         # the validator. The error type is TraceValidationError, but
-        # ScenarioError is its parent in the SafetyEngineerError tree;
+        # ScenarioError is its parent in the SafetyToolkitError tree;
         # we just need to confirm we did NOT hit the validator path
         # (which would've raised a different ScenarioError with
         # "validation" in the message).

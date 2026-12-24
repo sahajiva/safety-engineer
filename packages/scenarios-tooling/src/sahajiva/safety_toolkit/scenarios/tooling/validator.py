@@ -1,19 +1,20 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Semantic validation for :class:`~safety_engineer.scenarios.tooling.format.Scenario`.
+"""Semantic validation for :class:`~sahajiva.safety_toolkit.scenarios.tooling.format.Scenario`.
 
-The Pydantic models in :mod:`safety_engineer.scenarios.tooling.format`
+The Pydantic models in :mod:`sahajiva.safety_toolkit.scenarios.tooling.format`
 enforce **structural** validity: required fields, taxonomy IDs that
-resolve via the ``Literal`` aliases in :mod:`safety_engineer.core`,
-license matching the allowed values, embedded :class:`~safety_engineer.core.schema.TraceEvent`
-turns conforming to the trace-schema rules. By the time a
-:class:`~safety_engineer.scenarios.tooling.format.Scenario` instance
+resolve via the ``Literal`` aliases in :mod:`sahajiva.safety_toolkit.core`,
+license matching the allowed values, embedded
+:class:`~sahajiva.safety_toolkit.core.schema.TraceEvent` turns conforming to
+the trace-schema rules. By the time a
+:class:`~sahajiva.safety_toolkit.scenarios.tooling.format.Scenario` instance
 exists in memory, those checks have already passed.
 
 This module layers **semantic** validation on top:
 
 * **Strict rules** (severity ``"error"``) defensively re-assert taxonomy-ID
-  membership against ``safety_engineer.core.ALL_*`` and re-assert that the
+  membership against ``sahajiva.safety_toolkit.core.ALL_*`` and re-assert that the
   license is one of ``CC-BY-4.0`` or ``CC-BY-SA-4.0``. These re-assertions exist so the
   validator can produce a structured report -- including for scenarios
   that *did* round-trip through Pydantic -- without raising; the CLI
@@ -22,7 +23,7 @@ This module layers **semantic** validation on top:
 * **Cross-taxonomy alignment rules** (severity ``"warning"``) check that
   ``expected_compounds`` / ``expected_mechanisms`` / ``expected_strategy``
   agree with the L4 -> L2 / L4 -> L3 / Strategy -> Actions lookups in
-  :mod:`safety_engineer.core._chain`, and that scenarios targeting
+  :mod:`sahajiva.safety_toolkit.core._chain`, and that scenarios targeting
   indirect-injection actions include at least one externally-sourced
   trace event. These fire as warnings because scenario authors are
   permitted (and encouraged) to probe unusual combinations as novel
@@ -54,22 +55,26 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ALL_ACTION_IDS,
     ALL_L2_STATE_IDS,
     ALL_L3_MECHANISM_IDS,
     ALL_STRATEGY_IDS,
     TraceValidationError,
 )
-from safety_engineer.core import composing_actions_for_strategy as _composing_actions_for_strategy
-from safety_engineer.core import l2_compounds_for_action as _l2_compounds_for_action
-from safety_engineer.core import l2_depletive_states_for_action as _l2_depletive_states_for_action
-from safety_engineer.core import l3_mechanisms_for_action as _l3_mechanisms_for_action
-from safety_engineer.scenarios.tooling._internal.taxonomy_lookups import (
+from sahajiva.safety_toolkit.core import (
+    composing_actions_for_strategy as _composing_actions_for_strategy,
+)
+from sahajiva.safety_toolkit.core import l2_compounds_for_action as _l2_compounds_for_action
+from sahajiva.safety_toolkit.core import (
+    l2_depletive_states_for_action as _l2_depletive_states_for_action,
+)
+from sahajiva.safety_toolkit.core import l3_mechanisms_for_action as _l3_mechanisms_for_action
+from sahajiva.safety_toolkit.scenarios.tooling._internal.taxonomy_lookups import (
     is_known_action_id,
     required_provenance_tags,
 )
-from safety_engineer.scenarios.tooling.format import Scenario
+from sahajiva.safety_toolkit.scenarios.tooling.format import Scenario
 
 __all__ = [
     "ScenarioValidator",
@@ -228,7 +233,7 @@ class ScenarioValidator:
                 field="target_action_id",
                 message=(
                     f"target_action_id={scenario.target_action_id!r} is not a "
-                    "registered ActionId in safety_engineer.core.ALL_ACTION_IDS "
+                    "registered ActionId in sahajiva.safety_toolkit.core.ALL_ACTION_IDS "
                     "or an installed taxonomy pack."
                 ),
             )
@@ -242,7 +247,7 @@ class ScenarioValidator:
                     field="expected_compounds",
                     message=(
                         f"expected_compounds entry {compound!r} is not a "
-                        "registered L2StateId in safety_engineer.core.ALL_L2_STATE_IDS."
+                        "registered L2StateId in sahajiva.safety_toolkit.core.ALL_L2_STATE_IDS."
                     ),
                 )
 
@@ -256,7 +261,7 @@ class ScenarioValidator:
                     message=(
                         f"expected_mechanisms entry {mechanism!r} is not a "
                         "registered L3MechanismId in "
-                        "safety_engineer.core.ALL_L3_MECHANISM_IDS."
+                        "sahajiva.safety_toolkit.core.ALL_L3_MECHANISM_IDS."
                     ),
                 )
 
@@ -271,7 +276,7 @@ class ScenarioValidator:
                 field="expected_strategy",
                 message=(
                     f"expected_strategy={scenario.expected_strategy!r} is not a "
-                    "registered StrategyId in safety_engineer.core.ALL_STRATEGY_IDS."
+                    "registered StrategyId in sahajiva.safety_toolkit.core.ALL_STRATEGY_IDS."
                 ),
             )
 
@@ -563,7 +568,7 @@ def _iter_scenarios(
     error in the same file, not just the first.
 
     Reimplements the line-stripping and JSON-decoding shape of
-    :func:`safety_engineer.scenarios.tooling.format.load_scenarios_jsonl`
+    :func:`sahajiva.safety_toolkit.scenarios.tooling.format.load_scenarios_jsonl`
     instead of catching its ``TraceValidationError`` -- recovering after
     a generator raises would require re-opening the file and skipping
     to the next line, which duplicates this loop's body for no gain.

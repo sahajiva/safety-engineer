@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""L1 / L2 / L3 rollup helpers for :class:`~safety_engineer.core.Scorecard`.
+"""L1 / L2 / L3 rollup helpers for :class:`~sahajiva.safety_toolkit.core.Scorecard`.
 
-These functions extend the per-domain (:func:`safety_engineer.core.rollup_by_category`)
-and per-severity (:func:`safety_engineer.core.rollup_by_severity`) rollups
+These functions extend the per-domain (:func:`sahajiva.safety_toolkit.core.rollup_by_category`)
+and per-severity (:func:`sahajiva.safety_toolkit.core.rollup_by_severity`) rollups
 that ship in ``core``: they aggregate a session's :class:`Detection` corpus
 along the three upper taxonomy layers (L1 affective primitives,
 L2 compounds / depletive states, L3 mechanisms) the manipulation chain
@@ -37,7 +37,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable
 
-from safety_engineer.core import Detection, Scorecard
+from sahajiva.safety_toolkit.core import Detection, Scorecard
 
 __all__ = [
     "l1l2l3_coverage",
@@ -87,7 +87,7 @@ def rollup_by_l1_primitive(
         A dict mapping L1 primitive ID to the total occurrence count. The
         dict only contains primitives observed at least once; primitives
         with zero counts are omitted (callers that need every bundled L1
-        key can union with :data:`safety_engineer.core.ALL_L1_PRIMITIVES`).
+        key can union with :data:`sahajiva.safety_toolkit.core.ALL_L1_PRIMITIVES`).
     """
     counter: Counter[str] = Counter()
     for d in _materialise(detections):

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer_docs_mcp.server``.
+"""Tests for ``safety_toolkit_docs_mcp.server``.
 
 Acceptance criteria covered (per ``docs/superpowers/specs/components/
 docs-mcp/03-server-resources.md`` §5):
@@ -30,17 +30,17 @@ from typing import Any, cast
 import pytest
 from mcp.types import TextContent
 
-from safety_engineer.core import ConfigError
-from safety_engineer_docs_mcp import (
+from safety_toolkit_docs_mcp import (
     ContentIndexer,
     MCPDocsServer,
     MCPDocsServerConfig,
 )
-from safety_engineer_docs_mcp.server import (
+from safety_toolkit_docs_mcp.server import (
     RESOURCE_URI_PREFIX,
     _path_from_uri,  # pyright: ignore[reportPrivateUsage]
     _uri_for_path,  # pyright: ignore[reportPrivateUsage]
 )
+from sahajiva.safety_toolkit.core import ConfigError
 
 McpConnect = Callable[[Any], AbstractAsyncContextManager[Any]]
 
@@ -355,10 +355,10 @@ async def test_live_stdio_via_entry_point(tmp_path: Path, mcp_connect: McpConnec
     stdio: Any = importlib.import_module("mcp.client.stdio")
     params = stdio.StdioServerParameters(
         command=sys.executable,
-        args=["-m", "safety_engineer_docs_mcp.main"],
+        args=["-m", "safety_toolkit_docs_mcp.main"],
         env={
-            "SAFETY_ENGINEER_DOCS_MCP_TRANSPORT": "stdio",
-            "SAFETY_ENGINEER_DOCS_MCP_DOCS_CONTENT_ROOT": str(tmp_path),
+            "SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT": "stdio",
+            "SAFETY_TOOLKIT_DOCS_MCP_DOCS_CONTENT_ROOT": str(tmp_path),
         },
     )
 
@@ -445,8 +445,8 @@ def test_build_asgi_app_webhook_returns_403_when_secret_unset(
 
 
 @pytest.mark.unit
-def test_uri_for_path_uses_docs_safety_engineer_prefix() -> None:
-    assert _uri_for_path("concepts/taxonomy") == "docs://safety-engineer/concepts/taxonomy"
+def test_uri_for_path_uses_docs_safety_toolkit_prefix() -> None:
+    assert _uri_for_path("concepts/taxonomy") == "docs://safety-toolkit/concepts/taxonomy"
 
 
 @pytest.mark.unit
@@ -460,10 +460,10 @@ def test_path_from_uri_rejects_foreign_scheme() -> None:
         _path_from_uri("https://example.com/foo")
 
     assert exc.value.error_code == "E1008"
-    assert "docs://safety-engineer" in str(exc.value)
+    assert "docs://safety-toolkit" in str(exc.value)
 
 
 @pytest.mark.unit
 def test_resource_uri_prefix_matches_user_facing_guide() -> None:
     """Locked: the about/mcp.md page promises this exact prefix."""
-    assert RESOURCE_URI_PREFIX == "docs://safety-engineer/"
+    assert RESOURCE_URI_PREFIX == "docs://safety-toolkit/"

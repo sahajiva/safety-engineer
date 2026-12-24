@@ -2,7 +2,7 @@
 """Registry error hierarchy.
 
 All registry exceptions descend from :class:`TaxonomyError`, which itself
-subclasses the package-wide :class:`SafetyEngineerError`. This keeps
+subclasses the package-wide :class:`SafetyToolkitError`. This keeps
 registry failures catchable as a group while still allowing callers to
 distinguish lookup misses from collisions.
 """
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from safety_engineer.core.errors import SafetyEngineerError
+from sahajiva.safety_toolkit.core.errors import SafetyToolkitError
 
 __all__ = [
     "TaxonomyCollisionError",
@@ -22,7 +22,7 @@ __all__ = [
 ]
 
 
-class TaxonomyError(SafetyEngineerError):
+class TaxonomyError(SafetyToolkitError):
     """Base class for registry errors."""
 
 

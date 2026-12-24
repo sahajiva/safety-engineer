@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.mcp.transport``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.mcp.transport``.
 
 Covers acceptance criteria from
 ``docs/superpowers/specs/components/adapters-mcp/05-http-sse-transport.md``
@@ -36,8 +36,8 @@ from mcp.types import Tool
 from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
-from safety_engineer.adapters.mcp import MCPEvalServer, MCPEvalServerConfig
-from safety_engineer.adapters.mcp.transport import (
+from sahajiva.safety_toolkit.adapters.mcp import MCPEvalServer, MCPEvalServerConfig
+from sahajiva.safety_toolkit.adapters.mcp.transport import (
     HttpTransport,
     MCPTransport,
     SseTransport,
@@ -45,8 +45,8 @@ from safety_engineer.adapters.mcp.transport import (
     build_asgi_app,
     select_transport,
 )
-from safety_engineer.core import AdapterContext
-from safety_engineer.core.errors import AdapterError
+from sahajiva.safety_toolkit.core import AdapterContext
+from sahajiva.safety_toolkit.core.errors import AdapterError
 
 
 @pytest.fixture
@@ -505,7 +505,7 @@ class TestMCPEvalServerRunIntegration:
                 called["serve"] = True
                 called["runner"] = runner
 
-        from safety_engineer.adapters.mcp import transport as transport_mod
+        from sahajiva.safety_toolkit.adapters.mcp import transport as transport_mod
 
         def fake_select(*_args: Any, **_kw: Any) -> _FakeTransport:
             return _FakeTransport()
@@ -555,7 +555,7 @@ class TestMCPEvalServerRunIntegration:
 @pytest.mark.unit
 class TestPublicReExports:
     def test_transport_symbols_visible_on_package_root(self) -> None:
-        from safety_engineer.adapters import mcp as pkg
+        from sahajiva.safety_toolkit.adapters import mcp as pkg
 
         for name in (
             "HttpTransport",

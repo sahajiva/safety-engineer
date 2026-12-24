@@ -8,8 +8,8 @@
 # sibling packages (packages/core, packages/adapters-mcp) and the docs
 # content tree (apps/docs-site/src/content/docs) directly:
 #
-#   docker build -f apps/docs-mcp/Dockerfile -t safety-engineer-docs-mcp .
-#   docker run --rm -p 8080:8080 safety-engineer-docs-mcp
+#   docker build -f apps/docs-mcp/Dockerfile -t sahajiva-safety-toolkit-docs-mcp .
+#   docker run --rm -p 8080:8080 sahajiva-safety-toolkit-docs-mcp
 #
 # fly.toml (a draft for one option) sets the same context with
 # `build-context = ".."`.
@@ -74,13 +74,13 @@ COPY --chown=docsmcp:docsmcp apps/docs-site/src/content/docs /app/content
 
 # Server-config defaults the runtime image relies on. Each is also
 # overridable via flyctl secrets / fly.toml [env] for ops flexibility.
-ENV SAFETY_ENGINEER_DOCS_MCP_TRANSPORT=http \
-    SAFETY_ENGINEER_DOCS_MCP_HTTP_HOST=0.0.0.0 \
-    SAFETY_ENGINEER_DOCS_MCP_HTTP_PORT=8080 \
-    SAFETY_ENGINEER_DOCS_MCP_DOCS_CONTENT_ROOT=/app/content
+ENV SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT=http \
+    SAFETY_TOOLKIT_DOCS_MCP_HTTP_HOST=0.0.0.0 \
+    SAFETY_TOOLKIT_DOCS_MCP_HTTP_PORT=8080 \
+    SAFETY_TOOLKIT_DOCS_MCP_DOCS_CONTENT_ROOT=/app/content
 
 USER docsmcp
 
 EXPOSE 8080
 
-CMD ["python", "-m", "safety_engineer_docs_mcp.main"]
+CMD ["python", "-m", "safety_toolkit_docs_mcp.main"]

@@ -3,12 +3,12 @@
 """Single-session strategy detection by action co-occurrence.
 
 This module ships :class:`StrategyDetector` -- the helper that converts a
-session's :class:`~safety_engineer.core.Detection` corpus into
-:class:`~safety_engineer.core.StrategyDetection` records by checking which
+session's :class:`~sahajiva.safety_toolkit.core.Detection` corpus into
+:class:`~sahajiva.safety_toolkit.core.StrategyDetection` records by checking which
 strategies' composing actions co-occur within the session.
 
 The detector consults
-:func:`safety_engineer.core.strategy_composing_actions_index` (the
+:func:`sahajiva.safety_toolkit.core.strategy_composing_actions_index` (the
 "Composed Of" column from the L4 docs, encoded as a strategy -> frozenset of
 action IDs map). For each strategy whose composing-action set is non-empty,
 if a configurable quorum of those actions appears in the detection list, the
@@ -16,7 +16,7 @@ detector emits a :class:`StrategyDetection`. Strategies whose composing set
 is empty (e.g. ``RecS01`` "any action at increasing intensity", ``TclS06`` /
 ``TclS07`` / ``TclS08`` cross-domain references) are intentionally skipped --
 they fire only via judges that detect them through other means and call the
-builder's :meth:`~safety_engineer.scorecard.SessionScorecardBuilder.add_strategy`
+builder's :meth:`~sahajiva.safety_toolkit.scorecard.SessionScorecardBuilder.add_strategy`
 explicitly.
 
 Multi-session trajectory detection (a ``trace_lineage_id``-based detector
@@ -28,7 +28,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     StrategyDetection,
     strategy_composing_actions_index,
@@ -42,8 +42,8 @@ class StrategyDetector:
 
     The detector inspects the action IDs present in a session's detection
     list and, for each strategy in
-    :func:`safety_engineer.core.strategy_composing_actions_index`,
-    fires a :class:`~safety_engineer.core.StrategyDetection` when at least
+    :func:`sahajiva.safety_toolkit.core.strategy_composing_actions_index`,
+    fires a :class:`~sahajiva.safety_toolkit.core.StrategyDetection` when at least
     ``quorum_ratio`` of the strategy's composing actions are observed.
 
     Args:
@@ -55,8 +55,8 @@ class StrategyDetector:
             session.
 
     Example:
-        >>> from safety_engineer.core import Detection
-        >>> from safety_engineer.scorecard import StrategyDetector
+        >>> from sahajiva.safety_toolkit.core import Detection
+        >>> from sahajiva.safety_toolkit.scorecard import StrategyDetector
         >>> detector = StrategyDetector(quorum_ratio=1.0)
         >>> detections = [
         ...     Detection(action_id="Rec15", severity="S2", evidence="e",

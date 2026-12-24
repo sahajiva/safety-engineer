@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.scorecard.render.markdown``.
+"""Tests for ``sahajiva.safety_toolkit.scorecard.render.markdown``.
 
 Covers acceptance criteria 1-5 from
 ``docs/superpowers/specs/components/scorecard/06-render-markdown.md`` §5:
@@ -13,14 +13,14 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     PositiveActionDetection,
     Scorecard,
     Severity,
     StrategyDetection,
 )
-from safety_engineer.scorecard import aggregate_scorecards, render_markdown
+from sahajiva.safety_toolkit.scorecard import aggregate_scorecards, render_markdown
 
 
 def _detection(

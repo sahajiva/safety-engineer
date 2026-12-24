@@ -6,9 +6,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from safety_engineer.core import TraceEvent
-from safety_engineer.core.schema import ProvenanceTag
-from safety_engineer.evaluators.adversarial._internal.agent_emission import (
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.core.schema import ProvenanceTag
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.agent_emission import (
     find_first_tool_call,
 )
 

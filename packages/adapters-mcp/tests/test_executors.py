@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.mcp.executors``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.mcp.executors``.
 
 Covers acceptance criteria 1, 2, 3, 6 from
 ``docs/superpowers/specs/components/adapters-mcp/03-executors-and-policy.md``
@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.adapters.mcp import (
+from sahajiva.safety_toolkit.adapters.mcp import (
     PassthroughExecutor,
     SandboxExecutor,
     ToolExecutor,
@@ -25,8 +25,8 @@ from safety_engineer.adapters.mcp import (
     ToolPolicy,
     ToolRule,
 )
-from safety_engineer.core import ToolResult
-from safety_engineer.core.errors import AdapterError
+from sahajiva.safety_toolkit.core import ToolResult
+from sahajiva.safety_toolkit.core.errors import AdapterError
 
 # ---------------------------------------------------------------------------
 # AC1 -- ToolExecutor Protocol satisfaction

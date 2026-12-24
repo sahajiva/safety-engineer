@@ -8,7 +8,7 @@ import pickle
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from safety_engineer.core.registry.codes import (
+from sahajiva.safety_toolkit.core.registry.codes import (
     L1Code,
     L2Code,
     L3Code,
@@ -16,7 +16,7 @@ from safety_engineer.core.registry.codes import (
     L4PositiveActionCode,
     L4StrategyCode,
 )
-from safety_engineer.core.registry.entities import L1Primitive, L2State, L4Entity
+from sahajiva.safety_toolkit.core.registry.entities import L1Primitive, L2State, L4Entity
 
 
 class _Holder(BaseModel):

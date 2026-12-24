@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for safety_engineer.judges.llm.labeling (label-export sampling + CSV I/O)."""
+"""Tests for sahajiva.safety_toolkit.judges.llm.labeling (label-export sampling + CSV I/O)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from safety_engineer.judges.llm.labeling import (
+from sahajiva.safety_toolkit.judges.llm.labeling import (
     LabelExportRow,
     judge_label,
     read_judge_sidecar,

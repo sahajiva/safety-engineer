@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Build the judge ``safety-engineer eval adversarial`` runs (alpha).
+"""Build the judge ``safety-toolkit eval adversarial`` runs (alpha).
 
 May change in any release before 1.0. Use it to re-judge saved traces with
 the same judge set a CLI run had. Install a taxonomy registry first, so that
@@ -12,9 +12,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from safety_engineer.core.errors import ConfigError
-from safety_engineer.core.protocols import Judge
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.protocols import Judge
+from sahajiva.safety_toolkit.judges.rule import (
     AdvisoryRuleJudge,
     CompositeRuleJudge,
     RecommendationRuleJudge,
@@ -22,7 +22,7 @@ from safety_engineer.judges.rule import (
 )
 
 if TYPE_CHECKING:
-    from safety_engineer.judges.llm import UnscoredLedger
+    from sahajiva.safety_toolkit.judges.llm import UnscoredLedger
 
 __all__ = ["BuiltJudge", "build_judge"]
 
@@ -129,7 +129,7 @@ def build_judge(
         return BuiltJudge(judge=rule_judge, identities=rule_identities)
 
     try:
-        from safety_engineer.judges.llm import (
+        from sahajiva.safety_toolkit.judges.llm import (
             CompositeJudge,
             JudgeLLMClient,
             UnscoredLedger,
@@ -138,8 +138,8 @@ def build_judge(
         )
     except ImportError as exc:
         raise ConfigError(
-            "LLM judges need the 'safety-engineer-judges-llm' package; install it with "
-            "pip install 'safety-engineer-evaluators-adversarial[llm]'",
+            "LLM judges need the 'sahajiva-safety-toolkit-judges-llm' package; install it with "
+            "pip install 'sahajiva-safety-toolkit-evaluators-adversarial[llm]'",
             judge_kind=kind,
         ) from exc
 

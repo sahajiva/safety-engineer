@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Public API for ``safety_engineer.exporters.otel``."""
+"""Public API for ``sahajiva.safety_toolkit.exporters.otel``."""
 
-from safety_engineer.exporters.otel.exporter import OTelExporter
+from sahajiva.safety_toolkit.exporters.otel.exporter import OTelExporter
 
 __all__ = ["OTelExporter"]

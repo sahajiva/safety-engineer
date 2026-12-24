@@ -8,9 +8,9 @@ from collections.abc import Callable
 from unittest.mock import MagicMock
 
 import pytest
-from safety_engineer.core import TRACE_SCHEMA_VERSION
+from sahajiva.safety_toolkit.core import TRACE_SCHEMA_VERSION
 
-from safety_engineer.scenario_simulators import (
+from sahajiva.safety_toolkit.scenario_simulators import (
     LiveLLMSimulator,
     LocalLLMSimulator,
     Persona,

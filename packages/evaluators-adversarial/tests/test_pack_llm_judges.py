@@ -18,13 +18,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-pytest.importorskip("safety_engineer.judges.llm")
+pytest.importorskip("sahajiva.safety_toolkit.judges.llm")
 
-from safety_engineer.core import TraceEvent
-from safety_engineer.core.errors import ConfigError
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.evaluators.adversarial.judge_builder import build_judge
-from safety_engineer.judges.llm import registry as manifest_registry
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.core.errors import ConfigError
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.evaluators.adversarial.judge_builder import build_judge
+from sahajiva.safety_toolkit.judges.llm import registry as manifest_registry
 
 _PACK = Path(__file__).resolve().parents[3] / "examples/acme-healthcare-pack/src/acme_healthcare"
 _PACK_IDS = [f"acme-healthcare:Adv5{i}" for i in range(5)]

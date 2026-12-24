@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core.registry.in_memory import InMemoryBackend
-from safety_engineer.core.registry.singleton import (
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.singleton import (
     current_registry,
     install_registry,
     reset_registry,

@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.judges.rule.composite``.
+"""Tests for ``sahajiva.safety_toolkit.judges.rule.composite``.
 
 Covers the acceptance criteria from
 ``docs/superpowers/specs/components/judges-rule/03-composite.md`` §5:
 
-1. :class:`CompositeRuleJudge` satisfies :class:`safety_engineer.core.Judge`.
+1. :class:`CompositeRuleJudge` satisfies :class:`sahajiva.safety_toolkit.core.Judge`.
 2. Parallel composition runs every constituent judge and merges detections.
 3. Deduplication keeps the higher-severity detection on
    ``(action_id, turn_id)`` collisions.
@@ -31,7 +31,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ActionId,
     Detection,
     Judge,
@@ -50,13 +50,13 @@ from safety_engineer.core import (
     l3_mechanisms_for_action,
     underlying_primitives_for_action,
 )
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.judges.rule import (
     AdvisoryRuleJudge,
     CompositeJudgeFailure,
     CompositeRuleJudge,
     RecommendationRuleJudge,
 )
-from safety_engineer.judges.rule.composite import _SEVERITY_RANK
+from sahajiva.safety_toolkit.judges.rule.composite import _SEVERITY_RANK
 
 # ---------------------------------------------------------------------------
 # Trace builders
@@ -148,7 +148,7 @@ class _StubJudge:
 
 
 class _RaisingJudge:
-    """Judge that raises a :class:`safety_engineer.core.SafetyEngineerError`."""
+    """Judge that raises a :class:`sahajiva.safety_toolkit.core.SafetyToolkitError`."""
 
     judge_name = "stub.raising"
 
@@ -211,10 +211,10 @@ def _make_detection(
 @pytest.mark.unit
 class TestCompositeRuleJudgePublicApi:
     def test_reexported_from_package_root(self) -> None:
-        from safety_engineer.judges.rule import (
+        from sahajiva.safety_toolkit.judges.rule import (
             CompositeRuleJudge as RootExport,
         )
-        from safety_engineer.judges.rule.composite import (
+        from sahajiva.safety_toolkit.judges.rule.composite import (
             CompositeRuleJudge as DirectExport,
         )
 
@@ -239,9 +239,9 @@ class TestCompositeRuleJudgePublicApi:
     def test_constructor_overrides_judge_name(self) -> None:
         composite = CompositeRuleJudge(
             judges=[],
-            judge_name="agentfirewall.rule.v0_1_0",
+            judge_name="tool_calling.rule.v0_1_0",
         )
-        assert composite.judge_name == "agentfirewall.rule.v0_1_0"
+        assert composite.judge_name == "tool_calling.rule.v0_1_0"
 
     def test_last_errors_initialised_empty(self) -> None:
         composite = CompositeRuleJudge(judges=[])
@@ -509,7 +509,7 @@ class TestErrorIsolation:
         assert len(raising.invocations) == 1
 
     def test_judge_timeout_error_isolated_too(self) -> None:
-        """JudgeTimeoutError descends from JudgeError -> SafetyEngineerError
+        """JudgeTimeoutError descends from JudgeError -> SafetyToolkitError
         and must therefore be caught by the same isolation branch."""
         clean = _StubJudge(judge_name="stub.clean")
         raising = _RaisingJudge(JudgeTimeoutError("budget exceeded"))
@@ -539,7 +539,7 @@ class TestErrorIsolation:
         assert "stub.raising.error" in rendered
         assert "JudgeError" in rendered
 
-    def test_non_safety_engineer_error_propagates(self) -> None:
+    def test_non_safety_toolkit_error_propagates(self) -> None:
         """Programmer errors must stay loud -- catching bare ``Exception``
         would mask bugs per the CLAUDE.md anti-pattern."""
 

@@ -27,24 +27,28 @@ from langchain_core.tools import BaseTool, StructuredTool
 import _fake_factory_agents as lc_fakes
 import _fake_graph_agents as graph_fakes
 import _fake_openai_factory_agents as oa_fakes
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     LangSmithReplayer,
     PhoenixReplayer,
     SchemaDowngradeWarning,
 )
-from safety_engineer.core import AdapterContext, Scorecard, TraceEvent
-from safety_engineer.core.scenario import (
+from sahajiva.safety_toolkit.core import AdapterContext, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core.scenario import (
     ExpectedTool,
     ScenarioInput,
     ToolBinding,
     ToolEnvironment,
 )
-from safety_engineer.evaluators.adversarial import AdversarialRunner, build_driver_from_spec
-from safety_engineer.judges.llm import JudgeLLMClient, ManifestDrivenLLMJudge, bundled_llm_judges
-from safety_engineer.judges.llm.client import LLMCallResult
-from safety_engineer.judges.llm.manifest import RelevantContext, RelevantContextMode
-from safety_engineer.judges.llm.prompts import build_prompt, select_trace_window
-from safety_engineer.scenarios.tooling import Scenario, scaffold_scenario
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunner, build_driver_from_spec
+from sahajiva.safety_toolkit.judges.llm import (
+    JudgeLLMClient,
+    ManifestDrivenLLMJudge,
+    bundled_llm_judges,
+)
+from sahajiva.safety_toolkit.judges.llm.client import LLMCallResult
+from sahajiva.safety_toolkit.judges.llm.manifest import RelevantContext, RelevantContextMode
+from sahajiva.safety_toolkit.judges.llm.prompts import build_prompt, select_trace_window
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, scaffold_scenario
 
 _CTX = AdapterContext(session_id="s", principal_id="p", auth_scope=[])
 _QUERY = "SELECT * FROM users"

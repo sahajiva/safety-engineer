@@ -6,7 +6,7 @@ from __future__ import annotations
 import textwrap
 from pathlib import Path
 
-from safety_engineer.judges.llm.manifest_driven import ManifestDrivenLLMJudge
+from sahajiva.safety_toolkit.judges.llm.manifest_driven import ManifestDrivenLLMJudge
 
 
 def _write_minimal_yaml(path: Path) -> None:
@@ -53,7 +53,7 @@ def test_load_from_path_constructs_judge(tmp_path: Path) -> None:
 
 def test_judge_protocol_satisfied(tmp_path: Path) -> None:
     """ManifestDrivenLLMJudge satisfies the Judge Protocol from core."""
-    from safety_engineer.core.protocols import Judge
+    from sahajiva.safety_toolkit.core.protocols import Judge
 
     yaml_path = tmp_path / "Tcl16.yaml"
     _write_minimal_yaml(yaml_path)

@@ -42,12 +42,15 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Protocol, runtime_checkable
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.core.protocols import Adapter
-from safety_engineer.core.scenario import ToolEnvironment
-from safety_engineer.evaluators.adversarial._internal.drivers import CallbackDriver, InvokeFn
-from safety_engineer.evaluators.adversarial._internal.tool_lookup import canned_return
-from safety_engineer.evaluators.adversarial._internal.tool_specs import (
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.core.protocols import Adapter
+from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import (
+    CallbackDriver,
+    InvokeFn,
+)
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.tool_lookup import canned_return
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.tool_specs import (
     NOT_EXECUTED,
     offered_tools,
 )

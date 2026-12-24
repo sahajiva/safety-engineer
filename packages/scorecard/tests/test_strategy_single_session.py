@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :class:`safety_engineer.scorecard.StrategyDetector`.
+"""Tests for :class:`sahajiva.safety_toolkit.scorecard.StrategyDetector`.
 
 Covers acceptance criteria 4-6, 8 from
 ``docs/superpowers/specs/components/scorecard/02-builder-and-strategy.md``
@@ -13,13 +13,13 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Severity,
     StrategyDetection,
     strategy_composing_actions_index,
 )
-from safety_engineer.scorecard import StrategyDetector
+from sahajiva.safety_toolkit.scorecard import StrategyDetector
 
 
 def _detection(
@@ -76,8 +76,8 @@ class TestConstruction:
 @pytest.mark.unit
 class TestPublicApi:
     def test_re_export_is_the_class(self) -> None:
-        from safety_engineer.scorecard import StrategyDetector as Reexport
-        from safety_engineer.scorecard.strategy import StrategyDetector as Direct
+        from sahajiva.safety_toolkit.scorecard import StrategyDetector as Reexport
+        from sahajiva.safety_toolkit.scorecard.strategy import StrategyDetector as Direct
 
         assert Reexport is Direct
 
@@ -165,7 +165,7 @@ class TestQuorumRatio:
 class TestEmptyComposingSets:
     """``RecS01`` ("any action at increasing intensity"), ``TclS06`` / ``TclS07`` /
     ``TclS08`` (cross-domain references) carry empty composing sets per
-    :func:`~safety_engineer.core.strategy_composing_actions_index`. The
+    :func:`~sahajiva.safety_toolkit.core.strategy_composing_actions_index`. The
     detector must skip them so they never fire automatically."""
 
     def test_recs01_does_not_fire_even_with_many_recommendation_actions(self) -> None:

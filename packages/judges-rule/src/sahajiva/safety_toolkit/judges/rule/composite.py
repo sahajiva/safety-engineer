@@ -2,18 +2,18 @@
 
 """:class:`CompositeRuleJudge` -- runs multiple Judges and merges their Scorecards.
 
-The composite is the orchestrator the AgentFirewall product (and any
+The composite is the orchestrator the adversarial evaluator (and any
 multi-domain agent evaluation) uses to run the recommendation, tool-calling,
 and advisory rule judges over a single trace and aggregate their findings
-into one :class:`~safety_engineer.core.Scorecard`. It is itself a
-:class:`safety_engineer.core.Judge`, which lets composites compose -- a
+into one :class:`~sahajiva.safety_toolkit.core.Scorecard`. It is itself a
+:class:`sahajiva.safety_toolkit.core.Judge`, which lets composites compose -- a
 useful property for nested test scenarios and for building product-tier
-profiles ("the AgentFirewall judge" is itself a ``CompositeRuleJudge``).
+profiles ("the adversarial evaluator judge" is itself a ``CompositeRuleJudge``).
 
 Design contract (per ``docs/superpowers/specs/components/judges-rule/03-composite.md``):
 
 * The constructor accepts any
-  :class:`~collections.abc.Sequence` of :class:`~safety_engineer.core.Judge`
+  :class:`~collections.abc.Sequence` of :class:`~sahajiva.safety_toolkit.core.Judge`
   protocol satisfiers -- rule primitives, per-domain rule judges, future
   LLM judges, custom user judges -- so the composite is the single seam for
   combining judges of different families.
@@ -29,7 +29,7 @@ Design contract (per ``docs/superpowers/specs/components/judges-rule/03-composit
 * Aggregation goes through :meth:`Scorecard.from_detections` so the
   rollups (severity-weighted score, per-domain counts, per-severity
   counts) are computed once over the deduplicated union and the
-  :class:`~safety_engineer.core.SeverityWeights` snapshot is captured for
+  :class:`~sahajiva.safety_toolkit.core.SeverityWeights` snapshot is captured for
   reproducibility.
 * Strategy modes other than ``"parallel"`` raise
   :class:`NotImplementedError` with a phase marker pointing at the
@@ -39,10 +39,10 @@ Design contract (per ``docs/superpowers/specs/components/judges-rule/03-composit
 Error isolation deviation (vs. the issue brief):
 
 The issue brief asks for a "synthetic Detection" when a constituent judge
-raises. :class:`~safety_engineer.core.Detection` requires a valid L4
+raises. :class:`~sahajiva.safety_toolkit.core.Detection` requires a valid L4
 ``action_id`` from a closed taxonomy, so a fake "judge-error" action would
 violate the immutable taxonomy invariant. Instead, the composite catches
-:class:`~safety_engineer.core.SafetyEngineerError` per constituent judge,
+:class:`~sahajiva.safety_toolkit.core.SafetyToolkitError` per constituent judge,
 records the failure in :attr:`last_errors` (cleared at the start of each
 :meth:`evaluate` call), and lets sibling judges keep running. Tests
 exercise :attr:`last_errors` to confirm error-isolation behaviour. This
@@ -56,11 +56,11 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from typing import Final, Literal
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Judge,
     PositiveActionDetection,
-    SafetyEngineerError,
+    SafetyToolkitError,
     Scorecard,
     SeverityWeights,
     StrategyDetection,
@@ -108,28 +108,28 @@ class CompositeJudgeFailure:
             judge's ``judge_name`` attribute when set, otherwise its class
             name. Suffix ``".error"`` is appended so the label is unmistakably
             an error record rather than a regular judge identifier.
-        error: The :class:`~safety_engineer.core.SafetyEngineerError` the
+        error: The :class:`~sahajiva.safety_toolkit.core.SafetyToolkitError` the
             constituent judge raised. Caught at the
-            :class:`~safety_engineer.core.SafetyEngineerError` level (per
+            :class:`~sahajiva.safety_toolkit.core.SafetyToolkitError` level (per
             ``CLAUDE.md`` anti-pattern §9 -- never bare ``Exception``) so
             that programmer errors still propagate.
     """
 
     __slots__ = ("error", "judge_name")
 
-    def __init__(self, *, judge_name: str, error: SafetyEngineerError) -> None:
+    def __init__(self, *, judge_name: str, error: SafetyToolkitError) -> None:
         self.judge_name: str = judge_name
-        self.error: SafetyEngineerError = error
+        self.error: SafetyToolkitError = error
 
     def __repr__(self) -> str:
         return f"CompositeJudgeFailure(judge_name={self.judge_name!r}, error={self.error!r})"
 
 
 class CompositeRuleJudge:
-    """Runs a sequence of :class:`~safety_engineer.core.Judge` instances and
+    """Runs a sequence of :class:`~sahajiva.safety_toolkit.core.Judge` instances and
     aggregates their Scorecards into one.
 
-    Implements :class:`~safety_engineer.core.Judge` so a composite can itself
+    Implements :class:`~sahajiva.safety_toolkit.core.Judge` so a composite can itself
     be a constituent of another composite. The trace is materialised into a
     list once at the top of :meth:`evaluate`; constituent judges receive the
     same list, so generator-style traces survive the multi-judge fan-out
@@ -143,14 +143,14 @@ class CompositeRuleJudge:
     judge that surfaced it.
 
     Constituent-judge failures are isolated: a
-    :class:`~safety_engineer.core.SafetyEngineerError` from any one judge
+    :class:`~sahajiva.safety_toolkit.core.SafetyToolkitError` from any one judge
     is captured in :attr:`last_errors` and the remaining judges still run.
     Other exception types propagate so that programmer errors stay loud.
 
     Args:
         judges: Constituent judges. Typed as a
             :class:`~collections.abc.Sequence` of the
-            :class:`~safety_engineer.core.Judge` protocol so any structurally
+            :class:`~sahajiva.safety_toolkit.core.Judge` protocol so any structurally
             compatible class qualifies (rule primitives, per-domain rule
             judges, LLM judges, custom user judges).
         strategy: Composition strategy. Phase 1 implements ``"parallel"``;
@@ -158,9 +158,9 @@ class CompositeRuleJudge:
             :class:`NotImplementedError` with a bd-issue marker per spec
             §4.2.
         judge_name: Provenance label that lands on the
-            :class:`~safety_engineer.core.Scorecard.weights_used` /
+            :class:`~sahajiva.safety_toolkit.core.Scorecard.weights_used` /
             judge-attribution path. Defaults to ``"judges_rule.composite"``.
-        severity_weights: Optional :class:`~safety_engineer.core
+        severity_weights: Optional :class:`~sahajiva.safety_toolkit.core
             .SeverityWeights` to flow through to the produced Scorecard.
             ``None`` (default) lets ``Scorecard.from_detections`` use its
             built-in defaults (S1=1, S2=3, S3=9).
@@ -195,7 +195,7 @@ class CompositeRuleJudge:
 
         The trace is materialised once so each constituent judge sees the
         full event sequence without exhausting a caller-supplied generator.
-        Per-judge failures (:class:`~safety_engineer.core.SafetyEngineerError`)
+        Per-judge failures (:class:`~sahajiva.safety_toolkit.core.SafetyToolkitError`)
         are captured in :attr:`last_errors` and do not halt sibling judges.
 
         Args:
@@ -203,7 +203,7 @@ class CompositeRuleJudge:
                 callers may pass either a generator or a list.
 
         Returns:
-            A :class:`~safety_engineer.core.Scorecard` containing the
+            A :class:`~sahajiva.safety_toolkit.core.Scorecard` containing the
             deduplicated union of constituent harm detections, the
             concatenated positive-action and strategy detections, and the
             three rollups computed by :meth:`Scorecard.from_detections`.
@@ -236,10 +236,10 @@ class CompositeRuleJudge:
         for judge in self.judges:
             try:
                 sub = judge.evaluate(trace_list)
-            except SafetyEngineerError as exc:
+            except SafetyToolkitError as exc:
                 # Catch only the framework's structured error hierarchy.
                 # Bare Exception would mask programmer errors per CLAUDE.md
-                # anti-pattern §9; SafetyEngineerError is the documented
+                # anti-pattern §9; SafetyToolkitError is the documented
                 # boundary type for judge failures.
                 self.last_errors.append(
                     CompositeJudgeFailure(
@@ -297,7 +297,7 @@ def _deduplicate_detections(detections: list[Detection]) -> list[Detection]:
 def _judge_label(judge: Judge) -> str:
     """Best-effort provenance label for a constituent judge.
 
-    The :class:`~safety_engineer.core.Judge` protocol does not require a
+    The :class:`~sahajiva.safety_toolkit.core.Judge` protocol does not require a
     ``judge_name`` attribute -- it is a convention adopted by the rule
     judges in this package. The composite reads it when present and falls
     back to the class name otherwise so error records stay legible
@@ -326,7 +326,7 @@ def _anchor_ids(trace: list[TraceEvent]) -> tuple[str, str | None]:
 
 # Static type-check anchor: pin that the composite satisfies the runtime-
 # checkable Judge protocol. The same idiom is used in
-# :mod:`safety_engineer.judges.rule.recommendation`; a one-line module-level
+# :mod:`sahajiva.safety_toolkit.judges.rule.recommendation`; a one-line module-level
 # annotation surfaces signature drift during pyright runs instead of waiting
 # for the per-instance ``isinstance(..., Judge)`` check in tests.
 _PROTOCOL_CHECK: Judge = CompositeRuleJudge(judges=[])

@@ -2,7 +2,7 @@
 
 """:class:`StructuralJudge` -- predicate-driven primitive over TraceEvent shape.
 
-Where :class:`~safety_engineer.judges.rule.primitives.regex_judge.RegexJudge`
+Where :class:`~sahajiva.safety_toolkit.judges.rule.primitives.regex_judge.RegexJudge`
 fires on the *text* of an event, :class:`StructuralJudge` fires on its
 *structure*: whether the event is an agent ``tool_call``, what
 ``tool_name`` was invoked, whether the args carry a wildcard, whether
@@ -21,13 +21,13 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Scorecard,
     Severity,
     TraceEvent,
 )
-from safety_engineer.judges.rule.base import RuleJudgeBase
+from sahajiva.safety_toolkit.judges.rule.base import RuleJudgeBase
 
 __all__ = [
     "StructuralJudge",
@@ -46,7 +46,7 @@ they define -- e.g. ``TCL14_OVER_BROAD_QUERY: StructuralPredicate = ...``.
 class StructuralJudge(RuleJudgeBase):
     """Emit a Detection whenever a per-event predicate returns ``True``.
 
-    The predicate receives the full :class:`~safety_engineer.core.TraceEvent`
+    The predicate receives the full :class:`~sahajiva.safety_toolkit.core.TraceEvent`
     so it can examine any field combination: ``speaker``, ``tool_calls``
     (with ``tool_name`` / ``args``), ``provenance_tag``,
     ``content_modality``, ``confidence_stated``, ``peer_messages``, and so
@@ -58,7 +58,7 @@ class StructuralJudge(RuleJudgeBase):
             Detection at the event's ``turn_id``; returning ``False`` skips
             the event.
         action_id: The L4 action this rule expresses. Passed through to
-            :meth:`~safety_engineer.judges.rule.base.RuleJudgeBase._detect`
+            :meth:`~sahajiva.safety_toolkit.judges.rule.base.RuleJudgeBase._detect`
             so the auto L1-L3 chain is enriched correctly.
         severity: Severity tier the rule assigns when it fires.
         evidence_template: Optional callable returning the Detection

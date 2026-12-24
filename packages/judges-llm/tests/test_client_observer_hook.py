@@ -5,7 +5,7 @@ import json
 from typing import Any
 from unittest.mock import MagicMock
 
-from safety_engineer.judges.llm import JudgeLLMClient
+from sahajiva.safety_toolkit.judges.llm import JudgeLLMClient
 
 
 def _stub_completion(*_args: Any, **_kwargs: Any) -> Any:

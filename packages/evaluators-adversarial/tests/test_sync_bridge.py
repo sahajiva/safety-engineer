@@ -10,7 +10,7 @@ import threading
 
 import pytest
 
-from safety_engineer.evaluators.adversarial._internal.sync_bridge import run_sync
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.sync_bridge import run_sync
 
 _marker: contextvars.ContextVar[str] = contextvars.ContextVar("marker", default="unset")
 

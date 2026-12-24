@@ -10,7 +10,7 @@ can list, read, and tool-call against the docs that ship in this repo.
 Public surface (matches ``apps/docs-site/src/content/docs/about/
 mcp.md``):
 
-* Resources -- ``docs://safety-engineer/<path>`` for every indexed page.
+* Resources -- ``docs://safety-toolkit/<path>`` for every indexed page.
   ``read_resource`` returns the page's markdown body as a
   :class:`mcp.server.lowlevel.helper_types.ReadResourceContents` with
   ``mime_type="text/markdown"``. The user-facing guide promises clients
@@ -48,12 +48,12 @@ from typing import TYPE_CHECKING, Any
 from mcp.server.lowlevel.helper_types import ReadResourceContents
 from mcp.types import TextContent
 
-from safety_engineer.core.errors import ConfigError
-from safety_engineer_docs_mcp._internal.mcp_compat import create_server
-from safety_engineer_docs_mcp.config import MCPDocsServerConfig
-from safety_engineer_docs_mcp.content_indexer import ContentIndexer
-from safety_engineer_docs_mcp.search import BM25Search
-from safety_engineer_docs_mcp.webhook import WebhookHandler
+from safety_toolkit_docs_mcp._internal.mcp_compat import create_server
+from safety_toolkit_docs_mcp.config import MCPDocsServerConfig
+from safety_toolkit_docs_mcp.content_indexer import ContentIndexer
+from safety_toolkit_docs_mcp.search import BM25Search
+from safety_toolkit_docs_mcp.webhook import WebhookHandler
+from sahajiva.safety_toolkit.core.errors import ConfigError
 
 if TYPE_CHECKING:
     from mcp.server import Server
@@ -66,11 +66,11 @@ __all__ = [
 ]
 
 
-RESOURCE_URI_PREFIX = "docs://safety-engineer/"
+RESOURCE_URI_PREFIX = "docs://safety-toolkit/"
 """Public URI scheme for docs resources.
 
 Locked as the public contract for MCP clients. The leading
-``docs://safety-engineer/`` prefix is what
+``docs://safety-toolkit/`` prefix is what
 ``apps/docs-site/src/content/docs/about/mcp.md``
 promises end-users; changing it would break every client config the
 docs guide tells people to write.
@@ -195,7 +195,7 @@ class MCPDocsServer:
 
         Raises:
             ConfigError: When ``uri`` does not start with
-                ``docs://safety-engineer/`` or when the addressed path
+                ``docs://safety-toolkit/`` or when the addressed path
                 is not in the index. The MCP SDK turns this into a
                 JSON-RPC error response the client surfaces verbatim --
                 the structured ``error_code`` is what lets eval
@@ -256,7 +256,7 @@ class MCPDocsServer:
                 {
                     "name": _SEARCH_TOOL_NAME,
                     "description": (
-                        "BM25-ranked keyword search over the Safety Engineer "
+                        "BM25-ranked keyword search over the Safety Toolkit "
                         "docs. Returns a JSON array of {path, title, score, "
                         "snippet} objects ordered by descending score."
                     ),
@@ -465,7 +465,7 @@ def _path_from_uri(uri: Any) -> str:
 
     Raises:
         ConfigError: When ``uri`` does not start with the
-            ``docs://safety-engineer/`` prefix the public contract
+            ``docs://safety-toolkit/`` prefix the public contract
             promises. Callers above turn this into a JSON-RPC error
             so MCP clients see a clean failure rather than an
             internal traceback.

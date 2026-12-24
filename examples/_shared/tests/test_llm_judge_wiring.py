@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from safety_engineer.judges.llm import CompositeJudge
+from sahajiva.safety_toolkit.judges.llm import CompositeJudge
 
 from examples._shared.llm_judge_wiring import build_composite_judge_for_domain
 

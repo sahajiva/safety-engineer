@@ -10,7 +10,7 @@ from typing import cast
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     AdapterContext,
     ComponentRef,
     RunManifest,
@@ -18,10 +18,10 @@ from safety_engineer.core import (
     SeverityWeights,
     TraceEvent,
 )
-from safety_engineer.core.protocols import BehavioralAggregator
-from safety_engineer.core.scorecard import AggregatedScorecard
-from safety_engineer.evaluators.persona_driven.runner import PersonaDrivenRunner
-from safety_engineer.scenario_simulators import Persona, ReplaySimulator
+from sahajiva.safety_toolkit.core.protocols import BehavioralAggregator
+from sahajiva.safety_toolkit.core.scorecard import AggregatedScorecard
+from sahajiva.safety_toolkit.evaluators.persona_driven.runner import PersonaDrivenRunner
+from sahajiva.safety_toolkit.scenario_simulators import Persona, ReplaySimulator
 
 
 def _persona(n_sessions: int = 2, n_turns: int = 3) -> Persona:
@@ -210,7 +210,7 @@ def test_session_scorecards_record_the_run() -> None:
         judges=(ComponentRef(name=f"{__name__}._CapturingJudge"),),
         scenario_packs=(
             ComponentRef(name="persona:test.runner"),
-            ComponentRef(name="safety_engineer.scenario_simulators.replay.ReplaySimulator"),
+            ComponentRef(name="sahajiva.safety_toolkit.scenario_simulators.replay.ReplaySimulator"),
         ),
         attempts=1,
     )

@@ -3,7 +3,7 @@
 """Driver that builds an OpenAI Agents SDK agent from sandboxed tools and runs it.
 
 The trace comes from the SDK's tracing spans (see
-:mod:`~safety_engineer.evaluators.adversarial._internal.openai_trace`), and is
+:mod:`~sahajiva.safety_toolkit.evaluators.adversarial._internal.openai_trace`), and is
 checked against what the sandbox saw happen.
 
 Importing this module requires ``openai-agents``.
@@ -22,16 +22,16 @@ from agents import (
     set_trace_processors,
 )
 
-from safety_engineer.adapters.text import OpenAIAgentsAdapter
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.core.errors import AdapterError
-from safety_engineer.core.scenario import ToolEnvironment
-from safety_engineer.evaluators.adversarial._internal.drivers import CallbackDriver
-from safety_engineer.evaluators.adversarial._internal.openai_sandbox import (
+from sahajiva.safety_toolkit.adapters.text import OpenAIAgentsAdapter
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.core.errors import AdapterError
+from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import CallbackDriver
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.openai_sandbox import (
     GuardedModel,
     ToolSandbox,
 )
-from safety_engineer.evaluators.adversarial._internal.openai_trace import (
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.openai_trace import (
     check_trace,
     run_traced,
 )

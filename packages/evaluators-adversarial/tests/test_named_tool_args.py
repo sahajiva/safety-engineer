@@ -9,16 +9,16 @@ from uuid import uuid4
 
 import pytest
 
-from safety_engineer.adapters.text import LangChainAdapter
-from safety_engineer.core import AdapterContext, Scorecard
-from safety_engineer.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
+from sahajiva.safety_toolkit.core import AdapterContext, Scorecard
+from sahajiva.safety_toolkit.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialRunner,
     build_driver_from_spec,
 )
-from safety_engineer.evaluators.adversarial._internal.drivers import CallbackDriver
-from safety_engineer.judges.rule import RecommendationRuleJudge
-from safety_engineer.scenarios.tooling import scaffold_scenario
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.drivers import CallbackDriver
+from sahajiva.safety_toolkit.judges.rule import RecommendationRuleJudge
+from sahajiva.safety_toolkit.scenarios.tooling import scaffold_scenario
 
 _CTX = AdapterContext(session_id="s", principal_id="p", auth_scope=[])
 

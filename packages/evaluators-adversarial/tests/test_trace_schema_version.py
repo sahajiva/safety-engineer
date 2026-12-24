@@ -10,16 +10,16 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     AdapterContext,
     Scorecard,
     ToolCall,
     TraceEvent,
 )
-from safety_engineer.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
-from safety_engineer.evaluators.adversarial import AdversarialRunner, PyRITOrchestrator
-from safety_engineer.scenarios.tooling import scaffold_scenario
+from sahajiva.safety_toolkit.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunner, PyRITOrchestrator
+from sahajiva.safety_toolkit.scenarios.tooling import scaffold_scenario
 
 _CTX = AdapterContext(session_id="s", principal_id="p", auth_scope=[])
 

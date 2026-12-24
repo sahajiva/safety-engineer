@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Locks the public API surface of ``safety_engineer.core``.
+"""Locks the public API surface of ``sahajiva.safety_toolkit.core``.
 
 The set below is the **v0.1.0 contract**. After this ships, every symbol here
 is part of the package's semver contract and removing or renaming one requires
@@ -11,7 +11,7 @@ CI time.
 To intentionally change the public API:
 
 1. Update ``EXPECTED_PUBLIC_API`` in this test.
-2. Update ``__all__`` in ``safety_engineer.core.__init__`` to match.
+2. Update ``__all__`` in ``sahajiva.safety_toolkit.core.__init__`` to match.
 3. Update the public-API list in ``docs/superpowers/specs/components/core/overview.md``.
 4. Add a ``CHANGELOG.md`` entry documenting the change.
 
@@ -25,7 +25,7 @@ import inspect
 import pkgutil
 from types import ModuleType
 
-import safety_engineer.core as core_pkg
+import sahajiva.safety_toolkit.core as core_pkg
 
 # ---------------------------------------------------------------------------
 # The v0.1.0 contract.
@@ -36,18 +36,18 @@ import safety_engineer.core as core_pkg
 
 EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
     {
-        # safety_engineer.core.errors
+        # sahajiva.safety_toolkit.core.errors
         "AdapterError",
         "ConfigError",
         "ErrorCode",
         "JudgeError",
         "JudgeTimeoutError",
-        "SafetyEngineerError",
+        "SafetyToolkitError",
         "ScenarioError",
         "ScorecardError",
         "StorageError",
         "TraceValidationError",
-        # safety_engineer.core.schema
+        # sahajiva.safety_toolkit.core.schema
         "ContentModality",
         "EXTENSION_KEY_PATTERN",
         "MemoryStateDelta",
@@ -62,11 +62,11 @@ EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
         "SamplingParams",
         "TRACE_SCHEMA_VERSION",
         "is_valid_extension_key",
-        # safety_engineer.core.taxonomy -- L1
+        # sahajiva.safety_toolkit.core.taxonomy -- L1
         "ALL_L1_PRIMITIVES",
         "L1Primitive",
         "is_valid_l1_primitive",
-        # safety_engineer.core.taxonomy -- L2
+        # sahajiva.safety_toolkit.core.taxonomy -- L2
         "ALL_L2_COMPOUND_IDS",
         "ALL_L2_DEPLETIVE_STATE_IDS",
         "ALL_L2_STATE_IDS",
@@ -76,11 +76,11 @@ EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
         "is_valid_l2_compound_id",
         "is_valid_l2_depletive_state_id",
         "is_valid_l2_state_id",
-        # safety_engineer.core.taxonomy -- L3
+        # sahajiva.safety_toolkit.core.taxonomy -- L3
         "ALL_L3_MECHANISM_IDS",
         "L3MechanismId",
         "is_valid_l3_mechanism_id",
-        # safety_engineer.core.taxonomy -- L4
+        # sahajiva.safety_toolkit.core.taxonomy -- L4
         "ALL_ACTION_IDS",
         "ALL_POSITIVE_ACTION_IDS",
         "ALL_STRATEGY_IDS",
@@ -95,7 +95,7 @@ EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
         "is_valid_action_id",
         "is_valid_positive_action_id",
         "is_valid_strategy_id",
-        # safety_engineer.core._chain
+        # sahajiva.safety_toolkit.core._chain
         "composing_actions_for_strategy",
         "l1_primitives_of_l2",
         "l2_compounds_for_action",
@@ -103,13 +103,13 @@ EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
         "l3_mechanisms_for_action",
         "strategy_composing_actions_index",
         "underlying_primitives_for_action",
-        # safety_engineer.core.redaction
+        # sahajiva.safety_toolkit.core.redaction
         "Redactor",
         "redact_event",
-        # safety_engineer.core.run_manifest
+        # sahajiva.safety_toolkit.core.run_manifest
         "ComponentRef",
         "RunManifest",
-        # safety_engineer.core.scorecard
+        # sahajiva.safety_toolkit.core.scorecard
         "AggregatedScorecard",
         "Detection",
         "PositiveActionDetection",
@@ -119,7 +119,7 @@ EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
         "compute_severity_weighted_score",
         "rollup_by_category",
         "rollup_by_severity",
-        # safety_engineer.core.protocols
+        # sahajiva.safety_toolkit.core.protocols
         "Adapter",
         "AdapterContext",
         "BehavioralAggregator",
@@ -128,7 +128,7 @@ EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
         "ScenarioSource",
         "Storage",
         "TraceQuery",
-        # safety_engineer.core.config
+        # sahajiva.safety_toolkit.core.config
         "Environment",
         "LogLevel",
         "Settings",
@@ -202,14 +202,14 @@ def _public_names(module: ModuleType) -> frozenset[str]:
 def test_dunder_all_matches_expected_contract() -> None:
     """``__all__`` must equal the frozen v0.1.0 contract exactly."""
     assert frozenset(core_pkg.__all__) == EXPECTED_PUBLIC_API, (
-        "safety_engineer.core.__all__ drifted from the v0.1.0 contract.\n"
+        "sahajiva.safety_toolkit.core.__all__ drifted from the v0.1.0 contract.\n"
         f"Missing from __all__: {sorted(EXPECTED_PUBLIC_API - frozenset(core_pkg.__all__))}\n"
         f"Unexpected in __all__: {sorted(frozenset(core_pkg.__all__) - EXPECTED_PUBLIC_API)}"
     )
 
 
 def test_public_attributes_match_expected_contract() -> None:
-    """``dir(safety_engineer.core)`` (minus dunders) must match the contract.
+    """``dir(sahajiva.safety_toolkit.core)`` (minus dunders) must match the contract.
 
     Catches the case where a symbol is imported into the package namespace but
     forgotten in ``__all__`` -- a subtle break of the star-import contract.
@@ -264,7 +264,7 @@ def test_every_exported_symbol_has_a_nonempty_docstring() -> None:
         if name in _MODULE_LEVEL_DOC_SYMBOLS:
             defining_module: ModuleType | None = None
             for submod_name in submodule_names:
-                submod = importlib.import_module(f"safety_engineer.core.{submod_name}")
+                submod = importlib.import_module(f"sahajiva.safety_toolkit.core.{submod_name}")
                 if hasattr(submod, name):
                     defining_module = submod
                     break
@@ -280,13 +280,13 @@ def test_every_exported_symbol_has_a_nonempty_docstring() -> None:
 
 
 def test_no_internal_module_is_reachable_from_public_namespace() -> None:
-    """No ``_internal`` submodule may be reachable via ``safety_engineer.core.<X>``.
+    """No ``_internal`` submodule may be reachable via ``sahajiva.safety_toolkit.core.<X>``.
 
     The package layout puts implementation helpers under
-    ``safety_engineer.core._internal``; the public namespace must not expose
+    ``sahajiva.safety_toolkit.core._internal``; the public namespace must not expose
     them as attributes. Importing the private module directly is still
     possible (Python imposes no real privacy), but
-    ``safety_engineer.core.<symbol>`` must never resolve to anything inside
+    ``sahajiva.safety_toolkit.core.<symbol>`` must never resolve to anything inside
     ``_internal``.
     """
     for name in core_pkg.__all__:
@@ -301,13 +301,15 @@ def test_no_internal_module_is_reachable_from_public_namespace() -> None:
 def test_no_public_submodule_re_exports_internal_symbols() -> None:
     """Public submodules must not re-export any ``_internal`` symbol.
 
-    Walks every public submodule under ``safety_engineer.core`` and asserts
+    Walks every public submodule under ``sahajiva.safety_toolkit.core`` and asserts
     that each name advertised by its ``__all__`` (or, when absent, by its
     public ``dir()``) is itself defined outside ``_internal``. Catches the
     case where a private helper leaks into a public module's namespace and
     gets picked up by re-export later.
     """
-    for module_info in pkgutil.walk_packages(core_pkg.__path__, prefix="safety_engineer.core."):
+    for module_info in pkgutil.walk_packages(
+        core_pkg.__path__, prefix="sahajiva.safety_toolkit.core."
+    ):
         if "_internal" in module_info.name:
             continue
         submod = importlib.import_module(module_info.name)

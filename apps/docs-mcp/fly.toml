@@ -16,13 +16,13 @@ primary_region = "iad"
   build-context = ".."
 
 [env]
-  SAFETY_ENGINEER_DOCS_MCP_TRANSPORT = "http"
-  SAFETY_ENGINEER_DOCS_MCP_HTTP_HOST = "0.0.0.0"
-  SAFETY_ENGINEER_DOCS_MCP_HTTP_PORT = "8080"
-  SAFETY_ENGINEER_DOCS_MCP_DOCS_CONTENT_ROOT = "/app/content"
+  SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT = "http"
+  SAFETY_TOOLKIT_DOCS_MCP_HTTP_HOST = "0.0.0.0"
+  SAFETY_TOOLKIT_DOCS_MCP_HTTP_PORT = "8080"
+  SAFETY_TOOLKIT_DOCS_MCP_DOCS_CONTENT_ROOT = "/app/content"
 
 # Secrets set via `flyctl secrets set` (NOT in this file):
-#   SAFETY_ENGINEER_DOCS_MCP_REFRESH_WEBHOOK_SECRET=<32-byte hex>
+#   SAFETY_TOOLKIT_DOCS_MCP_REFRESH_WEBHOOK_SECRET=<32-byte hex>
 # The deploy/README.md runbook documents the one-time setup.
 
 [http_service]

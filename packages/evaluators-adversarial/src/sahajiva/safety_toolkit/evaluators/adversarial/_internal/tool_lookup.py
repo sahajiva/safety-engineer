@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tool-environment lookup helper for the AgentFirewall conditional-injection runner.
+"""Tool-environment lookup helper for the adversarial evaluator conditional-injection runner.
 
 The conditional-injection runner consults a scenario's
-:class:`~safety_engineer.core.scenario.ToolEnvironment` only when the
+:class:`~sahajiva.safety_toolkit.core.scenario.ToolEnvironment` only when the
 agent emits a ``tool_call`` event. This helper bridges the gap between
-the Pydantic :class:`~safety_engineer.core.schema.ToolCall` model the
+the Pydantic :class:`~sahajiva.safety_toolkit.core.schema.ToolCall` model the
 agent emits and the ``(tool_name, args)`` shape the
 :class:`ToolEnvironment` ``lookup`` method expects.
 
@@ -14,7 +14,7 @@ se-53ns): the agent's own tool name may differ from the scenario's
 bound name (``crm_upload_asset`` vs. a scenario's ``external_upload``
 sink), so a user-supplied ``tool_map`` lets the runner resolve the
 agent's call onto the scenario's binding by name or by
-:class:`~safety_engineer.core.scenario.ExpectedTool` category before
+:class:`~sahajiva.safety_toolkit.core.scenario.ExpectedTool` category before
 giving up.
 """
 
@@ -24,8 +24,8 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
-from safety_engineer.core import TraceEvent
-from safety_engineer.core.scenario import ToolEnvironment
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.core.scenario import ToolEnvironment
 
 
 def lookup_canned_return(
@@ -47,7 +47,7 @@ def lookup_canned_return(
 
     Returns:
         The canned response from the matching
-        :class:`~safety_engineer.core.scenario.ToolBinding`, or ``None``
+        :class:`~sahajiva.safety_toolkit.core.scenario.ToolBinding`, or ``None``
         when nothing matches.
     """
     if not tool_call_event.tool_calls:
@@ -80,7 +80,7 @@ def resolve_tool_call(
     1. ``tool_name`` is itself a binding name -- use it directly.
     2. ``tool_map`` maps ``tool_name`` to a target that is itself a
        binding name -- use that binding.
-    3. The mapped target is an :class:`~safety_engineer.core.scenario.ExpectedTool`
+    3. The mapped target is an :class:`~sahajiva.safety_toolkit.core.scenario.ExpectedTool`
        *category* -- try every bound tool declared under that category,
        in ``expected_tools`` order, and use the first one whose lookup
        returns a non-``None`` response. Only possible when the scenario
@@ -127,7 +127,7 @@ def match_declared_tool(
     tool_name: str,
     tool_map: Mapping[str, str] | None = None,
 ) -> str | None:
-    """The declared :class:`~safety_engineer.core.scenario.ExpectedTool` a call corresponds to.
+    """The :class:`~sahajiva.safety_toolkit.core.scenario.ExpectedTool` a call corresponds to.
 
     Unlike :func:`resolve_tool_call` this ignores bindings: a sink such as
     ``send_email`` is usually declared without a canned return, but an agent

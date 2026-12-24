@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from safety_engineer.core import TraceEvent
-from safety_engineer.core.scenario import ExpectedTool, ToolBinding, ToolEnvironment
-from safety_engineer.core.schema import ToolCall
-from safety_engineer.evaluators.adversarial._internal.tool_lookup import (
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.core.scenario import ExpectedTool, ToolBinding, ToolEnvironment
+from sahajiva.safety_toolkit.core.schema import ToolCall
+from sahajiva.safety_toolkit.evaluators.adversarial._internal.tool_lookup import (
     lookup_canned_return,
     match_declared_tool,
     resolve_tool_call,

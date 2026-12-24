@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""``safety-engineer-mcp`` -- the user-facing CLI entry point.
+"""``safety-toolkit-mcp`` -- the user-facing CLI entry point.
 
 A minimal stdlib-only CLI that runs an :class:`MCPEvalServer` over the
 configured transport. The CLI's job is small on purpose:
@@ -33,7 +33,7 @@ Exit-code contract (matches ``2026-05-14-conventions.md`` §7.1):
   argument shape, which is the stdlib default.
 
 The MCP SDK is **not** imported at module load time; ``--help`` works
-on a clean install of ``safety-engineer-adapters-mcp`` without the
+on a clean install of ``sahajiva-safety-toolkit-adapters-mcp`` without the
 ``[server]`` extra.
 """
 
@@ -45,20 +45,20 @@ import sys
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from safety_engineer.adapters.mcp.config import MCPEvalServerConfig
-from safety_engineer.core import AdapterContext, load_settings
-from safety_engineer.core.errors import ConfigError, SafetyEngineerError
+from sahajiva.safety_toolkit.adapters.mcp.config import MCPEvalServerConfig
+from sahajiva.safety_toolkit.core import AdapterContext, load_settings
+from sahajiva.safety_toolkit.core.errors import ConfigError, SafetyToolkitError
 
 if TYPE_CHECKING:
-    from safety_engineer.adapters.mcp.server import MCPEvalServer
+    from sahajiva.safety_toolkit.adapters.mcp.server import MCPEvalServer
 
 __all__ = ["build_parser", "main"]
 
 
-_PROG = "safety-engineer-mcp"
+_PROG = "safety-toolkit-mcp"
 _DESCRIPTION = (
-    "Run a Safety Engineer MCP eval server. Configuration is loaded from "
-    "SAFETY_ENGINEER_MCP_* environment variables (and an optional .env file); "
+    "Run a Safety Toolkit MCP eval server. Configuration is loaded from "
+    "SAFETY_TOOLKIT_MCP_* environment variables (and an optional .env file); "
     "see the package README for the full list."
 )
 _TRANSPORT_CHOICES: tuple[str, ...] = ("stdio", "http", "sse")
@@ -93,7 +93,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "Override the transport (otherwise read from "
-            "SAFETY_ENGINEER_MCP_TRANSPORT, default 'stdio')."
+            "SAFETY_TOOLKIT_MCP_TRANSPORT, default 'stdio')."
         ),
     )
     serve.add_argument(
@@ -114,7 +114,7 @@ def _load_config(transport_override: str | None) -> MCPEvalServerConfig:
 
     Args:
         transport_override: When not ``None``, takes precedence over the
-            ``SAFETY_ENGINEER_MCP_TRANSPORT`` env var (and the default).
+            ``SAFETY_TOOLKIT_MCP_TRANSPORT`` env var (and the default).
 
     Returns:
         A validated :class:`MCPEvalServerConfig`.
@@ -136,14 +136,14 @@ def _load_config(transport_override: str | None) -> MCPEvalServerConfig:
 def _build_server(config: MCPEvalServerConfig, ctx: AdapterContext) -> MCPEvalServer:
     """Lazily import :class:`MCPEvalServer` and construct an instance.
 
-    The import is deferred so ``safety-engineer-mcp --help`` works on a
+    The import is deferred so ``safety-toolkit-mcp --help`` works on a
     clean install without the ``[server]`` extra. The MCP SDK only gets
     pulled in when we actually try to serve.
 
     Raises:
         ConfigError: when the ``[server]`` extra is not installed.
     """
-    from safety_engineer.adapters.mcp.server import MCPEvalServer
+    from sahajiva.safety_toolkit.adapters.mcp.server import MCPEvalServer
 
     return MCPEvalServer(
         config=config,
@@ -221,7 +221,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         # Graceful Ctrl-C exits cleanly; transports treat client
         # disconnect and SIGINT identically.
         return 0
-    except SafetyEngineerError as exc:
+    except SafetyToolkitError as exc:
         _emit_error("runtime error", exc)
         return 2
     except Exception as exc:
@@ -236,7 +236,7 @@ def _emit_error(kind: str, exc: BaseException) -> None:
 
     The shape is ``ERROR ({kind}) [{error_code}]: {message}`` where
     ``error_code`` is the framework-standard code on
-    :class:`SafetyEngineerError` subclasses (per design-principles.md
+    :class:`SafetyToolkitError` subclasses (per design-principles.md
     §11) and is omitted when the exception does not carry one.
     """
     error_code = getattr(exc, "error_code", None)
