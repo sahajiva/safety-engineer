@@ -104,6 +104,7 @@ export default defineConfig({
         { label: 'Reference', autogenerate: { directory: 'reference' } },
         { label: 'Research', autogenerate: { directory: 'research' } },
         { label: 'Community', autogenerate: { directory: 'community' } },
+        { label: 'About', items: [{ label: 'Responsible use', link: '/about/responsible-use' }] },
       ],
       // Pagefind is bundled with Starlight by default.
     }),

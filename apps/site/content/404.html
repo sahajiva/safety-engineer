@@ -7,7 +7,10 @@
   <meta name="description" content="This page does not exist.">
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -37,7 +40,10 @@
     <div class="wrap">
       <p>&copy; 2026 Sahajiva Research Labs</p>
       <ul>
-        <li><a href="{{DOCS_URL}}/">Documentation</a></li>
+        <!-- repo:start --><li><a href="{{REPO_URL}}">GitHub</a></li><!-- repo:end -->
+        <li><a href="https://pypi.org/project/safety-engineer/">PyPI</a></li>
+        <li><a href="{{DOCS_URL}}/reference/licences/">Licences</a></li>
+        <!-- repo:start --><li><a href="{{REPO_URL}}/blob/main/SECURITY.md">Security</a></li><!-- repo:end -->
         <li><a href="/privacy/">Privacy</a></li>
       </ul>
     </div>

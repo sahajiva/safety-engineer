@@ -7,6 +7,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from '../src/build.mjs';
 
 const BANNED = [/pre-release/i, /coming soon/i, /lorem/i, /\bTODO\b/, /\bTBD\b/, /\{\{[^}]*\}\}/];
+const DOCS_URL = 'https://docs.sahajiva.org';
+const DOCS_CONTENT = resolve(__dirname, '../../docs-site/src/content/docs');
+const MAX_HOME_WORDS = 320;
 
 let out = '';
 
@@ -18,6 +21,15 @@ function files(dir: string): string[] {
 }
 
 const pages = () => files(out).filter((file) => file.endsWith('.html'));
+
+function visibleText(html: string): string {
+  return (html.split(/<body[^>]*>/)[1] ?? '')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z]+;|&#\d+;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function resolvesToFile(path: string, from: string): boolean {
   const target = path.startsWith('/') ? join(out, path) : resolve(dirname(from), path);
@@ -46,6 +58,8 @@ describe('landing site', () => {
       'favicon.svg',
       'style.css',
       'og.png',
+      'apple-touch-icon.png',
+      '_headers',
     ]) {
       expect(existsSync(join(out, name)), name).toBe(true);
     }
@@ -83,7 +97,8 @@ describe('landing site', () => {
   it('makes no external request when a page loads', () => {
     for (const file of pages()) {
       const html = readFileSync(file, 'utf8');
-      expect(html, file).not.toMatch(/<script\b/i);
+      // Structured data is not executed; any other script is.
+      expect(html, file).not.toMatch(/<script\b(?![^>]*type="application\/ld\+json")/i);
       expect(html, file).not.toMatch(/<iframe\b/i);
       expect(html, file).not.toMatch(
         /<link\b[^>]*rel="(?:stylesheet|preload|preconnect)"[^>]*href="https?:/i,
@@ -106,8 +121,55 @@ describe('landing site', () => {
     }
   });
 
-  it('shows the install command that PyPI serves', () => {
-    expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('pip install safety-engineer');
+  it('shows the install and clone commands', () => {
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    expect(html).toContain("pip install 'safety-engineer[judges,adapters]'");
+    expect(html).toContain('git clone --depth 1 https://github.com/sahajiva/safety-engineer');
+  });
+
+  it('keeps the home page short', () => {
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    const words = visibleText(html).split(/\s+/).filter(Boolean);
+    expect(words.length).toBeLessThanOrEqual(MAX_HOME_WORDS);
+  });
+
+  it('carries the responsible-use strip and links the full notice', () => {
+    const text = visibleText(readFileSync(join(out, 'index.html'), 'utf8'));
+    expect(text).toMatch(/simulated; none is real/);
+    expect(text).toContain('Not medical, legal or financial advice');
+    expect(text).toContain('not been reviewed by a clinician');
+    expect(text).toContain('authorised to test');
+    expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain(
+      `href="${DOCS_URL}/about/responsible-use/"`,
+    );
+  });
+
+  it('links only to docs pages that exist', () => {
+    const missing: string[] = [];
+    for (const file of pages()) {
+      const html = readFileSync(file, 'utf8');
+      for (const match of html.matchAll(/\bhref="https:\/\/docs\.sahajiva\.org(\/[^"#]*)?"/g)) {
+        const slug = (match[1] ?? '/').replace(/^\/|\/$/g, '');
+        const candidates =
+          slug === ''
+            ? ['index.md', 'index.mdx']
+            : [`${slug}.md`, `${slug}.mdx`, `${slug}/index.md`, `${slug}/index.mdx`];
+        if (!candidates.some((name) => existsSync(join(DOCS_CONTENT, name)))) {
+          missing.push(`${file}: ${match[0]}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('describes the lab in Organization structured data', () => {
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    const data = JSON.parse(json ?? '{}');
+    expect(data['@type']).toBe('Organization');
+    expect(data.name).toBe('Sahajiva Research Labs');
+    expect(data.url).toBe('https://sahajiva.org');
+    expect(data.contactPoint.email).toBe('hello@sahajiva.org');
   });
 
   it('adds the repository link, and nothing else, once REPO_URL is set', () => {
@@ -115,7 +177,7 @@ describe('landing site', () => {
     try {
       build(other, { repoUrl: 'https://example.test/repo' });
       const html = readFileSync(join(other, 'index.html'), 'utf8');
-      expect(html).toContain('<a href="https://example.test/repo">Source repository</a>');
+      expect(html).toContain('<a href="https://example.test/repo">GitHub</a>');
       expect(html).not.toMatch(/repo:(?:start|end)/);
     } finally {
       rmSync(other, { recursive: true, force: true });
