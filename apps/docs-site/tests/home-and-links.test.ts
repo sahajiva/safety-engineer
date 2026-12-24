@@ -249,7 +249,7 @@ describe('built docs site', () => {
     const block = readFileSync(resolve(root, 'astro.config.mjs'), 'utf8').match(
       /redirects: \{([\s\S]*?)\n {2}\},/,
     )?.[1];
-    const redirects = [...(block ?? '').matchAll(/'([^']+)': '([^']+)'/g)].map((m) => [
+    const redirects = [...(block ?? '').matchAll(/'([^']+)': '([^']+)'/g)].map((m): [string, string] => [
       m[1] ?? '',
       m[2] ?? '',
     ]);
