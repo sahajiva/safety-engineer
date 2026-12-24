@@ -80,6 +80,7 @@ export default defineConfig({
           label: 'Start',
           items: [
             { label: 'Overview', link: '/' },
+            { label: 'Choose an evaluator', link: '/start/choose-an-evaluator/' },
             { label: 'Quickstart', link: '/quickstart/' },
             { label: 'Persona quickstart', link: '/quickstart-recosafe/' },
             { label: 'Examples', link: '/examples/' },
