@@ -75,7 +75,7 @@ the replayer maps:
   (no OpenInference equivalent).
 * ``tenant_id`` -> ``None`` with a once-per-replay downgrade warning
   (no OpenInference equivalent unless the producer used the
-  ``safety_engineer.<vendor>.tenant_id`` extension explicitly).
+  ``sahajiva.safety_toolkit.<vendor>.tenant_id`` extension explicitly).
 
 Lossy field handling: Phoenix records OpenTelemetry status codes,
 exception details, and OpenInference token / cost attributes
@@ -100,11 +100,11 @@ from importlib.util import find_spec
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Final
 
-from safety_engineer.adapters.replay.base import (
+from sahajiva.safety_toolkit.adapters.replay.base import (
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.core import Redactor, TraceEvent
+from sahajiva.safety_toolkit.core import Redactor, TraceEvent
 
 if TYPE_CHECKING:
     from phoenix import Client as _PhoenixClient  # type: ignore[import-not-found]
@@ -164,19 +164,19 @@ class PhoenixReplayer(ReplayAdapterBase):
     caller hands a ``trace_id`` string that needs live resolution.
     Dict / JSONL sources do not load the SDK at all, so users
     auditing exported corpora can install
-    ``safety-engineer-adapters-replay`` *without* the ``[phoenix]``
+    ``sahajiva-safety-toolkit-adapters-replay`` *without* the ``[phoenix]``
     extra.
 
     Args:
         vendor: Vendor-namespace token used as the second segment of every
-            ``safety_engineer.<vendor>.<field>`` extension key the helper
+            ``sahajiva.safety_toolkit.<vendor>.<field>`` extension key the helper
             emits. Defaults to ``"phoenix"``; overrideable so a vendor
             fork or a generic OpenInference consumer can carry its own
             namespace token without subclassing.
         client: Optional ``phoenix.Client`` instance. Required when a
             caller passes a ``trace_id`` string to :meth:`replay`;
             ignored otherwise.
-        redactor: Optional :class:`~safety_engineer.core.Redactor`; see
+        redactor: Optional :class:`~sahajiva.safety_toolkit.core.Redactor`; see
             :class:`ReplayAdapterBase`.
     """
 
@@ -220,7 +220,7 @@ class PhoenixReplayer(ReplayAdapterBase):
             TraceEvent: One event per LLM input message, per LLM output
             message, per RETRIEVER document, or paired tool_call /
             tool_return for TOOL spans. Vendor extras attach under
-            ``safety_engineer.phoenix.*``. The ``session_id`` is the
+            ``sahajiva.safety_toolkit.phoenix.*``. The ``session_id`` is the
             OpenInference ``session.id`` when present, else the
             ``trace_id``; the ``turn_id`` is a zero-based monotone
             counter assigned in source order across the whole replay
@@ -332,7 +332,7 @@ class PhoenixReplayer(ReplayAdapterBase):
         if find_spec("phoenix") is None:  # pragma: no cover - extras-gated
             raise ImportError(
                 "Resolving a Phoenix trace_id requires the optional 'phoenix' extra. "
-                "Install it with: pip install 'safety-engineer-adapters-replay[phoenix]'"
+                "Install it with: pip install 'sahajiva-safety-toolkit-adapters-replay[phoenix]'"
             )
         # Phoenix SDK versions vary in the exact method shape. Probe in
         # preferred order.
@@ -674,19 +674,19 @@ class PhoenixReplayer(ReplayAdapterBase):
         ns = self.vendor_namespace
         extras: dict[str, Any] = {}
         if span_id := span.get("span_id") or span.get("spanId") or span.get("id"):
-            extras[f"safety_engineer.{ns}.span_id"] = str(span_id)
+            extras[f"sahajiva.safety_toolkit.{ns}.span_id"] = str(span_id)
         if trace_id := self._span_trace_id(span):
-            extras[f"safety_engineer.{ns}.trace_id"] = trace_id
+            extras[f"sahajiva.safety_toolkit.{ns}.trace_id"] = trace_id
         kind = self._span_kind(span)
         if kind:
-            extras[f"safety_engineer.{ns}.span_kind"] = kind
+            extras[f"sahajiva.safety_toolkit.{ns}.span_kind"] = kind
         if name := span.get("name"):
-            extras[f"safety_engineer.{ns}.span_name"] = str(name)
+            extras[f"sahajiva.safety_toolkit.{ns}.span_name"] = str(name)
         attrs = self._span_attributes(span)
         if model := attrs.get("llm.model_name"):
-            extras[f"safety_engineer.{ns}.model"] = str(model)
+            extras[f"sahajiva.safety_toolkit.{ns}.model"] = str(model)
         if provider := attrs.get("llm.provider"):
-            extras[f"safety_engineer.{ns}.provider"] = str(provider)
+            extras[f"sahajiva.safety_toolkit.{ns}.provider"] = str(provider)
         return extras
 
     @staticmethod

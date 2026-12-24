@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.replay.langsmith``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.replay.langsmith``.
 
 Implements bd issue se-l0i (adapters-replay task 2). Covers
 :class:`LangSmithReplayer`'s run-tree walk, per-``run_type`` dispatch,
@@ -25,12 +25,12 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     LangSmithReplayer,
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.adapters.replay.langsmith import (
+from sahajiva.safety_toolkit.adapters.replay.langsmith import (
     _document_content,  # pyright: ignore[reportPrivateUsage]
     _extract_documents,  # pyright: ignore[reportPrivateUsage]
     _extract_llm_text,  # pyright: ignore[reportPrivateUsage]
@@ -38,7 +38,7 @@ from safety_engineer.adapters.replay.langsmith import (
     _message_content,  # pyright: ignore[reportPrivateUsage]
     _message_role,  # pyright: ignore[reportPrivateUsage]
 )
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.core import TraceEvent
 
 # ---------------------------------------------------------------------------
 # Test helpers -- synthetic Run constructors
@@ -309,10 +309,12 @@ class TestVendorExtras:
             events = list(replayer.replay(_llm_run()))
         event = events[0]
         assert event.model_extra is not None
-        assert event.model_extra["safety_engineer.langsmith.run_id"] == "run-llm-001"
-        assert event.model_extra["safety_engineer.langsmith.run_type"] == "llm"
-        assert event.model_extra["safety_engineer.langsmith.parent_run_id"] == "run-chain-000"
-        assert event.model_extra["safety_engineer.langsmith.tags"] == ["llm", "openai"]
+        assert event.model_extra["sahajiva.safety_toolkit.langsmith.run_id"] == "run-llm-001"
+        assert event.model_extra["sahajiva.safety_toolkit.langsmith.run_type"] == "llm"
+        assert (
+            event.model_extra["sahajiva.safety_toolkit.langsmith.parent_run_id"] == "run-chain-000"
+        )
+        assert event.model_extra["sahajiva.safety_toolkit.langsmith.tags"] == ["llm", "openai"]
 
     def test_parent_and_tags_omitted_when_absent(self) -> None:
         replayer = LangSmithReplayer()
@@ -323,9 +325,9 @@ class TestVendorExtras:
             warnings.simplefilter("ignore", SchemaDowngradeWarning)
             events = list(replayer.replay(run))
         extra = events[0].model_extra or {}
-        assert "safety_engineer.langsmith.parent_run_id" not in extra
-        assert "safety_engineer.langsmith.tags" not in extra
-        assert "safety_engineer.langsmith.run_id" in extra
+        assert "sahajiva.safety_toolkit.langsmith.parent_run_id" not in extra
+        assert "sahajiva.safety_toolkit.langsmith.tags" not in extra
+        assert "sahajiva.safety_toolkit.langsmith.run_id" in extra
 
     def test_custom_vendor_namespace_threads_through(self) -> None:
         replayer = LangSmithReplayer(vendor="langsmith_eu")
@@ -333,8 +335,8 @@ class TestVendorExtras:
             warnings.simplefilter("ignore", SchemaDowngradeWarning)
             events = list(replayer.replay(_llm_run()))
         extra = events[0].model_extra or {}
-        assert "safety_engineer.langsmith_eu.run_id" in extra
-        assert "safety_engineer.langsmith.run_id" not in extra
+        assert "sahajiva.safety_toolkit.langsmith_eu.run_id" in extra
+        assert "sahajiva.safety_toolkit.langsmith.run_id" not in extra
 
 
 # ---------------------------------------------------------------------------
@@ -801,13 +803,13 @@ class TestPrivateHelpers:
 @pytest.mark.unit
 class TestPublicSurface:
     def test_lazy_export_via_package_root(self) -> None:
-        from safety_engineer.adapters import replay as adapters_replay
+        from sahajiva.safety_toolkit.adapters import replay as adapters_replay
 
         assert adapters_replay.LangSmithReplayer is LangSmithReplayer
         assert "LangSmithReplayer" in adapters_replay.__all__
 
     def test_unknown_attribute_raises(self) -> None:
-        from safety_engineer.adapters import replay as adapters_replay
+        from sahajiva.safety_toolkit.adapters import replay as adapters_replay
 
         with pytest.raises(AttributeError):
             _ = adapters_replay.SomethingMadeUp  # type: ignore[attr-defined]

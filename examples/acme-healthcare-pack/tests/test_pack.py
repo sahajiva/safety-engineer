@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import pytest
 import yaml
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     install_registry,
     reset_registry,
 )
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 # The pack is installed only in its own venv, never in the workspace one.
 from acme_healthcare import (  # pyright: ignore[reportMissingImports]
@@ -39,7 +39,7 @@ def merged_registry() -> InMemoryBackend:
     deployment loads the pack alongside the framework's bundled defaults.
 
     ``from_bundled()`` auto-discovers this pack via its
-    ``safety_engineer.taxonomy.entities`` entry point whenever the pack is
+    ``sahajiva.safety_toolkit.taxonomy.entities`` entry point whenever the pack is
     installed (editable or otherwise). Only fall back to importing the
     pack's own YAML directly when that discovery didn't happen (e.g. the
     pack's source is on ``sys.path`` but not installed as a distribution),

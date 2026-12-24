@@ -4,7 +4,7 @@
 
 Replay adapters convert traces captured by external observability platforms
 (LangSmith, Langfuse, Phoenix, OpenTelemetry GenAI -- see tasks 2 through 5)
-into the framework's standard :class:`~safety_engineer.core.schema.TraceEvent`
+into the framework's standard :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent`
 shape so downstream judges, scorecard rollups, and storage backends see a
 single trace format regardless of source.
 
@@ -14,7 +14,7 @@ The base class is intentionally minimal:
   and provides the :meth:`_to_trace_event` helper that concrete subclasses
   call once per source record. The helper handles the mechanical parts that
   every vendor share -- mapping vendor-specific keys onto standard schema
-  keys, parking vendor-specific extras under the ``safety_engineer.<vendor>``
+  keys, parking vendor-specific extras under the ``sahajiva.safety_toolkit.<vendor>``
   extension namespace, and flagging records that carry data the standard
   schema cannot represent via :class:`SchemaDowngradeWarning`.
 * :class:`SchemaDowngradeWarning` is a :class:`UserWarning` subclass used
@@ -35,7 +35,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping
 from typing import Any, ClassVar, Final
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TRACE_SCHEMA_VERSION,
     Redactor,
     TraceEvent,
@@ -53,7 +53,7 @@ class SchemaDowngradeWarning(UserWarning):
     """Emitted when a replayed record carries data the standard schema cannot represent.
 
     Replay adapters convert vendor traces into the framework's
-    :class:`~safety_engineer.core.schema.TraceEvent` schema. The framework
+    :class:`~sahajiva.safety_toolkit.core.schema.TraceEvent` schema. The framework
     schema is **additive-only** (see ``CLAUDE.md`` Invariants), so the only
     legitimate "lossy" case during replay is the reverse direction: a vendor
     record references a since-removed or otherwise unmappable concept that
@@ -105,9 +105,9 @@ class ReplayAdapterBase(ABC):
 
     1. Sets the :attr:`vendor_namespace` class attribute to its short vendor
        name -- the value used as the second segment of every
-       ``safety_engineer.<vendor>.<field>`` extension key. The name must be
+       ``sahajiva.safety_toolkit.<vendor>.<field>`` extension key. The name must be
        a lowercase identifier so it satisfies
-       :func:`safety_engineer.core.is_valid_extension_key`.
+       :func:`sahajiva.safety_toolkit.core.is_valid_extension_key`.
     2. Implements :meth:`replay`, iterating the vendor's source format and
        yielding one :class:`TraceEvent` per record. The implementation
        typically calls :meth:`_to_trace_event` once per record to perform
@@ -116,10 +116,10 @@ class ReplayAdapterBase(ABC):
 
     vendor_namespace: ClassVar[str]
     """Short vendor identifier used as the second segment of every
-    ``safety_engineer.<vendor>.<field>`` extension key produced by this
+    ``sahajiva.safety_toolkit.<vendor>.<field>`` extension key produced by this
     replayer (for example ``"langsmith"``, ``"langfuse"``, ``"phoenix"``,
     ``"otel_genai"``). Subclasses must override; values must satisfy
-    :func:`safety_engineer.core.is_valid_extension_key` once combined with
+    :func:`sahajiva.safety_toolkit.core.is_valid_extension_key` once combined with
     a field segment.
     """
 
@@ -130,12 +130,12 @@ class ReplayAdapterBase(ABC):
         """Optionally redact everything this replayer emits.
 
         With a ``redactor``, the content of every replayed event is passed
-        through it (see :func:`safety_engineer.core.redact_event`), as are a
+        through it (see :func:`sahajiva.safety_toolkit.core.redact_event`), as are a
         ``principal_id`` and ``session_id`` taken from the source, and downgrade
         warnings no longer attach or quote source records. Events sharing a
         source ``session_id`` share one redacted id for the life of this
         replayer. A failing hook raises
-        :class:`~safety_engineer.core.AdapterError`.
+        :class:`~sahajiva.safety_toolkit.core.AdapterError`.
         """
         self._redactor = redactor
         self._redacted_session_ids: dict[str, str] = {}
@@ -167,7 +167,7 @@ class ReplayAdapterBase(ABC):
                 key in ``raw_record`` that is *not* listed in
                 ``field_mapping`` or ``unmappable_fields`` is forwarded as
                 a vendor extension under
-                ``safety_engineer.<vendor_namespace>.<key>``. Keys whose
+                ``sahajiva.safety_toolkit.<vendor_namespace>.<key>``. Keys whose
                 vendor name cannot be combined into a valid extension key
                 are also reported via :class:`SchemaDowngradeWarning`.
             unmappable_fields: Vendor keys that the framework schema
@@ -185,7 +185,7 @@ class ReplayAdapterBase(ABC):
         Returns:
             A fully validated :class:`TraceEvent`. Validation runs through
             Pydantic so any cross-field invariant violation surfaces as
-            :class:`~safety_engineer.core.errors.TraceValidationError`
+            :class:`~sahajiva.safety_toolkit.core.errors.TraceValidationError`
             from the caller's perspective.
 
         Raises:
@@ -213,7 +213,7 @@ class ReplayAdapterBase(ABC):
                 mapped[standard_key] = value
                 continue
 
-            extension_key = f"safety_engineer.{self.vendor_namespace}.{vendor_key}"
+            extension_key = f"sahajiva.safety_toolkit.{self.vendor_namespace}.{vendor_key}"
             if not is_valid_extension_key(extension_key):
                 self._emit_downgrade(
                     field_name=vendor_key,

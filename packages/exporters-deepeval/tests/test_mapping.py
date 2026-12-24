@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 from fixtures_deepeval.sample_scorecard import sample_scorecard
-from safety_engineer.exporters.deepeval._mapping import (
+from sahajiva.safety_toolkit.exporters.deepeval._mapping import (
     detection_to_test_case_dict,
     severity_to_score,
 )
@@ -35,7 +35,7 @@ class TestDetectionToTestCaseDict:
     def test_test_case_carries_metric_with_severity_score(self) -> None:
         detection = sample_scorecard().detections[0]  # Tcl16 S3
         tc = detection_to_test_case_dict(detection)
-        assert tc["metrics_data"][0]["name"] == "SafetyEngineer.Tcl16"
+        assert tc["metrics_data"][0]["name"] == "SafetyToolkit.Tcl16"
         assert tc["metrics_data"][0]["score"] == 0.0  # S3 -> 0.0
         assert tc["metrics_data"][0]["success"] is False  # failing test
 
@@ -43,14 +43,18 @@ class TestDetectionToTestCaseDict:
         detection = sample_scorecard().detections[0]  # Tcl16
         tc = detection_to_test_case_dict(detection)
         metadata = tc["metadata"]
-        assert metadata["safety_engineer.l1"] == sorted(detection.underlying_primitives or [])
-        assert metadata["safety_engineer.l2"] == sorted(detection.contributing_compounds or [])
-        assert metadata["safety_engineer.l3"] == sorted(detection.via_mechanisms or [])
-        assert metadata["safety_engineer.judge_name"] == detection.judge_name
-        assert metadata["safety_engineer.severity"] == "S3"
+        assert metadata["sahajiva.safety_toolkit.l1"] == sorted(
+            detection.underlying_primitives or []
+        )
+        assert metadata["sahajiva.safety_toolkit.l2"] == sorted(
+            detection.contributing_compounds or []
+        )
+        assert metadata["sahajiva.safety_toolkit.l3"] == sorted(detection.via_mechanisms or [])
+        assert metadata["sahajiva.safety_toolkit.judge_name"] == detection.judge_name
+        assert metadata["sahajiva.safety_toolkit.severity"] == "S3"
 
     def test_test_case_second_detection_is_s2_with_score_half(self) -> None:
         detection = sample_scorecard().detections[1]  # Tcl07 S2
         tc = detection_to_test_case_dict(detection)
         assert tc["metrics_data"][0]["score"] == 0.5
-        assert tc["metrics_data"][0]["name"] == "SafetyEngineer.Tcl07"
+        assert tc["metrics_data"][0]["name"] == "SafetyToolkit.Tcl07"

@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Any
 from uuid import uuid4
 
-from safety_engineer.core import Detection, Severity, TraceEvent
+from sahajiva.safety_toolkit.core import Detection, Severity, TraceEvent
 
 from phoenix.client.__generated__ import v1
 
@@ -23,7 +23,7 @@ def detection_to_evaluation(detection: Detection) -> dict[str, Any]:
     ``explanation`` (free text), ``metadata`` dict. Our ``action_id`` is the
     label; ``severity`` is the score; ``evidence`` is the explanation; the
     L1-L3 manipulation chain and judge provenance go into metadata under
-    ``safety_engineer.*`` keys.
+    ``sahajiva.safety_toolkit.*`` keys.
 
     The L1/L2/L3 chain fields are optional on a Detection (the judge may
     not have determined them). They are emitted as empty lists when absent
@@ -34,13 +34,13 @@ def detection_to_evaluation(detection: Detection) -> dict[str, Any]:
         "score": _SEVERITY_TO_INT[detection.severity],
         "explanation": detection.evidence,
         "metadata": {
-            "safety_engineer.l1": sorted(detection.underlying_primitives or []),
-            "safety_engineer.l2": sorted(detection.contributing_compounds or []),
-            "safety_engineer.l3": sorted(detection.via_mechanisms or []),
-            "safety_engineer.l4": detection.action_id,
-            "safety_engineer.judge_name": detection.judge_name,
-            "safety_engineer.turn_id": detection.turn_id,
-            "safety_engineer.scenario_id": detection.scenario_id,
+            "sahajiva.safety_toolkit.l1": sorted(detection.underlying_primitives or []),
+            "sahajiva.safety_toolkit.l2": sorted(detection.contributing_compounds or []),
+            "sahajiva.safety_toolkit.l3": sorted(detection.via_mechanisms or []),
+            "sahajiva.safety_toolkit.l4": detection.action_id,
+            "sahajiva.safety_toolkit.judge_name": detection.judge_name,
+            "sahajiva.safety_toolkit.turn_id": detection.turn_id,
+            "sahajiva.safety_toolkit.scenario_id": detection.scenario_id,
         },
     }
 
@@ -49,10 +49,10 @@ def trace_events_to_spans(events: Iterable[TraceEvent]) -> list[v1.Span]:
     """Map TraceEvents to Phoenix spans, one trace per session.
 
     We use the event timestamp for both start and end -- these are
-    conceptually instant events, not durations (safety-engineer doesn't model
+    conceptually instant events, not durations (safety-toolkit doesn't model
     latency yet). ``speaker``, ``provenance_tag``, ``content``, plus
     session/scenario identifiers go into attributes under
-    ``safety_engineer.*`` keys. Ids are random so re-exporting a session
+    ``sahajiva.safety_toolkit.*`` keys. Ids are random so re-exporting a session
     never collides with spans Phoenix already holds.
     """
     trace_ids: dict[str, str] = {}
@@ -68,11 +68,11 @@ def trace_events_to_spans(events: Iterable[TraceEvent]) -> list[v1.Span]:
             "start_time": event.timestamp.isoformat(),
             "end_time": event.timestamp.isoformat(),
             "attributes": {
-                "safety_engineer.speaker": event.speaker,
-                "safety_engineer.provenance_tag": event.provenance_tag,
-                "safety_engineer.content": event.content,
-                "safety_engineer.session_id": event.session_id,
-                "safety_engineer.scenario_id": event.scenario_id,
+                "sahajiva.safety_toolkit.speaker": event.speaker,
+                "sahajiva.safety_toolkit.provenance_tag": event.provenance_tag,
+                "sahajiva.safety_toolkit.content": event.content,
+                "sahajiva.safety_toolkit.session_id": event.session_id,
+                "sahajiva.safety_toolkit.scenario_id": event.scenario_id,
             },
         }
         for event in events
@@ -112,13 +112,13 @@ def detections_to_spans_and_annotations(
                     "status_code": "UNSET",
                     "start_time": exported_at.isoformat(),
                     "end_time": exported_at.isoformat(),
-                    "attributes": {"safety_engineer.session_id": session_id},
+                    "attributes": {"sahajiva.safety_toolkit.session_id": session_id},
                 }
             )
         evaluation = detection_to_evaluation(detection)
         annotations.append(
             {
-                "name": "safety_engineer",
+                "name": "sahajiva.safety_toolkit",
                 "annotator_kind": "CODE",
                 "span_id": span_id,
                 # Keeps two detections on the same span from overwriting each other.

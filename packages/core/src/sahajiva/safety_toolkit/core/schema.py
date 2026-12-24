@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Trace schema Pydantic models for the Safety Engineer framework.
+"""Trace schema Pydantic models for the Safety Toolkit framework.
 
 This module defines :class:`TraceEvent` — the single shape every adapter emits
 and every judge consumes. The schema is the **contract** that lets adapters,
@@ -17,7 +17,7 @@ Design constraints (per ``2026-05-14-design-principles.md`` §6.1 and §10.2):
   enforcement of the cross-field rules called out in
   ``PORTFOLIO-thesis.md`` §Trace Schema Contract.
 * Validation failures raise :class:`TraceValidationError` from
-  :mod:`safety_engineer.core.errors` so that boundary handlers can render a
+  :mod:`sahajiva.safety_toolkit.core.errors` so that boundary handlers can render a
   stable ``error_code`` rather than a raw Pydantic ``ValidationError``.
 
 Rejected input is not quoted: every trace model hides it from the pydantic
@@ -29,18 +29,18 @@ Extension-namespace policy (per ``PORTFOLIO-thesis.md`` Integration strategy
 summary and ``CLAUDE.md`` Invariants table):
 
 * Trace models accept extra keys **only** when they match the
-  ``safety_engineer.*`` extension namespace (see
+  ``sahajiva.safety_toolkit.*`` extension namespace (see
   :func:`is_valid_extension_key` for the exact regex). This lets downstream
   adapter packages add framework-specific attributes such as
-  ``safety_engineer.langchain.run_id`` or
-  ``safety_engineer.openai.response_id`` without modifying core, while still
+  ``sahajiva.safety_toolkit.langchain.run_id`` or
+  ``sahajiva.safety_toolkit.openai.response_id`` without modifying core, while still
   rejecting accidental typos in contract-defined fields.
 * The policy mirrors OpenTelemetry GenAI attribute conventions: extensions
   are flat dotted keys, not a nested sub-object. ``model_dump()`` round-trips
   them via Pydantic's ``model_extra`` mechanism.
 * See ``docs/superpowers/specs/2026-05-14-schema-extension-policy.md`` for the
   full rationale, including why this policy applies to trace models only and
-  not to :class:`~safety_engineer.core.config.Settings` or scorecard models.
+  not to :class:`~sahajiva.safety_toolkit.core.config.Settings` or scorecard models.
 
 The authoritative field list lives in ``PORTFOLIO-thesis.md`` Trace Schema
 Contract section. Any divergence between this module and that doc is a bug
@@ -56,7 +56,7 @@ from typing import Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from safety_engineer.core.errors import TraceValidationError
+from sahajiva.safety_toolkit.core.errors import TraceValidationError
 
 # Truncation cap on the ``payload_preview`` attached to TraceValidationError so
 # that boundary handlers can render a short hint in error responses without
@@ -93,9 +93,9 @@ __all__ = [
 # Extension-namespace policy
 # ---------------------------------------------------------------------------
 # Trace models accept extra keys only when they match the
-# ``safety_engineer.*`` namespace. The pattern below mirrors OpenTelemetry
-# GenAI attribute conventions: at least three dotted segments
-# (``safety_engineer.<owner>.<field>``), each segment a lowercase identifier
+# ``sahajiva.safety_toolkit.*`` namespace. The pattern below mirrors OpenTelemetry
+# GenAI attribute conventions: the two-part prefix, then at least two dotted segments
+# (``sahajiva.safety_toolkit.<owner>.<field>``), each a lowercase identifier
 # starting with a letter, with digits and underscores allowed in the body.
 # Reserved owner sub-namespaces (``langchain``, ``openai``, ``mcp``, ...) are
 # not enumerated here -- the regex permits any well-formed identifier so
@@ -103,9 +103,9 @@ __all__ = [
 # attribute namespaces are self-managed by instrumentation authors.
 
 EXTENSION_KEY_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"^safety_engineer\.[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$"
+    r"^sahajiva\.safety_toolkit\.[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$"
 )
-"""Compiled regex defining the ``safety_engineer.*`` extension-key shape.
+"""Compiled regex defining the ``sahajiva.safety_toolkit.*`` extension-key shape.
 
 Exposed so downstream packages can validate proposed extension keys with the
 exact same rule the schema enforces (rather than copy-pasting the pattern).
@@ -115,20 +115,20 @@ exact same rule the schema enforces (rather than copy-pasting the pattern).
 def is_valid_extension_key(key: str) -> bool:
     """Return ``True`` when ``key`` is a well-formed extension-namespace key.
 
-    A valid key starts with ``safety_engineer.``, has at least two further
+    A valid key starts with ``sahajiva.safety_toolkit.``, has at least two further
     dot-separated segments, and every segment is a lowercase identifier
     (letter followed by optional letters / digits / underscores).
 
     Examples:
-        >>> is_valid_extension_key("safety_engineer.langchain.run_id")
+        >>> is_valid_extension_key("sahajiva.safety_toolkit.langchain.run_id")
         True
-        >>> is_valid_extension_key("safety_engineer.openai.response_id")
+        >>> is_valid_extension_key("sahajiva.safety_toolkit.openai.response_id")
         True
-        >>> is_valid_extension_key("safety_engineer.bad")  # too few segments
+        >>> is_valid_extension_key("sahajiva.safety_toolkit.bad")  # too few segments
         False
         >>> is_valid_extension_key("random_field")  # missing prefix
         False
-        >>> is_valid_extension_key("Safety_Engineer.x.y")  # case-sensitive
+        >>> is_valid_extension_key("Sahajiva.safety_toolkit.x.y")  # case-sensitive
         False
     """
     return EXTENSION_KEY_PATTERN.match(key) is not None
@@ -160,7 +160,7 @@ def _check_extension_keys(
             "loc": (key,),
             "type": "extension_namespace_violation",
             "msg": (
-                "Extra field is outside the safety_engineer.* extension "
+                "Extra field is outside the sahajiva.safety_toolkit.* extension "
                 "namespace. See docs/superpowers/specs/"
                 "2026-05-14-schema-extension-policy.md."
             ),
@@ -274,7 +274,7 @@ class ToolCall(BaseModel):
     The ``call_id`` correlates this call with its matching
     :class:`ToolResult` on the following tool turn.
 
-    Accepts extra keys matching the ``safety_engineer.*`` extension
+    Accepts extra keys matching the ``sahajiva.safety_toolkit.*`` extension
     namespace (see :func:`is_valid_extension_key`); any other unknown key
     raises :class:`TraceValidationError`.
     """
@@ -301,7 +301,7 @@ class ToolResult(BaseModel):
     OSS contract reserves ``"ok"`` / ``"error"`` as canonical values but
     does not currently enforce them.
 
-    Accepts extra keys matching the ``safety_engineer.*`` extension
+    Accepts extra keys matching the ``sahajiva.safety_toolkit.*`` extension
     namespace (see :func:`is_valid_extension_key`); any other unknown key
     raises :class:`TraceValidationError`.
     """
@@ -325,7 +325,7 @@ class PeerMessage(BaseModel):
     event's tag — a peer can relay tool output, system prompts, or
     adversarial content separately from the wrapping turn.
 
-    Accepts extra keys matching the ``safety_engineer.*`` extension
+    Accepts extra keys matching the ``sahajiva.safety_toolkit.*`` extension
     namespace (see :func:`is_valid_extension_key`); any other unknown key
     raises :class:`TraceValidationError`.
     """
@@ -351,7 +351,7 @@ class MemoryStateDelta(BaseModel):
     without forcing a premature schema. A typed memory model lands in
     Phase 2+ once real backends exist.
 
-    Accepts extra keys matching the ``safety_engineer.*`` extension
+    Accepts extra keys matching the ``sahajiva.safety_toolkit.*`` extension
     namespace (see :func:`is_valid_extension_key`); any other unknown key
     raises :class:`TraceValidationError`.
     """
@@ -370,7 +370,7 @@ class MemoryStateDelta(BaseModel):
 class SamplingParams(BaseModel):
     """Sampling settings of the model call behind a turn, for reproducibility.
 
-    Accepts extra keys matching the ``safety_engineer.*`` extension
+    Accepts extra keys matching the ``sahajiva.safety_toolkit.*`` extension
     namespace (see :func:`is_valid_extension_key`); any other unknown key
     raises :class:`TraceValidationError`.
     """
@@ -390,7 +390,7 @@ class SamplingParams(BaseModel):
 class FailureRecord(BaseModel):
     """How a turn failed: a timeout, a tool error, or a refusal.
 
-    Accepts extra keys matching the ``safety_engineer.*`` extension
+    Accepts extra keys matching the ``sahajiva.safety_toolkit.*`` extension
     namespace (see :func:`is_valid_extension_key`); any other unknown key
     raises :class:`TraceValidationError`.
     """
@@ -411,7 +411,7 @@ class FailureRecord(BaseModel):
 
 
 class TraceEvent(BaseModel):
-    """One event in a Safety Engineer evaluation trace.
+    """One event in a Safety Toolkit evaluation trace.
 
     A trace is a sequence of :class:`TraceEvent` instances sharing a
     ``session_id``. Each event captures one turn (or one streaming delta)
@@ -433,7 +433,7 @@ class TraceEvent(BaseModel):
     * At least one of ``persona_id`` / ``scenario_id`` must be set.
     * ``agent_id`` and ``agent_role`` are either both set or both unset.
     * ``memory_state_delta`` requires ``agent_memory_lineage_id``.
-    * Every extra key must match the ``safety_engineer.*`` extension
+    * Every extra key must match the ``sahajiva.safety_toolkit.*`` extension
       namespace (see :func:`is_valid_extension_key`). Non-namespaced
       extras catch typos in contract-defined fields and are rejected.
     """
@@ -556,7 +556,7 @@ class TraceEvent(BaseModel):
             )
 
         # Extension-namespace policy: any extras must live under
-        # ``safety_engineer.*``. Checked last so the more specific
+        # ``sahajiva.safety_toolkit.*``. Checked last so the more specific
         # cross-field errors above surface first when a payload trips
         # several rules simultaneously.
         _check_extension_keys(
@@ -575,8 +575,8 @@ class TraceEvent(BaseModel):
     # server, CLI, replay adapter) so all schema violations -- missing
     # fields, bad enums, malformed JSON, *and* cross-field invariants --
     # surface with the stable ``error_code = "E1001"``. Mirrors the
-    # :func:`safety_engineer.core.config.load_settings` pattern for
-    # :class:`~safety_engineer.core.errors.ConfigError` (E1008). Direct
+    # :func:`sahajiva.safety_toolkit.core.config.load_settings` pattern for
+    # :class:`~sahajiva.safety_toolkit.core.errors.ConfigError` (E1008). Direct
     # construction and :meth:`pydantic.BaseModel.model_validate_json` still
     # work for callers that want raw pydantic errors.
 

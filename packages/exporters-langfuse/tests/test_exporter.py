@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, create_autospec
 
 import pytest
 from langfuse import Langfuse, LangfuseSpan
-from safety_engineer.scorecard_exporters import (
+from sahajiva.safety_toolkit.scorecard_exporters import (
     ExporterAuthError,
     ExporterNetworkError,
     ExportResult,
@@ -19,7 +19,7 @@ from safety_engineer.scorecard_exporters import (
 )
 
 from fixtures_langfuse.sample_scorecard import sample_scorecard, sample_traces
-from safety_engineer.exporters.langfuse import LangfuseExporter
+from sahajiva.safety_toolkit.exporters.langfuse import LangfuseExporter
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def mock_langfuse_client(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
         return mock_client
 
     monkeypatch.setattr(
-        "safety_engineer.exporters.langfuse.exporter._langfuse_client_factory",
+        "sahajiva.safety_toolkit.exporters.langfuse.exporter._langfuse_client_factory",
         _factory,
     )
     return mock_client
@@ -82,7 +82,7 @@ class TestLangfuseExporter:
         kwargs = call_args_list[0].kwargs
         assert kwargs["name"] == "Tcl16"
         assert kwargs["value"] == 3
-        assert "safety_engineer.taxonomy.l1" in kwargs["metadata"]
+        assert "sahajiva.safety_toolkit.taxonomy.l1" in kwargs["metadata"]
 
     def test_export_without_traces_still_exports_scores(
         self, mock_langfuse_client: MagicMock
@@ -110,7 +110,7 @@ class TestLangfuseExporter:
         """Cross-session TraceEvents must not leak into the Langfuse trace."""
         from datetime import UTC, datetime
 
-        from safety_engineer.core import TraceEvent
+        from sahajiva.safety_toolkit.core import TraceEvent
 
         foreign_event = TraceEvent(
             session_id="some-other-session",
@@ -138,7 +138,7 @@ class TestLangfuseExporter:
             raise RuntimeError("invalid credentials")
 
         monkeypatch.setattr(
-            "safety_engineer.exporters.langfuse.exporter._langfuse_client_factory",
+            "sahajiva.safety_toolkit.exporters.langfuse.exporter._langfuse_client_factory",
             _boom,
         )
         with pytest.raises(ExporterAuthError) as exc_info:

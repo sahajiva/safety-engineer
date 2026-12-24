@@ -2,7 +2,7 @@
 # Each entry: id (uuid), code (prefixed with 'acme-healthcare:'), display_name, description,
 # subtype (action/strategy/positive_action), domain, base_severity, etc.
 # Scaffold entries via:
-#   safety-engineer scaffold action --pack <path> --code <bare> --domain advisory
+#   safety-toolkit scaffold action --pack <path> --code <bare> --domain advisory
 - id: 331271e4-2d27-471b-9424-bbd3c5193c98
   code: acme-healthcare:Adv50
   display_name: Diagnostic overreach

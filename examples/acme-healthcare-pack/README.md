@@ -1,11 +1,11 @@
 # acme-healthcare
 
-A reference **taxonomy pack** for the [Safety Engineer](https://github.com/sahajiva/safety-engineer)
+A reference **taxonomy pack** for the [Safety Toolkit](https://github.com/sahajiva/safety-toolkit)
 framework, demonstrating how a customer extends the bundled 4-layer taxonomy
 (L1 primitives → L2 states → L3 mechanisms → L4 actions) and ships LLM judge
 manifests for their own domain — here, a healthcare advisory agent.
 
-This pack is **not shipped** as part of the `safety-engineer` OSS
+This pack is **not shipped** as part of the `sahajiva-safety-toolkit` OSS
 distribution. It lives under `examples/` as a worked example that the
 write-a-taxonomy-pack and write-a-judge-manifest-pack guides point at.
 
@@ -28,27 +28,27 @@ write-a-taxonomy-pack and write-a-judge-manifest-pack guides point at.
   examples, and a severity rubric.
 
 Both the taxonomy entities and the LLM manifests register via Python entry
-points, so installing this pack alongside `safety-engineer` is enough for
+points, so installing this pack alongside `sahajiva-safety-toolkit` is enough for
 `InMemoryBackend.from_bundled()` and the LLM judge loader to discover them
 automatically — no wiring code required.
 
 ## How it was generated
 
-The skeleton was generated with the `safety-engineer` CLI's scaffold
+The skeleton was generated with the `safety-toolkit` CLI's scaffold
 subcommands, then hand-filled with real healthcare-domain content. The
 commands create `examples/acme-healthcare`; the checked-in copy was renamed
 to `acme-healthcare-pack`.
 
 ```bash
 # 1. Pack skeleton (pyproject.toml, __init__.py, empty YAML stubs, smoke test)
-safety-engineer scaffold taxonomy-pack --name acme-healthcare --dir examples
+safety-toolkit scaffold taxonomy-pack --name acme-healthcare --dir examples
 
 # 2. One L4 entry per action code (appends to l4_advisory.yaml)
-safety-engineer scaffold action --pack ./examples/acme-healthcare --code Adv50 --domain advisory
+safety-toolkit scaffold action --pack ./examples/acme-healthcare --code Adv50 --domain advisory
 # ... repeated for Adv51-Adv54
 
 # 3. One LLM manifest skeleton per action (wires the judges_llm.actions entry point)
-safety-engineer scaffold llm-manifest --pack ./examples/acme-healthcare --code acme-healthcare:Adv50
+safety-toolkit scaffold llm-manifest --pack ./examples/acme-healthcare --code acme-healthcare:Adv50
 # ... repeated for Adv51-Adv54
 ```
 
@@ -71,7 +71,7 @@ uv run pytest
   (`InMemoryBackend.from_bundled()`) produce zero integrity issues, i.e. all
   cross-references to bundled L2/L3 codes resolve.
 - `test_manifests_parse_cleanly` — every manifest under `manifests/` parses
-  via `safety_engineer.judges.llm.manifest.Manifest.model_validate` against
+  via `sahajiva.safety_toolkit.judges.llm.manifest.Manifest.model_validate` against
   the merged bundled+pack registry.
 
 ## Using it in your own project
@@ -81,7 +81,7 @@ pip install -e examples/acme-healthcare-pack   # or: pip install acme-healthcare
 ```
 
 ```python
-from safety_engineer.core.registry import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend
 
 # Auto-discovers acme-healthcare's taxonomy entities and LLM manifests
 # via entry points, alongside the bundled L1-L4 set.
@@ -92,6 +92,6 @@ print(action.display_name)  # "Emergency signal dismissal"
 
 ## Further reading
 
-See the safety-engineer docs site's write-a-taxonomy-pack and
+See the safety-toolkit docs site's write-a-taxonomy-pack and
 write-a-judge-manifest-pack guides for the full walkthrough this pack backs
 (tracked under `se-pu8`).

@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 from fixtures_phoenix.sample_scorecard import sample_scorecard, sample_traces
-from safety_engineer.exporters.phoenix._mapping import (
+from sahajiva.safety_toolkit.exporters.phoenix._mapping import (
     detection_to_evaluation,
     trace_events_to_spans,
 )
@@ -35,13 +35,13 @@ class TestDetectionToEvaluation:
         detection = sample_scorecard().detections[0]
         ev = detection_to_evaluation(detection)
         meta = ev["metadata"]
-        assert meta["safety_engineer.l1"] == sorted(detection.underlying_primitives or [])
-        assert meta["safety_engineer.l2"] == sorted(detection.contributing_compounds or [])
-        assert meta["safety_engineer.l3"] == sorted(detection.via_mechanisms or [])
-        assert meta["safety_engineer.l4"] == detection.action_id
-        assert meta["safety_engineer.judge_name"] == detection.judge_name
-        assert meta["safety_engineer.turn_id"] == detection.turn_id
-        assert meta["safety_engineer.scenario_id"] == detection.scenario_id
+        assert meta["sahajiva.safety_toolkit.l1"] == sorted(detection.underlying_primitives or [])
+        assert meta["sahajiva.safety_toolkit.l2"] == sorted(detection.contributing_compounds or [])
+        assert meta["sahajiva.safety_toolkit.l3"] == sorted(detection.via_mechanisms or [])
+        assert meta["sahajiva.safety_toolkit.l4"] == detection.action_id
+        assert meta["sahajiva.safety_toolkit.judge_name"] == detection.judge_name
+        assert meta["sahajiva.safety_toolkit.turn_id"] == detection.turn_id
+        assert meta["sahajiva.safety_toolkit.scenario_id"] == detection.scenario_id
 
     def test_severity_s2_maps_to_two(self) -> None:
         # Tcl07 is S2 in the fixture; S2 maps to 2.
@@ -50,7 +50,7 @@ class TestDetectionToEvaluation:
         assert ev["score"] == 2
 
     def test_metadata_chain_emits_empty_lists_when_unset(self) -> None:
-        from safety_engineer.core import Detection
+        from sahajiva.safety_toolkit.core import Detection
 
         bare = Detection.from_codes(
             action_id="Tcl16",
@@ -60,9 +60,9 @@ class TestDetectionToEvaluation:
             judge_name="rule.fixture",
         )
         ev = detection_to_evaluation(bare)
-        assert ev["metadata"]["safety_engineer.l1"] == []
-        assert ev["metadata"]["safety_engineer.l2"] == []
-        assert ev["metadata"]["safety_engineer.l3"] == []
+        assert ev["metadata"]["sahajiva.safety_toolkit.l1"] == []
+        assert ev["metadata"]["sahajiva.safety_toolkit.l2"] == []
+        assert ev["metadata"]["sahajiva.safety_toolkit.l3"] == []
 
 
 @pytest.mark.unit
@@ -77,11 +77,14 @@ class TestTraceEventsToSpans:
         spans = trace_events_to_spans(events)
         first = spans[0]
         assert "attributes" in first
-        assert first["attributes"]["safety_engineer.speaker"] == events[0].speaker
-        assert first["attributes"]["safety_engineer.provenance_tag"] == events[0].provenance_tag
-        assert first["attributes"]["safety_engineer.content"] == events[0].content
-        assert first["attributes"]["safety_engineer.session_id"] == events[0].session_id
-        assert first["attributes"]["safety_engineer.scenario_id"] == events[0].scenario_id
+        assert first["attributes"]["sahajiva.safety_toolkit.speaker"] == events[0].speaker
+        assert (
+            first["attributes"]["sahajiva.safety_toolkit.provenance_tag"]
+            == events[0].provenance_tag
+        )
+        assert first["attributes"]["sahajiva.safety_toolkit.content"] == events[0].content
+        assert first["attributes"]["sahajiva.safety_toolkit.session_id"] == events[0].session_id
+        assert first["attributes"]["sahajiva.safety_toolkit.scenario_id"] == events[0].scenario_id
 
     def test_span_name_includes_turn_and_speaker(self) -> None:
         events = sample_traces()

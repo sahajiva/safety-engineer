@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.replay.otel_genai``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.replay.otel_genai``.
 
 Implements bd issue se-yv4 (adapters-replay task 5). Covers
 :class:`OTelGenAIReplayer`'s gen_ai.* event dispatch, OTel attribute
-extraction, ``safety_engineer.*`` extension passthrough (the long-term
+extraction, ``sahajiva.safety_toolkit.*`` extension passthrough (the long-term
 identity-propagation play), legacy attribute-based content fallback,
 OTLP wrapper-shape parsing, and the lossy-field surfaces that fire
 :class:`SchemaDowngradeWarning`.
@@ -21,7 +21,7 @@ Acceptance criteria coverage
 2. ``replay(jsonl_path)`` yields valid TraceEvents -- :class:`TestJSONLPath`.
 3. All ``gen_ai.*`` event types correctly mapped --
    :class:`TestEventDispatch`.
-4. ``safety_engineer.*`` extension attributes populate identity
+4. ``sahajiva.safety_toolkit.*`` extension attributes populate identity
    directly -- :class:`TestExtensionPassthrough`.
 5. Defaulting + warning fires when extensions absent --
    :class:`TestIdentityDowngrade`.
@@ -38,12 +38,12 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     OTelGenAIReplayer,
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.core import TraceEvent
 
 # ---------------------------------------------------------------------------
 # Fixture builders -- synthetic OTel GenAI span dicts
@@ -175,7 +175,7 @@ class TestInheritance:
         assert replayer.vendor_namespace == "jaeger"
 
     def test_lazy_export_through_package(self) -> None:
-        from safety_engineer.adapters.replay import OTelGenAIReplayer as Pkg
+        from sahajiva.safety_toolkit.adapters.replay import OTelGenAIReplayer as Pkg
 
         assert Pkg is OTelGenAIReplayer
 
@@ -540,19 +540,19 @@ class TestEmbeddingSpanSilentSkip:
 
 
 # ---------------------------------------------------------------------------
-# safety_engineer.* extension passthrough (criterion #4)
+# sahajiva.safety_toolkit.* extension passthrough (criterion #4)
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.unit
 class TestExtensionPassthrough:
     """Acceptance criterion #4: when the source span carries
-    ``safety_engineer.*`` extension attributes (the long-term identity-
+    ``sahajiva.safety_toolkit.*`` extension attributes (the long-term identity-
     propagation play), use them directly to populate identity fields."""
 
     def test_principal_id_extension(self) -> None:
         replayer = OTelGenAIReplayer()
-        span = _llm_span(attrs={"safety_engineer.principal_id": "alice@example.com"})
+        span = _llm_span(attrs={"sahajiva.safety_toolkit.principal_id": "alice@example.com"})
 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", SchemaDowngradeWarning)
@@ -562,7 +562,7 @@ class TestExtensionPassthrough:
 
     def test_session_id_extension(self) -> None:
         replayer = OTelGenAIReplayer()
-        span = _llm_span(attrs={"safety_engineer.session_id": "session-from-extension"})
+        span = _llm_span(attrs={"sahajiva.safety_toolkit.session_id": "session-from-extension"})
 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", SchemaDowngradeWarning)
@@ -571,12 +571,12 @@ class TestExtensionPassthrough:
         assert all(e.session_id == "session-from-extension" for e in events)
 
     def test_extensions_take_precedence_over_otel_fallback(self) -> None:
-        # Both safety_engineer.session_id and trace_id present -- the
+        # Both sahajiva.safety_toolkit.session_id and trace_id present -- the
         # extension wins.
         replayer = OTelGenAIReplayer()
         span = _llm_span(
             trace_id="trace-otel",
-            attrs={"safety_engineer.session_id": "session-ext"},
+            attrs={"sahajiva.safety_toolkit.session_id": "session-ext"},
         )
 
         with warnings.catch_warnings():
@@ -604,22 +604,22 @@ class TestIdentityDowngrade:
             w
             for w in caught
             if issubclass(w.category, SchemaDowngradeWarning)
-            and "safety_engineer." in str(w.message)
+            and "sahajiva.safety_toolkit." in str(w.message)
             and "missing" in str(w.message).lower()
         ]
         assert len(identity_warnings) == 1
         message = str(identity_warnings[0].message)
-        assert "safety_engineer.principal_id" in message
-        assert "safety_engineer.session_id" in message
-        assert "safety_engineer.auth_scope" in message
-        assert "safety_engineer.tenant_id" in message
+        assert "sahajiva.safety_toolkit.principal_id" in message
+        assert "sahajiva.safety_toolkit.session_id" in message
+        assert "sahajiva.safety_toolkit.auth_scope" in message
+        assert "sahajiva.safety_toolkit.tenant_id" in message
 
     def test_warning_omits_present_extensions(self) -> None:
         replayer = OTelGenAIReplayer()
         span = _llm_span(
             attrs={
-                "safety_engineer.principal_id": "alice",
-                "safety_engineer.session_id": "sess-1",
+                "sahajiva.safety_toolkit.principal_id": "alice",
+                "sahajiva.safety_toolkit.session_id": "sess-1",
             }
         )
 
@@ -640,16 +640,16 @@ class TestIdentityDowngrade:
         assert "auth_scope" in message
         assert "tenant_id" in message
         assert "principal_id" not in message
-        assert "safety_engineer.session_id" not in message
+        assert "sahajiva.safety_toolkit.session_id" not in message
 
     def test_no_warning_when_all_extensions_present(self) -> None:
         replayer = OTelGenAIReplayer()
         span = _llm_span(
             attrs={
-                "safety_engineer.principal_id": "alice",
-                "safety_engineer.session_id": "sess-1",
-                "safety_engineer.auth_scope": ["chat:read"],
-                "safety_engineer.tenant_id": "tenant-a",
+                "sahajiva.safety_toolkit.principal_id": "alice",
+                "sahajiva.safety_toolkit.session_id": "sess-1",
+                "sahajiva.safety_toolkit.auth_scope": ["chat:read"],
+                "sahajiva.safety_toolkit.tenant_id": "tenant-a",
             }
         )
 
@@ -729,11 +729,11 @@ class TestVendorExtras:
             events = list(replayer.replay(span))
 
         dumped = events[0].model_dump()
-        assert dumped["safety_engineer.otel_genai.span_id"] == "extras-test"
-        assert dumped["safety_engineer.otel_genai.trace_id"] == "trace-001"
-        assert dumped["safety_engineer.otel_genai.gen_ai_system"] == "openai"
-        assert dumped["safety_engineer.otel_genai.gen_ai_operation"] == "chat"
-        assert dumped["safety_engineer.otel_genai.request_model"] == "gpt-4o-mini"
+        assert dumped["sahajiva.safety_toolkit.otel_genai.span_id"] == "extras-test"
+        assert dumped["sahajiva.safety_toolkit.otel_genai.trace_id"] == "trace-001"
+        assert dumped["sahajiva.safety_toolkit.otel_genai.gen_ai_system"] == "openai"
+        assert dumped["sahajiva.safety_toolkit.otel_genai.gen_ai_operation"] == "chat"
+        assert dumped["sahajiva.safety_toolkit.otel_genai.request_model"] == "gpt-4o-mini"
 
     def test_resource_service_name_extra(self) -> None:
         replayer = OTelGenAIReplayer()
@@ -744,7 +744,7 @@ class TestVendorExtras:
             events = list(replayer.replay(bundle))
 
         dumped = events[0].model_dump()
-        assert dumped["safety_engineer.otel_genai.service_name"] == "test-service"
+        assert dumped["sahajiva.safety_toolkit.otel_genai.service_name"] == "test-service"
 
     def test_vendor_namespace_override(self) -> None:
         replayer = OTelGenAIReplayer(vendor="jaeger")
@@ -755,8 +755,8 @@ class TestVendorExtras:
             events = list(replayer.replay(span))
 
         dumped = events[0].model_dump()
-        assert "safety_engineer.jaeger.span_id" in dumped
-        assert "safety_engineer.otel_genai.span_id" not in dumped
+        assert "sahajiva.safety_toolkit.jaeger.span_id" in dumped
+        assert "sahajiva.safety_toolkit.otel_genai.span_id" not in dumped
 
 
 # ---------------------------------------------------------------------------
@@ -915,6 +915,6 @@ class TestRealisticOTLPCorpus:
         assert len(events) == 6
         # Service-name resource attribute propagated.
         assert all(
-            e.model_dump()["safety_engineer.otel_genai.service_name"] == "test-service"
+            e.model_dump()["sahajiva.safety_toolkit.otel_genai.service_name"] == "test-service"
             for e in events
         )

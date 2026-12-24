@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.replay.langfuse``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.replay.langfuse``.
 
 Implements bd issue se-1d7 (adapters-replay task 3). Covers
 :class:`LangfuseReplayer`'s observation grouping, per-``type`` dispatch,
@@ -39,12 +39,12 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     LangfuseReplayer,
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.core import TraceEvent
 
 # ---------------------------------------------------------------------------
 # Fixtures: synthetic Langfuse records matching real export shapes
@@ -190,7 +190,7 @@ class TestInheritance:
 
     def test_lazy_export_through_package(self) -> None:
         # The package's __getattr__ lazily imports LangfuseReplayer.
-        from safety_engineer.adapters.replay import LangfuseReplayer as Pkg
+        from sahajiva.safety_toolkit.adapters.replay import LangfuseReplayer as Pkg
 
         assert Pkg is LangfuseReplayer
 
@@ -440,9 +440,9 @@ def _assert_trace_details_kept(events: list[TraceEvent]) -> None:
     assert {e.principal_id for e in events} == {"user-api"}
     for event in events:
         extras = event.model_extra or {}
-        assert extras["safety_engineer.langfuse.trace_id"] == "trace-api"
-        assert extras["safety_engineer.langfuse.trace_name"] == "support-agent"
-        assert extras["safety_engineer.langfuse.trace_tags"] == ["prod"]
+        assert extras["sahajiva.safety_toolkit.langfuse.trace_id"] == "trace-api"
+        assert extras["sahajiva.safety_toolkit.langfuse.trace_name"] == "support-agent"
+        assert extras["sahajiva.safety_toolkit.langfuse.trace_tags"] == ["prod"]
 
 
 def _sdk_trace() -> Any:
@@ -492,9 +492,9 @@ class TestNestedObservations:
 
         assert events
         assert {e.session_id for e in events} == {"session-abc"}
-        assert {(e.model_extra or {})["safety_engineer.langfuse.trace_id"] for e in events} == {
-            "trace-001"
-        }
+        assert {
+            (e.model_extra or {})["sahajiva.safety_toolkit.langfuse.trace_id"] for e in events
+        } == {"trace-001"}
 
     def test_listing_with_observation_ids_still_describes_its_trace(self) -> None:
         # ``client.api.trace.list`` returns observation ids, not observations.
@@ -933,10 +933,10 @@ class TestVendorExtras:
 
         first = events[0]
         dumped = first.model_dump()
-        assert dumped["safety_engineer.langfuse.observation_id"] == "obs-extras-1"
-        assert dumped["safety_engineer.langfuse.model"] == "gpt-4o-mini"
-        assert dumped["safety_engineer.langfuse.observation_type"] == "GENERATION"
-        assert dumped["safety_engineer.langfuse.trace_id"] == "trace-001"
+        assert dumped["sahajiva.safety_toolkit.langfuse.observation_id"] == "obs-extras-1"
+        assert dumped["sahajiva.safety_toolkit.langfuse.model"] == "gpt-4o-mini"
+        assert dumped["sahajiva.safety_toolkit.langfuse.observation_type"] == "GENERATION"
+        assert dumped["sahajiva.safety_toolkit.langfuse.trace_id"] == "trace-001"
 
     def test_trace_metadata_extras(self) -> None:
         replayer = LangfuseReplayer()
@@ -950,8 +950,8 @@ class TestVendorExtras:
             events = list(replayer.replay(records))
 
         dumped = events[0].model_dump()
-        assert dumped["safety_engineer.langfuse.trace_name"] == "my-trace-name"
-        assert dumped["safety_engineer.langfuse.trace_tags"] == ["prod", "v2"]
+        assert dumped["sahajiva.safety_toolkit.langfuse.trace_name"] == "my-trace-name"
+        assert dumped["sahajiva.safety_toolkit.langfuse.trace_tags"] == ["prod", "v2"]
 
     def test_vendor_namespace_override_propagates(self) -> None:
         replayer = LangfuseReplayer(vendor="self_hosted")
@@ -962,8 +962,8 @@ class TestVendorExtras:
             events = list(replayer.replay(gen))
 
         dumped = events[0].model_dump()
-        assert "safety_engineer.self_hosted.observation_id" in dumped
-        assert "safety_engineer.langfuse.observation_id" not in dumped
+        assert "sahajiva.safety_toolkit.self_hosted.observation_id" in dumped
+        assert "sahajiva.safety_toolkit.langfuse.observation_id" not in dumped
 
 
 # ---------------------------------------------------------------------------

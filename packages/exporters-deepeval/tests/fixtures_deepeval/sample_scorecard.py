@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Scorecard,
     SeverityWeights,

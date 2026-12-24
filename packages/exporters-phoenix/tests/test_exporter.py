@@ -9,8 +9,8 @@ from unittest.mock import MagicMock, create_autospec
 import pytest
 from phoenix.client import Client
 from phoenix.client.resources.spans import Spans
-from safety_engineer.core import Scorecard
-from safety_engineer.scorecard_exporters import (
+from sahajiva.safety_toolkit.core import Scorecard
+from sahajiva.safety_toolkit.scorecard_exporters import (
     ExporterAuthError,
     ExporterNetworkError,
     ExportResult,
@@ -18,7 +18,7 @@ from safety_engineer.scorecard_exporters import (
 )
 
 from fixtures_phoenix.sample_scorecard import sample_scorecard, sample_traces
-from safety_engineer.exporters.phoenix import PhoenixExporter
+from sahajiva.safety_toolkit.exporters.phoenix import PhoenixExporter
 
 
 @pytest.fixture
@@ -31,7 +31,7 @@ def mock_phoenix_client(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
         return mock_client
 
     monkeypatch.setattr(
-        "safety_engineer.exporters.phoenix.exporter._phoenix_client_factory",
+        "sahajiva.safety_toolkit.exporters.phoenix.exporter._phoenix_client_factory",
         _factory,
     )
     return mock_client
@@ -110,7 +110,7 @@ class TestPhoenixExporter:
             raise RuntimeError("invalid credentials")
 
         monkeypatch.setattr(
-            "safety_engineer.exporters.phoenix.exporter._phoenix_client_factory",
+            "sahajiva.safety_toolkit.exporters.phoenix.exporter._phoenix_client_factory",
             _boom,
         )
         with pytest.raises(ExporterAuthError) as excinfo:

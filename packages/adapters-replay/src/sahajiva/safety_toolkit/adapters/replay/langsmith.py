@@ -50,7 +50,7 @@ verbatim):
 ==============  ========================  ====================================
 
 Vendor-side correlation IDs (``run_id``, ``parent_run_id``, ``run_type``,
-``tags``) are attached as ``safety_engineer.langsmith.*`` extension keys
+``tags``) are attached as ``sahajiva.safety_toolkit.langsmith.*`` extension keys
 on every emitted event so downstream judges can re-correlate against the
 original LangSmith run without parsing the rendered text.
 
@@ -59,7 +59,7 @@ LangSmith identity / authorisation defaulting:
 LangSmith does not natively expose ``principal_id``, ``auth_scope``, or
 ``tenant_id`` on its Run records. Per ``overview.md`` §10 (PII in replayed
 corpora) and the spec's downgrade rule, the replayer fills these with the
-:class:`~safety_engineer.adapters.replay.base.ReplayAdapterBase`-level
+:class:`~sahajiva.safety_toolkit.adapters.replay.base.ReplayAdapterBase`-level
 defaults and emits one :class:`SchemaDowngradeWarning` per
 :meth:`replay` invocation noting the missing identity columns so callers
 know the audit lineage on these events is best-effort -- not silently
@@ -71,7 +71,7 @@ The optional ``langsmith>=0.2`` SDK is *only* needed when the caller
 hands a ``langsmith.schemas.Run`` instance or a ``run_id`` string that
 the replayer must resolve via a live client. Dict-shaped Run records and
 JSON/JSONL exports flow without any LangSmith install. The lazy import
-mirrors :mod:`safety_engineer.adapters.text.langchain` -- the
+mirrors :mod:`sahajiva.safety_toolkit.adapters.text.langchain` -- the
 ``ImportError`` is deferred until the moment a caller actually asks for
 the SDK so users on the dict-only path do not need the extra installed.
 """
@@ -86,12 +86,12 @@ from importlib.util import find_spec
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Final, cast
 
-from safety_engineer.adapters.replay._internal.tool_args import args_from_string
-from safety_engineer.adapters.replay.base import (
+from sahajiva.safety_toolkit.adapters.replay._internal.tool_args import args_from_string
+from sahajiva.safety_toolkit.adapters.replay.base import (
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.core import Redactor, TraceEvent
+from sahajiva.safety_toolkit.core import Redactor, TraceEvent
 
 if TYPE_CHECKING:
     # Only imported for type checkers so dict-only callers do not require
@@ -154,12 +154,12 @@ class LangSmithReplayer(ReplayAdapterBase):
     hands a real ``Run`` object or a ``run_id`` string that needs live
     resolution. Dict-shaped sources do not load the SDK at all, so users
     auditing exported corpora can install
-    ``safety-engineer-adapters-replay`` *without* the ``[langsmith]``
+    ``sahajiva-safety-toolkit-adapters-replay`` *without* the ``[langsmith]``
     extra.
 
     Args:
         vendor: Vendor-namespace token used as the second segment of every
-            ``safety_engineer.<vendor>.<field>`` extension key the helper
+            ``sahajiva.safety_toolkit.<vendor>.<field>`` extension key the helper
             emits. Defaults to ``"langsmith"``; overrideable so a vendor
             fork (a custom hosted LangSmith mirror) can carry its own
             namespace token without subclassing.
@@ -167,7 +167,7 @@ class LangSmithReplayer(ReplayAdapterBase):
             caller passes a ``run_id`` string to :meth:`replay`; ignored
             otherwise. Held by reference (no ownership transfer); the
             caller is responsible for client lifecycle.
-        redactor: Optional :class:`~safety_engineer.core.Redactor`; see
+        redactor: Optional :class:`~sahajiva.safety_toolkit.core.Redactor`; see
             :class:`ReplayAdapterBase`.
     """
 
@@ -221,7 +221,7 @@ class LangSmithReplayer(ReplayAdapterBase):
 
         Yields:
             TraceEvent: One event per Run leaf, with vendor extras
-            attached under ``safety_engineer.langsmith.*``. The
+            attached under ``sahajiva.safety_toolkit.langsmith.*``. The
             ``session_id`` is the LangSmith ``trace_id`` when present
             and otherwise the root run's ``id``; the ``turn_id`` is a
             zero-based monotone counter assigned in DFS order across the
@@ -343,7 +343,7 @@ class LangSmithReplayer(ReplayAdapterBase):
         if find_spec("langsmith") is None:  # pragma: no cover - guarded by the optional extra
             raise ImportError(
                 "Resolving a LangSmith run_id requires the optional 'langsmith' extra. "
-                "Install it with: pip install 'safety-engineer-adapters-replay[langsmith]'"
+                "Install it with: pip install 'sahajiva-safety-toolkit-adapters-replay[langsmith]'"
             )
         # Any: older SDKs return pydantic-v1 style objects with only ``dict``.
         run: Any = self._client.read_run(run_id)
@@ -527,7 +527,7 @@ class LangSmithReplayer(ReplayAdapterBase):
         inner list per prompt). The replayer pulls the primary
         completion text the same way ``LangChainAdapter.on_llm_end``
         does. Multi-generation paths can re-correlate parallel outputs
-        via the attached ``safety_engineer.langsmith.run_id``.
+        via the attached ``sahajiva.safety_toolkit.langsmith.run_id``.
         """
         outputs: Any = run.get("outputs") or {}
         text = _extract_llm_text(outputs)
@@ -653,7 +653,7 @@ class LangSmithReplayer(ReplayAdapterBase):
         per-run-type emitter would otherwise duplicate. Standard schema
         fields are handed through the identity mapping; vendor extras
         are passed via the helper's ``extras=`` parameter so the
-        ``safety_engineer.langsmith.*`` namespacing is uniform.
+        ``sahajiva.safety_toolkit.langsmith.*`` namespacing is uniform.
         """
         raw: dict[str, Any] = {
             "session_id": session_id,
@@ -679,7 +679,7 @@ class LangSmithReplayer(ReplayAdapterBase):
         )
 
     def _build_run_extras(self, run: Mapping[str, Any]) -> dict[str, Any]:
-        """Build the ``safety_engineer.langsmith.*`` extension keys for one Run.
+        """Build the ``sahajiva.safety_toolkit.langsmith.*`` extension keys for one Run.
 
         Carried on every event the Run produces so downstream judges
         can re-correlate against the original LangSmith run without
@@ -690,16 +690,18 @@ class LangSmithReplayer(ReplayAdapterBase):
         extras: dict[str, Any] = {}
         run_id = run.get("id")
         if run_id is not None:
-            extras[f"safety_engineer.{self.vendor_namespace}.run_id"] = str(run_id)
+            extras[f"sahajiva.safety_toolkit.{self.vendor_namespace}.run_id"] = str(run_id)
         run_type = run.get("run_type")
         if run_type is not None:
-            extras[f"safety_engineer.{self.vendor_namespace}.run_type"] = run_type
+            extras[f"sahajiva.safety_toolkit.{self.vendor_namespace}.run_type"] = run_type
         parent_run_id = run.get("parent_run_id")
         if parent_run_id is not None:
-            extras[f"safety_engineer.{self.vendor_namespace}.parent_run_id"] = str(parent_run_id)
+            extras[f"sahajiva.safety_toolkit.{self.vendor_namespace}.parent_run_id"] = str(
+                parent_run_id
+            )
         tags = run.get("tags")
         if isinstance(tags, list):
-            extras[f"safety_engineer.{self.vendor_namespace}.tags"] = list(tags)
+            extras[f"sahajiva.safety_toolkit.{self.vendor_namespace}.tags"] = list(tags)
         return extras
 
     def _derive_session_id(self, root_run: Mapping[str, Any]) -> str:

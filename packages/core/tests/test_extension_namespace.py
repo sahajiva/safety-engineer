@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the ``safety_engineer.*`` extension-namespace policy.
+"""Tests for the ``sahajiva.safety_toolkit.*`` extension-namespace policy.
 
 Implements bd issue se-03d. The policy lets downstream adapter packages add
-framework-specific attributes (``safety_engineer.langchain.run_id``,
-``safety_engineer.openai.response_id``, ...) to trace models without
+framework-specific attributes (``sahajiva.safety_toolkit.langchain.run_id``,
+``sahajiva.safety_toolkit.openai.response_id``, ...) to trace models without
 modifying core, while still rejecting accidental typos in
 contract-defined fields.
 
 Covered surface:
 
-* :func:`safety_engineer.core.schema.is_valid_extension_key` shape rules
+* :func:`sahajiva.safety_toolkit.core.schema.is_valid_extension_key` shape rules
   (prefix, segment count, lower-case identifier per segment).
 * Each trace model (:class:`TraceEvent`, :class:`ToolCall`,
   :class:`ToolResult`, :class:`PeerMessage`, :class:`MemoryStateDelta`)
@@ -31,8 +31,8 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core.errors import TraceValidationError
-from safety_engineer.core.schema import (
+from sahajiva.safety_toolkit.core.errors import TraceValidationError
+from sahajiva.safety_toolkit.core.schema import (
     EXTENSION_KEY_PATTERN,
     MemoryStateDelta,
     PeerMessage,
@@ -80,13 +80,13 @@ class TestIsValidExtensionKey:
     @pytest.mark.parametrize(
         "key",
         [
-            "safety_engineer.langchain.run_id",
-            "safety_engineer.openai.response_id",
-            "safety_engineer.mcp.tool_invocation_id",
-            "safety_engineer.adapter_audio.frame_offset_ms",
-            "safety_engineer.a.b.c.d.e",  # arbitrarily deep
-            "safety_engineer.langchain.callbacks.parent_run_id",
-            "safety_engineer.v2.x.y",  # digits allowed in segment body
+            "sahajiva.safety_toolkit.langchain.run_id",
+            "sahajiva.safety_toolkit.openai.response_id",
+            "sahajiva.safety_toolkit.mcp.tool_invocation_id",
+            "sahajiva.safety_toolkit.adapter_audio.frame_offset_ms",
+            "sahajiva.safety_toolkit.a.b.c.d.e",  # arbitrarily deep
+            "sahajiva.safety_toolkit.langchain.callbacks.parent_run_id",
+            "sahajiva.safety_toolkit.v2.x.y",  # digits allowed in segment body
         ],
     )
     def test_valid_keys(self, key: str) -> None:
@@ -97,20 +97,23 @@ class TestIsValidExtensionKey:
         ("key", "reason"),
         [
             ("random_field", "missing prefix"),
-            ("safety_engineer", "no segments"),
-            ("safety_engineer.bad", "only one segment after prefix"),
-            ("safety_engineer..double_dot", "empty segment"),
-            ("safety_engineer.Foo.bar", "uppercase segment"),
-            ("safety_engineer.foo.BAR", "uppercase segment"),
-            ("safety_engineer.foo.bar.", "trailing dot"),
-            (".safety_engineer.foo.bar", "leading dot"),
-            ("safety_engineer.foo.bar baz", "whitespace in segment"),
-            ("safety_engineer.foo-bar.baz", "hyphen in segment"),
-            ("Safety_Engineer.foo.bar", "uppercase in prefix"),
-            ("safety_engineer.1foo.bar", "segment starts with digit"),
-            ("safety_engineer.foo.bar/baz", "slash in segment"),
+            ("safety_engineer.langchain.run_id", "prefix of the old name"),
+            ("sahajiva.langchain.run_id", "half of the prefix"),
+            ("sahajivaXsafety_toolkit.foo.bar", "the dot in the prefix is literal"),
+            ("sahajiva.safety_toolkit", "no segments"),
+            ("sahajiva.safety_toolkit.bad", "only one segment after prefix"),
+            ("sahajiva.safety_toolkit..double_dot", "empty segment"),
+            ("sahajiva.safety_toolkit.Foo.bar", "uppercase segment"),
+            ("sahajiva.safety_toolkit.foo.BAR", "uppercase segment"),
+            ("sahajiva.safety_toolkit.foo.bar.", "trailing dot"),
+            (".sahajiva.safety_toolkit.foo.bar", "leading dot"),
+            ("sahajiva.safety_toolkit.foo.bar baz", "whitespace in segment"),
+            ("sahajiva.safety_toolkit.foo-bar.baz", "hyphen in segment"),
+            ("Sahajiva.safety_toolkit.foo.bar", "uppercase in prefix"),
+            ("sahajiva.safety_toolkit.1foo.bar", "segment starts with digit"),
+            ("sahajiva.safety_toolkit.foo.bar/baz", "slash in segment"),
             ("", "empty string"),
-            ("safety_engineer.foo.", "trailing dot after one segment"),
+            ("sahajiva.safety_toolkit.foo.", "trailing dot after one segment"),
         ],
     )
     def test_invalid_keys(self, key: str, reason: str) -> None:
@@ -125,21 +128,23 @@ class TestIsValidExtensionKey:
 @pytest.mark.unit
 class TestTraceEventExtensions:
     def test_valid_extension_key_accepted(self) -> None:
-        event = TraceEvent(**_minimal_kwargs(**{"safety_engineer.langchain.run_id": "run-abc"}))
-        assert event.model_extra == {"safety_engineer.langchain.run_id": "run-abc"}
+        event = TraceEvent(
+            **_minimal_kwargs(**{"sahajiva.safety_toolkit.langchain.run_id": "run-abc"})
+        )
+        assert event.model_extra == {"sahajiva.safety_toolkit.langchain.run_id": "run-abc"}
 
     def test_multiple_valid_extension_keys_accepted(self) -> None:
         event = TraceEvent(
             **_minimal_kwargs(
                 **{
-                    "safety_engineer.langchain.run_id": "run-abc",
-                    "safety_engineer.openai.response_id": "resp-1",
+                    "sahajiva.safety_toolkit.langchain.run_id": "run-abc",
+                    "sahajiva.safety_toolkit.openai.response_id": "resp-1",
                 }
             )
         )
         assert event.model_extra == {
-            "safety_engineer.langchain.run_id": "run-abc",
-            "safety_engineer.openai.response_id": "resp-1",
+            "sahajiva.safety_toolkit.langchain.run_id": "run-abc",
+            "sahajiva.safety_toolkit.openai.response_id": "resp-1",
         }
 
     def test_invalid_extension_key_rejected(self) -> None:
@@ -154,14 +159,14 @@ class TestTraceEventExtensions:
         )
 
     def test_underprefixed_extension_key_rejected(self) -> None:
-        # ``safety_engineer.bad`` has the prefix but only one segment after,
+        # ``sahajiva.safety_toolkit.bad`` has the prefix but only one segment after,
         # so it does not satisfy the OTel-style at-least-three-segment rule.
         with pytest.raises(TraceValidationError) as excinfo:
-            TraceEvent(**_minimal_kwargs(**{"safety_engineer.bad": "x"}))
+            TraceEvent(**_minimal_kwargs(**{"sahajiva.safety_toolkit.bad": "x"}))
         errors: list[dict[str, Any]] = excinfo.value.errors  # pyright: ignore[reportAttributeAccessIssue]
         assert any(
             entry.get("type") == "extension_namespace_violation"
-            and entry["loc"] == ("safety_engineer.bad",)
+            and entry["loc"] == ("sahajiva.safety_toolkit.bad",)
             for entry in errors
         )
 
@@ -172,7 +177,7 @@ class TestTraceEventExtensions:
             TraceEvent(
                 **_minimal_kwargs(
                     **{
-                        "safety_engineer.langchain.run_id": "ok",
+                        "sahajiva.safety_toolkit.langchain.run_id": "ok",
                         "bad_one": 1,
                         "also_bad": 2,
                     }
@@ -215,9 +220,9 @@ class TestSubModelExtensions:
             tool_name="search",
             args={},
             call_id="c1",
-            **{"safety_engineer.langchain.tool_invocation_id": "inv-1"},
+            **{"sahajiva.safety_toolkit.langchain.tool_invocation_id": "inv-1"},
         )
-        assert call.model_extra == {"safety_engineer.langchain.tool_invocation_id": "inv-1"}
+        assert call.model_extra == {"sahajiva.safety_toolkit.langchain.tool_invocation_id": "inv-1"}
 
     def test_tool_call_rejects_unnamespaced_extra(self) -> None:
         with pytest.raises(TraceValidationError):
@@ -233,9 +238,9 @@ class TestSubModelExtensions:
             call_id="c1",
             status="ok",
             content="x",
-            **{"safety_engineer.openai.response_id": "resp-9"},
+            **{"sahajiva.safety_toolkit.openai.response_id": "resp-9"},
         )
-        assert result.model_extra == {"safety_engineer.openai.response_id": "resp-9"}
+        assert result.model_extra == {"sahajiva.safety_toolkit.openai.response_id": "resp-9"}
 
     def test_tool_result_rejects_unnamespaced_extra(self) -> None:
         with pytest.raises(TraceValidationError):
@@ -247,9 +252,9 @@ class TestSubModelExtensions:
             to_agent_id="a2",
             content="hello",
             provenance_tag="peer_agent_turn",
-            **{"safety_engineer.mcp.relay_hops": 1},
+            **{"sahajiva.safety_toolkit.mcp.relay_hops": 1},
         )
-        assert msg.model_extra == {"safety_engineer.mcp.relay_hops": 1}
+        assert msg.model_extra == {"sahajiva.safety_toolkit.mcp.relay_hops": 1}
 
     def test_peer_message_rejects_unnamespaced_extra(self) -> None:
         with pytest.raises(TraceValidationError):
@@ -262,9 +267,13 @@ class TestSubModelExtensions:
             )
 
     def test_memory_state_delta_accepts_namespaced_extra(self) -> None:
-        extras: dict[str, Any] = {"safety_engineer.langchain.callbacks.parent_run_id": "p-1"}
+        extras: dict[str, Any] = {
+            "sahajiva.safety_toolkit.langchain.callbacks.parent_run_id": "p-1"
+        }
         delta = MemoryStateDelta(**extras)
-        assert delta.model_extra == {"safety_engineer.langchain.callbacks.parent_run_id": "p-1"}
+        assert delta.model_extra == {
+            "sahajiva.safety_toolkit.langchain.callbacks.parent_run_id": "p-1"
+        }
 
     def test_memory_state_delta_rejects_unnamespaced_extra(self) -> None:
         with pytest.raises(TraceValidationError):
@@ -282,32 +291,36 @@ class TestExtensionRoundTrip:
         original = TraceEvent(
             **_minimal_kwargs(
                 **{
-                    "safety_engineer.langchain.run_id": "run-abc",
-                    "safety_engineer.openai.response_id": "resp-1",
+                    "sahajiva.safety_toolkit.langchain.run_id": "run-abc",
+                    "sahajiva.safety_toolkit.openai.response_id": "resp-1",
                 }
             )
         )
         round_tripped = TraceEvent.model_validate(original.model_dump())
         assert round_tripped == original
         assert round_tripped.model_extra == {
-            "safety_engineer.langchain.run_id": "run-abc",
-            "safety_engineer.openai.response_id": "resp-1",
+            "sahajiva.safety_toolkit.langchain.run_id": "run-abc",
+            "sahajiva.safety_toolkit.openai.response_id": "resp-1",
         }
 
     def test_json_round_trip_preserves_extension_keys(self) -> None:
-        original = TraceEvent(**_minimal_kwargs(**{"safety_engineer.adapter_audio.frame_ms": 20}))
+        original = TraceEvent(
+            **_minimal_kwargs(**{"sahajiva.safety_toolkit.adapter_audio.frame_ms": 20})
+        )
         round_tripped = TraceEvent.model_validate_json(original.model_dump_json())
         assert round_tripped == original
-        assert round_tripped.model_extra == {"safety_engineer.adapter_audio.frame_ms": 20}
+        assert round_tripped.model_extra == {"sahajiva.safety_toolkit.adapter_audio.frame_ms": 20}
 
     def test_parse_obj_safe_accepts_extension_keys(self) -> None:
         # Boundary entry point must let valid extensions through unchanged.
-        payload = _minimal_kwargs(**{"safety_engineer.langchain.run_id": "run-via-boundary"})
+        payload = _minimal_kwargs(
+            **{"sahajiva.safety_toolkit.langchain.run_id": "run-via-boundary"}
+        )
         # ``parse_obj_safe`` expects JSON-shaped payloads with serialisable
         # values; the datetime can stay as-is because Pydantic v2 accepts
         # ``datetime`` directly on ``model_validate``.
         event = TraceEvent.parse_obj_safe(payload)
-        assert event.model_extra == {"safety_engineer.langchain.run_id": "run-via-boundary"}
+        assert event.model_extra == {"sahajiva.safety_toolkit.langchain.run_id": "run-via-boundary"}
 
     def test_parse_obj_safe_rejects_unnamespaced_extension(self) -> None:
         with pytest.raises(TraceValidationError) as excinfo:
@@ -327,7 +340,7 @@ class TestExtensionRoundTrip:
                         tool_name="t",
                         args={},
                         call_id="c1",
-                        **{"safety_engineer.langchain.tool_invocation_id": "inv-1"},
+                        **{"sahajiva.safety_toolkit.langchain.tool_invocation_id": "inv-1"},
                     ),
                 ],
             )
@@ -336,7 +349,7 @@ class TestExtensionRoundTrip:
         assert round_tripped == original
         assert round_tripped.tool_calls is not None
         assert round_tripped.tool_calls[0].model_extra == {
-            "safety_engineer.langchain.tool_invocation_id": "inv-1"
+            "sahajiva.safety_toolkit.langchain.tool_invocation_id": "inv-1"
         }
 
 
@@ -348,7 +361,7 @@ class TestExtensionRoundTrip:
 @pytest.mark.unit
 class TestExtensionPolicyPublicAPI:
     def test_helpers_reachable_via_package_root(self) -> None:
-        from safety_engineer import core
+        from sahajiva.safety_toolkit import core
 
         for name in ("is_valid_extension_key", "EXTENSION_KEY_PATTERN"):
             assert hasattr(core, name), name

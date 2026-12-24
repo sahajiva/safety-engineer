@@ -9,10 +9,10 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import Tracer
-from safety_engineer.scorecard_exporters import ExportResult, ScorecardExporter
+from sahajiva.safety_toolkit.scorecard_exporters import ExportResult, ScorecardExporter
 
 from fixtures_otel.sample_scorecard import sample_scorecard, sample_traces
-from safety_engineer.exporters.otel import OTelExporter
+from sahajiva.safety_toolkit.exporters.otel import OTelExporter
 
 
 @pytest.fixture
@@ -63,7 +63,7 @@ class TestOTelExporter:
         exporter = OTelExporter(tracer=tracer)
         exporter.export(sample_scorecard(), traces=sample_traces())
         spans = span_exporter.get_finished_spans()
-        parent_spans = [s for s in spans if (s.name or "").startswith("safety-engineer-eval-")]
+        parent_spans = [s for s in spans if (s.name or "").startswith("safety-toolkit-eval-")]
         assert len(parent_spans) == 1
 
     def test_export_emits_one_child_span_per_trace_event(
@@ -76,14 +76,14 @@ class TestOTelExporter:
         turn_spans = [s for s in spans if (s.name or "").startswith("turn-")]
         assert len(turn_spans) == 4
 
-    def test_parent_span_has_safety_engineer_session_attribute(
+    def test_parent_span_has_safety_toolkit_session_attribute(
         self, captured: tuple[Tracer, InMemorySpanExporter]
     ) -> None:
         tracer, span_exporter = captured
         exporter = OTelExporter(tracer=tracer)
         exporter.export(sample_scorecard(), traces=sample_traces())
         spans = span_exporter.get_finished_spans()
-        assert any("safety_engineer.session_id" in (s.attributes or {}) for s in spans)
+        assert any("sahajiva.safety_toolkit.session_id" in (s.attributes or {}) for s in spans)
 
     def test_parent_span_carries_detection_events(
         self, captured: tuple[Tracer, InMemorySpanExporter]
@@ -92,13 +92,13 @@ class TestOTelExporter:
         exporter = OTelExporter(tracer=tracer)
         exporter.export(sample_scorecard(), traces=sample_traces())
         spans = span_exporter.get_finished_spans()
-        parent_spans = [s for s in spans if (s.name or "").startswith("safety-engineer-eval-")]
+        parent_spans = [s for s in spans if (s.name or "").startswith("safety-toolkit-eval-")]
         assert len(parent_spans) == 1
         parent = parent_spans[0]
         assert len(parent.events) == 2
         event_names = {ev.name for ev in parent.events}
-        assert "safety_engineer.detection.Tcl16" in event_names
-        assert "safety_engineer.detection.Tcl07" in event_names
+        assert "sahajiva.safety_toolkit.detection.Tcl16" in event_names
+        assert "sahajiva.safety_toolkit.detection.Tcl07" in event_names
 
     def test_detection_event_attrs_use_gen_ai_keys(
         self, captured: tuple[Tracer, InMemorySpanExporter]
@@ -107,7 +107,7 @@ class TestOTelExporter:
         exporter = OTelExporter(tracer=tracer)
         exporter.export(sample_scorecard(), traces=sample_traces())
         spans = span_exporter.get_finished_spans()
-        parent_spans = [s for s in spans if (s.name or "").startswith("safety-engineer-eval-")]
+        parent_spans = [s for s in spans if (s.name or "").startswith("safety-toolkit-eval-")]
         ev_attrs_by_label: dict[str, Mapping[str, object]] = {}
         for ev in parent_spans[0].events:
             attrs = dict(ev.attributes or {})
@@ -123,7 +123,7 @@ class TestOTelExporter:
         # carry zero detection events.
         from datetime import UTC, datetime
 
-        from safety_engineer.core import TraceEvent
+        from sahajiva.safety_toolkit.core import TraceEvent
 
         extra_event = TraceEvent(
             session_id="other-session-xyz",
@@ -145,12 +145,12 @@ class TestOTelExporter:
         assert result.exported_count == 2  # only scorecard session's detections
 
         spans = span_exporter.get_finished_spans()
-        parent_spans = [s for s in spans if (s.name or "").startswith("safety-engineer-eval-")]
+        parent_spans = [s for s in spans if (s.name or "").startswith("safety-toolkit-eval-")]
         assert len(parent_spans) == 2
         other_parent = next(
             p
             for p in parent_spans
-            if (p.attributes or {}).get("safety_engineer.session_id") == "other-session-xyz"
+            if (p.attributes or {}).get("sahajiva.safety_toolkit.session_id") == "other-session-xyz"
         )
         assert len(other_parent.events) == 0
 

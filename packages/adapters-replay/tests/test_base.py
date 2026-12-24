@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.replay.base``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.replay.base``.
 
 Implements bd issue se-3d8 (adapters-replay task 1). Covers the shared base
 class and the ``SchemaDowngradeWarning`` used by every vendor-specific
@@ -9,12 +9,12 @@ replayer landing in tasks 2 through 5.
 Surface covered:
 
 * ``ReplayAdapterBase`` is abstract: instantiating it without overriding
-  :meth:`~safety_engineer.adapters.replay.base.ReplayAdapterBase.replay`
+  :meth:`~sahajiva.safety_toolkit.adapters.replay.base.ReplayAdapterBase.replay`
   raises :class:`TypeError`.
 * ``_to_trace_event`` happy path: a valid vendor record produces a fully
   validated :class:`TraceEvent` with the mapped fields populated.
 * Extension-namespace handling: unmapped vendor keys arrive as
-  ``safety_engineer.<vendor_namespace>.<key>`` extras; keys whose names
+  ``sahajiva.safety_toolkit.<vendor_namespace>.<key>`` extras; keys whose names
   cannot form a valid extension key trigger
   :class:`SchemaDowngradeWarning`.
 * ``unmappable_fields`` parameter: declared-lossy fields fire
@@ -36,14 +36,14 @@ from typing import Any, ClassVar
 
 import pytest
 
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.adapters.replay.base import (
+from sahajiva.safety_toolkit.adapters.replay.base import (
     _REQUIRED_FIELD_DEFAULTS,  # pyright: ignore[reportPrivateUsage]
 )
-from safety_engineer.core import TRACE_SCHEMA_VERSION, TraceEvent, TraceValidationError
+from sahajiva.safety_toolkit.core import TRACE_SCHEMA_VERSION, TraceEvent, TraceValidationError
 
 
 class _TestReplayer(ReplayAdapterBase):
@@ -201,7 +201,7 @@ class TestToTraceEventHappyPath:
 class TestExtensionNamespaceHandling:
     def test_unmapped_vendor_keys_become_namespaced_extras(self) -> None:
         # Unmapped keys must flow through as
-        # ``safety_engineer.<vendor>.<key>`` extras rather than being
+        # ``sahajiva.safety_toolkit.<vendor>.<key>`` extras rather than being
         # silently dropped or rejected.
         replayer = _TestReplayer()
         raw = {**_BASE_RECORD, "run_id": "vendor-run-xyz", "parent_id": "vendor-parent-99"}
@@ -213,8 +213,8 @@ class TestExtensionNamespaceHandling:
         )
 
         assert event.model_extra == {
-            "safety_engineer.test_vendor.run_id": "vendor-run-xyz",
-            "safety_engineer.test_vendor.parent_id": "vendor-parent-99",
+            "sahajiva.safety_toolkit.test_vendor.run_id": "vendor-run-xyz",
+            "sahajiva.safety_toolkit.test_vendor.parent_id": "vendor-parent-99",
         }
 
     def test_vendor_key_that_breaks_extension_pattern_warns(self) -> None:
@@ -250,9 +250,9 @@ class TestExtensionNamespaceHandling:
         event = replayer._to_trace_event(  # pyright: ignore[reportPrivateUsage]
             _BASE_RECORD,
             field_mapping=identity_map,
-            extras={"safety_engineer.test_vendor.batch_id": "batch-001"},
+            extras={"sahajiva.safety_toolkit.test_vendor.batch_id": "batch-001"},
         )
-        assert event.model_extra == {"safety_engineer.test_vendor.batch_id": "batch-001"}
+        assert event.model_extra == {"sahajiva.safety_toolkit.test_vendor.batch_id": "batch-001"}
 
     def test_caller_supplied_extra_with_invalid_key_warns(self) -> None:
         replayer = _TestReplayer()
@@ -429,7 +429,7 @@ class TestRequiredFieldDefaults:
 @pytest.mark.unit
 class TestPublicAPI:
     def test_symbols_reachable_via_package_root(self) -> None:
-        from safety_engineer.adapters import replay as adapters_replay
+        from sahajiva.safety_toolkit.adapters import replay as adapters_replay
 
         assert hasattr(adapters_replay, "ReplayAdapterBase")
         assert hasattr(adapters_replay, "SchemaDowngradeWarning")

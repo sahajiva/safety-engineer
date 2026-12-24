@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     LangfuseReplayer,
     LangSmithReplayer,
     PhoenixReplayer,

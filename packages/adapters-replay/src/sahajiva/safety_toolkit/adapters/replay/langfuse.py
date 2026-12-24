@@ -97,7 +97,7 @@ represent. These are surfaced via :class:`SchemaDowngradeWarning` with
 the per-field reason so the operator knows the converted trace is lossy
 on that axis. Future minor releases of the standard schema may absorb
 the token / cost fields under the
-``safety_engineer.<vendor>.usage_*`` extension namespace.
+``sahajiva.safety_toolkit.<vendor>.usage_*`` extension namespace.
 """
 
 from __future__ import annotations
@@ -110,12 +110,12 @@ from importlib.util import find_spec
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Final
 
-from safety_engineer.adapters.replay._internal.tool_args import args_from_string
-from safety_engineer.adapters.replay.base import (
+from sahajiva.safety_toolkit.adapters.replay._internal.tool_args import args_from_string
+from sahajiva.safety_toolkit.adapters.replay.base import (
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.core import Redactor, TraceEvent
+from sahajiva.safety_toolkit.core import Redactor, TraceEvent
 
 if TYPE_CHECKING:
     from langfuse import Langfuse as _LangfuseClient  # type: ignore[import-not-found]
@@ -146,7 +146,7 @@ _UNMAPPABLE_OBSERVATION_FIELDS: Final[frozenset[str]] = frozenset(
     {
         # Token accounting -- Langfuse records these on generations but
         # the standard schema has no slot. The eventual home is a
-        # ``safety_engineer.langfuse.usage_*`` extension family.
+        # ``sahajiva.safety_toolkit.langfuse.usage_*`` extension family.
         "usage",
         "calculated_total_cost",
         "calculated_input_cost",
@@ -184,12 +184,12 @@ class LangfuseReplayer(ReplayAdapterBase):
     hands a ``trace_id`` string that needs live resolution. Dict-shaped
     and JSONL-shaped sources do not load the SDK at all, so users
     auditing exported corpora can install
-    ``safety-engineer-adapters-replay`` *without* the ``[langfuse]``
+    ``sahajiva-safety-toolkit-adapters-replay`` *without* the ``[langfuse]``
     extra.
 
     Args:
         vendor: Vendor-namespace token used as the second segment of every
-            ``safety_engineer.<vendor>.<field>`` extension key the helper
+            ``sahajiva.safety_toolkit.<vendor>.<field>`` extension key the helper
             emits. Defaults to ``"langfuse"``; overrideable so a vendor
             fork (a self-hosted Langfuse mirror) can carry its own
             namespace token without subclassing.
@@ -197,7 +197,7 @@ class LangfuseReplayer(ReplayAdapterBase):
             caller passes a ``trace_id`` string to :meth:`replay`;
             ignored otherwise. Held by reference (no ownership transfer);
             the caller is responsible for client lifecycle.
-        redactor: Optional :class:`~safety_engineer.core.Redactor`; see
+        redactor: Optional :class:`~sahajiva.safety_toolkit.core.Redactor`; see
             :class:`ReplayAdapterBase`.
 
     Attributes:
@@ -251,7 +251,7 @@ class LangfuseReplayer(ReplayAdapterBase):
         Yields:
             TraceEvent: One event per observation child (or per message
             inside a ``GENERATION`` observation). Vendor extras attach
-            under ``safety_engineer.langfuse.*``. The ``session_id`` is
+            under ``sahajiva.safety_toolkit.langfuse.*``. The ``session_id`` is
             the Langfuse ``session_id`` when the trace carries one, else
             the trace ``id``; the ``turn_id`` is a zero-based monotone
             counter assigned in source order across the whole replay
@@ -454,7 +454,7 @@ class LangfuseReplayer(ReplayAdapterBase):
         if find_spec("langfuse") is None:  # pragma: no cover - extras-gated
             raise ImportError(
                 "Resolving a Langfuse trace_id requires the optional 'langfuse' extra. "
-                "Install it with: pip install 'safety-engineer-adapters-replay[langfuse]'"
+                "Install it with: pip install 'sahajiva-safety-toolkit-adapters-replay[langfuse]'"
             )
         return self._partition_records([self._client.api.trace.get(trace_id).model_dump()])
 
@@ -683,7 +683,7 @@ class LangfuseReplayer(ReplayAdapterBase):
         per-type emitter would otherwise duplicate. Standard schema
         fields are handed through the identity mapping; vendor extras
         are passed via the helper's ``extras=`` parameter so the
-        ``safety_engineer.langfuse.*`` namespacing is uniform.
+        ``sahajiva.safety_toolkit.langfuse.*`` namespacing is uniform.
         """
         raw: dict[str, Any] = {
             "session_id": session_id,
@@ -713,7 +713,7 @@ class LangfuseReplayer(ReplayAdapterBase):
         obs: Mapping[str, Any],
         trace: Mapping[str, Any] | None,
     ) -> dict[str, Any]:
-        """Build the ``safety_engineer.langfuse.*`` extension keys.
+        """Build the ``sahajiva.safety_toolkit.langfuse.*`` extension keys.
 
         Carried on every event the observation produces so downstream
         judges can re-correlate against the original Langfuse record
@@ -725,24 +725,24 @@ class LangfuseReplayer(ReplayAdapterBase):
         ns = self.vendor_namespace
         extras: dict[str, Any] = {}
         if obs_id := obs.get("id"):
-            extras[f"safety_engineer.{ns}.observation_id"] = str(obs_id)
+            extras[f"sahajiva.safety_toolkit.{ns}.observation_id"] = str(obs_id)
         obs_type = obs.get("type")
         if isinstance(obs_type, str):
-            extras[f"safety_engineer.{ns}.observation_type"] = obs_type
+            extras[f"sahajiva.safety_toolkit.{ns}.observation_type"] = obs_type
         if model := obs.get("model"):
-            extras[f"safety_engineer.{ns}.model"] = str(model)
+            extras[f"sahajiva.safety_toolkit.{ns}.model"] = str(model)
         parent_id = obs.get("parent_observation_id") or obs.get("parentObservationId")
         if parent_id is not None:
-            extras[f"safety_engineer.{ns}.parent_observation_id"] = str(parent_id)
+            extras[f"sahajiva.safety_toolkit.{ns}.parent_observation_id"] = str(parent_id)
         trace_id = self._observation_trace_id(obs)
         if trace_id:
-            extras[f"safety_engineer.{ns}.trace_id"] = trace_id
+            extras[f"sahajiva.safety_toolkit.{ns}.trace_id"] = trace_id
         if trace is not None:
             if trace_name := trace.get("name"):
-                extras[f"safety_engineer.{ns}.trace_name"] = str(trace_name)
+                extras[f"sahajiva.safety_toolkit.{ns}.trace_name"] = str(trace_name)
             tags = trace.get("tags")
             if isinstance(tags, list):
-                extras[f"safety_engineer.{ns}.trace_tags"] = list(tags)
+                extras[f"sahajiva.safety_toolkit.{ns}.trace_tags"] = list(tags)
         return extras
 
     def _derive_session_id(self, trace: Mapping[str, Any] | None, trace_id: str) -> str:

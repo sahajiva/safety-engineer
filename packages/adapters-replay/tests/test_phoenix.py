@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for ``safety_engineer.adapters.replay.phoenix``.
+"""Tests for ``sahajiva.safety_toolkit.adapters.replay.phoenix``.
 
 Implements bd issue se-ljq (adapters-replay task 4). Covers
 :class:`PhoenixReplayer`'s span.kind dispatch, OpenInference attribute
@@ -38,12 +38,12 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     PhoenixReplayer,
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.core import TraceEvent
 
 # ---------------------------------------------------------------------------
 # Fixtures: synthetic OpenInference span dicts (flat-attribute shape)
@@ -212,7 +212,7 @@ class TestInheritance:
         assert replayer.vendor_namespace == "openinference_generic"
 
     def test_lazy_export_through_package(self) -> None:
-        from safety_engineer.adapters.replay import PhoenixReplayer as Pkg
+        from sahajiva.safety_toolkit.adapters.replay import PhoenixReplayer as Pkg
 
         assert Pkg is PhoenixReplayer
 
@@ -745,11 +745,11 @@ class TestVendorExtras:
             events = list(replayer.replay(span))
 
         dumped = events[0].model_dump()
-        assert dumped["safety_engineer.phoenix.span_id"] == "span-extras-1"
-        assert dumped["safety_engineer.phoenix.trace_id"] == "trace-001"
-        assert dumped["safety_engineer.phoenix.span_kind"] == "LLM"
-        assert dumped["safety_engineer.phoenix.model"] == "gpt-4o-mini"
-        assert dumped["safety_engineer.phoenix.provider"] == "openai"
+        assert dumped["sahajiva.safety_toolkit.phoenix.span_id"] == "span-extras-1"
+        assert dumped["sahajiva.safety_toolkit.phoenix.trace_id"] == "trace-001"
+        assert dumped["sahajiva.safety_toolkit.phoenix.span_kind"] == "LLM"
+        assert dumped["sahajiva.safety_toolkit.phoenix.model"] == "gpt-4o-mini"
+        assert dumped["sahajiva.safety_toolkit.phoenix.provider"] == "openai"
 
     def test_vendor_namespace_override_propagates(self) -> None:
         replayer = PhoenixReplayer(vendor="openinference_generic")
@@ -760,8 +760,8 @@ class TestVendorExtras:
             events = list(replayer.replay(span))
 
         dumped = events[0].model_dump()
-        assert "safety_engineer.openinference_generic.span_id" in dumped
-        assert "safety_engineer.phoenix.span_id" not in dumped
+        assert "sahajiva.safety_toolkit.openinference_generic.span_id" in dumped
+        assert "sahajiva.safety_toolkit.phoenix.span_id" not in dumped
 
 
 # ---------------------------------------------------------------------------

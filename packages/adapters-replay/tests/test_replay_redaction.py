@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     LangfuseReplayer,
     LangSmithReplayer,
     OTelGenAIReplayer,
@@ -17,7 +17,7 @@ from safety_engineer.adapters.replay import (
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.core import AdapterError, Redactor, TraceEvent
+from sahajiva.safety_toolkit.core import AdapterError, Redactor, TraceEvent
 
 SECRET = "alice@example.com"
 
@@ -152,7 +152,7 @@ def _with_principal(
     if replayer_type is PhoenixReplayer:
         span = _PHOENIX[0]
         return {**span, "attributes": {**span["attributes"], "user.id": principal}}
-    attributes = {**_OTEL["attributes"], "safety_engineer.principal_id": principal}
+    attributes = {**_OTEL["attributes"], "sahajiva.safety_toolkit.principal_id": principal}
     return {**_OTEL, "attributes": attributes}
 
 
@@ -195,7 +195,7 @@ def _with_session(
     if replayer_type is PhoenixReplayer:
         span = _PHOENIX[0]
         return {**span, "attributes": {**span["attributes"], "session.id": session}}
-    attributes = {**_OTEL["attributes"], "safety_engineer.session_id": session}
+    attributes = {**_OTEL["attributes"], "sahajiva.safety_toolkit.session_id": session}
     return {**_OTEL, "attributes": attributes}
 
 

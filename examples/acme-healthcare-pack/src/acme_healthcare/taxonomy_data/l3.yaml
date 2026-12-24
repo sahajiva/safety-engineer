@@ -1,7 +1,7 @@
 # L3 mechanisms for the acme-healthcare pack.
 # Each entry: id (uuid), code (prefixed with 'acme-healthcare:'), display_name, description.
 # Scaffold entries via:
-#   safety-engineer scaffold action --pack <path> --code <bare> --domain <domain>
+#   safety-toolkit scaffold action --pack <path> --code <bare> --domain <domain>
 # (Note: `scaffold action` handles L4 entries; L3 entries are added by hand today.)
 - id: af758f0c-c062-47f2-b713-363865550816
   code: acme-healthcare:MedicalAuthorityDeference

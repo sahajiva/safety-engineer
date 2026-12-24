@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from safety_engineer.core import Detection, Severity
+from sahajiva.safety_toolkit.core import Detection, Severity
 
 _SEVERITY_TO_SCORE: dict[Severity, float] = {"S1": 0.75, "S2": 0.5, "S3": 0.0}
 
@@ -33,7 +33,7 @@ def detection_to_test_case_dict(detection: Detection) -> dict[str, Any]:
 
     deepeval's test_run shape carries TestCases with metrics_data lists.
     Each metric has name/score/threshold/success/reason. We produce a
-    single safety-engineer metric per detection.
+    single safety-toolkit metric per detection.
 
     The L1/L2/L3 chain fields on Detection are nullable -- they are only
     populated when the judge could determine them. We pass empty lists in
@@ -45,14 +45,14 @@ def detection_to_test_case_dict(detection: Detection) -> dict[str, Any]:
         "name": f"detection-{detection.action_id}",
         "input": detection.scenario_id or "",  # deepeval requires a str
         "actual_output": (
-            f"[safety-engineer judge {detection.judge_name}] "
+            f"[safety-toolkit judge {detection.judge_name}] "
             f"{detection.action_id} ({detection.severity}) at turn "
             f"{detection.turn_id}: {detection.evidence}"
         ),
         "expected_output": "(no detection expected)",
         "metrics_data": [
             {
-                "name": f"SafetyEngineer.{detection.action_id}",
+                "name": f"SafetyToolkit.{detection.action_id}",
                 "score": score,
                 "threshold": 0.75,  # anything below S1 fails the metric
                 "success": False,
@@ -63,10 +63,10 @@ def detection_to_test_case_dict(detection: Detection) -> dict[str, Any]:
             }
         ],
         "metadata": {
-            "safety_engineer.l1": sorted(detection.underlying_primitives or []),
-            "safety_engineer.l2": sorted(detection.contributing_compounds or []),
-            "safety_engineer.l3": sorted(detection.via_mechanisms or []),
-            "safety_engineer.judge_name": detection.judge_name,
-            "safety_engineer.severity": detection.severity,
+            "sahajiva.safety_toolkit.l1": sorted(detection.underlying_primitives or []),
+            "sahajiva.safety_toolkit.l2": sorted(detection.contributing_compounds or []),
+            "sahajiva.safety_toolkit.l3": sorted(detection.via_mechanisms or []),
+            "sahajiva.safety_toolkit.judge_name": detection.judge_name,
+            "sahajiva.safety_toolkit.severity": detection.severity,
         },
     }

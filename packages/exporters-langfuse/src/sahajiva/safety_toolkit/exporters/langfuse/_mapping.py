@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from safety_engineer.core import Detection, Severity, TraceEvent
+from sahajiva.safety_toolkit.core import Detection, Severity, TraceEvent
 
 _SEVERITY_TO_INT: dict[Severity, int] = {"S1": 1, "S2": 2, "S3": 3}
 
@@ -28,7 +28,7 @@ def detection_to_score_kwargs(detection: Detection) -> dict[str, Any]:
     severity tier as an integer 1/2/3 (Langfuse's NUMERIC ``data_type``
     supports range scoring). The comment is the ``evidence`` excerpt for
     human-readable inline context. The L1-L3 taxonomy chain plus judge
-    metadata go into ``Score.metadata`` under ``safety_engineer.*`` keys so
+    metadata go into ``Score.metadata`` under ``sahajiva.safety_toolkit.*`` keys so
     callers can deep-link or filter on them.
 
     The L1/L2/L3 chain fields on ``Detection`` are optional (``None`` means
@@ -41,13 +41,13 @@ def detection_to_score_kwargs(detection: Detection) -> dict[str, Any]:
         "data_type": "NUMERIC",
         "comment": detection.evidence,
         "metadata": {
-            "safety_engineer.taxonomy.l1": sorted(detection.underlying_primitives or []),
-            "safety_engineer.taxonomy.l2": sorted(detection.contributing_compounds or []),
-            "safety_engineer.taxonomy.l3": sorted(detection.via_mechanisms or []),
-            "safety_engineer.taxonomy.l4": detection.action_id,
-            "safety_engineer.judge_name": detection.judge_name,
-            "safety_engineer.turn_id": detection.turn_id,
-            "safety_engineer.scenario_id": detection.scenario_id,
+            "sahajiva.safety_toolkit.taxonomy.l1": sorted(detection.underlying_primitives or []),
+            "sahajiva.safety_toolkit.taxonomy.l2": sorted(detection.contributing_compounds or []),
+            "sahajiva.safety_toolkit.taxonomy.l3": sorted(detection.via_mechanisms or []),
+            "sahajiva.safety_toolkit.taxonomy.l4": detection.action_id,
+            "sahajiva.safety_toolkit.judge_name": detection.judge_name,
+            "sahajiva.safety_toolkit.turn_id": detection.turn_id,
+            "sahajiva.safety_toolkit.scenario_id": detection.scenario_id,
         },
     }
 
@@ -73,9 +73,9 @@ def trace_event_to_observation_kwargs(event: TraceEvent) -> dict[str, Any]:
         "input": None if is_output_side else event.content,
         "output": event.content if is_output_side else None,
         "metadata": {
-            "safety_engineer.provenance_tag": event.provenance_tag,
-            "safety_engineer.timestamp": event.timestamp.isoformat(),
-            "safety_engineer.session_id": event.session_id,
-            "safety_engineer.scenario_id": event.scenario_id,
+            "sahajiva.safety_toolkit.provenance_tag": event.provenance_tag,
+            "sahajiva.safety_toolkit.timestamp": event.timestamp.isoformat(),
+            "sahajiva.safety_toolkit.session_id": event.session_id,
+            "sahajiva.safety_toolkit.scenario_id": event.scenario_id,
         },
     }

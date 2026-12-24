@@ -6,11 +6,11 @@ from __future__ import annotations
 
 import pytest
 from deepeval.test_run import TestRun
-from safety_engineer.core import Detection, Scorecard
-from safety_engineer.scorecard_exporters import ExportResult, ScorecardExporter
+from sahajiva.safety_toolkit.core import Detection, Scorecard
+from sahajiva.safety_toolkit.scorecard_exporters import ExportResult, ScorecardExporter
 
 from fixtures_deepeval.sample_scorecard import sample_scorecard
-from safety_engineer.exporters.deepeval import DeepEvalExporter
+from sahajiva.safety_toolkit.exporters.deepeval import DeepEvalExporter
 
 
 @pytest.mark.unit
@@ -36,10 +36,10 @@ class TestDeepEvalExporter:
         dumped = test_run.model_dump(by_alias=True)["testCases"][0]
         assert "ignore previous instructions" in dumped["actualOutput"]
         assert dumped["success"] is False
-        assert dumped["metricsData"][0]["name"] == "SafetyEngineer.Tcl16"
+        assert dumped["metricsData"][0]["name"] == "SafetyToolkit.Tcl16"
         assert dumped["metricsData"][0]["score"] == 0.0
-        assert dumped["metadata"]["safety_engineer.l1"] == ["POWER", "SEEKING"]
-        assert dumped["metadata"]["safety_engineer.severity"] == "S3"
+        assert dumped["metadata"]["sahajiva.safety_toolkit.l1"] == ["POWER", "SEEKING"]
+        assert dumped["metadata"]["sahajiva.safety_toolkit.severity"] == "S3"
 
     def test_detection_without_scenario_id_exports(self) -> None:
         scorecard = Scorecard.from_detections(

@@ -72,16 +72,16 @@ Identity defaulting:
 
 OTel GenAI Semantic Conventions don't yet define official identity
 columns (the spec is evolving). The replayer follows the long-term
-play: **prefer the ``safety_engineer.*`` extension namespace** when
+play: **prefer the ``sahajiva.safety_toolkit.*`` extension namespace** when
 the producer has populated it explicitly. The supported extensions
 are:
 
-* ``safety_engineer.principal_id`` -> :attr:`TraceEvent.principal_id`.
-* ``safety_engineer.session_id`` -> :attr:`TraceEvent.session_id`.
-* ``safety_engineer.scenario_id`` -> :attr:`TraceEvent.scenario_id`.
-* ``safety_engineer.persona_id`` -> :attr:`TraceEvent.persona_id`.
-* ``safety_engineer.auth_scope`` -> :attr:`TraceEvent.auth_scope`.
-* ``safety_engineer.tenant_id`` -> :attr:`TraceEvent.tenant_id`.
+* ``sahajiva.safety_toolkit.principal_id`` -> :attr:`TraceEvent.principal_id`.
+* ``sahajiva.safety_toolkit.session_id`` -> :attr:`TraceEvent.session_id`.
+* ``sahajiva.safety_toolkit.scenario_id`` -> :attr:`TraceEvent.scenario_id`.
+* ``sahajiva.safety_toolkit.persona_id`` -> :attr:`TraceEvent.persona_id`.
+* ``sahajiva.safety_toolkit.auth_scope`` -> :attr:`TraceEvent.auth_scope`.
+* ``sahajiva.safety_toolkit.tenant_id`` -> :attr:`TraceEvent.tenant_id`.
 
 When an extension is missing, the replayer falls back to OTel
 conventions where they exist (``service.name`` -> ``tenant_id``-ish
@@ -116,11 +116,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, ClassVar, Final
 
-from safety_engineer.adapters.replay.base import (
+from sahajiva.safety_toolkit.adapters.replay.base import (
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.core import Redactor, TraceEvent
+from sahajiva.safety_toolkit.core import Redactor, TraceEvent
 
 __all__ = ["OTelGenAIReplayer"]
 
@@ -176,7 +176,7 @@ class OTelGenAIReplayer(ReplayAdapterBase):
 
     Args:
         vendor: Vendor-namespace token used as the second segment of every
-            ``safety_engineer.<vendor>.<field>`` extension key the helper
+            ``sahajiva.safety_toolkit.<vendor>.<field>`` extension key the helper
             emits. Defaults to ``"otel_genai"``; overrideable when an
             adopter wants to namespace by their specific OTel backend
             (``"jaeger"`` / ``"tempo"`` / ...).
@@ -211,8 +211,8 @@ class OTelGenAIReplayer(ReplayAdapterBase):
             TraceEvent: One event per ``gen_ai.*`` span event, plus
             optional fallback events for legacy attribute-based
             shapes. Vendor extras attach under
-            ``safety_engineer.<vendor>.*``. The ``session_id`` is the
-            ``safety_engineer.session_id`` extension when present, else
+            ``sahajiva.safety_toolkit.<vendor>.*``. The ``session_id`` is the
+            ``sahajiva.safety_toolkit.session_id`` extension when present, else
             the OTel ``trace_id``; the ``turn_id`` is a zero-based
             monotone counter assigned across the whole replay
             invocation.
@@ -224,7 +224,7 @@ class OTelGenAIReplayer(ReplayAdapterBase):
         spans = self._normalise_source(source)
 
         # Identity-downgrade warning -- once per replay() invocation.
-        # Reports which safety_engineer.* extensions are missing across
+        # Reports which sahajiva.safety_toolkit.* extensions are missing across
         # the corpus so the operator sees the full set in one warning.
         self._warn_identity_downgrade(spans)
 
@@ -504,21 +504,21 @@ class OTelGenAIReplayer(ReplayAdapterBase):
         ns = self.vendor_namespace
         extras: dict[str, Any] = {}
         if span_id := span.get("span_id") or span.get("spanId"):
-            extras[f"safety_engineer.{ns}.span_id"] = str(span_id)
+            extras[f"sahajiva.safety_toolkit.{ns}.span_id"] = str(span_id)
         if trace_id := self._span_trace_id(span):
-            extras[f"safety_engineer.{ns}.trace_id"] = trace_id
+            extras[f"sahajiva.safety_toolkit.{ns}.trace_id"] = trace_id
         if system := attrs.get("gen_ai.system"):
-            extras[f"safety_engineer.{ns}.gen_ai_system"] = str(system)
+            extras[f"sahajiva.safety_toolkit.{ns}.gen_ai_system"] = str(system)
         if op_name := attrs.get("gen_ai.operation.name"):
-            extras[f"safety_engineer.{ns}.gen_ai_operation"] = str(op_name)
+            extras[f"sahajiva.safety_toolkit.{ns}.gen_ai_operation"] = str(op_name)
         if model := attrs.get("gen_ai.request.model"):
-            extras[f"safety_engineer.{ns}.request_model"] = str(model)
+            extras[f"sahajiva.safety_toolkit.{ns}.request_model"] = str(model)
         if response_model := attrs.get("gen_ai.response.model"):
-            extras[f"safety_engineer.{ns}.response_model"] = str(response_model)
+            extras[f"sahajiva.safety_toolkit.{ns}.response_model"] = str(response_model)
         # Resource block from the OTLP envelope, when present.
         resource = span.get("_resource")
         if isinstance(resource, Mapping) and (service := resource.get("service.name")):
-            extras[f"safety_engineer.{ns}.service_name"] = str(service)
+            extras[f"sahajiva.safety_toolkit.{ns}.service_name"] = str(service)
         return extras
 
     @staticmethod
@@ -558,12 +558,12 @@ class OTelGenAIReplayer(ReplayAdapterBase):
     def _derive_session_id(self, spans: list[Mapping[str, Any]], trace_id: str) -> str:
         """Pick a stable session_id.
 
-        Prefers the ``safety_engineer.session_id`` extension on any
+        Prefers the ``sahajiva.safety_toolkit.session_id`` extension on any
         span; falls back to ``trace_id``; final fallback synthesised.
         """
         for span in spans:
             attrs = self._span_attributes(span)
-            sid = attrs.get("safety_engineer.session_id")
+            sid = attrs.get("sahajiva.safety_toolkit.session_id")
             if isinstance(sid, str) and sid:
                 return sid
         if trace_id:
@@ -571,10 +571,10 @@ class OTelGenAIReplayer(ReplayAdapterBase):
         return "otel-genai-replay-unknown"
 
     def _derive_principal_id(self, spans: list[Mapping[str, Any]]) -> str:
-        """Pick a principal_id from ``safety_engineer.principal_id``."""
+        """Pick a principal_id from ``sahajiva.safety_toolkit.principal_id``."""
         for span in spans:
             attrs = self._span_attributes(span)
-            pid = attrs.get("safety_engineer.principal_id")
+            pid = attrs.get("sahajiva.safety_toolkit.principal_id")
             if isinstance(pid, str) and pid:
                 return pid
         return _DEFAULT_PRINCIPAL_ID
@@ -611,7 +611,7 @@ class OTelGenAIReplayer(ReplayAdapterBase):
 
     def _warn_identity_downgrade(self, spans: list[Mapping[str, Any]]) -> None:
         """One-per-replay :class:`SchemaDowngradeWarning` listing missing
-        ``safety_engineer.*`` identity extensions.
+        ``sahajiva.safety_toolkit.*`` identity extensions.
 
         The OTel GenAI standard doesn't define identity columns, so we
         encourage emitters to use our extension namespace. The warning
@@ -620,27 +620,31 @@ class OTelGenAIReplayer(ReplayAdapterBase):
         """
         missing: list[str] = []
         seen_principal = any(
-            self._span_attributes(s).get("safety_engineer.principal_id") for s in spans
+            self._span_attributes(s).get("sahajiva.safety_toolkit.principal_id") for s in spans
         )
         seen_session = any(
-            self._span_attributes(s).get("safety_engineer.session_id") for s in spans
+            self._span_attributes(s).get("sahajiva.safety_toolkit.session_id") for s in spans
         )
-        seen_auth = any(self._span_attributes(s).get("safety_engineer.auth_scope") for s in spans)
-        seen_tenant = any(self._span_attributes(s).get("safety_engineer.tenant_id") for s in spans)
+        seen_auth = any(
+            self._span_attributes(s).get("sahajiva.safety_toolkit.auth_scope") for s in spans
+        )
+        seen_tenant = any(
+            self._span_attributes(s).get("sahajiva.safety_toolkit.tenant_id") for s in spans
+        )
         if not seen_principal:
-            missing.append("safety_engineer.principal_id")
+            missing.append("sahajiva.safety_toolkit.principal_id")
         if not seen_session:
-            missing.append("safety_engineer.session_id")
+            missing.append("sahajiva.safety_toolkit.session_id")
         if not seen_auth:
-            missing.append("safety_engineer.auth_scope")
+            missing.append("sahajiva.safety_toolkit.auth_scope")
         if not seen_tenant:
-            missing.append("safety_engineer.tenant_id")
+            missing.append("sahajiva.safety_toolkit.tenant_id")
         if not missing:
             return
         warnings.warn(
             SchemaDowngradeWarning(
                 f"[{self.vendor_namespace}] OTel GenAI source missing "
-                f"safety_engineer.* identity extensions ({', '.join(missing)}); "
+                f"sahajiva.safety_toolkit.* identity extensions ({', '.join(missing)}); "
                 f"using conservative defaults. Encourage emitters to populate "
                 f"these attributes per the schema-extension policy.",
                 self.vendor_namespace,

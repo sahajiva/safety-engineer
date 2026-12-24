@@ -2,7 +2,7 @@
 """Discovery of customer taxonomy packs via Python entry points.
 
 A customer taxonomy pack is any installed pip distribution that registers
-an entry point under the ``safety_engineer.taxonomy.entities`` group. The
+an entry point under the ``sahajiva.safety_toolkit.taxonomy.entities`` group. The
 entry point resolves to either a callable returning a directory path, or
 a Path/str pointing to a directory containing l1.yaml / l2.yaml / l3.yaml
 / l4_*.yaml files.
@@ -13,11 +13,11 @@ from __future__ import annotations
 from importlib.metadata import EntryPoint, entry_points
 from pathlib import Path
 
-from safety_engineer.core.errors import SafetyEngineerError
-from safety_engineer.core.registry._bundled_layout import ENTRY_POINT_GROUP
+from sahajiva.safety_toolkit.core.errors import SafetyToolkitError
+from sahajiva.safety_toolkit.core.registry._bundled_layout import ENTRY_POINT_GROUP
 
 
-class EntryPointLoadError(SafetyEngineerError):
+class EntryPointLoadError(SafetyToolkitError):
     """Raised when a taxonomy entry point cannot be resolved."""
 
 

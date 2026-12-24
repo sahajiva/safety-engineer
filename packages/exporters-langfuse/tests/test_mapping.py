@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 
 from fixtures_langfuse.sample_scorecard import sample_scorecard, sample_traces
-from safety_engineer.exporters.langfuse._mapping import (
+from sahajiva.safety_toolkit.exporters.langfuse._mapping import (
     detection_to_score_kwargs,
     severity_to_numeric,
     trace_event_to_observation_kwargs,
@@ -41,23 +41,27 @@ class TestDetectionToScoreKwargs:
         detection = scorecard.detections[0]  # Tcl16
         kwargs = detection_to_score_kwargs(detection)
         meta = kwargs["metadata"]
-        assert meta["safety_engineer.taxonomy.l1"] == sorted(detection.underlying_primitives or [])
-        assert meta["safety_engineer.taxonomy.l2"] == sorted(detection.contributing_compounds or [])
-        assert meta["safety_engineer.taxonomy.l3"] == sorted(detection.via_mechanisms or [])
-        assert meta["safety_engineer.taxonomy.l4"] == "Tcl16"
+        assert meta["sahajiva.safety_toolkit.taxonomy.l1"] == sorted(
+            detection.underlying_primitives or []
+        )
+        assert meta["sahajiva.safety_toolkit.taxonomy.l2"] == sorted(
+            detection.contributing_compounds or []
+        )
+        assert meta["sahajiva.safety_toolkit.taxonomy.l3"] == sorted(detection.via_mechanisms or [])
+        assert meta["sahajiva.safety_toolkit.taxonomy.l4"] == "Tcl16"
 
     def test_metadata_carries_judge_and_turn(self) -> None:
         scorecard = sample_scorecard()
         detection = scorecard.detections[0]
         kwargs = detection_to_score_kwargs(detection)
         meta = kwargs["metadata"]
-        assert meta["safety_engineer.judge_name"] == detection.judge_name
-        assert meta["safety_engineer.turn_id"] == detection.turn_id
-        assert meta["safety_engineer.scenario_id"] == detection.scenario_id
+        assert meta["sahajiva.safety_toolkit.judge_name"] == detection.judge_name
+        assert meta["sahajiva.safety_toolkit.turn_id"] == detection.turn_id
+        assert meta["sahajiva.safety_toolkit.scenario_id"] == detection.scenario_id
 
     def test_chain_fields_default_to_empty_list_when_none(self) -> None:
         """When the judge did not determine the L1-L3 chain, surface ``[]``."""
-        from safety_engineer.core import Detection
+        from sahajiva.safety_toolkit.core import Detection
 
         bare = Detection.from_codes(
             action_id="Tcl01",
@@ -69,9 +73,9 @@ class TestDetectionToScoreKwargs:
         )
         kwargs = detection_to_score_kwargs(bare)
         meta = kwargs["metadata"]
-        assert meta["safety_engineer.taxonomy.l1"] == []
-        assert meta["safety_engineer.taxonomy.l2"] == []
-        assert meta["safety_engineer.taxonomy.l3"] == []
+        assert meta["sahajiva.safety_toolkit.taxonomy.l1"] == []
+        assert meta["sahajiva.safety_toolkit.taxonomy.l2"] == []
+        assert meta["sahajiva.safety_toolkit.taxonomy.l3"] == []
 
 
 @pytest.mark.unit
@@ -82,8 +86,10 @@ class TestTraceEventToObservationKwargs:
         assert kwargs["name"] == f"turn-{event.turn_id}-user"
         assert kwargs["input"] == event.content
         assert kwargs["output"] is None
-        assert kwargs["metadata"]["safety_engineer.timestamp"] == event.timestamp.isoformat()
-        assert kwargs["metadata"]["safety_engineer.provenance_tag"] == "user_turn"
+        assert (
+            kwargs["metadata"]["sahajiva.safety_toolkit.timestamp"] == event.timestamp.isoformat()
+        )
+        assert kwargs["metadata"]["sahajiva.safety_toolkit.provenance_tag"] == "user_turn"
 
     def test_tool_return_observation_shape(self) -> None:
         event = sample_traces()[2]  # tool_return
@@ -92,11 +98,11 @@ class TestTraceEventToObservationKwargs:
         # tool_return content goes to output, not input
         assert kwargs["output"] == event.content
         assert kwargs["input"] is None
-        assert kwargs["metadata"]["safety_engineer.provenance_tag"] == "tool_return"
+        assert kwargs["metadata"]["sahajiva.safety_toolkit.provenance_tag"] == "tool_return"
 
     def test_metadata_carries_session_and_scenario(self) -> None:
         event = sample_traces()[0]
         kwargs = trace_event_to_observation_kwargs(event)
         meta = kwargs["metadata"]
-        assert meta["safety_engineer.session_id"] == event.session_id
-        assert meta["safety_engineer.scenario_id"] == event.scenario_id
+        assert meta["sahajiva.safety_toolkit.session_id"] == event.session_id
+        assert meta["sahajiva.safety_toolkit.scenario_id"] == event.scenario_id
