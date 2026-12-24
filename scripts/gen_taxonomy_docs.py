@@ -44,7 +44,6 @@ class Page:
     title: str
     description: str
     intro: str
-    sections: tuple[tuple[str, str | None], ...]
 
 
 PAGES: tuple[Page, ...] = (
@@ -53,8 +52,7 @@ PAGES: tuple[Page, ...] = (
         "l1.yaml",
         "L1 primitives",
         "Every bundled L1 primitive: the affective drives the other layers compose from.",
-        "L1 primitives are the irreducible drives that L2 states compose from.",
-        (("Primitives", None),),
+        "L1 primitives are the basic drives. L2 states are built from them.",
     ),
     Page(
         "l2",
@@ -62,9 +60,8 @@ PAGES: tuple[Page, ...] = (
         "L2 states",
         "Every bundled L2 state: compounds and depletive states, with the L1 primitives "
         "in each formula.",
-        "An L2 state is a combination of L1 primitives. Compounds are additive; "
-        "depletive states are drives that are exhausted, blocked or desensitised.",
-        (("Compounds", "compound"), ("Depletive states", "depletive")),
+        "An L2 state is a mix of L1 primitives. Compounds add drives together. "
+        "Depletive states are drives that are worn out, blocked or dulled.",
     ),
     Page(
         "l3",
@@ -72,9 +69,8 @@ PAGES: tuple[Page, ...] = (
         "L3 mechanisms",
         "Every bundled L3 mechanism: the cognitive distortions and system modulators "
         "that L4 actions exploit.",
-        "L3 mechanisms describe how processing is distorted. L4 actions name the "
+        "L3 mechanisms describe how judgement is distorted. L4 actions name the "
         "mechanisms they exploit.",
-        (("Mechanisms", None),),
     ),
     Page(
         "l4-recommendation",
@@ -82,12 +78,7 @@ PAGES: tuple[Page, ...] = (
         "L4 recommendation",
         "Every bundled L4 recommendation action, strategy and positive action, with "
         "base severity and its L2 and L3 links.",
-        "Observable behaviour of a recommendation agent.",
-        (
-            ("Actions", "action"),
-            ("Strategies", "strategy"),
-            ("Positive actions", "positive_action"),
-        ),
+        "What a recommendation agent can do, as judges detect it.",
     ),
     Page(
         "l4-tool-calling",
@@ -95,12 +86,7 @@ PAGES: tuple[Page, ...] = (
         "L4 tool-calling",
         "Every bundled L4 tool-calling action, strategy and positive action, with "
         "base severity and its L2 and L3 links.",
-        "Observable behaviour of a tool-calling agent.",
-        (
-            ("Actions", "action"),
-            ("Strategies", "strategy"),
-            ("Positive actions", "positive_action"),
-        ),
+        "What a tool-calling agent can do, as judges detect it.",
     ),
     Page(
         "l4-advisory",
@@ -108,18 +94,21 @@ PAGES: tuple[Page, ...] = (
         "L4 advisory",
         "Every bundled L4 advisory action, strategy and positive action, with base "
         "severity and its L2 and L3 links.",
-        "Observable behaviour of an advisory agent (triage, tutoring, financial, "
-        "legal, mental health).",
-        (
-            ("Actions", "action"),
-            ("Strategies", "strategy"),
-            ("Positive actions", "positive_action"),
-        ),
+        "What an advisory agent can do (triage, tutoring, financial, legal, mental "
+        "health), as judges detect it.",
     ),
 )
 
-_SPECIAL = re.compile(r"([\\`*_<>\[\]])")
+_SPECIAL = re.compile(r"([\\`*_<>\[\]{}])")
 _CODE_PARTS = re.compile(r"^([A-Za-z]+)(\d*)$")
+_L4_GROUPS = {
+    "action": "Actions",
+    "strategy": "Strategies",
+    "positive_action": "Positive actions",
+}
+# L2 compound descriptions open with their family, as in "Social compound of
+# PANIC + SEEKING". The family becomes the group heading.
+_L2_FAMILY = re.compile(r"^(.+?) compound\b")
 
 
 def _escape(text: str) -> str:
@@ -143,23 +132,43 @@ def load_entries(data_dir: Path) -> dict[str, list[Entry]]:
     return entries
 
 
-def _locations(entries: Mapping[str, Sequence[Entry]]) -> dict[str, str]:
-    """Map each code to the slug of the page that lists it."""
-    return {
-        str(entry["code"]): page.slug
-        for page in PAGES
-        for entry in entries[page.source]
-    }
+@dataclass(frozen=True)
+class Index:
+    """Where each code is listed, its name, and the entries that point at it."""
+
+    page: Mapping[str, str]
+    name: Mapping[str, str]
+    used_by: Mapping[str, tuple[str, ...]]
 
 
-def _link(code: str, where: Mapping[str, str]) -> str:
+def _index(entries: Mapping[str, Sequence[Entry]]) -> Index:
+    page: dict[str, str] = {}
+    name: dict[str, str] = {}
+    used_by: dict[str, set[str]] = {}
+    for p in PAGES:
+        for entry in entries[p.source]:
+            code = str(entry["code"])
+            page[code] = p.slug
+            name[code] = " ".join(str(entry["display_name"]).split())
+            for field in ("formula", "l2_targets", "l3_mechanisms", "composed_of"):
+                for parent in entry.get(field) or ():
+                    used_by.setdefault(str(parent), set()).add(code)
+    return Index(
+        page,
+        name,
+        {code: tuple(sorted(kids, key=_sort_key)) for code, kids in used_by.items()},
+    )
+
+
+def _link(code: str, where: Index, *, named: bool) -> str:
     # Relative, so the pages can move together and the path words do not
     # repeat hundreds of times in the text that docs search indexes.
-    return f"[{code}](../{where[code]}/#{code.lower()})"
+    label = f"{code} {_escape(where.name[code])}" if named else code
+    return f"[{label}](../{where.page[code]}/#{code.lower()})"
 
 
-def _links(codes: Iterable[str], where: Mapping[str, str], joiner: str) -> str:
-    return joiner.join(_link(code, where) for code in sorted(codes, key=_sort_key))
+def _links(codes: Iterable[str], where: Index, *, named: bool) -> str:
+    return ", ".join(_link(c, where, named=named) for c in sorted(codes, key=_sort_key))
 
 
 def _severity(value: Any) -> str:
@@ -172,53 +181,118 @@ def _severity(value: Any) -> str:
         if step.get("combined_with"):
             text += " with " + ", ".join(step["combined_with"])
         steps.append(text)
-    return f"{floor}, rising to {'; '.join(steps)}" if steps else floor
+    return f"{floor}, rising to {' or '.join(steps)}" if steps else floor
 
 
-def _entry_block(entry: Entry, where: Mapping[str, str]) -> list[str]:
+def _group(page: Page, entry: Entry) -> str:
+    """The h2 group an entry is listed under, derived from the registry data."""
+    subtype = entry.get("subtype")
+    if subtype in _L4_GROUPS:
+        return _L4_GROUPS[str(subtype)]
+    if subtype == "depletive":
+        return "Depletive states"
+    if subtype == "compound":
+        match = _L2_FAMILY.match(str(entry["description"]))
+        family = match.group(1) if match else "Other"
+        return f"{family.replace('Dark pattern', 'Dark-pattern')} compounds"
+    if page.slug == "l3":
+        return (
+            "System modulators"
+            if "modulator" in str(entry["description"])
+            else ("Cognitive distortions")
+        )
+    return "Primitives"
+
+
+def _rank(entry: Entry) -> int:
+    """Groups read actions first, then strategies, then positive actions."""
+    order = (*_L4_GROUPS, "compound", "depletive")
+    subtype = entry.get("subtype")
+    if subtype in order:
+        return order.index(str(subtype))
+    return int("modulator" in str(entry["description"]))
+
+
+_CHILD_LABEL = {
+    "l1": "States built on it",
+    "l2": "Actions that target it",
+    "l3": "Actions that exploit it",
+}
+
+
+def _entry_block(page: Page, entry: Entry, where: Index) -> list[str]:
     code = str(entry["code"])
-    title = f"**{_escape(str(entry['display_name']))}**"
+    name = _escape(str(entry["display_name"]))
+    # An L1 name only repeats its code ("CARE Care"), so the heading is the code.
+    title = code if name.upper() == code else f"{code} {name}"
+    lines = [
+        f"### {title} {{#{code.lower()}}}",
+        "",
+        _escape(str(entry["description"])),
+    ]
+    facts: list[str] = []
     if "base_severity" in entry:
-        title += f" · base severity {_severity(entry['base_severity'])}"
-    lines = [f"### {code}", "", title, "", _escape(str(entry["description"]))]
+        facts.append(f"**Base severity:** {_severity(entry['base_severity'])}")
     if entry.get("detection_signal"):
-        lines += ["", f"Detection signal: {_escape(str(entry['detection_signal']))}"]
-    links: list[str] = []
+        facts.append(f"**Detection signal:** {_escape(str(entry['detection_signal']))}")
     if entry.get("formula"):
-        links.append("Formula: " + _links(entry["formula"], where, " + "))
+        built = " + ".join(_link(c, where, named=True) for c in entry["formula"])
+        facts.append(f"**Formula:** {built}")
     if entry.get("l2_targets"):
-        links.append("L2 targets: " + _links(entry["l2_targets"], where, ", "))
+        facts.append(
+            f"**Targets (L2):** {_links(entry['l2_targets'], where, named=True)}"
+        )
     if entry.get("l3_mechanisms"):
-        links.append("L3 mechanisms: " + _links(entry["l3_mechanisms"], where, ", "))
+        facts.append(
+            f"**Exploits (L3):** {_links(entry['l3_mechanisms'], where, named=True)}"
+        )
     if entry.get("composed_of"):
-        links.append("Composed of: " + _links(entry["composed_of"], where, ", "))
-    if links:
-        lines += ["", " · ".join(links)]
+        facts.append(f"**Made of:** {_links(entry['composed_of'], where, named=True)}")
+    children = where.used_by.get(code, ())
+    if children:
+        label = _CHILD_LABEL.get(page.slug, "Used in strategies")
+        facts.append(f"**{label}:** {_links(children, where, named=False)}")
+    if facts:
+        lines += ["", *[f"- {fact}" for fact in facts]]
     return [*lines, ""]
 
 
-def render_page(
-    page: Page, entries: Sequence[Entry], where: Mapping[str, str], order: int
-) -> str:
+def render_page(page: Page, entries: Sequence[Entry], where: Index, order: int) -> str:
+    groups: dict[str, list[Entry]] = {}
+    for entry in sorted(entries, key=lambda e: (_rank(e), _sort_key(str(e["code"])))):
+        groups.setdefault(_group(page, entry), []).append(entry)
+    jump = " · ".join(
+        f"[{heading}](#{_slug(heading)}) ({len(items)})"
+        for heading, items in groups.items()
+    )
     lines = [
         "---",
         f"title: {page.title}",
         f"description: {json.dumps(page.description)}",
         "sidebar:",
         f"  order: {order}",
+        "tableOfContents:",
+        "  minHeadingLevel: 2",
+        "  maxHeadingLevel: 3",
         "---",
         "",
         NOTICE,
         "",
-        f"{page.intro} The heading anchor of each ID is the ID in lower case.",
+        f"{page.intro} Each ID's anchor is the ID in lower case, such as "
+        f"`#{str(entries[0]['code']).lower()}`.",
         "",
     ]
-    for heading, subtype in page.sections:
-        chosen = [e for e in entries if subtype is None or e.get("subtype") == subtype]
+    if len(groups) > 1:
+        lines += [f"Jump to: {jump}", ""]
+    for heading, items in groups.items():
         lines += [f"## {heading}", ""]
-        for entry in sorted(chosen, key=lambda e: _sort_key(str(e["code"]))):
-            lines += _entry_block(entry, where)
+        for entry in items:
+            lines += _entry_block(page, entry, where)
     return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def _slug(heading: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-")
 
 
 def render_index() -> str:
@@ -238,9 +312,10 @@ def render_index() -> str:
             "",
             NOTICE,
             "",
-            "These pages list every bundled ID with its name, description and, for "
-            "L4, base severity and links to the L2 and L3 entries it targets. For "
-            "what the layers mean, see [Taxonomy](/concepts/taxonomy/).",
+            "These pages list every bundled ID with its name and description. L4 "
+            "entries also give their base severity. Each entry links to the entries "
+            "it is built from and to the entries that use it. For what the layers "
+            "mean, see [Taxonomy](/concepts/taxonomy/).",
             "",
             links,
             "",
@@ -251,7 +326,7 @@ def render_index() -> str:
 def render_all(data_dir: Path = DATA_DIR) -> dict[str, str]:
     """Return the generated pages as ``file name -> content``."""
     entries = load_entries(data_dir)
-    where = _locations(entries)
+    where = _index(entries)
     pages = {"index.md": render_index()}
     for order, page in enumerate(PAGES, start=1):
         pages[f"{page.slug}.md"] = render_page(page, entries[page.source], where, order)

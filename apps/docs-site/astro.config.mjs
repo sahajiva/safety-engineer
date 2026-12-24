@@ -3,6 +3,7 @@ import starlight from '@astrojs/starlight';
 import mermaid from 'astro-mermaid';
 import { defineConfig } from 'astro/config';
 import { llmsTxtIntegration } from './src/lib/llms-txt-generator.ts';
+import { rehypeHeadingAnchors } from './src/lib/rehype-heading-anchors.mjs';
 
 // The one place the public URL of this site is set. Defaults to the
 // production host; a build for another host (a preview, a fork) sets
@@ -13,6 +14,11 @@ const site = process.env.DOCS_SITE_URL || DEFAULT_DOCS_SITE_URL;
 // https://astro.build/config
 export default defineConfig({
   site,
+  markdown: {
+    // `### Heading {#anchor}` sets the heading's anchor (used by the
+    // generated taxonomy pages).
+    rehypePlugins: [rehypeHeadingAnchors],
+  },
   // Old URLs of pages that were merged or moved, so links elsewhere keep
   // working. The /taxonomy/* entries match the source_doc_url values in the
   // bundled taxonomy registry.
