@@ -68,6 +68,101 @@
   }
 }
 
+/*
+ * The layer-chain diagram on the taxonomy page. Plain HTML, so every word is
+ * in the page for search, screen readers and the docs MCP index; the arrows
+ * are decoration. One column on a phone, a label column beside the text from
+ * 30rem of width up.
+ */
+.sl-markdown-content .layer-chain {
+  margin-block: 1.5rem;
+  container-type: inline-size;
+}
+
+.sl-markdown-content .layer-chain ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1.75rem;
+}
+
+.sl-markdown-content .layer-chain li.layer-chain__step {
+  position: relative;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-inline-start: 4px solid var(--sl-color-accent);
+  border-radius: 0.5rem;
+  background: var(--sl-color-gray-7, var(--sl-color-black));
+  display: grid;
+  gap: 0.125rem 1rem;
+  overflow-wrap: normal;
+}
+
+.sl-markdown-content .layer-chain li.layer-chain__step + li.layer-chain__step::before {
+  content: '\2193' / '';
+  position: absolute;
+  inset-block-start: -1.6rem;
+  inset-inline-start: 1.25rem;
+  color: var(--sl-color-gray-3);
+  font-size: 1.25rem;
+  line-height: 1.4rem;
+}
+
+.layer-chain__layer {
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+.layer-chain__def,
+.layer-chain__gloss {
+  color: var(--sl-color-gray-2);
+}
+
+.layer-chain__example {
+  font-weight: 600;
+}
+
+.sl-markdown-content .layer-chain figcaption {
+  margin-top: 0.75rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+@container (min-width: 30rem) {
+  .sl-markdown-content .layer-chain li.layer-chain__step {
+    grid-template-columns: 9rem 1fr;
+  }
+
+  .layer-chain__layer,
+  .layer-chain__def {
+    grid-column: 1;
+  }
+
+  .layer-chain__layer {
+    grid-row: 1;
+  }
+
+  .layer-chain__def {
+    grid-row: 2 / span 2;
+    font-size: var(--sl-text-sm);
+  }
+
+  .layer-chain__example,
+  .layer-chain__gloss {
+    grid-column: 2;
+  }
+
+  .layer-chain__example {
+    grid-row: 1;
+  }
+
+  .layer-chain__gloss {
+    grid-row: 2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
