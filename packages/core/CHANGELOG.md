@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Once the package reaches `1.0.0`, every entry in `__all__` becomes part of the
 permanent forward-compatibility contract per the
 [Safety Engineer invariants](https://github.com/sahajiva/safety-engineer/blob/main/CLAUDE.md#invariants-never-violate):
-trace-schema fields are additive only, taxonomy IDs are immutable forward, and
+trace-schema fields are additive only, a renamed taxonomy ID stays a permanent
+alias and is never reused, and
 removing or renaming any public symbol requires a major-version bump preceded
 by a deprecation cycle of at least one minor.
 
@@ -243,8 +244,8 @@ ship here are preserved across all subsequent `0.x` and `1.x` releases.
 
 #### `safety_engineer.core.taxonomy` (26 symbols)
 
-The L1 to L4 taxonomy registry. IDs are immutable forward; once a code ships
-it cannot be renumbered or repurposed.
+The L1 to L4 taxonomy registry. UUIDs are permanent. A code that ships is
+never given to another entity, and a renamed one stays an alias.
 
 L1 (3 symbols): `L1Primitive` (the 11 affective primitives),
 `is_valid_l1_primitive`, `ALL_L1_PRIMITIVES`.

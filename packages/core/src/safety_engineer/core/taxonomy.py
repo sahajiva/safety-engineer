@@ -24,9 +24,11 @@ Layers and their type aliases:
 
 Design constraints (per the project invariants in ``CLAUDE.md``):
 
-* Taxonomy IDs are **immutable forward**: once an ID ships, it can never be
-  renamed or repurposed. New IDs are appended; deprecated IDs stay in the
-  union with a docstring note.
+* An entity's UUID in the registry never changes. Its code here may be
+  renamed only with the owner's approval, and the retired code then stays a
+  permanent alias (issue #97). No code is ever given to a different entity.
+  New codes are appended; deprecated codes stay in the union with a
+  docstring note.
 * ``Literal[…]`` is used everywhere rather than ``Enum`` so that taxonomy IDs
   cross JSON, OTel attribute, and MCP-message boundaries cleanly without an
   enum-to-string adapter.

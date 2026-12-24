@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Once the package reaches `1.0.0`, every entry in `__all__` becomes part of the
 permanent forward-compatibility contract per the
 [Safety Engineer invariants](https://github.com/sahajiva/safety-engineer/blob/main/CLAUDE.md#invariants-never-violate):
-trace-schema fields are additive only, taxonomy IDs are immutable forward,
+trace-schema fields are additive only, a renamed taxonomy ID stays a permanent
+alias and is never reused,
 configuration field names are immutable forward, and removing or renaming any
 public symbol requires a major-version bump preceded by a deprecation cycle of
 at least one minor.

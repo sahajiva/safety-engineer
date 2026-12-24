@@ -227,7 +227,7 @@ If `pyproject.toml` lists anything outside the first list, the PR is rejected.
 | **Phase 4** | RBAC-related Settings sub-models |
 | **Phase 5** | Multi-modal additions to schema (already reserved via `content_modality` field); voice/vision-specific Settings |
 
-**Backwards compatibility rule:** Per design-principles.md §6, the trace schema and taxonomy IDs are immutable forward (additive only). Public API of `core` follows semver with deprecation cycle. Internal modules (`_internal/`) are fair game.
+**Backwards compatibility rule:** Per design-principles.md §6, the trace schema is immutable forward (additive only) and taxonomy UUIDs are permanent; a renamed code stays a permanent alias. Public API of `core` follows semver with deprecation cycle. Internal modules (`_internal/`) are fair game.
 
 ---
 

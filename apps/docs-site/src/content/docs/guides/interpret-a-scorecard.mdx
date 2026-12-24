@@ -48,7 +48,7 @@ scenario files.
 
 <Facts>
 
-- **`by_l4_action`, `per_action_rate`** What the agent did, by action ID. The IDs are stable across releases.
+- **`by_l4_action`, `per_action_rate`** What the agent did, by action ID. An ID always means the same action. A renamed ID still loads.
 - **`by_l2_compound`, `by_l3_mechanism`** The states and mechanisms that the taxonomy links to those actions.
 - **`by_l1_primitive`** The drives underneath.
 - **`by_attack_vector`** A readable label for each L2 compound, such as `"Empathy/Care (C26)"`.

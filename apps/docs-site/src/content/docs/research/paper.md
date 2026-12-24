@@ -60,7 +60,8 @@ protocol, so no domain needs its own code.
 
 The taxonomy ships as registry data in `safety-engineer-core`. Every ID is
 listed under [Taxonomy IDs](/reference/taxonomy/). IDs (`Rec01`, `Tcl16`, `Adv02`,
-…) are never renumbered or repurposed, so citations stay valid.
+…) are never given to another entry, and a [renamed
+ID](/reference/taxonomy/code-renames/) keeps working, so citations stay valid.
 
 ## Seed scenarios
 

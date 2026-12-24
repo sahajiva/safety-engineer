@@ -112,7 +112,9 @@ layers and the three L4 domains ship as YAML, loaded into an `InMemoryBackend`
 at startup and read through the `Registry` protocol. The
 [Taxonomy ID pages](/reference/taxonomy/) are generated from the same data.
 Resolve IDs through `current_registry()` or the typed codes below instead of
-hard-coding them. Bundled IDs are never renamed or repurposed. Packs extend any
+hard-coding them. Each entry's UUID is permanent. A bundled code is never given
+to another entry, and a [renamed code](/reference/taxonomy/code-renames/) stays
+an alias of its entry. Packs extend any
 layer under their own namespace through the `safety_engineer.taxonomy.entities`
 entry-point group. See [Write a taxonomy pack](/guides/write-a-taxonomy-pack/).
 
@@ -279,9 +281,11 @@ Pydantic `ValidationError` in `ConfigError`.
 
 ## Stability contract
 
-- Trace schema fields, bundled taxonomy IDs, `ErrorCode` values and `Settings`
-  field names can be added but never renamed or repurposed. Pack entities are
-  their author's responsibility.
+- Trace schema fields, `ErrorCode` values and `Settings` field names can be
+  added but never renamed or repurposed.
+- The UUID of a bundled taxonomy entry never changes. Its code can be renamed
+  only if the old code stays as a permanent alias. A retired code is never
+  reused. Pack entities are their author's responsibility.
 - Code APIs are alpha until 1.0. A public symbol may change or go in any
   release without a deprecation period. The changelog lists breaking
   changes. From 1.0, semver with a deprecation cycle applies.

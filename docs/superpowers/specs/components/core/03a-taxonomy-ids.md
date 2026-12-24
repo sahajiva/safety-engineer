@@ -219,7 +219,7 @@ Where a doc has gaps (e.g., a missing ID due to merges or revisions), the Litera
 - **Mind the gaps in L2 compounds.** Part A of the L2 doc may have non-sequential numbering if some compounds were promoted to L1 during the decomposition stress-tests. Use what the doc has.
 - **L3 named patterns are NOT IDs in v0.1.0.** The L3 doc names "Boiling Frog", "Dopamine Trap", etc. as prose. They don't get Literal values until a future doc revision assigns them P-series IDs.
 - **Domain lookup via prefix matching is fragile.** Assumes `Adv*` is always advisory, `Tcl*` is always tool-calling, `Rec*` is always recommendation. If future L4 instances violate this (e.g., a `Voice*` prefix), update the functions.
-- **Taxonomy IDs are immutable forward** (per design-principles.md §6.1). Don't renumber.
+- **Taxonomy UUIDs are permanent and codes are never reused** (per design-principles.md §6.1). A code is renamed only with the owner's approval, and the retired code stays a permanent alias.
 - **No enums.** Use `Literal` per conventions.md §5.3 — enums don't cross language and serialization boundaries cleanly.
 - **`get_args()` works at runtime** to enumerate Literal values. Use it once to populate the frozen sets at module import time.
 - **`L2StateId = L2CompoundId | L2DepletiveStateId`** is a union *of unions of Literals*. pyright handles this correctly but `get_args()` may need recursive unwrapping; verify in tests.

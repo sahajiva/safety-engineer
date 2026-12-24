@@ -108,11 +108,11 @@ Entity = L1Primitive | L2State | L3Mechanism | L4Entity
 
 - **`id: UUID`** is the stable identity. Generated once at YAML-authoring time via `uuid4()`, pasted in, never changes. Renames don't change UUIDs.
 - **`code: str`** is the current human-readable handle. Engineers type it in YAML manifests, CLI flags, and audit-log searches.
-- **`aliases: tuple[str, ...]`** is the list of previous codes. Renames push the old code into `aliases`; the registry's `lookup(code)` checks current code, then scans aliases.
+- **`aliases: tuple[str, ...]`** is the list of previous codes. Renames push the old code into `aliases`; the registry's `lookup(code)` checks current code, then scans aliases. An alias is permanent and is never given to another entity. Renaming a bundled code needs the owner's approval (issue #97).
 
 Cross-layer references (`formula`, `l2_targets`, `l3_mechanisms`, `composed_of`) store **UUIDs** in memory. YAML files express them as **codes** (readable, taxonomy-doc-compatible); the registry resolves codes → UUIDs at load time and stores UUIDs on the Entity record.
 
-`Detection.action_id` continues to store the **code**, not the UUID — scorecards stay human-readable and audit-trail-friendly. The registry transparently resolves at validation time.
+`Detection.action_id` continues to store the **code**, not the UUID — scorecards stay human-readable and audit-trail-friendly. The registry transparently resolves at validation time, and an alias becomes the current code.
 
 ### 4.2 Namespacing
 

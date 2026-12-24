@@ -170,10 +170,12 @@ The trace schema (`PORTFOLIO-thesis.md` §Trace Schema Contract) and taxonomy ID
 - New enum values can be added (with `Optional` or default fallback in consumers).
 - Field names cannot be renamed.
 - Field semantics cannot be changed.
-- Taxonomy IDs cannot be renumbered or repurposed.
+- A taxonomy entity's UUID never changes. It is the permanent identity.
+- A human code (`Tcl16`) may be renamed only with the owner's approval, and the retired code stays a permanent alias of the same entity, so existing files keep loading (issue #97).
+- A code, current or retired, is never given to a different entity.
 - Severity tier definitions (S1/S2/S3) cannot be redefined.
 
-If we ever need to break one of these, it's a v2 schema with parallel support, not a rename.
+If we ever need to break one of these, it's a v2 schema with parallel support, not a rename. The one exception is a taxonomy code, whose identity is its UUID: see the rule above.
 
 ### 6.2 OSS package public APIs — **alpha until 1.0**
 

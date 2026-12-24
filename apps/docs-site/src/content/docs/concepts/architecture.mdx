@@ -24,8 +24,9 @@ flowchart LR
 
 Two contracts hold this together. The first is the
 [taxonomy](/concepts/taxonomy/). L1 to L3 are the same in every domain, and L4
-is defined per domain. IDs are never renumbered, because they appear in
-reports and audit trails. The second is the
+is defined per domain. IDs appear in reports and audit trails, so an ID never
+moves to another entry, and a [renamed ID](/reference/taxonomy/code-renames/)
+keeps working. The second is the
 [trace schema](/concepts/trace-schema/). Every adapter writes the same shape,
 and judges read only the trace, never the agent framework. Anything that
 writes or reads the schema can plug in. A new agent domain needs one L4 set

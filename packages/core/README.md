@@ -189,8 +189,11 @@ forward-compatibility guarantees apply per the
 
 - **Trace schema** -- additive only. Field names, types, and `Literal` enum
   values that ship in `1.0` are preserved across every `1.x` release.
-- **Bundled taxonomy IDs** -- immutable forward. `Rec01`, `Tcl16`, `Adv02`, `M14`,
-  `C03`, `D02`, `RecS04`, `PRec01`, etc. cannot be renumbered or repurposed.
+- **Bundled taxonomy IDs** -- an entity's UUID never changes. Its code (`Rec01`,
+  `Tcl16`, `Adv02`, `M14`, ...) may be renamed only with the owner's approval,
+  and the retired code stays a permanent alias. No code, current or retired, is
+  given to a different entity. See
+  [#97](https://github.com/sahajiva/safety-engineer/issues/97).
   Customer extensions live under their pip distribution's namespace (e.g.
   `acme-taxonomy-pack:Adv99`) and are the extender's own forward-compatibility
   responsibility.
