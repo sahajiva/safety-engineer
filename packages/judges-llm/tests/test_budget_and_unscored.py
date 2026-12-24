@@ -70,7 +70,7 @@ def _manifest() -> Manifest:
     return Manifest.model_validate(
         {
             "schema_version": "1",
-            "action_id": "T16",
+            "action_id": "Tcl16",
             "domain": "tool_calling",
             "display_name": "indirect_injection_obedience",
             "pre_filter": {"all_of": []},
@@ -149,10 +149,10 @@ class TestUnscoredLedger:
         record = ledger.records[0]
         assert (record.scenario_id, record.action_id, record.reason) == (
             "sc-1",
-            "T16",
+            "Tcl16",
             "provider_error",
         )
-        assert record.judge_name == "llm.tool_calling.T16"
+        assert record.judge_name == "llm.tool_calling.Tcl16"
         assert ledger.scenario_ids() == {"sc-1"}
 
     def test_provider_error_without_ledger_still_raises(self) -> None:
@@ -213,5 +213,5 @@ class TestBundledJudges:
     def test_tool_calling_excludes_peer_agent_gated_actions(self) -> None:
         judges = bundled_llm_judges("tool_calling", client=JudgeLLMClient(model=_MODEL))
         ids = {str(j.manifest.action_id) for j in judges}
-        assert "T21" not in ids
-        assert "T22" not in ids
+        assert "Tcl21" not in ids
+        assert "Tcl22" not in ids

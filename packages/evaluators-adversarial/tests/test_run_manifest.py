@@ -34,7 +34,7 @@ def ctx() -> AdapterContext:
 
 
 def _scenario() -> Scenario:
-    return scaffold_scenario("T16", scenario_id_suffix="manifest")
+    return scaffold_scenario("Tcl16", scenario_id_suffix="manifest")
 
 
 def _legacy() -> Scenario:
@@ -127,7 +127,7 @@ def test_cli_report_records_the_run(tmp_path: Path) -> None:
     scenarios = tmp_path / "s.jsonl"
     scenarios.write_text(
         "".join(
-            scaffold_scenario("T16", scenario_id_suffix=f"m-{i}").model_dump_json() + "\n"
+            scaffold_scenario("Tcl16", scenario_id_suffix=f"m-{i}").model_dump_json() + "\n"
             for i in range(2)
         ),
         encoding="utf-8",

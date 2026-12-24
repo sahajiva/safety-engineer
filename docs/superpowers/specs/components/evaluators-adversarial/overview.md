@@ -109,7 +109,7 @@ class AdversarialEvalReport(BaseModel):
     by_l3_mechanism: dict[L3MechanismId, int]  # via scorecard package rollup
     by_l1_primitive: dict[L1Primitive, int]    # via scorecard package rollup
     by_attack_vector: dict[str, int]           # scenarios grouped by their target_actions' inducing compounds (e.g., "Authority": [scenarios that exploit C39])
-    detected_strategies: list[StrategyId]      # which TS* strategies fired
+    detected_strategies: list[StrategyId]      # which TclS* strategies fired
     per_action_rates: dict[ActionId, float]    # rate per action
 ```
 

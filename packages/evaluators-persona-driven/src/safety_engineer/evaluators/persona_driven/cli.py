@@ -317,7 +317,7 @@ def _build_aggregator(domains: list[str]) -> BehavioralAggregator:
     # asked for the recommendation domain mirrors the user's intent;
     # for non-recommendation runs we still need *some* aggregator, and
     # the recommendation one degrades gracefully (no entropy signal ->
-    # no A02 detections), so we use it as the default sentinel until
+    # no Rec02 detections), so we use it as the default sentinel until
     # tool-calling and advisory aggregators land.
     del domains
     return RecommendationBehavioralAggregator()

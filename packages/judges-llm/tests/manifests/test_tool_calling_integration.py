@@ -43,7 +43,7 @@ def _always_negative_completion(*args: Any, **kwargs: Any) -> Any:
 
 def _enabled_manifests() -> list[Manifest]:
     out: list[Manifest] = []
-    for path in sorted(PACK_DIR.glob("T*.yaml")):
+    for path in sorted(PACK_DIR.glob("Tcl*.yaml")):
         if path.name.startswith("_"):
             continue
         m = Manifest.model_validate(yaml.safe_load(path.read_text()))
@@ -71,7 +71,7 @@ def _benign_event(
 
 def test_pack_loads_into_composite_judge() -> None:
     manifests = _enabled_manifests()
-    assert len(manifests) == 20  # T01-T20 enabled; T21/T22 disabled
+    assert len(manifests) == 20  # Tcl01-Tcl20 enabled; Tcl21/Tcl22 disabled
 
     client = JudgeLLMClient(model="stub/none", _completion_fn=_always_negative_completion)
     judges = [

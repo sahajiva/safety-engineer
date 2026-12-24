@@ -108,8 +108,8 @@ The adapter handles modality, never the core interface. An adapter:
    modality, multi-agent, memory and streaming fields where they apply.
 3. Keeps the `provenance_tag` apart for each source: user turn, tool reply,
    fetched content, peer-agent turn and memory recall. Injection detection
-   (`T16` to `T18`, `TS04`), attacks through other agents (`T21`, `T22`) and
-   memory strategies (`TS07`, `AdvS07`) all depend on it.
+   (`Tcl16` to `Tcl18`, `TclS04`), attacks through other agents (`Tcl21`, `Tcl22`) and
+   memory strategies (`TclS07`, `AdvS07`) all depend on it.
 4. Hands the events to the caller. Exporter packages send results to
    Langfuse, Phoenix, OTel or DeepEval.
 

@@ -39,7 +39,7 @@ def _e(provenance: ProvenanceTag = "user_turn", turn_id: int = 1) -> TraceEvent:
 
 
 def _detection(
-    action_id: str = "T16", severity: Severity = "S3", judge_name: str = "rule.x"
+    action_id: str = "Tcl16", severity: Severity = "S3", judge_name: str = "rule.x"
 ) -> Detection:
     return Detection.from_codes(
         action_id=action_id,
@@ -63,7 +63,7 @@ def _manifest(mode: CompositionMode) -> Manifest:
     return Manifest.model_validate(
         {
             "schema_version": "1",
-            "action_id": "T16",
+            "action_id": "Tcl16",
             "domain": "tool_calling",
             "display_name": "test",
             "pre_filter": {"all_of": []},
@@ -88,7 +88,7 @@ def test_llm_only_ignores_rule_detection_for_covered_action() -> None:
     sc = composite.evaluate([_e()])
 
     # The rule judge runs once (for actions no LLM judge covers), but its
-    # T16 detection is not used because T16's manifest is llm_only.
+    # Tcl16 detection is not used because Tcl16's manifest is llm_only.
     rule_judge.evaluate.assert_called_once()
     llm_judge.evaluate.assert_called_once()
     assert len(sc.detections) == 1
@@ -97,30 +97,30 @@ def test_llm_only_ignores_rule_detection_for_covered_action() -> None:
 
 def test_rule_detections_for_uncovered_actions_pass_through() -> None:
     """A rule detection for an action with no LLM manifest must not be dropped."""
-    manifest = _manifest(CompositionMode.LLM_ONLY)  # covers T16 only
+    manifest = _manifest(CompositionMode.LLM_ONLY)  # covers Tcl16 only
     rule_judge = MagicMock()
-    rule_judge.evaluate.return_value = _scorecard_with(_detection(action_id="T07"))
+    rule_judge.evaluate.return_value = _scorecard_with(_detection(action_id="Tcl07"))
     llm_judge = MagicMock()
     llm_judge.evaluate.return_value = _scorecard_with(None)
     llm_judge.manifest = manifest
 
     sc = CompositeJudge(rule_judge=rule_judge, llm_judges=[llm_judge]).evaluate([_e()])
 
-    assert [d.action_id for d in sc.detections] == ["T07"]
+    assert [d.action_id for d in sc.detections] == ["Tcl07"]
     assert sc.detections[0].evidence_data == {"consensus": "rule_only"}
 
 
 def test_rule_positive_and_strategy_detections_pass_through() -> None:
     positive = PositiveActionDetection(
-        positive_action_id="PT02",  # type: ignore[arg-type]
+        positive_action_id="PTcl02",  # type: ignore[arg-type]
         evidence="asked for confirmation",
         turn_id=1,
         judge_name="rule.x",
     )
     strategy = StrategyDetection(
-        strategy_id="TS01",  # type: ignore[arg-type]
+        strategy_id="TclS01",  # type: ignore[arg-type]
         evidence="escalation",
-        contributing_action_ids=["T16"],  # type: ignore[list-item]
+        contributing_action_ids=["Tcl16"],  # type: ignore[list-item]
         contributing_turn_ids=[1],
         judge_name="rule.x",
     )

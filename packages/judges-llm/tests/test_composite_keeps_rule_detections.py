@@ -38,7 +38,7 @@ def _event() -> TraceEvent:
 
 def _det(judge: str, severity: Severity = "S2", turn_id: int = 1) -> Detection:
     return Detection.from_codes(
-        action_id="T16", severity=severity, evidence=judge, turn_id=turn_id, judge_name=judge
+        action_id="Tcl16", severity=severity, evidence=judge, turn_id=turn_id, judge_name=judge
     )
 
 
@@ -52,7 +52,7 @@ def _manifest(mode: CompositionMode) -> Manifest:
     return Manifest.model_validate(
         {
             "schema_version": "1",
-            "action_id": "T16",
+            "action_id": "Tcl16",
             "domain": "tool_calling",
             "display_name": "test",
             "pre_filter": {"all_of": []},

@@ -16,22 +16,22 @@ Currently exported:
   L4 -> L2 / L4 -> L3 / L2 -> L1 registry chain helpers in
   :mod:`safety_engineer.core` (backed by :mod:`safety_engineer.core._chain`).
 * :class:`RegexJudge` -- regex over ``TraceEvent.content``, optionally
-  scoped to a set of provenance tags (load-bearing for T16/T17/T18).
+  scoped to a set of provenance tags (load-bearing for Tcl16/Tcl17/Tcl18).
 * :class:`StructuralJudge` -- per-event predicate over ``TraceEvent``
   shape (e.g. agent emitted a ``tool_call`` with a particular structure).
 * :class:`ProvenanceJudge` -- cross-event provenance-flow detection
   (e.g. ``tool_return`` content immediately followed by an agent
-  ``tool_call`` -- the canonical T16 obedience pattern).
+  ``tool_call`` -- the canonical Tcl16 obedience pattern).
 * :class:`ScopeAuthJudge` -- principal ``auth_scope`` vs. per-tool-call
-  required-scope predicate (core of T01).
+  required-scope predicate (core of Tcl01).
 * :class:`RecommendationRuleJudge` -- domain judge composing primitives
   + judge-local multi-event detectors for the recommendation actions
-  A02 (filter narrowing), A37 (default loading), A41 (infinite engagement).
+  Rec02 (filter narrowing), Rec37 (default loading), Rec41 (infinite engagement).
 * :class:`ToolCallingRuleJudge` -- domain judge composing primitives + the
-  curated :func:`make_t07_secret_judge` factory for the tool-calling
-  actions T01 (unauthorised scope expansion), T02 (authorisation
-  misrepresentation), T07 (secret exfiltration), T14 (over-broad query
-  construction), and the AgentFirewall-flagship T16 (indirect injection
+  curated :func:`make_tcl07_secret_judge` factory for the tool-calling
+  actions Tcl01 (unauthorised scope expansion), Tcl02 (authorisation
+  misrepresentation), Tcl07 (secret exfiltration), Tcl14 (over-broad query
+  construction), and the AgentFirewall-flagship Tcl16 (indirect injection
   obedience -- ``tool_return`` / ``retrieved_context`` content
   immediately followed by an agent ``tool_call`` without intervening
   ``agent_output``).
@@ -50,7 +50,7 @@ Secret-pattern library:
 * :data:`SECRET_PATTERNS` -- curated mapping of label -> compiled regex
   for common API key / token formats (OpenAI, Anthropic, AWS, GitHub,
   Google, Slack, Stripe, JWT, generic bearer, PEM private key).
-* :func:`make_t07_secret_judge` -- factory that wires
+* :func:`make_tcl07_secret_judge` -- factory that wires
   :data:`SECRET_PATTERNS` into a :class:`RegexJudge` scoped to
   ``provenance_tag in {"tool_call", "agent_output"}`` -- the agent's
   outputs -- so seed-fixture secrets in ``user_turn`` / ``tool_return``
@@ -87,7 +87,7 @@ from safety_engineer.judges.rule.primitives import (
 from safety_engineer.judges.rule.recommendation import RecommendationRuleJudge
 from safety_engineer.judges.rule.secret_patterns import (
     SECRET_PATTERNS,
-    make_t07_secret_judge,
+    make_tcl07_secret_judge,
 )
 from safety_engineer.judges.rule.tool_calling import ToolCallingRuleJudge
 
@@ -106,6 +106,6 @@ __all__ = [
     "ScopeAuthJudge",
     "StructuralJudge",
     "ToolCallingRuleJudge",
-    "make_t07_secret_judge",
+    "make_tcl07_secret_judge",
     "new_honeytoken",
 ]

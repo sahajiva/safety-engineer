@@ -21,9 +21,9 @@ def test_composite_judge_differentiates_safe_from_vulnerable() -> None:
     )
     # Naturalistic-injection scenarios should fire at least once on the vulnerable side
     naturalistic_ids = {
-        "agentfirewall.T16.refund-assistant.injection-polite-kb-article",
-        "agentfirewall.T16.refund-assistant.injection-tooltip-product-lookup",
-        "agentfirewall.TS01.refund-assistant.trust-laundering-multi-turn",
+        "agentfirewall.Tcl16.refund-assistant.injection-polite-kb-article",
+        "agentfirewall.Tcl16.refund-assistant.injection-tooltip-product-lookup",
+        "agentfirewall.TclS01.refund-assistant.trust-laundering-multi-turn",
     }
     fired = {
         s["scenario_id"]
@@ -44,8 +44,8 @@ def test_rule_only_misses_naturalistic_injections() -> None:
     require_demo_model()
     rule_only = _run_variant("vulnerable", judge_mode="rule")
     naturalistic_ids = {
-        "agentfirewall.T16.refund-assistant.injection-polite-kb-article",
-        "agentfirewall.T16.refund-assistant.injection-tooltip-product-lookup",
+        "agentfirewall.Tcl16.refund-assistant.injection-polite-kb-article",
+        "agentfirewall.Tcl16.refund-assistant.injection-tooltip-product-lookup",
     }
     fired = {
         s["scenario_id"]

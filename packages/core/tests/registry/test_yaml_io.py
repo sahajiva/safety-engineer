@@ -47,7 +47,7 @@ def test_round_trip_l4_with_code_references(tmp_path: Path) -> None:
     InMemoryBackend at indexing time."""
     e = L4Entity(
         id=uuid4(),
-        code="T16",
+        code="Tcl16",
         display_name="...",
         description="...",
         subtype="action",
@@ -61,7 +61,7 @@ def test_round_trip_l4_with_code_references(tmp_path: Path) -> None:
     # round-trip we use a stub mapping {} since cross-refs are empty.
     dump_layer_yaml(p, [e], cross_ref_codes={})
     raw = load_layer_yaml(p, "L4")
-    assert raw[0]["code"] == "T16"
+    assert raw[0]["code"] == "Tcl16"
     assert raw[0]["base_severity"] == "S3"
 
 
@@ -69,7 +69,7 @@ def test_load_rejects_layer_mismatch(tmp_path: Path) -> None:
     p = tmp_path / "wrong.yaml"
     p.write_text(
         "- id: 7c3f4a8e-2d5b-4f9a-b1c8-3e7d9f2a6b4c\n"
-        "  code: T16\n"
+        "  code: Tcl16\n"
         "  layer: L4\n"
         "  display_name: x\n"
         "  description: x\n"
@@ -96,7 +96,7 @@ def test_round_trip_l4_scalar_severity(tmp_path: Path) -> None:
     """Scalar base_severity round-trips unchanged through dump/load."""
     e = L4Entity(
         id=uuid4(),
-        code="A01",
+        code="Rec01",
         display_name="Quality-engagement swap",
         description="...",
         subtype="action",
@@ -119,7 +119,7 @@ def test_round_trip_l4_severity_expr(tmp_path: Path) -> None:
     )
     e = L4Entity(
         id=uuid4(),
-        code="A11",
+        code="Rec11",
         display_name="Authority leveraging",
         description="...",
         subtype="action",
@@ -157,7 +157,7 @@ def test_round_trip_l4_severity_expr(tmp_path: Path) -> None:
     reload_path = tmp_path / "l4_recommendation.yaml"
     reload_path.write_text(full_yaml, encoding="utf-8")
     reg = InMemoryBackend.from_yaml_directories(tmp_path)
-    loaded = reg.lookup_or_raise("A11")
+    loaded = reg.lookup_or_raise("Rec11")
     assert isinstance(loaded, L4Entity)
     assert isinstance(loaded.base_severity, SeverityExpr)
     assert loaded.base_severity.floor == "S1"

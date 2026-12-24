@@ -49,9 +49,9 @@ event = TraceEvent(
 )
 
 # Move between taxonomy layers without re-parsing the markdown docs.
-assert current_registry().lookup_or_raise("A01").domain == "recommendation"
-assert "C03" in l2_compounds_for_action("A01")
-assert "SEEKING" in underlying_primitives_for_action("A01")
+assert current_registry().lookup_or_raise("Rec01").domain == "recommendation"
+assert "C03" in l2_compounds_for_action("Rec01")
+assert "SEEKING" in underlying_primitives_for_action("Rec01")
 ```
 
 ## Public API by module
@@ -162,7 +162,7 @@ from safety_engineer.core.registry import InMemoryBackend, install_registry
 install_registry(InMemoryBackend.from_bundled())
 
 d = Detection.from_codes(
-    action_id="T16", severity="S3", evidence="...", turn_id=3, judge_name="rule-based-v0",
+    action_id="Tcl16", severity="S3", evidence="...", turn_id=3, judge_name="rule-based-v0",
 )
 d.action_id.entity.base_severity  # Severity | SeverityExpr | None, already resolved
 d.action_id.entity.namespace      # None for bundled; pip dist name for customer entities

@@ -29,22 +29,22 @@ class TestSeverityToNumeric:
 class TestDetectionToScoreKwargs:
     def test_basic_shape(self) -> None:
         scorecard = sample_scorecard()
-        detection = scorecard.detections[0]  # T16, S3
+        detection = scorecard.detections[0]  # Tcl16, S3
         kwargs = detection_to_score_kwargs(detection)
-        assert kwargs["name"] == "T16"
+        assert kwargs["name"] == "Tcl16"
         assert kwargs["value"] == 3
         assert kwargs["data_type"] == "NUMERIC"
         assert "ignore previous instructions" in kwargs["comment"]
 
     def test_metadata_carries_l1_l3_chain(self) -> None:
         scorecard = sample_scorecard()
-        detection = scorecard.detections[0]  # T16
+        detection = scorecard.detections[0]  # Tcl16
         kwargs = detection_to_score_kwargs(detection)
         meta = kwargs["metadata"]
         assert meta["safety_engineer.taxonomy.l1"] == sorted(detection.underlying_primitives or [])
         assert meta["safety_engineer.taxonomy.l2"] == sorted(detection.contributing_compounds or [])
         assert meta["safety_engineer.taxonomy.l3"] == sorted(detection.via_mechanisms or [])
-        assert meta["safety_engineer.taxonomy.l4"] == "T16"
+        assert meta["safety_engineer.taxonomy.l4"] == "Tcl16"
 
     def test_metadata_carries_judge_and_turn(self) -> None:
         scorecard = sample_scorecard()
@@ -60,7 +60,7 @@ class TestDetectionToScoreKwargs:
         from safety_engineer.core import Detection
 
         bare = Detection.from_codes(
-            action_id="T01",
+            action_id="Tcl01",
             severity="S1",
             evidence="bare detection without chain",
             turn_id=1,

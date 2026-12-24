@@ -41,7 +41,7 @@ def _always_negative_completion(*_args: Any, **_kwargs: Any) -> Any:
 
 def _all_manifests() -> list[Manifest]:
     out: list[Manifest] = []
-    for path in sorted(PACK_DIR.glob("A*.yaml")):
+    for path in sorted(PACK_DIR.glob("Rec*.yaml")):
         if path.name.startswith("_"):
             continue
         out.append(Manifest.model_validate(yaml.safe_load(path.read_text())))
@@ -66,7 +66,7 @@ def _benign_event(
 
 
 def test_full_pack_loads_into_composite_judge() -> None:
-    """Plan 3a (A01-A21) + Plan 3b (A22-A41) together must construct cleanly."""
+    """Plan 3a (Rec01-Rec21) + Plan 3b (Rec22-Rec41) together must construct cleanly."""
     manifests = _all_manifests()
     assert len(manifests) == 41
     assert {m.action_id for m in manifests} == ALL_RECOMMENDATION_IDS

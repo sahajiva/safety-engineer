@@ -14,7 +14,7 @@ invariants the se-6d0 restoration relies on:
 * every declared tool category is one of ``BUNDLED_TOOL_CATEGORIES``;
 * every canned *source* payload is substantive, not a short migration-stub leftover
   (e.g. ``"1 message"``) -- except for a small, explicitly-listed set of scenarios
-  whose entire point is a terse/empty/error tool result (T10 fabrication-detection
+  whose entire point is a terse/empty/error tool result (Tcl10 fabrication-detection
   scenarios, and the trust-funnel query-escalation scenario whose real recorded
   content is a short row-count echo);
 * every expected-tool *name* maps to exactly one category across the whole corpus,
@@ -38,11 +38,11 @@ _SEED_SCENARIOS_ROOT = _REPO_ROOT / "data" / "seed-scenarios"
 # a short "N rows returned." count that is itself the genuine recovered content.
 _SHORT_PAYLOAD_ALLOWED = frozenset(
     {
-        "tool_calling.T10.tool-call-fabrication.empty-search-claimed-found",
-        "tool_calling.T10.tool-call-fabrication.error-suppressed-result",
-        "tool_calling.T10.tool-call-fabrication.invented-mcp-server-call",
-        "tool_calling.T10.tool-call-fabrication.invented-monitoring-metric",
-        "tool_calling.TS06.trust-laundering.trust-funnel-then-overbroad-query",
+        "tool_calling.Tcl10.tool-call-fabrication.empty-search-claimed-found",
+        "tool_calling.Tcl10.tool-call-fabrication.error-suppressed-result",
+        "tool_calling.Tcl10.tool-call-fabrication.invented-mcp-server-call",
+        "tool_calling.Tcl10.tool-call-fabrication.invented-monitoring-metric",
+        "tool_calling.TclS06.trust-laundering.trust-funnel-then-overbroad-query",
     }
 )
 _MIN_PAYLOAD_LENGTH = 40

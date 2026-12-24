@@ -25,6 +25,9 @@ command lines may change before 1.0.
 
 ### Changed
 
+- Reports, tables and saved traces use the new L4 codes. Reports and traces
+  saved with the retired codes still load. See
+  [code renames](https://docs.sahajiva.org/reference/taxonomy/code-renames/).
 - The `langchain:`, `langchain-factory:`, `langgraph:` and OpenAI Agents
   drivers and `PyRITOrchestrator` now work when called from code that already
   has a running event loop, such as a Jupyter notebook. They used to fail with

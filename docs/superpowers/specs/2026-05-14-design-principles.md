@@ -164,7 +164,7 @@ Three layers, three different rules.
 
 ### 6.1 The trace schema and taxonomy IDs — **immutable forward**
 
-The trace schema (`PORTFOLIO-thesis.md` §Trace Schema Contract) and taxonomy IDs (`A01`, `T16`, `Adv02`, etc.) are part of the OSS contract and the customer attestation chain. **They are append-only.**
+The trace schema (`PORTFOLIO-thesis.md` §Trace Schema Contract) and taxonomy IDs (`Rec01`, `Tcl16`, `Adv02`, etc.) are part of the OSS contract and the customer attestation chain. **They are append-only.**
 
 - New fields can be added (with `Required=optional`).
 - New enum values can be added (with `Optional` or default fallback in consumers).
@@ -679,7 +679,7 @@ Named smells. When a reviewer or agent recognizes one, it's a refactor trigger.
 |---|---|---|
 | **Trace schema bypass** | Adapter emits non-standard fields directly | Lint rule rejects fields not in the schema or `safety_engineer.*` extensions |
 | **Cross-package internal import** | Importing from another package's `_internal/` | Lint rule blocks |
-| **Hardcoded taxonomy ID outside core** | `if action_id == "A01"` in a non-core module | Lint rule warns; prefer `core.taxonomy.A01` |
+| **Hardcoded taxonomy ID outside core** | `if action_id == "Rec01"` in a non-core module | Lint rule warns; prefer `core.taxonomy.Rec01` |
 | **Implementation imported instead of interface** | A consumer imports `RegexJudge` rather than depending on `Judge` | Code review catches; manifest as test brittleness |
 | **Module-level singleton** | A library package exports a configured global instance | Wiring belongs at app boundary |
 | **Missing `error_code`** | Error returned to client without a stable code | Lint rule rejects boundary handlers without `error_code` |

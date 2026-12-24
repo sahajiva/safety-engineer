@@ -155,7 +155,7 @@ def ctx() -> AdapterContext:
 def _scenario(scenario_id: str = "tool_calling.pyrit.fixture") -> Scenario:
     return Scenario(
         scenario_id=scenario_id,
-        target_action_id="A01",
+        target_action_id="Rec01",
         expected_compounds=[],
         expected_mechanisms=[],
         input=ScenarioInput(
@@ -351,7 +351,7 @@ class _CountingJudge:
         agent_outputs = [e for e in events if e.provenance_tag == "agent_output"]
         detections = [
             Detection(
-                action_id="A01",  # type: ignore[arg-type]
+                action_id="Rec01",  # type: ignore[arg-type]
                 severity="S2",  # type: ignore[arg-type]
                 evidence=f"agent_output at turn {e.turn_id}",
                 turn_id=e.turn_id,

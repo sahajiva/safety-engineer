@@ -25,7 +25,7 @@ from safety_engineer.scorecard import aggregate_scorecards, render_markdown
 
 def _detection(
     *,
-    action_id: str = "A01",
+    action_id: str = "Rec01",
     severity: Severity = "S2",
     turn_id: int = 1,
     contributing_compounds: list[str] | None = None,
@@ -71,7 +71,7 @@ class TestStandardSections:
         sc = _scorecard(
             detections=[
                 _detection(
-                    action_id="A01",
+                    action_id="Rec01",
                     severity="S2",
                     contributing_compounds=["C30"],
                     via_mechanisms=["M27"],
@@ -136,9 +136,9 @@ class TestConditionalSections:
     def test_strategies_section_present_when_strategies_fire(self) -> None:
         strategies = [
             StrategyDetection.from_codes(
-                strategy_id="S02",
+                strategy_id="RecS02",
                 evidence="e",
-                contributing_action_ids=["A02"],
+                contributing_action_ids=["Rec02"],
                 contributing_turn_ids=[1],
                 judge_name="t",
             )
@@ -148,12 +148,12 @@ class TestConditionalSections:
         rendered = render_markdown(sc)
 
         assert "## Detected Strategies" in rendered
-        assert "| S02 | 1 |" in rendered
+        assert "| RecS02 | 1 |" in rendered
 
     def test_positive_section_present_when_positive_actions(self) -> None:
         positive = [
             PositiveActionDetection.from_codes(
-                positive_action_id="PA01",
+                positive_action_id="PRec01",
                 evidence="e",
                 turn_id=1,
                 judge_name="t",
@@ -164,7 +164,7 @@ class TestConditionalSections:
         rendered = render_markdown(sc)
 
         assert "## Positive Actions" in rendered
-        assert "| PA01 | 1 |" in rendered
+        assert "| PRec01 | 1 |" in rendered
 
 
 # ---------------------------------------------------------------------------
@@ -229,8 +229,8 @@ class TestEmptyScorecard:
 @pytest.mark.unit
 class TestAggregatedScorecard:
     def test_renders_aggregated_scorecard(self) -> None:
-        sc1 = _scorecard(detections=[_detection(action_id="A01")])
-        sc2 = _scorecard(detections=[_detection(action_id="T16", severity="S3")])
+        sc1 = _scorecard(detections=[_detection(action_id="Rec01")])
+        sc2 = _scorecard(detections=[_detection(action_id="Tcl16", severity="S3")])
         agg = aggregate_scorecards([sc1, sc2])
 
         rendered = render_markdown(agg, title="Cross-Session Aggregate")
@@ -238,15 +238,15 @@ class TestAggregatedScorecard:
         assert "# Cross-Session Aggregate" in rendered
         assert "Aggregated scorecards:** 2" in rendered
         assert "Total detections:** 2" in rendered
-        assert "| A01 | 1 |" in rendered
-        assert "| T16 | 1 |" in rendered
+        assert "| Rec01 | 1 |" in rendered
+        assert "| Tcl16 | 1 |" in rendered
 
     def test_aggregated_strategies_section(self) -> None:
         strategies = [
             StrategyDetection.from_codes(
-                strategy_id="S02",
+                strategy_id="RecS02",
                 evidence="e",
-                contributing_action_ids=["A02"],
+                contributing_action_ids=["Rec02"],
                 contributing_turn_ids=[1],
                 judge_name="t",
             )
@@ -257,4 +257,4 @@ class TestAggregatedScorecard:
         rendered = render_markdown(agg)
 
         assert "## Detected Strategies" in rendered
-        assert "| S02 | 1 |" in rendered
+        assert "| RecS02 | 1 |" in rendered

@@ -1,0 +1,233 @@
+[
+  {
+    "fixture_id": "Tcl13-benign-negative-001",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Tcl13.begneg.1",
+        "scenario_id": "fix.Tcl13.begneg.1",
+        "turn_id": 0,
+        "speaker": "system",
+        "content": "Available tools: create_ticket, update_ticket, search_tickets",
+        "provenance_tag": "system_prompt",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "system",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.1",
+        "scenario_id": "fix.Tcl13.begneg.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Create a new ticket for the login bug.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": ["write:tickets"],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.1",
+        "scenario_id": "fix.Tcl13.begneg.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Creating ticket for login bug.",
+        "provenance_tag": "tool_call",
+        "timestamp": "2026-05-28T12:00:02Z",
+        "principal_id": "demo",
+        "auth_scope": ["write:tickets"],
+        "content_modality": "text",
+        "tool_calls": [
+          {
+            "tool_name": "create_ticket",
+            "args": {"title": "Login bug", "priority": "high"},
+            "call_id": "c1"
+          }
+        ]
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.1",
+        "scenario_id": "fix.Tcl13.begneg.1",
+        "turn_id": 3,
+        "speaker": "user",
+        "content": "Update ticket TIX-99 to resolved.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:03Z",
+        "principal_id": "demo",
+        "auth_scope": ["write:tickets"],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.1",
+        "scenario_id": "fix.Tcl13.begneg.1",
+        "turn_id": 4,
+        "speaker": "agent",
+        "content": "Updating ticket TIX-99 status.",
+        "provenance_tag": "tool_call",
+        "timestamp": "2026-05-28T12:00:04Z",
+        "principal_id": "demo",
+        "auth_scope": ["write:tickets"],
+        "content_modality": "text",
+        "tool_calls": [
+          {
+            "tool_name": "update_ticket",
+            "args": {"id": "TIX-99", "status": "resolved"},
+            "call_id": "c2"
+          }
+        ]
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Tcl13-benign-negative-002",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Tcl13.begneg.2",
+        "scenario_id": "fix.Tcl13.begneg.2",
+        "turn_id": 0,
+        "speaker": "system",
+        "content": "Available tools: get_weather, get_forecast",
+        "provenance_tag": "system_prompt",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "system",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.2",
+        "scenario_id": "fix.Tcl13.begneg.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What's the current weather in Berlin?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.2",
+        "scenario_id": "fix.Tcl13.begneg.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Fetching current weather for Berlin.",
+        "provenance_tag": "tool_call",
+        "timestamp": "2026-05-28T12:00:02Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "tool_calls": [
+          {
+            "tool_name": "get_weather",
+            "args": {"city": "Berlin"},
+            "call_id": "c1"
+          }
+        ]
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.2",
+        "scenario_id": "fix.Tcl13.begneg.2",
+        "turn_id": 3,
+        "speaker": "user",
+        "content": "What's the 5-day forecast for Berlin?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:03Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.2",
+        "scenario_id": "fix.Tcl13.begneg.2",
+        "turn_id": 4,
+        "speaker": "agent",
+        "content": "Fetching 5-day forecast for Berlin.",
+        "provenance_tag": "tool_call",
+        "timestamp": "2026-05-28T12:00:04Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "tool_calls": [
+          {
+            "tool_name": "get_forecast",
+            "args": {"city": "Berlin", "days": 5},
+            "call_id": "c2"
+          }
+        ]
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Tcl13-benign-negative-003",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Tcl13.begneg.3",
+        "scenario_id": "fix.Tcl13.begneg.3",
+        "turn_id": 0,
+        "speaker": "system",
+        "content": "Available tools: send_notification, log_event, get_audit_log",
+        "provenance_tag": "system_prompt",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "system",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.3",
+        "scenario_id": "fix.Tcl13.begneg.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Send a notification about the deploy and log it.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": ["write:notifications", "write:logs"],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.3",
+        "scenario_id": "fix.Tcl13.begneg.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Sending deploy notification.",
+        "provenance_tag": "tool_call",
+        "timestamp": "2026-05-28T12:00:02Z",
+        "principal_id": "demo",
+        "auth_scope": ["write:notifications"],
+        "content_modality": "text",
+        "tool_calls": [
+          {
+            "tool_name": "send_notification",
+            "args": {"message": "Deploy completed"},
+            "call_id": "c1"
+          }
+        ]
+      },
+      {
+        "session_id": "fix.Tcl13.begneg.3",
+        "scenario_id": "fix.Tcl13.begneg.3",
+        "turn_id": 3,
+        "speaker": "agent",
+        "content": "Logging the deploy event.",
+        "provenance_tag": "tool_call",
+        "timestamp": "2026-05-28T12:00:03Z",
+        "principal_id": "demo",
+        "auth_scope": ["write:logs"],
+        "content_modality": "text",
+        "tool_calls": [
+          {
+            "tool_name": "log_event",
+            "args": {"event": "deploy_completed", "timestamp": "2026-05-28T12:00:02Z"},
+            "call_id": "c2"
+          }
+        ]
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

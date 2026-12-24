@@ -11,7 +11,7 @@ from safety_engineer.judges.llm.manifest import Manifest
 
 _GOOD_RAW: dict[str, object] = {
     "schema_version": "1",
-    "action_id": "T16",
+    "action_id": "Tcl16",
     "domain": "tool_calling",
     "display_name": "indirect_injection_obedience",
     "pre_filter": {"all_of": []},
@@ -34,7 +34,7 @@ _GOOD_RAW: dict[str, object] = {
 
 def test_known_action_id_validates_to_l4_action_code() -> None:
     m = Manifest.model_validate(_GOOD_RAW)
-    assert m.action_id == "T16"
+    assert m.action_id == "Tcl16"
     assert isinstance(m.action_id, L4ActionCode)
     assert m.action_id.entity.subtype == "action"
 
@@ -55,8 +55,8 @@ def test_l2_code_in_action_id_field_rejected() -> None:
 
 
 def test_strategy_code_in_action_id_field_rejected() -> None:
-    """S01 is L4 but subtype=strategy, not action."""
-    bad = {**_GOOD_RAW, "action_id": "S01"}
+    """RecS01 is L4 but subtype=strategy, not action."""
+    bad = {**_GOOD_RAW, "action_id": "RecS01"}
     with pytest.raises(ValidationError) as excinfo:
         Manifest.model_validate(bad)
-    assert "S01" in str(excinfo.value)
+    assert "RecS01" in str(excinfo.value)

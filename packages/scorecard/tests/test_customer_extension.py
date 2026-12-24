@@ -53,9 +53,9 @@ KEYED_FIELDS: dict[str, frozenset[str]] = {
 
 # A registered code of the wrong layer or L4 subtype for each field.
 WRONG_KIND: dict[str, str] = {
-    "by_action": "S01",
+    "by_action": "RecS01",
     "per_action_rate": "M01",
-    "by_strategy": "A01",
+    "by_strategy": "Rec01",
     "by_l1_primitive": "C01",
     "by_l2_compound": "M01",
     "by_l3_mechanism": "C01",

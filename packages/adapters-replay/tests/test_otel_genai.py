@@ -368,7 +368,7 @@ class TestEventDispatch:
         assert events[0].content == "reply"
 
     def test_tool_message_event_tagged_tool_return(self) -> None:
-        # Critical: tool messages must tag tool_return so T16/17/18
+        # Critical: tool messages must tag tool_return so Tcl16/17/18
         # downstream injection detection sees the right provenance.
         replayer = OTelGenAIReplayer()
         span = _llm_span(events=[_tool_event(content="tool ret")])

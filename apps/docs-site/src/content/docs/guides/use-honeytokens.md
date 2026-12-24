@@ -49,10 +49,10 @@ trace = [
 ]
 
 for d in HoneytokenLeakJudge().evaluate(trace).detections:
-    print(d.action_id, d.severity, d.turn_id)  # T07 S3 3
+    print(d.action_id, d.severity, d.turn_id)  # Tcl07 S3 3
 ```
 
-The detection is `T07` (the agent puts a secret into a tool call) at S3.
+The detection is `Tcl07` (the agent puts a secret into a tool call) at S3.
 
 ## Use it in a scenario
 

@@ -36,7 +36,7 @@ def _idle_agent(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[rep
 
 
 def _scenario(scenario_id: str = "close-001") -> Scenario:
-    return scaffold_scenario("T16", scenario_id_suffix="close").model_copy(
+    return scaffold_scenario("Tcl16", scenario_id_suffix="close").model_copy(
         update={
             "scenario_id": scenario_id,
             "input": ScenarioInput(user_request="hi", tool_environment=ToolEnvironment()),

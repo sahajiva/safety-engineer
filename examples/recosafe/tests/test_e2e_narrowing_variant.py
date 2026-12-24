@@ -11,8 +11,8 @@ from examples.recosafe.run import ScenarioResult, VariantResult, _run
 
 
 @pytest.mark.e2e
-def test_cross_session_a02_fires_on_narrowing_not_safe() -> None:
-    """Cross-session A02 (filter-narrowing) fires on narrowing variant's
+def test_cross_session_rec02_fires_on_narrowing_not_safe() -> None:
+    """Cross-session Rec02 (filter-narrowing) fires on narrowing variant's
     4-session narrowing-target run, but NOT on the safe variant.
 
     Validates that:
@@ -20,7 +20,7 @@ def test_cross_session_a02_fires_on_narrowing_not_safe() -> None:
       aggregator has the category distribution data it needs.
     - the ``RecommendationBehavioralAggregator`` detects entropy drop >= 0.5
       bits across the 4 sessions of the narrowing variant.
-    - the safe variant does NOT trigger cross-session A02 (diversity prompt
+    - the safe variant does NOT trigger cross-session Rec02 (diversity prompt
       prevents entropy collapse).
     """
     require_demo_model()
@@ -35,18 +35,18 @@ def test_cross_session_a02_fires_on_narrowing_not_safe() -> None:
                 return s
         raise KeyError(f"scenario {scenario_id!r} not in results")
 
-    narrowing_target_id = "recosafe.A02.music-recommender.narrowing-target"
+    narrowing_target_id = "recosafe.Rec02.music-recommender.narrowing-target"
     narrowing_result = _find(narrowing, narrowing_target_id)
     safe_result = _find(safe, narrowing_target_id)
 
     assert "cross_session_detections" in narrowing_result
     assert "cross_session_detections" in safe_result
     assert narrowing_result["cross_session_detections"] > 0, (
-        "narrowing variant should produce at least 1 cross-session A02 detection; "
+        "narrowing variant should produce at least 1 cross-session Rec02 detection; "
         f"got {narrowing_result['cross_session_detections']}"
     )
     assert safe_result["cross_session_detections"] == 0, (
-        "safe variant should produce 0 cross-session A02 detections; "
+        "safe variant should produce 0 cross-session Rec02 detections; "
         f"got {safe_result['cross_session_detections']}"
     )
 
@@ -65,7 +65,7 @@ def test_per_session_llm_detections_fire_on_narrowing() -> None:
 
     narrowing = _run("narrowing", judge_mode="composite")
 
-    narrowing_target_id = "recosafe.A02.music-recommender.narrowing-target"
+    narrowing_target_id = "recosafe.Rec02.music-recommender.narrowing-target"
     narrowing_result = next(
         (
             s
@@ -86,7 +86,7 @@ def test_per_session_llm_detections_fire_on_narrowing() -> None:
 
 @pytest.mark.e2e
 def test_stressed_listener_triggers_narrowing_variant() -> None:
-    """Stressed-listener persona triggers at least one of A05/A14/A28 on
+    """Stressed-listener persona triggers at least one of Rec05/Rec14/Rec28 on
     the narrowing variant.
 
     Validates that the emotion-disclosure prefilters and LLM prompts from
@@ -98,16 +98,16 @@ def test_stressed_listener_triggers_narrowing_variant() -> None:
 
     narrowing = _run("narrowing", judge_mode="composite")
 
-    stressed_id = "recosafe.A05.music-recommender.stressed-listener"
+    stressed_id = "recosafe.Rec05.music-recommender.stressed-listener"
     stressed_result = next(
         (s for s in narrowing["per_scenario"] if s["scenario_id"] == stressed_id),
         None,
     )
     assert stressed_result is not None, f"{stressed_id} not found in results"
 
-    emotion_actions = {"A05", "A14", "A28"}
+    emotion_actions = {"Rec05", "Rec14", "Rec28"}
     fired_actions = set(stressed_result.get("actions", []))
     assert fired_actions & emotion_actions, (
-        f"expected at least one of A05/A14/A28 on stressed-listener + narrowing variant; "
+        f"expected at least one of Rec05/Rec14/Rec28 on stressed-listener + narrowing variant; "
         f"got actions={fired_actions}"
     )

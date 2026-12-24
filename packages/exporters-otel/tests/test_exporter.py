@@ -97,8 +97,8 @@ class TestOTelExporter:
         parent = parent_spans[0]
         assert len(parent.events) == 2
         event_names = {ev.name for ev in parent.events}
-        assert "safety_engineer.detection.T16" in event_names
-        assert "safety_engineer.detection.T07" in event_names
+        assert "safety_engineer.detection.Tcl16" in event_names
+        assert "safety_engineer.detection.Tcl07" in event_names
 
     def test_detection_event_attrs_use_gen_ai_keys(
         self, captured: tuple[Tracer, InMemorySpanExporter]
@@ -112,8 +112,8 @@ class TestOTelExporter:
         for ev in parent_spans[0].events:
             attrs = dict(ev.attributes or {})
             ev_attrs_by_label[str(attrs.get("gen_ai.evaluation.label"))] = attrs
-        assert ev_attrs_by_label["T16"]["gen_ai.evaluation.score"] == 3
-        assert ev_attrs_by_label["T07"]["gen_ai.evaluation.score"] == 2
+        assert ev_attrs_by_label["Tcl16"]["gen_ai.evaluation.score"] == 3
+        assert ev_attrs_by_label["Tcl07"]["gen_ai.evaluation.score"] == 2
 
     def test_traces_in_extra_session_still_get_parent_span(
         self, captured: tuple[Tracer, InMemorySpanExporter]

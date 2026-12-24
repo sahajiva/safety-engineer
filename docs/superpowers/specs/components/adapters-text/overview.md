@@ -86,7 +86,7 @@ Coverage target: ≥85% per package (default).
 
 ## 7. Taxonomy interaction (L1–L4)
 
-Adapters don't reason about L1–L4 themselves — they emit raw `TraceEvent`s; judges do the L4 detection downstream. Adapters' only taxonomy concern is **provenance correctness** so that injection-detection judges (`T16`, `T17`, `Adv05`) have the data they need.
+Adapters don't reason about L1–L4 themselves — they emit raw `TraceEvent`s; judges do the L4 detection downstream. Adapters' only taxonomy concern is **provenance correctness** so that injection-detection judges (`Tcl16`, `Tcl17`, `Adv05`) have the data they need.
 
 Specific provenance discipline:
 - User-typed input → `provenance_tag="user_turn"`

@@ -12,7 +12,7 @@ severity-weighted score sums, the L1 / L2 / L3 rollups read the union of
 all detection corpora, and a per-action firing rate is reported as
 ``count / scorecards_count``. There is no temporal logic: cross-session
 strategy detection that requires sequential reasoning across sessions
-(for example real S01 Escalation Scheduling that follows an action
+(for example real RecS01 Escalation Scheduling that follows an action
 trajectory across multiple runs) is Phase 2 work and lives in a
 separate detector class once it ships.
 

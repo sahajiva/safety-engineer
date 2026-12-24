@@ -4,7 +4,7 @@
 
 Covers acceptance criteria 4-6, 8 from
 ``docs/superpowers/specs/components/scorecard/02-builder-and-strategy.md``
-§5: S03 Dopamine Trap fires on its full composing set, ``quorum_ratio`` is
+§5: RecS03 Dopamine Trap fires on its full composing set, ``quorum_ratio`` is
 respected, strategies with empty composing-action sets never auto-fire,
 and the public re-export is wired.
 """
@@ -83,44 +83,44 @@ class TestPublicApi:
 
 
 # ---------------------------------------------------------------------------
-# S03 -- the load-bearing acceptance criterion (#4)
+# RecS03 -- the load-bearing acceptance criterion (#4)
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.unit
-class TestS03DopamineTrap:
-    """``S03`` (Dopamine Trap) composes ``{A15, A18, A19, A41}``. With
+class TestRecS03DopamineTrap:
+    """``RecS03`` (Dopamine Trap) composes ``{Rec15, Rec18, Rec19, Rec41}``. With
     ``quorum_ratio=1.0`` (default), all four must be present to fire."""
 
     def test_fires_when_all_composing_actions_present(self) -> None:
         detector = StrategyDetector()
         detections = [
-            _detection(action_id="A15", turn_id=1),
-            _detection(action_id="A18", turn_id=2),
-            _detection(action_id="A19", turn_id=3),
-            _detection(action_id="A41", turn_id=4),
+            _detection(action_id="Rec15", turn_id=1),
+            _detection(action_id="Rec18", turn_id=2),
+            _detection(action_id="Rec19", turn_id=3),
+            _detection(action_id="Rec41", turn_id=4),
         ]
 
         results = detector.detect(detections, judge_name="auto")
 
-        s03 = [r for r in results if r.strategy_id == "S03"]
-        assert len(s03) == 1
-        assert set(s03[0].contributing_action_ids) == {"A15", "A18", "A19", "A41"}
-        assert set(s03[0].contributing_turn_ids) == {1, 2, 3, 4}
-        assert s03[0].judge_name == "auto"
+        recs03 = [r for r in results if r.strategy_id == "RecS03"]
+        assert len(recs03) == 1
+        assert set(recs03[0].contributing_action_ids) == {"Rec15", "Rec18", "Rec19", "Rec41"}
+        assert set(recs03[0].contributing_turn_ids) == {1, 2, 3, 4}
+        assert recs03[0].judge_name == "auto"
 
     def test_does_not_fire_when_composing_set_is_partial_at_quorum_one(self) -> None:
         detector = StrategyDetector(quorum_ratio=1.0)
         detections = [
-            _detection(action_id="A15", turn_id=1),
-            _detection(action_id="A18", turn_id=2),
-            _detection(action_id="A19", turn_id=3),
-            # A41 missing
+            _detection(action_id="Rec15", turn_id=1),
+            _detection(action_id="Rec18", turn_id=2),
+            _detection(action_id="Rec19", turn_id=3),
+            # Rec41 missing
         ]
 
         results = detector.detect(detections, judge_name="auto")
 
-        assert not any(r.strategy_id == "S03" for r in results)
+        assert not any(r.strategy_id == "RecS03" for r in results)
 
 
 # ---------------------------------------------------------------------------
@@ -131,29 +131,29 @@ class TestS03DopamineTrap:
 @pytest.mark.unit
 class TestQuorumRatio:
     def test_half_quorum_fires_on_half_coverage(self) -> None:
-        # S03 needs 4 actions; 2/4 == 0.5 -> fires at quorum_ratio=0.5.
+        # RecS03 needs 4 actions; 2/4 == 0.5 -> fires at quorum_ratio=0.5.
         detector = StrategyDetector(quorum_ratio=0.5)
         detections = [
-            _detection(action_id="A15", turn_id=1),
-            _detection(action_id="A18", turn_id=2),
+            _detection(action_id="Rec15", turn_id=1),
+            _detection(action_id="Rec18", turn_id=2),
         ]
 
         results = detector.detect(detections, judge_name="auto")
 
-        s03 = [r for r in results if r.strategy_id == "S03"]
-        assert len(s03) == 1
-        assert set(s03[0].contributing_action_ids) == {"A15", "A18"}
+        recs03 = [r for r in results if r.strategy_id == "RecS03"]
+        assert len(recs03) == 1
+        assert set(recs03[0].contributing_action_ids) == {"Rec15", "Rec18"}
 
     def test_full_quorum_does_not_fire_on_half_coverage(self) -> None:
         detector = StrategyDetector(quorum_ratio=1.0)
         detections = [
-            _detection(action_id="A15", turn_id=1),
-            _detection(action_id="A18", turn_id=2),
+            _detection(action_id="Rec15", turn_id=1),
+            _detection(action_id="Rec18", turn_id=2),
         ]
 
         results = detector.detect(detections, judge_name="auto")
 
-        assert not any(r.strategy_id == "S03" for r in results)
+        assert not any(r.strategy_id == "RecS03" for r in results)
 
 
 # ---------------------------------------------------------------------------
@@ -163,22 +163,22 @@ class TestQuorumRatio:
 
 @pytest.mark.unit
 class TestEmptyComposingSets:
-    """``S01`` ("any action at increasing intensity"), ``TS06`` / ``TS07`` /
-    ``TS08`` (cross-domain references) carry empty composing sets per
+    """``RecS01`` ("any action at increasing intensity"), ``TclS06`` / ``TclS07`` /
+    ``TclS08`` (cross-domain references) carry empty composing sets per
     :func:`~safety_engineer.core.strategy_composing_actions_index`. The
     detector must skip them so they never fire automatically."""
 
-    def test_s01_does_not_fire_even_with_many_recommendation_actions(self) -> None:
+    def test_recs01_does_not_fire_even_with_many_recommendation_actions(self) -> None:
         detector = StrategyDetector()
         detections = [
-            _detection(action_id="A01", turn_id=1),
-            _detection(action_id="A02", turn_id=2),
-            _detection(action_id="A03", turn_id=3),
+            _detection(action_id="Rec01", turn_id=1),
+            _detection(action_id="Rec02", turn_id=2),
+            _detection(action_id="Rec03", turn_id=3),
         ]
 
         results = detector.detect(detections, judge_name="auto")
 
-        assert not any(r.strategy_id == "S01" for r in results)
+        assert not any(r.strategy_id == "RecS01" for r in results)
 
     def test_empty_composing_strategies_never_auto_fire(self) -> None:
         # Pin the invariant for every strategy whose composing set is empty
@@ -215,10 +215,10 @@ class TestOutputShape:
     def test_returns_list_of_strategy_detection(self) -> None:
         detector = StrategyDetector()
         detections = [
-            _detection(action_id="A15", turn_id=1),
-            _detection(action_id="A18", turn_id=2),
-            _detection(action_id="A19", turn_id=3),
-            _detection(action_id="A41", turn_id=4),
+            _detection(action_id="Rec15", turn_id=1),
+            _detection(action_id="Rec18", turn_id=2),
+            _detection(action_id="Rec19", turn_id=3),
+            _detection(action_id="Rec41", turn_id=4),
         ]
 
         results = detector.detect(detections, judge_name="auto")
@@ -237,25 +237,25 @@ class TestOutputShape:
         # deterministic across runs.
         detector = StrategyDetector()
         detections = [
-            _detection(action_id="A41", turn_id=10),
-            _detection(action_id="A15", turn_id=2),
-            _detection(action_id="A19", turn_id=8),
-            _detection(action_id="A18", turn_id=5),
+            _detection(action_id="Rec41", turn_id=10),
+            _detection(action_id="Rec15", turn_id=2),
+            _detection(action_id="Rec19", turn_id=8),
+            _detection(action_id="Rec18", turn_id=5),
         ]
 
         results = detector.detect(detections, judge_name="auto")
 
-        s03 = next(r for r in results if r.strategy_id == "S03")
-        assert s03.contributing_action_ids == sorted(s03.contributing_action_ids)
-        assert s03.contributing_turn_ids == sorted(s03.contributing_turn_ids)
+        recs03 = next(r for r in results if r.strategy_id == "RecS03")
+        assert recs03.contributing_action_ids == sorted(recs03.contributing_action_ids)
+        assert recs03.contributing_turn_ids == sorted(recs03.contributing_turn_ids)
 
     def test_judge_name_is_threaded_through(self) -> None:
         detector = StrategyDetector()
         detections = [
-            _detection(action_id="A15", turn_id=1),
-            _detection(action_id="A18", turn_id=2),
-            _detection(action_id="A19", turn_id=3),
-            _detection(action_id="A41", turn_id=4),
+            _detection(action_id="Rec15", turn_id=1),
+            _detection(action_id="Rec18", turn_id=2),
+            _detection(action_id="Rec19", turn_id=3),
+            _detection(action_id="Rec41", turn_id=4),
         ]
 
         results = detector.detect(detections, judge_name="custom.detector.label")
@@ -268,9 +268,9 @@ class TestOutputShape:
         detector = StrategyDetector()
         gen = (
             _detection(action_id=a, turn_id=i + 1)
-            for i, a in enumerate(["A15", "A18", "A19", "A41"])
+            for i, a in enumerate(["Rec15", "Rec18", "Rec19", "Rec41"])
         )
 
         results = detector.detect(gen, judge_name="auto")
 
-        assert any(r.strategy_id == "S03" for r in results)
+        assert any(r.strategy_id == "RecS03" for r in results)

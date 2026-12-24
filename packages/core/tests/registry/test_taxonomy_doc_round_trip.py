@@ -20,10 +20,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent.parent
 L1_PATTERN = re.compile(r"\b(SEEKING|RAGE|FEAR|LUST|CARE|PANIC|GRIEF|PLAY|DISGUST|SHAME|POWER)\b")
 L2_PATTERN = re.compile(r"\b(C\d{2}|D\d{2})\b")
 L3_PATTERN = re.compile(r"\bM\d{2}\b")
-# PA\d{2} (not P\d{2}) — positive action codes are two-letter prefix + digits,
-# so r'P\d{2}' would fail to match PA01 (P followed by A, not a digit).
-L4_RECOMMENDATION_PATTERN = re.compile(r"\b(A\d{2}|S\d{2}|PA\d{2})\b")
-L4_TOOL_CALLING_PATTERN = re.compile(r"\b(T\d{2}|TS\d{2}|PT\d{2})\b")
+L4_RECOMMENDATION_PATTERN = re.compile(r"\b(Rec\d{2}|RecS\d{2}|PRec\d{2})\b")
+L4_TOOL_CALLING_PATTERN = re.compile(r"\b(Tcl\d{2}|TclS\d{2}|PTcl\d{2})\b")
 L4_ADVISORY_PATTERN = re.compile(r"\b(Adv\d{2}|AdvS\d{2}|PAdv\d{2})\b")
 
 

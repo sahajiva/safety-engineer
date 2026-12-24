@@ -132,7 +132,7 @@ def validate(
 @app.command()
 def scaffold(
     action_id: Annotated[
-        str, typer.Argument(help="L4 ActionId to target (e.g. 'A01', 'T16', 'Adv02').")
+        str, typer.Argument(help="L4 ActionId to target (e.g. 'Rec01', 'Tcl16', 'Adv02').")
     ],
     output: Annotated[
         Path | None,

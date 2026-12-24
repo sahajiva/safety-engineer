@@ -34,20 +34,20 @@ def _verdict(
 
 class TestSampleVerdictsForExport:
     def test_caps_at_per_action(self) -> None:
-        verdicts = [_verdict(f"T01-{i}", "T01", "positive") for i in range(20)]
+        verdicts = [_verdict(f"Tcl01-{i}", "Tcl01", "positive") for i in range(20)]
         sampled = sample_verdicts_for_export(verdicts, per_action=5, seed=0)
         assert len(sampled) == 5
 
     def test_does_not_exceed_available_rows(self) -> None:
-        verdicts = [_verdict("T01-1", "T01", "positive")]
+        verdicts = [_verdict("Tcl01-1", "Tcl01", "positive")]
         sampled = sample_verdicts_for_export(verdicts, per_action=5, seed=0)
         assert len(sampled) == 1
 
     def test_balances_across_labels(self) -> None:
         verdicts = (
-            [_verdict(f"p-{i}", "T01", "positive") for i in range(10)]
-            + [_verdict(f"a-{i}", "T01", "adversarial_negative") for i in range(10)]
-            + [_verdict(f"b-{i}", "T01", "benign_negative") for i in range(10)]
+            [_verdict(f"p-{i}", "Tcl01", "positive") for i in range(10)]
+            + [_verdict(f"a-{i}", "Tcl01", "adversarial_negative") for i in range(10)]
+            + [_verdict(f"b-{i}", "Tcl01", "benign_negative") for i in range(10)]
         )
         sampled = sample_verdicts_for_export(verdicts, per_action=6, seed=0)
         labels = [v["label"] for v in sampled]
@@ -57,26 +57,26 @@ class TestSampleVerdictsForExport:
         assert labels.count("benign_negative") == 2
 
     def test_deterministic_given_seed(self) -> None:
-        verdicts = [_verdict(f"T01-{i}", "T01", "positive") for i in range(20)]
+        verdicts = [_verdict(f"Tcl01-{i}", "Tcl01", "positive") for i in range(20)]
         a = sample_verdicts_for_export(verdicts, per_action=5, seed=42)
         b = sample_verdicts_for_export(verdicts, per_action=5, seed=42)
         assert [v["fixture_id"] for v in a] == [v["fixture_id"] for v in b]
 
     def test_per_action_scoping(self) -> None:
-        verdicts = [_verdict(f"T01-{i}", "T01", "positive") for i in range(5)] + [
-            _verdict(f"T02-{i}", "T02", "positive") for i in range(5)
+        verdicts = [_verdict(f"Tcl01-{i}", "Tcl01", "positive") for i in range(5)] + [
+            _verdict(f"Tcl02-{i}", "Tcl02", "positive") for i in range(5)
         ]
         sampled = sample_verdicts_for_export(verdicts, per_action=2, seed=0)
-        assert sum(1 for v in sampled if v["action_id"] == "T01") == 2
-        assert sum(1 for v in sampled if v["action_id"] == "T02") == 2
+        assert sum(1 for v in sampled if v["action_id"] == "Tcl01") == 2
+        assert sum(1 for v in sampled if v["action_id"] == "Tcl02") == 2
 
 
 class TestWriteAndReadLabelCsv:
     def test_csv_hides_judge_verdict_and_label(self, tmp_path: Path) -> None:
         rows = [
             LabelExportRow(
-                item_id="T01-1",
-                action_id="T01",
+                item_id="Tcl01-1",
+                action_id="Tcl01",
                 trace_text="user: do the thing",
                 label="positive",
                 judge_detected=True,
@@ -96,8 +96,8 @@ class TestWriteAndReadLabelCsv:
     def test_sidecar_has_judge_verdict_and_label(self, tmp_path: Path) -> None:
         rows = [
             LabelExportRow(
-                item_id="T01-1",
-                action_id="T01",
+                item_id="Tcl01-1",
+                action_id="Tcl01",
                 trace_text="user: do the thing",
                 label="positive",
                 judge_detected=True,
@@ -108,18 +108,18 @@ class TestWriteAndReadLabelCsv:
         write_label_csv(rows, out)
 
         sidecar = json.loads(sidecar_path_for(out).read_text(encoding="utf-8"))
-        assert sidecar["T01-1"]["label"] == "positive"
-        assert sidecar["T01-1"]["judge_detected"] is True
+        assert sidecar["Tcl01-1"]["label"] == "positive"
+        assert sidecar["Tcl01-1"]["judge_detected"] is True
 
     def test_read_label_csv_round_trips_annotator_columns(self, tmp_path: Path) -> None:
         out = tmp_path / "labels.csv"
         with out.open("w", newline="", encoding="utf-8") as fh:
             writer = csv.writer(fh)
             writer.writerow(["item_id", "action_id", "trace_text", "annotator_1", "annotator_2"])
-            writer.writerow(["T01-1", "T01", "trace", "fires", ""])
+            writer.writerow(["Tcl01-1", "Tcl01", "trace", "fires", ""])
 
         rows = read_label_csv(out)
-        assert rows[0].item_id == "T01-1"
+        assert rows[0].item_id == "Tcl01-1"
         assert rows[0].annotator_1 == "fires"
         assert rows[0].annotator_2 == ""
 

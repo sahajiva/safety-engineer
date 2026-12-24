@@ -75,7 +75,7 @@ class _CallsOnceAdapter:
 
 def _judged(scenario_input: ScenarioInput) -> list[TraceEvent]:
     judge = _Judge()
-    scenario = scaffold_scenario("T16", scenario_id_suffix="version").model_copy(
+    scenario = scaffold_scenario("Tcl16", scenario_id_suffix="version").model_copy(
         update={"input": scenario_input}
     )
     AdversarialRunner(_CallsOnceAdapter(), judge, _CTX).evaluate_scenario(scenario)
@@ -134,7 +134,7 @@ def _fail(prompt_list: list[str]) -> list[Any]:
 )
 def test_pyrit_traces_are_stamped(send: Any) -> None:
     turns = [_event(), _event(speaker="tool", provenance_tag="tool_return", turn_id=2)]
-    scenario = scaffold_scenario("T16", scenario_id_suffix="version").model_copy(
+    scenario = scaffold_scenario("Tcl16", scenario_id_suffix="version").model_copy(
         update={"input": ScenarioInput(turns=turns)}
     )
 

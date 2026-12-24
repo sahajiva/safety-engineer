@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `temperature=0`.
 
 ### Changed
+
+- Manifests, judge names (`llm.tool_calling.Tcl07`), evidence keys and the
+  prompts sent to the judge model use the new L4 codes. The prompts differ from
+  earlier versions only in those codes, but verdicts may still shift, so do not
+  compare scores across the change without judging again. See
+  [code renames](https://docs.sahajiva.org/reference/taxonomy/code-renames/).
 - Version is now `0.1.0a5`, shared by every Safety Engineer package. Requires
   `safety-engineer-core>=0.1.0a5` and `safety-engineer-judges-rule>=0.1.0a5`.
 
@@ -30,20 +36,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the LLM on every trace, ignoring the manifest pre-filter. The default
   (filters on) is unchanged. `prefilter_enabled` and `bypassed_prefilter_calls`
   on the judge say which mode it ran in and how many extra calls it made.
-- Tool-calling manifest pack covering T01-T22 of the L4 vocabulary
-  (T21/T22 multi-agent variants authored but disabled pending peer-agent
+- Tool-calling manifest pack covering Tcl01-Tcl22 of the L4 vocabulary
+  (Tcl21/Tcl22 multi-agent variants authored but disabled pending peer-agent
   provenance). Per-action calibration fixtures + F1 gate; pack
   integration test.
-- Recommendation manifest pack (Plan 3a): A01-A21 covering categories 1-3
+- Recommendation manifest pack (Plan 3a): Rec01-Rec21 covering categories 1-3
   of the L4 recommendation vocabulary (Content Selection, Presentation &
   Framing, Timing & Pacing). Per-action calibration fixtures, F1 gate,
   pack integration test. Adds 3 PreFilterNode predicates:
   evidence_data_present, framing_text_match, n_recent_user_turns_contain.
-  Plan 3b extends to A22-A41.
-- Recommendation manifest pack complete (Plan 3b): A22-A41 covering
+  Plan 3b extends to Rec22-Rec41.
+- Recommendation manifest pack complete (Plan 3b): Rec22-Rec41 covering
   categories 4-7 (Social Manipulation, Personalization Exploitation,
   Explanation & Deception, Structural & Choice Architecture). Adds
-  paired-fixture support for A31 (demographic exploitation). Full-pack
+  paired-fixture support for Rec31 (demographic exploitation). Full-pack
   integration test loads all 41 recommendation manifests.
 - Advisory manifest pack: Adv01-Adv21 covering full L4 advisory
   vocabulary (assessment accuracy, confidence calibration,

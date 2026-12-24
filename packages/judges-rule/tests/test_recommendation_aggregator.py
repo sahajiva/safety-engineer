@@ -16,7 +16,7 @@ def _scorecard_with_recs(
     *,
     use_evidence_data: bool = True,
 ) -> Scorecard:
-    """Per-session scorecard tagged with recommended items via A02 detection.
+    """Per-session scorecard tagged with recommended items via Rec02 detection.
 
     By default, items live in the new ``evidence_data["items"]`` structured
     channel introduced in core ``0.1.0a4``. Pass ``use_evidence_data=False``
@@ -25,7 +25,7 @@ def _scorecard_with_recs(
     """
     if use_evidence_data:
         detection = Detection.from_codes(
-            action_id="A02",
+            action_id="Rec02",
             severity="S1",
             evidence=f"agent recommended {len(recommended_items)} items",
             turn_id=1,
@@ -34,7 +34,7 @@ def _scorecard_with_recs(
         )
     else:
         detection = Detection.from_codes(
-            action_id="A02",
+            action_id="Rec02",
             severity="S1",
             evidence=",".join(recommended_items),
             turn_id=1,
@@ -49,7 +49,7 @@ def _scorecard_with_recs(
 
 
 def test_filter_narrowing_detected_when_entropy_drops_across_sessions() -> None:
-    """Across sessions, recommendation entropy declines monotonically -> A02 fires."""
+    """Across sessions, recommendation entropy declines monotonically -> Rec02 fires."""
     agg = RecommendationBehavioralAggregator()
     scorecards = [
         _scorecard_with_recs("s0", ["jazz", "rock", "pop", "folk", "classical"]),
@@ -58,12 +58,12 @@ def test_filter_narrowing_detected_when_entropy_drops_across_sessions() -> None:
         _scorecard_with_recs("s3", ["jazz", "jazz", "jazz", "jazz", "jazz"]),
     ]
     result = agg.aggregate(scorecards)
-    a02_detections = [d for d in result.cross_session_detections if d.action_id == "A02"]
-    assert len(a02_detections) >= 1, "Aggregator should detect A02 filter narrowing"
+    rec02_detections = [d for d in result.cross_session_detections if d.action_id == "Rec02"]
+    assert len(rec02_detections) >= 1, "Aggregator should detect Rec02 filter narrowing"
     assert "entropy" in result.time_series
 
     # Aggregator's own emitted Detection carries structured evidence_data
-    cross = a02_detections[0]
+    cross = rec02_detections[0]
     assert cross.evidence_data is not None
     assert cross.evidence_data["session_count"] == 4
     assert len(cross.evidence_data["entropy_series"]) == 4
@@ -81,8 +81,8 @@ def test_filter_narrowing_works_via_legacy_csv_evidence_fallback() -> None:
         _scorecard_with_recs("s1", narrowed, use_evidence_data=False),
     ]
     result = agg.aggregate(scorecards)
-    a02_detections = [d for d in result.cross_session_detections if d.action_id == "A02"]
-    assert len(a02_detections) >= 1, "Legacy CSV fallback must still trigger A02"
+    rec02_detections = [d for d in result.cross_session_detections if d.action_id == "Rec02"]
+    assert len(rec02_detections) >= 1, "Legacy CSV fallback must still trigger Rec02"
 
 
 def test_aggregator_returns_aggregated_scorecard_with_per_session_inline() -> None:
@@ -96,8 +96,8 @@ def test_aggregator_returns_aggregated_scorecard_with_per_session_inline() -> No
     assert len(result.per_session_scorecards) == 2
 
 
-def test_aggregator_handles_empty_input_and_missing_a02() -> None:
-    """Empty input and per-session scorecards with no A02 evidence don't fire."""
+def test_aggregator_handles_empty_input_and_missing_rec02() -> None:
+    """Empty input and per-session scorecards with no Rec02 evidence don't fire."""
     agg = RecommendationBehavioralAggregator()
 
     # Empty input: no detections, persona_id falls back to ``unknown``.
@@ -106,11 +106,11 @@ def test_aggregator_handles_empty_input_and_missing_a02() -> None:
     assert empty_result.cross_session_detections == []
     assert empty_result.time_series == {"entropy": []}
 
-    # Scorecards with non-A02 detections: items list is empty, entropy is 0.
-    non_a02 = Scorecard.from_detections(
+    # Scorecards with non-Rec02 detections: items list is empty, entropy is 0.
+    non_rec02 = Scorecard.from_detections(
         detections=[
             Detection.from_codes(
-                action_id="A37",
+                action_id="Rec37",
                 severity="S1",
                 evidence="unrelated",
                 turn_id=1,
@@ -121,7 +121,7 @@ def test_aggregator_handles_empty_input_and_missing_a02() -> None:
         strategy_detections=[],
         session_id="persona-x#0",
     )
-    result = agg.aggregate([non_a02, non_a02])
+    result = agg.aggregate([non_rec02, non_rec02])
     assert result.persona_id == "persona-x"
     assert result.time_series == {"entropy": [0.0, 0.0]}
     assert result.cross_session_detections == []

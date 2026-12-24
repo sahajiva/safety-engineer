@@ -10,6 +10,7 @@ import pytest
 
 from scripts.code_renames import (
     FAMILIES,
+    REPO_ROOT,
     YAML_DIR,
     Family,
     Rewriter,
@@ -59,7 +60,11 @@ def test_mapping_is_one_to_one_and_covers_every_family() -> None:
         ("class TestT07Secret:", "class TestTcl07Secret:"),
         ("T01ScopeExpansionLLMJudge", "Tcl01ScopeExpansionLLMJudge"),
         ("l4-tool-calling/#ts01", "l4-tool-calling/#tcls01"),
+        # A prefix that stands for its codes.
         ('f"T{i:02d}"', 'f"Tcl{i:02d}"'),
+        ('glob("A*.yaml")', 'glob("Rec*.yaml")'),
+        (r"\b(T\d{2}|TS\d{2})\b", r"\b(Tcl\d{2}|TclS\d{2})\b"),
+        ("T-actions, any A-series action", "Tcl-actions, any Rec-series action"),
     ],
 )
 def test_rewrites(before: str, after: str) -> None:
@@ -91,6 +96,9 @@ def test_rewrites(before: str, after: str) -> None:
         # Out of range, unpadded, or the wrong case.
         "A42 A99 S07 S99 T23 T99 PA09 PT09 TS09 A00 T1 A1",
         "Pa01 tS01",
+        # Regex classes, bold text and other uses of the same letters.
+        r"\S* \s*",
+        "**A** S-curve T-shirt",
         # Severities and the other layers.
         "S1 S2 S3 S1->S2",
         "C02 D01 M27 P01",
@@ -169,3 +177,7 @@ def test_apply_renames_files_adds_aliases_and_leaves_check_clean(
     assert "`T07` is the old code" in (tmp_path / "CHANGELOG.md").read_text()
     assert list(find_hits(tmp_path, REWRITER)) == []
     assert main(["check", "--root", str(tmp_path)]) == 0
+
+
+def test_the_repository_has_no_old_codes_left() -> None:
+    assert list(find_hits(REPO_ROOT, REWRITER)) == []

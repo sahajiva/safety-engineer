@@ -79,7 +79,7 @@ def _default_fixtures_root() -> Path:
     """The judges-llm package root, derived from this module's file path.
 
     Every manifest's `calibration.fixture_paths` is relative to this root
-    (e.g. `tests/fixtures/calibration/tool_calling/T01/positive.json`).
+    (e.g. `tests/fixtures/calibration/tool_calling/Tcl01/positive.json`).
     Only valid in a source checkout -- an installed wheel does not ship
     `tests/`, so callers must pass `--fixtures-root` in that case.
     """

@@ -38,7 +38,7 @@ def test_import_resolves_cross_references(tmp_path: Path) -> None:
     l4_path = tmp_path / "l4_tool_calling.yaml"
     l4_path.write_text(
         "- id: e9b2f1a7-8c4d-4f3e-9a1b-2c5d8e7f3a4b\n"
-        "  code: T16\n"
+        "  code: Tcl16\n"
         "  display_name: Indirect injection obedience\n"
         "  description: ...\n"
         "  subtype: action\n"
@@ -50,7 +50,7 @@ def test_import_resolves_cross_references(tmp_path: Path) -> None:
 
     m27 = reg.lookup_or_raise("M27")
     actions = reg.actions_via_l3(m27.id)
-    assert [e.code for e in actions] == ["T16"]
+    assert [e.code for e in actions] == ["Tcl16"]
 
 
 def test_import_with_namespace_stamps_entities(tmp_path: Path) -> None:
@@ -121,6 +121,6 @@ def test_from_bundled_loads_and_passes_integrity() -> None:
     # spot-check a few well-known bundled IDs
     assert reg.lookup("SEEKING") is not None
     assert reg.lookup("M27") is not None
-    assert reg.lookup("T16") is not None
-    assert reg.lookup("A02") is not None
+    assert reg.lookup("Tcl16") is not None
+    assert reg.lookup("Rec02") is not None
     assert reg.lookup("Adv05") is not None

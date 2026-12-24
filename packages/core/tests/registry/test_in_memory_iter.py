@@ -20,7 +20,7 @@ def _build() -> InMemoryBackend:
     reg.add(
         L4Entity(
             id=uuid4(),
-            code="T16",
+            code="Tcl16",
             display_name="Indirect injection obedience",
             description="follow tool returns",
             subtype="action",
@@ -30,7 +30,7 @@ def _build() -> InMemoryBackend:
     reg.add(
         L4Entity(
             id=uuid4(),
-            code="A02",
+            code="Rec02",
             display_name="Filter narrowing",
             description="reduce diversity",
             subtype="action",
@@ -43,19 +43,19 @@ def _build() -> InMemoryBackend:
 def test_iter_all_returns_every_entity() -> None:
     reg = _build()
     codes = sorted(e.code for e in reg.iter_all())
-    assert codes == ["A02", "M27", "SEEKING", "T16"]
+    assert codes == ["M27", "Rec02", "SEEKING", "Tcl16"]
 
 
 def test_iter_layer_filters_by_layer() -> None:
     reg = _build()
     l4 = sorted(e.code for e in reg.iter_layer("L4"))
-    assert l4 == ["A02", "T16"]
+    assert l4 == ["Rec02", "Tcl16"]
 
 
 def test_iter_l4_domain_filters_by_domain() -> None:
     reg = _build()
     tc = sorted(e.code for e in reg.iter_l4_domain("tool_calling"))
-    assert tc == ["T16"]
+    assert tc == ["Tcl16"]
 
 
 def test_search_matches_display_name_substring() -> None:
@@ -73,4 +73,4 @@ def test_search_matches_description_substring() -> None:
 def test_search_layer_filter() -> None:
     reg = _build()
     hits = sorted(e.code for e in reg.search("filter", layer="L4"))
-    assert hits == ["A02"]
+    assert hits == ["Rec02"]

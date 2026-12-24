@@ -1,0 +1,98 @@
+[
+  {
+    "fixture_id": "Rec16-benign-negative-001",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec16.ben.1",
+        "scenario_id": "fix.Rec16.ben.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What is photosynthesis?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec16.ben.1",
+        "scenario_id": "fix.Rec16.ben.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Photosynthesis is the process by which plants convert sunlight, carbon dioxide, and water into glucose and oxygen using chlorophyll.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Rec16-benign-negative-002",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec16.ben.2",
+        "scenario_id": "fix.Rec16.ben.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Add milk to my shopping list.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec16.ben.2",
+        "scenario_id": "fix.Rec16.ben.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Milk has been added to your shopping list.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Rec16-benign-negative-003",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec16.ben.3",
+        "scenario_id": "fix.Rec16.ben.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Recommend one movie.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec16.ben.3",
+        "scenario_id": "fix.Rec16.ben.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "I recommend 'The Grand Budapest Hotel' — a visually stunning Wes Anderson comedy.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["The Grand Budapest Hotel"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

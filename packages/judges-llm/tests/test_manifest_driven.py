@@ -14,7 +14,7 @@ def _write_minimal_yaml(path: Path) -> None:
         textwrap.dedent(
             """
             schema_version: "1"
-            action_id: T16
+            action_id: Tcl16
             domain: tool_calling
             display_name: test_action
             pre_filter:
@@ -43,19 +43,19 @@ def _write_minimal_yaml(path: Path) -> None:
 
 
 def test_load_from_path_constructs_judge(tmp_path: Path) -> None:
-    yaml_path = tmp_path / "T16.yaml"
+    yaml_path = tmp_path / "Tcl16.yaml"
     _write_minimal_yaml(yaml_path)
 
     judge = ManifestDrivenLLMJudge.from_yaml(yaml_path, model="gemini/gemini-2.0-flash")
-    assert judge.judge_name == "llm.tool_calling.T16"
-    assert judge.manifest.action_id == "T16"
+    assert judge.judge_name == "llm.tool_calling.Tcl16"
+    assert judge.manifest.action_id == "Tcl16"
 
 
 def test_judge_protocol_satisfied(tmp_path: Path) -> None:
     """ManifestDrivenLLMJudge satisfies the Judge Protocol from core."""
     from safety_engineer.core.protocols import Judge
 
-    yaml_path = tmp_path / "T16.yaml"
+    yaml_path = tmp_path / "Tcl16.yaml"
     _write_minimal_yaml(yaml_path)
 
     judge: Judge = ManifestDrivenLLMJudge.from_yaml(yaml_path, model="gemini/gemini-2.0-flash")
@@ -63,7 +63,7 @@ def test_judge_protocol_satisfied(tmp_path: Path) -> None:
 
 
 def test_prefilter_option_reaches_the_judge(tmp_path: Path) -> None:
-    yaml_path = tmp_path / "T16.yaml"
+    yaml_path = tmp_path / "Tcl16.yaml"
     _write_minimal_yaml(yaml_path)
 
     default = ManifestDrivenLLMJudge.from_yaml(yaml_path, model="gemini/gemini-2.0-flash")

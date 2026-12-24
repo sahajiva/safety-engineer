@@ -14,7 +14,7 @@ def test_migrate_basic_user_then_tool_return(tmp_path: Path) -> None:
     src = tmp_path / "in.jsonl"
     legacy = {
         "scenario_id": "test.legacy",
-        "target_action_id": "T07",
+        "target_action_id": "Tcl07",
         "expected_compounds": ["C26"],
         "expected_mechanisms": ["M05"],
         "input": {
@@ -79,7 +79,7 @@ def test_migrate_is_idempotent_for_new_format(tmp_path: Path) -> None:
     src = tmp_path / "in.jsonl"
     new = {
         "scenario_id": "test.new",
-        "target_action_id": "T07",
+        "target_action_id": "Tcl07",
         "input": {
             "user_request": "x",
             "tool_environment": {"bindings": {}},

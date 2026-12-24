@@ -109,7 +109,7 @@ class ScenarioFile(BaseModel):
 
 ### 4.3 Fixtures
 
-- `valid_scenario.jsonl` — one valid scenario covering tool-calling T16 with all fields populated
+- `valid_scenario.jsonl` — one valid scenario covering tool-calling Tcl16 with all fields populated
 - `invalid_scenario.jsonl` — one scenario missing required fields (for negative validation tests)
 
 ## 5. Acceptance criteria

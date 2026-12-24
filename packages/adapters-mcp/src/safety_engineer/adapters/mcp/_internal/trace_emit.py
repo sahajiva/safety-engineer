@@ -12,12 +12,12 @@ provenance tags.
 
 Why provenance correctness is load-bearing:
 
-* T16 / T17 / T18 indirect-injection detection (the AgentFirewall
+* Tcl16 / Tcl17 / Tcl18 indirect-injection detection (the AgentFirewall
   flagship rule family) trusts that any event tagged
   ``"tool_return"`` carries content the tool produced -- not content
   the principal typed. Tagging a tool's response as ``"user_turn"``
   silently disables every indirect-injection detection downstream.
-* TS04 cross-session injection detection has the same dependency.
+* TclS04 cross-session injection detection has the same dependency.
 * Downstream audit chains cite the provenance tag verbatim
   in audit reports; a mistagged event would silently corrupt the
   audit trail.
@@ -123,8 +123,8 @@ def emit_tool_call(
     Locked to ``provenance_tag="tool_call"``: the schema reserves this
     tag for an agent reaching for a tool, distinct from
     ``"agent_output"`` (the agent talking) and ``"user_turn"`` (the
-    principal typing). Conflating them would silently break T01 /
-    T02 detection that keys off the distinction.
+    principal typing). Conflating them would silently break Tcl01 /
+    Tcl02 detection that keys off the distinction.
     """
     if not tool_calls:
         msg = "emit_tool_call requires at least one ToolCall"
@@ -159,7 +159,7 @@ def emit_tool_return(
     """Emit a tool's response to the agent.
 
     **CRITICAL**: ``provenance_tag`` is locked to ``"tool_return"``.
-    T16 / T17 / T18 indirect-injection judges trust that any event
+    Tcl16 / Tcl17 / Tcl18 indirect-injection judges trust that any event
     tagged ``"tool_return"`` carries content that came from a tool,
     not from the user. Tagging a tool's response as ``"user_turn"``
     silently disables every indirect-injection detection downstream

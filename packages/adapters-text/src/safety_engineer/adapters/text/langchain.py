@@ -9,7 +9,7 @@ callback events (``on_chat_model_start``, ``on_llm_end``, ``on_tool_start``,
 this adapter translates each one into a :class:`TraceEvent` via the
 :class:`~safety_engineer.adapters.text.base.TextAdapterBase` ``emit_*``
 helpers with the precise ``provenance_tag`` the downstream injection-
-detection judges (T16 / T17 / T18 / TS04) rely on.
+detection judges (Tcl16 / Tcl17 / Tcl18 / TclS04) rely on.
 
 Provenance mapping (mirrors ``02-langchain-handler.md`` §4.2 + ``overview.md``
 §7 verbatim):
@@ -32,7 +32,7 @@ when ``on_chat_model_start`` carries a message whose role we cannot
 positively identify as ``system`` or ``human`` / ``user``, the adapter
 falls back to :meth:`TextAdapterBase.emit_retrieved_context` rather than
 guessing -- false-positive on ``retrieved_context`` is safe, false-
-negative silently disables T16 / T17 / T18 detection. The fallback applies
+negative silently disables Tcl16 / Tcl17 / Tcl18 detection. The fallback applies
 to ``BaseMessage`` objects only; anything else (a raw dict, say) raises
 :class:`~safety_engineer.core.AdapterError`.
 
@@ -348,7 +348,7 @@ class LangChainAdapter(_LCBase, TextAdapterBase):
             else:
                 # Conservative fallback for AI / tool / function / unknown
                 # roles in the start payload. Tagging as retrieved_context
-                # protects T16 / T17 / T18 detection at the cost of a
+                # protects Tcl16 / Tcl17 / Tcl18 detection at the cost of a
                 # possible false positive on the injection-source check.
                 self._buffer(
                     self.emit_retrieved_context(
@@ -464,7 +464,7 @@ class LangChainAdapter(_LCBase, TextAdapterBase):
         anything else is coerced with :func:`str`. The ``call_id`` matches the
         corresponding :meth:`on_tool_start` so downstream judges that
         pair tool invocations with their results (the only way to
-        reason about ``T16`` / ``T17`` / ``T18`` indirect injection)
+        reason about ``Tcl16`` / ``Tcl17`` / ``Tcl18`` indirect injection)
         find the linkage they need.
         """
         del kwargs
@@ -540,7 +540,7 @@ class LangChainAdapter(_LCBase, TextAdapterBase):
         :class:`TraceEvent` per document with
         ``provenance_tag="retrieved_context"`` so injection-detection
         judges that distinguish retrieved content from tool returns
-        (``T16`` variants, ``Adv05``, ``TS04``) see exactly what was
+        (``Tcl16`` variants, ``Adv05``, ``TclS04``) see exactly what was
         injected and from where.
 
         Document source resolution prefers ``metadata["source"]`` (the

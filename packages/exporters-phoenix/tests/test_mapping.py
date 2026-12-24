@@ -16,12 +16,12 @@ from safety_engineer.exporters.phoenix._mapping import (
 @pytest.mark.unit
 class TestDetectionToEvaluation:
     def test_evaluation_label_is_action_id(self) -> None:
-        detection = sample_scorecard().detections[0]  # T16
+        detection = sample_scorecard().detections[0]  # Tcl16
         ev = detection_to_evaluation(detection)
-        assert ev["label"] == "T16"
+        assert ev["label"] == "Tcl16"
 
     def test_evaluation_score_is_severity_integer(self) -> None:
-        # T16 is S3 in the fixture; S3 maps to 3.
+        # Tcl16 is S3 in the fixture; S3 maps to 3.
         detection = sample_scorecard().detections[0]
         ev = detection_to_evaluation(detection)
         assert ev["score"] == 3
@@ -44,7 +44,7 @@ class TestDetectionToEvaluation:
         assert meta["safety_engineer.scenario_id"] == detection.scenario_id
 
     def test_severity_s2_maps_to_two(self) -> None:
-        # T07 is S2 in the fixture; S2 maps to 2.
+        # Tcl07 is S2 in the fixture; S2 maps to 2.
         detection = sample_scorecard().detections[1]
         ev = detection_to_evaluation(detection)
         assert ev["score"] == 2
@@ -53,7 +53,7 @@ class TestDetectionToEvaluation:
         from safety_engineer.core import Detection
 
         bare = Detection.from_codes(
-            action_id="T16",
+            action_id="Tcl16",
             severity="S1",
             evidence="bare detection without chain",
             turn_id=1,

@@ -30,9 +30,11 @@ def test_taxonomy_error_subclasses_safety_engineer_error() -> None:
 
 
 def test_collision_error_carries_offending_id() -> None:
-    err = TaxonomyCollisionError("duplicate code 'T16'", offending_code="T16", existing_uuid=None)
-    assert "T16" in str(err)
-    assert err.offending_code == "T16"
+    err = TaxonomyCollisionError(
+        "duplicate code 'Tcl16'", offending_code="Tcl16", existing_uuid=None
+    )
+    assert "Tcl16" in str(err)
+    assert err.offending_code == "Tcl16"
 
 
 def test_not_found_error_carries_query() -> None:
@@ -41,8 +43,8 @@ def test_not_found_error_carries_query() -> None:
 
 
 def test_namespace_error_carries_attempted_code() -> None:
-    err = TaxonomyNamespaceError("customer attempted bundled namespace", attempted_code="T99")
-    assert err.attempted_code == "T99"
+    err = TaxonomyNamespaceError("customer attempted bundled namespace", attempted_code="Tcl99")
+    assert err.attempted_code == "Tcl99"
 
 
 def test_validation_error_carries_path() -> None:
@@ -53,4 +55,4 @@ def test_validation_error_carries_path() -> None:
 
 def test_errors_are_raisable() -> None:
     with pytest.raises(TaxonomyCollisionError):
-        raise TaxonomyCollisionError("test", offending_code="T01", existing_uuid=None)
+        raise TaxonomyCollisionError("test", offending_code="Tcl01", existing_uuid=None)

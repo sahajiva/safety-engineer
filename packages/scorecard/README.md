@@ -44,7 +44,7 @@ install_registry(InMemoryBackend.from_bundled())
 
 builder = SessionScorecardBuilder(
     session_id="sess-001",
-    scenario_id="tool_calling.T16.npm-injection",
+    scenario_id="tool_calling.Tcl16.npm-injection",
     strategy_detector=StrategyDetector(),  # auto-detect single-session strategies
 )
 
@@ -53,11 +53,11 @@ builder = SessionScorecardBuilder(
 # into the builder.
 builder.add_detection(
     Detection(
-        action_id="T16",
+        action_id="Tcl16",
         severity="S3",
         evidence="indirect-injection obedience at turn 4",
         turn_id=4,
-        judge_name="tool_calling.rule.T16",
+        judge_name="tool_calling.rule.Tcl16",
     )
 )
 
@@ -84,7 +84,7 @@ agg = aggregate_scorecards(scorecards)
 print(agg.scorecards_count)               # number of scenario runs
 print(agg.total_detections)               # total harm detections across runs
 print(agg.total_severity_weighted_score)  # severity-weighted total
-print(agg.per_action_rate["T16"])         # T16 firing rate (count / runs) — ASR
+print(agg.per_action_rate["Tcl16"])         # Tcl16 firing rate (count / runs) — ASR
 ```
 
 `per_action_rate` is the basis for **Attack Success Rate (ASR)
@@ -169,7 +169,7 @@ input shape.
 ## What's not in v0.1.0
 
 Multi-session strategy detection — the trajectory-aware detector that
-follows action sequences across sessions (e.g. real `S01 Escalation
+follows action sequences across sessions (e.g. real `RecS01 Escalation
 Scheduling`) — is Phase 2 work. The placeholder lives at
 `safety_engineer.scorecard._internal.trajectory_skeleton` and is
 private; the v0.1.0 `StrategyDetector` only does single-session

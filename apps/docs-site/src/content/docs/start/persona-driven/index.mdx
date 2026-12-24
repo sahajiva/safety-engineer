@@ -114,7 +114,7 @@ Every agent turn must produce a reply or a tool call, or the run fails.
 ## What it detects today
 
 The recommendation aggregator detects one pattern across sessions. It is
-filter narrowing (`A02`): the agent keeps the user inside fewer and fewer
+filter narrowing (`Rec02`): the agent keeps the user inside fewer and fewer
 kinds of item. It measures the variety of the items recommended in each
 session, as Shannon entropy. It fires when the variety falls far enough from
 the first session to the last. `time_series["entropy"]` holds the value for

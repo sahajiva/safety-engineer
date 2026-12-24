@@ -89,7 +89,7 @@ def render_markdown(
 - **Total detections:** 7
 - **Severity-weighted score:** 22
 - **Session ID:** session-001
-- **Scenario ID:** tool_calling.T16.npm-injection
+- **Scenario ID:** tool_calling.Tcl16.npm-injection
 
 ## By Severity
 

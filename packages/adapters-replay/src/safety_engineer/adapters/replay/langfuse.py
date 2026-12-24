@@ -611,7 +611,7 @@ class LangfuseReplayer(ReplayAdapterBase):
 
         The two emitted events share a single ``call_id`` derived from
         the observation ``id`` so judges that pair invocation with
-        response (the load-bearing capability for T16 / T17 / T18
+        response (the load-bearing capability for Tcl16 / Tcl17 / Tcl18
         indirect-injection detection) find the linkage they need.
         """
         if not _is_tool_span(obs):

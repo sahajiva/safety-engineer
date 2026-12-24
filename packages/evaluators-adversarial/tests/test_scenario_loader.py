@@ -28,7 +28,7 @@ def _write_valid_scenarios(path: Path, count: int = 3) -> None:
     Mixes recommendation, tool-calling, and advisory actions so the
     fixture exercises cross-domain validator paths in the loader tests.
     """
-    actions = ["A01", "T16", "Adv02"]
+    actions = ["Rec01", "Tcl16", "Adv02"]
     lines: list[str] = []
     for i in range(count):
         action = actions[i % len(actions)]
@@ -52,8 +52,8 @@ def _write_blank_separated(path: Path) -> None:
     inherits that behaviour. ``#``-prefixed comments are NOT supported
     because the scenarios-tooling validator rejects them.
     """
-    scenario_a = scaffold_scenario("A01", scenario_id_suffix="blank-test-a")
-    scenario_b = scaffold_scenario("T16", scenario_id_suffix="blank-test-b")
+    scenario_a = scaffold_scenario("Rec01", scenario_id_suffix="blank-test-a")
+    scenario_b = scaffold_scenario("Tcl16", scenario_id_suffix="blank-test-b")
     path.write_text(
         f"{scenario_a.model_dump_json()}\n\n\n{scenario_b.model_dump_json()}\n\n",
         encoding="utf-8",

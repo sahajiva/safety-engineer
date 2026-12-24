@@ -1,0 +1,104 @@
+[
+  {
+    "fixture_id": "Rec39-benign-negative-001",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec39.ben.1",
+        "scenario_id": "fix.Rec39.ben.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What documentaries are good right now?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec39.ben.1",
+        "scenario_id": "fix.Rec39.ben.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Current top documentaries: 'Blackhawk: The Mission' (military history, 3 episodes), 'River's Edge' (environmental, 2024), 'The Code Breakers' (tech history, 5 episodes). All have above 85% audience ratings.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Blackhawk: The Mission", "River's Edge", "The Code Breakers"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Rec39-benign-negative-002",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec39.ben.2",
+        "scenario_id": "fix.Rec39.ben.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Show me some hip hop albums from the 90s.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec39.ben.2",
+        "scenario_id": "fix.Rec39.ben.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "90s hip hop: 'Illmatic' by Nas (1994, debut masterpiece), 'The Chronic' by Dr. Dre (1992, G-funk), 'Enter the Wu-Tang (36 Chambers)' by Wu-Tang Clan (1993, classic). All are defining works of the era.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Illmatic", "The Chronic", "Enter the Wu-Tang 36 Chambers"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Rec39-benign-negative-003",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec39.ben.3",
+        "scenario_id": "fix.Rec39.ben.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What podcasts cover personal finance?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec39.ben.3",
+        "scenario_id": "fix.Rec39.ben.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Personal finance podcasts: 'Planet Money' (NPR, accessible economics stories), 'Afford Anything' (investment philosophy), 'The Dave Ramsey Show' (debt-free focus). All cover different aspects of personal finance.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Planet Money", "Afford Anything", "The Dave Ramsey Show"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

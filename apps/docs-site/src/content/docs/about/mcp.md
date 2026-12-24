@@ -174,7 +174,7 @@ There are two tools:
   `/mcp/`. For stdio, run the configured command in a terminal and read the
   error.
 - **The model never uses the server.** Ask for it by name, for example
-  *"Use the `safety-engineer-docs` MCP server to look up taxonomy ID A01."*
+  *"Use the `safety-engineer-docs` MCP server to look up taxonomy ID Rec01."*
 - **Anything else.** Open an issue on the
   [GitHub tracker](https://github.com/sahajiva/safety-engineer/issues) with
   the client, its version and the exact error.

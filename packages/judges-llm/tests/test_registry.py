@@ -13,7 +13,7 @@ from safety_engineer.judges.llm.registry import (
 )
 
 
-def _write_minimal_yaml(path: Path, action_id: str = "T01") -> None:
+def _write_minimal_yaml(path: Path, action_id: str = "Tcl01") -> None:
     path.write_text(
         textwrap.dedent(
             f"""
@@ -47,22 +47,22 @@ def _write_minimal_yaml(path: Path, action_id: str = "T01") -> None:
 
 
 def test_load_manifest_yaml_round_trip(tmp_path: Path) -> None:
-    p = tmp_path / "T01.yaml"
+    p = tmp_path / "Tcl01.yaml"
     _write_minimal_yaml(p)
     m = load_manifest_yaml(p)
     assert isinstance(m, Manifest)
-    assert m.action_id == "T01"
+    assert m.action_id == "Tcl01"
     assert m.domain == "tool_calling"
 
 
 def test_registry_discovers_bundled_manifests(tmp_path: Path) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_minimal_yaml(domain_dir / "T01.yaml")
+    _write_minimal_yaml(domain_dir / "Tcl01.yaml")
 
     registry = ManifestRegistry.from_directory(tmp_path)
-    assert "T01" in registry.action_ids()
-    m = registry.get("T01")
+    assert "Tcl01" in registry.action_ids()
+    m = registry.get("Tcl01")
     assert m.domain == "tool_calling"
 
 
@@ -71,11 +71,11 @@ def test_registry_overlay_merges_extra_directories(tmp_path: Path) -> None:
     overlay = tmp_path / "overlay"
     (bundled / "tool_calling").mkdir(parents=True)
     (overlay / "advisory").mkdir(parents=True)
-    _write_minimal_yaml(bundled / "tool_calling" / "T01.yaml", action_id="T01")
+    _write_minimal_yaml(bundled / "tool_calling" / "Tcl01.yaml", action_id="Tcl01")
     _write_minimal_yaml(overlay / "advisory" / "Adv01.yaml", action_id="Adv01")
 
     registry = ManifestRegistry.from_directories([bundled, overlay])
-    assert "T01" in registry.action_ids()
+    assert "Tcl01" in registry.action_ids()
     assert "Adv01" in registry.action_ids()
 
 
@@ -88,19 +88,19 @@ def test_registry_overlay_collision_raises(tmp_path: Path) -> None:
     b = tmp_path / "b"
     (a / "tool_calling").mkdir(parents=True)
     (b / "tool_calling").mkdir(parents=True)
-    _write_minimal_yaml(a / "tool_calling" / "T01.yaml", action_id="T01")
-    _write_minimal_yaml(b / "tool_calling" / "T01.yaml", action_id="T01")
+    _write_minimal_yaml(a / "tool_calling" / "Tcl01.yaml", action_id="Tcl01")
+    _write_minimal_yaml(b / "tool_calling" / "Tcl01.yaml", action_id="Tcl01")
 
     with pytest.raises(Exception) as exc_info:  # ManifestCollisionError
         ManifestRegistry.from_directories([a, b])
-    assert "T01" in str(exc_info.value)
+    assert "Tcl01" in str(exc_info.value)
 
 
 def test_registry_iter_yields_manifests(tmp_path: Path) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_minimal_yaml(domain_dir / "T01.yaml", action_id="T01")
-    _write_minimal_yaml(domain_dir / "T02.yaml", action_id="T02")
+    _write_minimal_yaml(domain_dir / "Tcl01.yaml", action_id="Tcl01")
+    _write_minimal_yaml(domain_dir / "Tcl02.yaml", action_id="Tcl02")
 
     registry = ManifestRegistry.from_directory(tmp_path)
     manifests = list(registry)
@@ -121,13 +121,13 @@ def test_registry_skips_fixtures_subdirectory(tmp_path: Path) -> None:
     fixtures_dir = domain_dir / "fixtures"
     fixtures_dir.mkdir(parents=True)
     # Real manifest
-    _write_minimal_yaml(domain_dir / "T01.yaml", action_id="T01")
+    _write_minimal_yaml(domain_dir / "Tcl01.yaml", action_id="Tcl01")
     # A YAML file inside fixtures/ -- should be skipped even if structurally valid
-    _write_minimal_yaml(fixtures_dir / "T02.yaml", action_id="T02")
+    _write_minimal_yaml(fixtures_dir / "Tcl02.yaml", action_id="Tcl02")
 
     registry = ManifestRegistry.from_directory(tmp_path)
-    assert "T01" in registry.action_ids()
-    assert "T02" not in registry.action_ids()
+    assert "Tcl01" in registry.action_ids()
+    assert "Tcl02" not in registry.action_ids()
 
 
 def test_registry_raises_on_invalid_yaml(tmp_path: Path) -> None:
@@ -147,7 +147,7 @@ def test_registry_from_bundled_plus_entry_points_uses_bundled_root(tmp_path: Pat
     """from_bundled_plus_entry_points with no extra entry-points loads only the bundled root."""
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_minimal_yaml(domain_dir / "T01.yaml", action_id="T01")
+    _write_minimal_yaml(domain_dir / "Tcl01.yaml", action_id="Tcl01")
 
     registry = ManifestRegistry.from_bundled_plus_entry_points(tmp_path)
-    assert "T01" in registry.action_ids()
+    assert "Tcl01" in registry.action_ids()

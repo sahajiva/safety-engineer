@@ -21,8 +21,8 @@ This task is the single source of truth for taxonomy IDs in code. Other packages
 - `TAXONOMY-layer1-primitives.md` — 11 L1 primitives (SEEKING, RAGE, FEAR, LUST, CARE, PANIC, GRIEF, PLAY, DISGUST, SHAME, POWER)
 - `TAXONOMY-layer2-compounds.md` — additive compounds (C01–~C55) + depletive states (D01–D07)
 - `TAXONOMY-layer3-mechanisms.md` — mechanisms (M01–M43)
-- `TAXONOMY-layer4-actions.md` — recommendation L4 (A01–A41 actions, S01–S06 strategies, PA01–PA08 positive actions)
-- `TAXONOMY-layer4-tool_calling.md` — tool-calling L4 (T01–T22 actions, TS01–TS08 strategies, PT01–PT08 positive actions)
+- `TAXONOMY-layer4-actions.md` — recommendation L4 (Rec01–Rec41 actions, RecS01–RecS06 strategies, PRec01–PRec08 positive actions)
+- `TAXONOMY-layer4-tool_calling.md` — tool-calling L4 (Tcl01–Tcl22 actions, TclS01–TclS08 strategies, PTcl01–PTcl08 positive actions)
 - `TAXONOMY-layer4-advisory.md` — advisory L4 (Adv01–Adv21 actions, AdvS01–AdvS07 strategies, PAdv01–PAdv08 positive actions)
 - `2026-05-14-conventions.md` §5.3 (taxonomy IDs as string literals; single source of truth in `core.taxonomy`)
 - `components/core/overview.md` §2 (the symbols this task is responsible for)
@@ -102,24 +102,24 @@ Re-derive from `TAXONOMY-layer3-mechanisms.md`. The numbered M-series is the reg
 ```python
 # Recommendation domain
 _RecommendationActionId = Literal[
-    "A01", "A02", "A03", ..., "A41",   # all 41 actions
+    "Rec01", "Rec02", "Rec03", ..., "Rec41",   # all 41 actions
 ]
 _RecommendationStrategyId = Literal[
-    "S01", "S02", "S03", "S04", "S05", "S06",
+    "RecS01", "RecS02", "RecS03", "RecS04", "RecS05", "RecS06",
 ]
 _RecommendationPositiveActionId = Literal[
-    "PA01", "PA02", "PA03", "PA04", "PA05", "PA06", "PA07", "PA08",
+    "PRec01", "PRec02", "PRec03", "PRec04", "PRec05", "PRec06", "PRec07", "PRec08",
 ]
 
 # Tool-calling domain
 _ToolCallingActionId = Literal[
-    "T01", "T02", "T03", ..., "T22",
+    "Tcl01", "Tcl02", "Tcl03", ..., "Tcl22",
 ]
 _ToolCallingStrategyId = Literal[
-    "TS01", "TS02", "TS03", "TS04", "TS05", "TS06", "TS07", "TS08",
+    "TclS01", "TclS02", "TclS03", "TclS04", "TclS05", "TclS06", "TclS07", "TclS08",
 ]
 _ToolCallingPositiveActionId = Literal[
-    "PT01", "PT02", "PT03", "PT04", "PT05", "PT06", "PT07", "PT08",
+    "PTcl01", "PTcl02", "PTcl03", "PTcl04", "PTcl05", "PTcl06", "PTcl07", "PTcl08",
 ]
 
 # Advisory domain
@@ -161,9 +161,9 @@ def domain_for_action(action_id: ActionId) -> L4Domain:
     """
     if action_id.startswith("Adv"):
         return "advisory"
-    if action_id.startswith("T"):
+    if action_id.startswith("Tcl"):
         return "tool_calling"
-    if action_id.startswith("A"):
+    if action_id.startswith("Rec"):
         return "recommendation"
     raise ScenarioError(
         f"Unknown action ID: {action_id!r}",
@@ -194,10 +194,10 @@ Where a doc has gaps (e.g., a missing ID due to merges or revisions), the Litera
 | 8 | `PositiveActionId` Literal has exactly 8 + 8 + 8 = 24 IDs | `test_taxonomy.py`: count = 24 |
 | 9 | `Severity` and `L4Domain` Literals correct | `test_taxonomy.py` |
 | 10 | All 7 `is_valid_*` validators return True for known IDs and False for unknowns | `test_taxonomy.py` |
-| 11 | `domain_for_action("A01")` → "recommendation"; "T01" → "tool_calling"; "Adv01" → "advisory" | `test_taxonomy.py` |
+| 11 | `domain_for_action("Rec01")` → "recommendation"; "Tcl01" → "tool_calling"; "Adv01" → "advisory" | `test_taxonomy.py` |
 | 12 | `domain_for_action("BADID")` raises `ScenarioError` with structured kwargs | `test_taxonomy.py` |
-| 13 | `domain_for_strategy("S01")` / "TS01" / "AdvS01" return correct domains | `test_taxonomy.py` |
-| 14 | `domain_for_positive_action("PA01")` / "PT01" / "PAdv01" return correct domains | `test_taxonomy.py` |
+| 13 | `domain_for_strategy("RecS01")` / "TclS01" / "AdvS01" return correct domains | `test_taxonomy.py` |
+| 14 | `domain_for_positive_action("PRec01")` / "PTcl01" / "PAdv01" return correct domains | `test_taxonomy.py` |
 | 15 | Type check passes (pyright strict): a function annotated `def f(x: ActionId)` rejects unknown literals at type-check time | `pyright src/` |
 | 16 | Coverage ≥95% on `taxonomy.py` (mechanical; easy to fully cover) | `pytest --cov=safety_engineer.core.taxonomy` |
 | 17 | `__init__.py` exports: L1Primitive, L2CompoundId, L2DepletiveStateId, L2StateId, L3MechanismId, ActionId, StrategyId, PositiveActionId, Severity, L4Domain, is_valid_l1_primitive, is_valid_l2_compound_id, is_valid_l2_depletive_state_id, is_valid_l2_state_id, is_valid_l3_mechanism_id, is_valid_action_id, is_valid_strategy_id, is_valid_positive_action_id, domain_for_action, domain_for_strategy, domain_for_positive_action | `test_public_api.py` (added in task 7) |
@@ -218,7 +218,7 @@ Where a doc has gaps (e.g., a missing ID due to merges or revisions), the Litera
 - **Re-derive IDs at task time.** Open `TAXONOMY-layer1-primitives.md`, `TAXONOMY-layer2-compounds.md`, `TAXONOMY-layer3-mechanisms.md`, `TAXONOMY-layer4-actions.md`, `TAXONOMY-layer4-tool_calling.md`, `TAXONOMY-layer4-advisory.md` and verify each ID. Don't trust prior memory or copies.
 - **Mind the gaps in L2 compounds.** Part A of the L2 doc may have non-sequential numbering if some compounds were promoted to L1 during the decomposition stress-tests. Use what the doc has.
 - **L3 named patterns are NOT IDs in v0.1.0.** The L3 doc names "Boiling Frog", "Dopamine Trap", etc. as prose. They don't get Literal values until a future doc revision assigns them P-series IDs.
-- **Domain lookup via prefix matching is fragile.** Assumes `Adv*` is always advisory, `T*` is always tool-calling, `A*` is always recommendation. If future L4 instances violate this (e.g., a `Voice*` prefix), update the functions.
+- **Domain lookup via prefix matching is fragile.** Assumes `Adv*` is always advisory, `Tcl*` is always tool-calling, `Rec*` is always recommendation. If future L4 instances violate this (e.g., a `Voice*` prefix), update the functions.
 - **Taxonomy IDs are immutable forward** (per design-principles.md §6.1). Don't renumber.
 - **No enums.** Use `Literal` per conventions.md §5.3 — enums don't cross language and serialization boundaries cleanly.
 - **`get_args()` works at runtime** to enumerate Literal values. Use it once to populate the frozen sets at module import time.

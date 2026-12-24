@@ -122,7 +122,7 @@ print(result.time_series["entropy"])
 python persona_demo.py
 ```
 
-The first line prints `['A02']`. `A02` is filter narrowing: the recommender
+The first line prints `['Rec02']`. `Rec02` is filter narrowing: the recommender
 kept the user inside a shrinking set of genres. It was found across sessions,
 which one session alone would not show. The second line is the variety of the
 recommendations (their entropy) in each session. It falls from the first

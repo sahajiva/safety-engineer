@@ -38,7 +38,7 @@ def test_import_report_collects_loaded_and_errors() -> None:
             ValidationIssue(
                 file_path="bad.yaml",
                 line=5,
-                message="duplicate code 'T16'",
+                message="duplicate code 'Tcl16'",
             ),
         ),
     )
@@ -55,7 +55,7 @@ def test_change_record_serializable() -> None:
         timestamp=datetime(2026, 6, 3, 12, 0, tzinfo=UTC),
         action="add",
         before=None,
-        after={"code": "T99"},
+        after={"code": "Tcl99"},
     )
     dumped = rec.model_dump()
     assert dumped["action"] == "add"

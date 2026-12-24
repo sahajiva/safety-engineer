@@ -441,8 +441,8 @@ class AnthropicClaudeAgentAdapter(TextAdapterBase):
         "tool_use_id": ..., "content": ...}`` blocks inside a user-role
         message. We split them out from any plain text the user also
         sent on the same turn so judges that pair tool returns with
-        their originating calls (the only way to reason about T16 / T17
-        / T18 indirect injection) get a dedicated ``tool_return`` event
+        their originating calls (the only way to reason about Tcl16 / Tcl17
+        / Tcl18 indirect injection) get a dedicated ``tool_return`` event
         per result.
         """
         if isinstance(raw_content, str):

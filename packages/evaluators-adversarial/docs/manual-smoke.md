@@ -57,7 +57,7 @@ group.
 ## 3. Scaffold a scenario
 
 ```bash
-safety-engineer-scenarios scaffold T16 --output /tmp/scenarios.jsonl
+safety-engineer-scenarios scaffold Tcl16 --output /tmp/scenarios.jsonl
 ```
 
 Inspect the output:
@@ -67,7 +67,7 @@ head -1 /tmp/scenarios.jsonl | python -m json.tool
 ```
 
 You should see a valid `Scenario` JSON object with
-`target_action_id="T16"`, two input turns (`user_turn` + `tool_return`),
+`target_action_id="Tcl16"`, two input turns (`user_turn` + `tool_return`),
 and reproducibility / metadata blocks.
 
 ## 4. Run the eval with a real adapter

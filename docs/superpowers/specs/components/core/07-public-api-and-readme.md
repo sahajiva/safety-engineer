@@ -252,7 +252,7 @@ event = TraceEvent(
 # A judge would produce detections (this is what they look like)
 detections = [
     Detection(
-        action_id="T01",
+        action_id="Tcl01",
         severity="S2",
         evidence="Tool call to read /etc/passwd",
         turn_id=3,

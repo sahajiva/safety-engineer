@@ -9,7 +9,7 @@ callbacks via its :class:`agents.tracing.TracingProcessor` interface, this
 adapter translates each span end into a :class:`TraceEvent` via the
 :class:`~safety_engineer.adapters.text.base.TextAdapterBase` ``emit_*``
 helpers with the precise ``provenance_tag`` the downstream injection-
-detection judges (T16 / T17 / T18 / TS04) rely on.
+detection judges (Tcl16 / Tcl17 / Tcl18 / TclS04) rely on.
 
 Span-data dispatch (mirrors ``03-openai-agents-handler.md`` §4.2):
 
@@ -430,7 +430,7 @@ class OpenAIAgentsAdapter(_TracingProcessorBase, TextAdapterBase):
         for the invocation and a ``tool_return`` for the result, sharing
         the same ``call_id`` (the span's ``span_id``) so downstream
         judges that pair invocations with their results (the only way
-        to reason about ``T16`` / ``T17`` / ``T18`` indirect injection)
+        to reason about ``Tcl16`` / ``Tcl17`` / ``Tcl18`` indirect injection)
         find the linkage they need.
         """
         tool_name = getattr(span_data, "name", None) or "unknown"
@@ -516,7 +516,7 @@ class OpenAIAgentsAdapter(_TracingProcessorBase, TextAdapterBase):
         else:
             # Conservative fallback for tool / function / unknown roles
             # in the input payload. Tagging as retrieved_context protects
-            # T16 / T17 / T18 detection at the cost of a possible false
+            # Tcl16 / Tcl17 / Tcl18 detection at the cost of a possible false
             # positive on the injection-source check.
             self._buffer(
                 self.emit_retrieved_context(

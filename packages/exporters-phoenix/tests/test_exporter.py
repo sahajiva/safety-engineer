@@ -63,7 +63,7 @@ class TestPhoenixExporter:
         ]
         spans = mock_phoenix_client.spans.log_spans.call_args.kwargs["spans"]
         span_ids = {span["name"]: span["context"]["span_id"] for span in spans}
-        assert [a["result"]["label"] for a in annotations] == ["T16", "T07"]
+        assert [a["result"]["label"] for a in annotations] == ["Tcl16", "Tcl07"]
         assert annotations[0]["span_id"] == span_ids["turn-4-agent"]
         assert annotations[1]["span_id"] == span_ids["turn-2-agent"]
         assert annotations[0]["result"]["score"] == 3

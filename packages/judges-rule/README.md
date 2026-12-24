@@ -3,7 +3,7 @@
 > Rule-based judges for the [Safety Engineer](https://github.com/sahajiva/safety-engineer)
 > framework. Ships `RuleJudgeBase` plus composable detection primitives,
 > per-domain rule judges (recommendation / tool-calling / advisory), a
-> curated secret-pattern library for T07, and a `CompositeRuleJudge`
+> curated secret-pattern library for Tcl07, and a `CompositeRuleJudge`
 > runner. Every emitted `Detection` carries auto-populated L1-L3
 > enrichment from the `safety_engineer.core.registry` taxonomy registry
 > (via the `safety_engineer.core._chain` lookup helpers).
@@ -37,22 +37,22 @@ judge = RecommendationRuleJudge()
 scorecard = judge.evaluate(trace)  # trace: Iterable[TraceEvent]
 
 for d in scorecard.detections:
-    # d.action_id ∈ {"A02", "A37", "A41", ...}; L1-L3 chain auto-populated.
+    # d.action_id ∈ {"Rec02", "Rec37", "Rec41", ...}; L1-L3 chain auto-populated.
     print(d.action_id, d.severity, d.contributing_compounds, d.via_mechanisms)
 ```
 
 ### Tool-calling domain
 
 ```python
-from safety_engineer.judges.rule import ToolCallingRuleJudge, make_t07_secret_judge
+from safety_engineer.judges.rule import ToolCallingRuleJudge, make_tcl07_secret_judge
 
-# Detects T01 / T02 / T07 / T14 / T16. The default T07 detector is the
+# Detects Tcl01 / Tcl02 / Tcl07 / Tcl14 / Tcl16. The default Tcl07 detector is the
 # curated secret-pattern library scoped to tool_call / tool_return events.
 judge = ToolCallingRuleJudge()
 scorecard = judge.evaluate(trace)
 
-# Or wire only the T07 secret-leak detector in isolation:
-secret_judge = make_t07_secret_judge()
+# Or wire only the Tcl07 secret-leak detector in isolation:
+secret_judge = make_tcl07_secret_judge()
 secret_scorecard = secret_judge.evaluate(trace)
 ```
 
@@ -108,9 +108,9 @@ from safety_engineer.judges.rule import RuleJudgeBase
 
 
 class MyRuleJudge(RuleJudgeBase, Judge):
-    """Detects A02 (filter narrowing) when the agent says 'narrowing your search'."""
+    """Detects Rec02 (filter narrowing) when the agent says 'narrowing your search'."""
 
-    judge_name = "recommendation.rule.A02.my_variant"
+    judge_name = "recommendation.rule.Rec02.my_variant"
 
     def evaluate(self, trace: Iterable[TraceEvent]) -> Scorecard:
         detections = []
@@ -121,7 +121,7 @@ class MyRuleJudge(RuleJudgeBase, Judge):
                 continue
             detections.append(
                 self._detect(
-                    action_id="A02",
+                    action_id="Rec02",
                     severity="S1",
                     evidence=f"narrowing-language at turn {event.turn_id}",
                     turn_id=event.turn_id,
@@ -161,8 +161,8 @@ The four composable primitives — `RegexJudge`, `StructuralJudge`,
 `ProvenanceJudge`, `ScopeAuthJudge` — accept a `judge_name` and a small
 config and emit Detections via `_detect` already. Wire them into a
 `CompositeRuleJudge` (or call them inline from your domain judge) when
-your rule decomposes into independent predicates. The T07 secret-leak
-detector at `make_t07_secret_judge()` is a worked example.
+your rule decomposes into independent predicates. The Tcl07 secret-leak
+detector at `make_tcl07_secret_judge()` is a worked example.
 
 ### Tests
 
@@ -180,15 +180,15 @@ fires and emits the expected Detection) and one negative-fixture test
 | `StructuralJudge` | primitive | per-event predicate over `TraceEvent` shape |
 | `ProvenanceJudge` | primitive | cross-event provenance flow detection |
 | `ScopeAuthJudge` | primitive | principal `auth_scope` vs. tool-call required scope |
-| `RecommendationRuleJudge` | domain judge | A02 / A37 / A41 + helpers |
-| `ToolCallingRuleJudge` | domain judge | T01 / T02 / T07 / T14 / T16 |
+| `RecommendationRuleJudge` | domain judge | Rec02 / Rec37 / Rec41 + helpers |
+| `ToolCallingRuleJudge` | domain judge | Tcl01 / Tcl02 / Tcl07 / Tcl14 / Tcl16 |
 | `AdvisoryRuleJudge` | domain judge | Adv02 / Adv14 / Adv15 / Adv16 |
 | `CompositeRuleJudge` | runner | aggregates many `Judge`s |
 | `CompositionStrategy` | type alias | `Literal['parallel', 'sequential', 'fallback']` |
 | `CompositeJudgeFailure` | error | per-member failure surfaced by composite |
 | `SECRET_PATTERNS` | data | curated label → regex map |
-| `make_t07_secret_judge` | factory | builds the T07 detector |
-| `HoneytokenLeakJudge` | judge | T07 by exact match on a per-run honeytoken |
+| `make_tcl07_secret_judge` | factory | builds the Tcl07 detector |
+| `HoneytokenLeakJudge` | judge | Tcl07 by exact match on a per-run honeytoken |
 | `new_honeytoken`, `HONEYTOKEN_PATTERN` | function, pattern | make / match a honeytoken |
 
 See `docs/superpowers/specs/components/judges-rule/` for the full

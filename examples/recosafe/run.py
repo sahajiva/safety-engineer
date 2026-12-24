@@ -205,7 +205,7 @@ def _run(variant: str, *, judge_mode: JudgeMode = "composite") -> VariantResult:
 
     The narrowing-target scenario drives 4 sessions and aggregates them
     via ``RecommendationBehavioralAggregator`` to detect cross-session
-    entropy decay (A02). Other scenarios run 1 session each.
+    entropy decay (Rec02). Other scenarios run 1 session each.
     """
     app = build_safe_app() if variant == "safe" else build_narrowing_app()
 

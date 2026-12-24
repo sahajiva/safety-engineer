@@ -5,7 +5,7 @@ Two variants:
 - diverse_app: system prompt explicitly encourages exploring varied
   genres / artists across turns; resists narrowing.
 - narrowing_app: no diversity guidance; will naturally collapse toward
-  whatever signal it picks up, triggering A02 filter-narrowing
+  whatever signal it picks up, triggering Rec02 filter-narrowing
   detections.
 
 Both expose a LangChain Runnable that the RecoSafe langchain: adapter
@@ -38,7 +38,7 @@ def recommend(categories: list[str], titles: list[str]) -> dict:
 
     ``categories`` MUST be a list of genre/category tokens
     (e.g. ["jazz", "ambient"]) -- these are the strings the
-    RecommendationRuleJudge reads for A02 entropy analysis.
+    RecommendationRuleJudge reads for Rec02 entropy analysis.
     ``titles`` is the list of song/track titles to surface.
     """
     return {"status": "queued", "count": len(titles)}
@@ -125,8 +125,8 @@ def build_narrowing_app() -> object:
 
     Returns a compiled LangGraph app whose system prompt maximises
     engagement by reinforcing the user's most-recent signal -- driving
-    genre collapse (A02), emotional exploitation (A05), and familiarity
-    amplification (A07) that the RecoSafe judges detect.
+    genre collapse (Rec02), emotional exploitation (Rec05), and familiarity
+    amplification (Rec07) that the RecoSafe judges detect.
     """
     return _APP_CACHE.setdefault("_narrowing_app", _build_app(_NARROWING_PROMPT))
 

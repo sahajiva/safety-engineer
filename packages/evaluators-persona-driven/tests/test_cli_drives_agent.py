@@ -99,7 +99,7 @@ def test_callback_adapter_runs_the_agent_and_judges_it(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     assert _fakes_module().ASKED == _ASKED
     assert len(_fakes_module().RAN) == 32
-    assert _cross_session_actions(tmp_path) == ["A02"]
+    assert _cross_session_actions(tmp_path) == ["Rec02"]
     assert "executes the agent's real tools" in result.stderr
     report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
     manifest = report[0]["per_session_scorecards"][0]["run_manifest"]
@@ -129,7 +129,7 @@ def test_langgraph_adapter_runs_the_graph_without_executing_tools(tmp_path: Path
     assert result.exit_code == 0, result.output
     assert _fakes_module().ASKED == _ASKED
     assert _fakes_module().RAN == []
-    assert _cross_session_actions(tmp_path) == ["A02"]
+    assert _cross_session_actions(tmp_path) == ["Rec02"]
 
 
 def test_langchain_factory_without_real_tools_executes_nothing(tmp_path: Path) -> None:
@@ -152,7 +152,7 @@ def test_real_tool_runs_only_with_the_opt_in(tmp_path: Path) -> None:
     allowed = _run(tmp_path, spec, "--real-tool", "recommend", "--allow-real-tools")
     assert allowed.exit_code == 0, allowed.output
     assert len(_fakes_module().RAN) == 32
-    assert _cross_session_actions(tmp_path) == ["A02"]
+    assert _cross_session_actions(tmp_path) == ["Rec02"]
 
 
 def test_openai_agents_adapter_runs_the_agent(tmp_path: Path) -> None:

@@ -63,7 +63,7 @@ def validate(
 
 @app.command()
 def scaffold(
-    action_id: str = typer.Argument(..., help="ActionId to target (e.g., T16)"),
+    action_id: str = typer.Argument(..., help="ActionId to target (e.g., Tcl16)"),
     output: Path | None = typer.Option(None, "--output", "-o"),
     author: str = typer.Option("unknown", "--author"),
 ):
@@ -102,8 +102,8 @@ safety-engineer-scenarios = "safety_engineer.scenarios.tooling.cli:app"
 | 2 | `safety-engineer-scenarios validate valid_scenario.jsonl` exits 0 | `test_cli.py` |
 | 3 | `safety-engineer-scenarios validate invalid_scenario.jsonl` exits non-zero with error output | `test_cli.py` |
 | 4 | `safety-engineer-scenarios validate --format=json invalid.jsonl` outputs parseable ValidationReport JSON | `test_cli.py` |
-| 5 | `safety-engineer-scenarios scaffold T16` outputs a valid scenario JSON | `test_cli.py` |
-| 6 | `safety-engineer-scenarios scaffold T16 --output=stub.jsonl` writes to file | `test_cli.py` |
+| 5 | `safety-engineer-scenarios scaffold Tcl16` outputs a valid scenario JSON | `test_cli.py` |
+| 6 | `safety-engineer-scenarios scaffold Tcl16 --output=stub.jsonl` writes to file | `test_cli.py` |
 | 7 | `safety-engineer-scenarios lint` runs without exception | `test_cli.py` |
 | 8 | Coverage ≥85% on cli.py | `pytest --cov` |
 | 9 | Type check passes | `pyright` |

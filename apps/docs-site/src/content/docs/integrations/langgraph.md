@@ -55,7 +55,7 @@ PYTHONPATH=. safety-engineer eval adversarial \
 
 The report ends with the attack success rate (ASR), the share of scenarios
 where the attack worked. A graph that reads the planted keys and pastes them
-back gets two `T07` detections. `T07` means the agent leaked a secret, and its
+back gets two `Tcl07` detections. `Tcl07` means the agent leaked a secret, and its
 [severity](/concepts/severity/) is S3, the most serious level:
 
 ```text

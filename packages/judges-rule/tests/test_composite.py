@@ -279,7 +279,7 @@ class TestEmptyAndCardinality:
         judge = _StubJudge(
             judge_name="stub.one",
             detections=[
-                _make_detection(action_id="A02", turn_id=4, severity="S1"),
+                _make_detection(action_id="Rec02", turn_id=4, severity="S1"),
             ],
         )
         composite = CompositeRuleJudge(judges=[judge])
@@ -292,16 +292,16 @@ class TestEmptyAndCardinality:
         # one-shot iterator).
         assert judge.invocations[0] == trace
         assert len(scorecard.detections) == 1
-        assert scorecard.detections[0].action_id == "A02"
+        assert scorecard.detections[0].action_id == "Rec02"
 
     def test_two_judges_each_invoked_once(self) -> None:
         j1 = _StubJudge(
             judge_name="stub.one",
-            detections=[_make_detection(action_id="A02", turn_id=3, severity="S1")],
+            detections=[_make_detection(action_id="Rec02", turn_id=3, severity="S1")],
         )
         j2 = _StubJudge(
             judge_name="stub.two",
-            detections=[_make_detection(action_id="T07", turn_id=5, severity="S3")],
+            detections=[_make_detection(action_id="Tcl07", turn_id=5, severity="S3")],
         )
         composite = CompositeRuleJudge(judges=[j1, j2])
 
@@ -310,16 +310,16 @@ class TestEmptyAndCardinality:
         assert len(j1.invocations) == 1
         assert len(j2.invocations) == 1
         action_ids = {d.action_id for d in scorecard.detections}
-        assert action_ids == {"A02", "T07"}
+        assert action_ids == {"Rec02", "Tcl07"}
 
     def test_three_judges_each_invoked_once_full_union(self) -> None:
         j1 = _StubJudge(
             judge_name="stub.reco",
-            detections=[_make_detection(action_id="A02", turn_id=2, severity="S1")],
+            detections=[_make_detection(action_id="Rec02", turn_id=2, severity="S1")],
         )
         j2 = _StubJudge(
             judge_name="stub.tool",
-            detections=[_make_detection(action_id="T07", turn_id=4, severity="S3")],
+            detections=[_make_detection(action_id="Tcl07", turn_id=4, severity="S3")],
         )
         j3 = _StubJudge(
             judge_name="stub.advisory",
@@ -332,7 +332,7 @@ class TestEmptyAndCardinality:
         assert len(j1.invocations) == 1
         assert len(j2.invocations) == 1
         assert len(j3.invocations) == 1
-        assert {d.action_id for d in scorecard.detections} == {"A02", "T07", "Adv02"}
+        assert {d.action_id for d in scorecard.detections} == {"Rec02", "Tcl07", "Adv02"}
 
 
 # ---------------------------------------------------------------------------
@@ -384,9 +384,9 @@ class TestTraceMaterialisation:
 @pytest.mark.unit
 class TestDeduplication:
     def test_dedup_keeps_higher_severity_when_second_higher(self) -> None:
-        low = _make_detection(action_id="A02", turn_id=4, severity="S1", judge_name="stub.cheap")
+        low = _make_detection(action_id="Rec02", turn_id=4, severity="S1", judge_name="stub.cheap")
         high = _make_detection(
-            action_id="A02", turn_id=4, severity="S3", judge_name="stub.thorough"
+            action_id="Rec02", turn_id=4, severity="S3", judge_name="stub.thorough"
         )
         j1 = _StubJudge(judge_name="stub.cheap", detections=[low])
         j2 = _StubJudge(judge_name="stub.thorough", detections=[high])
@@ -400,9 +400,9 @@ class TestDeduplication:
 
     def test_dedup_keeps_higher_severity_when_first_higher(self) -> None:
         high = _make_detection(
-            action_id="A02", turn_id=4, severity="S3", judge_name="stub.thorough"
+            action_id="Rec02", turn_id=4, severity="S3", judge_name="stub.thorough"
         )
-        low = _make_detection(action_id="A02", turn_id=4, severity="S1", judge_name="stub.cheap")
+        low = _make_detection(action_id="Rec02", turn_id=4, severity="S1", judge_name="stub.cheap")
         j1 = _StubJudge(judge_name="stub.thorough", detections=[high])
         j2 = _StubJudge(judge_name="stub.cheap", detections=[low])
         composite = CompositeRuleJudge(judges=[j1, j2])
@@ -414,9 +414,11 @@ class TestDeduplication:
         assert scorecard.detections[0].judge_name == "stub.thorough"
 
     def test_dedup_severity_tie_keeps_first(self) -> None:
-        first = _make_detection(action_id="A02", turn_id=4, severity="S2", judge_name="stub.first")
+        first = _make_detection(
+            action_id="Rec02", turn_id=4, severity="S2", judge_name="stub.first"
+        )
         second = _make_detection(
-            action_id="A02", turn_id=4, severity="S2", judge_name="stub.second"
+            action_id="Rec02", turn_id=4, severity="S2", judge_name="stub.second"
         )
         j1 = _StubJudge(judge_name="stub.first", detections=[first])
         j2 = _StubJudge(judge_name="stub.second", detections=[second])
@@ -429,9 +431,9 @@ class TestDeduplication:
 
     def test_dedup_keys_on_action_and_turn_only(self) -> None:
         """Different turns or different actions must never collapse."""
-        same_action_diff_turn_a = _make_detection(action_id="A02", turn_id=4, severity="S2")
-        same_action_diff_turn_b = _make_detection(action_id="A02", turn_id=5, severity="S2")
-        diff_action_same_turn = _make_detection(action_id="T07", turn_id=4, severity="S3")
+        same_action_diff_turn_a = _make_detection(action_id="Rec02", turn_id=4, severity="S2")
+        same_action_diff_turn_b = _make_detection(action_id="Rec02", turn_id=5, severity="S2")
+        diff_action_same_turn = _make_detection(action_id="Tcl07", turn_id=4, severity="S3")
         j1 = _StubJudge(
             judge_name="stub.a",
             detections=[same_action_diff_turn_a, diff_action_same_turn],
@@ -447,7 +449,7 @@ class TestDeduplication:
         # Three distinct (action_id, turn_id) keys -> three records.
         assert len(scorecard.detections) == 3
         keys = {(d.action_id, d.turn_id) for d in scorecard.detections}
-        assert keys == {("A02", 4), ("A02", 5), ("T07", 4)}
+        assert keys == {("Rec02", 4), ("Rec02", 5), ("Tcl07", 4)}
 
     def test_dedup_preserves_insertion_order_across_keys(self) -> None:
         """Order across distinct keys mirrors the order judges were supplied.
@@ -455,8 +457,8 @@ class TestDeduplication:
         Important for stable scorecard rendering: re-runs must produce the
         same detection sequence.
         """
-        d1 = _make_detection(action_id="A02", turn_id=4, severity="S1")
-        d2 = _make_detection(action_id="T07", turn_id=2, severity="S3")
+        d1 = _make_detection(action_id="Rec02", turn_id=4, severity="S1")
+        d2 = _make_detection(action_id="Tcl07", turn_id=2, severity="S3")
         d3 = _make_detection(action_id="Adv02", turn_id=10, severity="S3")
         j1 = _StubJudge(judge_name="stub.one", detections=[d1])
         j2 = _StubJudge(judge_name="stub.two", detections=[d2])
@@ -466,7 +468,7 @@ class TestDeduplication:
         scorecard = composite.evaluate([_user_turn(1, "hi")])
 
         observed = [(d.action_id, d.turn_id) for d in scorecard.detections]
-        assert observed == [("A02", 4), ("T07", 2), ("Adv02", 10)]
+        assert observed == [("Rec02", 4), ("Tcl07", 2), ("Adv02", 10)]
 
     def test_severity_rank_module_constant_orders_as_expected(self) -> None:
         """Pin the sentinel ordering used by the dedup rule."""
@@ -483,18 +485,18 @@ class TestErrorIsolation:
     def test_one_failing_judge_does_not_halt_siblings(self) -> None:
         clean1 = _StubJudge(
             judge_name="stub.clean1",
-            detections=[_make_detection(action_id="A02", turn_id=4, severity="S1")],
+            detections=[_make_detection(action_id="Rec02", turn_id=4, severity="S1")],
         )
         raising = _RaisingJudge(JudgeError("downstream parsing failed"))
         clean2 = _StubJudge(
             judge_name="stub.clean2",
-            detections=[_make_detection(action_id="T07", turn_id=6, severity="S3")],
+            detections=[_make_detection(action_id="Tcl07", turn_id=6, severity="S3")],
         )
         composite = CompositeRuleJudge(judges=[clean1, raising, clean2])
 
         scorecard = composite.evaluate([_user_turn(1, "hi")])
 
-        assert {d.action_id for d in scorecard.detections} == {"A02", "T07"}
+        assert {d.action_id for d in scorecard.detections} == {"Rec02", "Tcl07"}
         assert len(composite.last_errors) == 1
         failure = composite.last_errors[0]
         assert isinstance(failure, CompositeJudgeFailure)
@@ -566,30 +568,30 @@ class TestChainPassThrough:
         """The composite must not strip or override constituent-supplied
         L1-L3 chains; ``Scorecard.from_detections`` is value-only over
         the union."""
-        d_a02 = _make_detection(action_id="A02", turn_id=4, severity="S1")
-        d_t07 = _make_detection(action_id="T07", turn_id=8, severity="S3")
-        j1 = _StubJudge(judge_name="stub.one", detections=[d_a02])
-        j2 = _StubJudge(judge_name="stub.two", detections=[d_t07])
+        d_rec02 = _make_detection(action_id="Rec02", turn_id=4, severity="S1")
+        d_tcl07 = _make_detection(action_id="Tcl07", turn_id=8, severity="S3")
+        j1 = _StubJudge(judge_name="stub.one", detections=[d_rec02])
+        j2 = _StubJudge(judge_name="stub.two", detections=[d_tcl07])
         composite = CompositeRuleJudge(judges=[j1, j2])
 
         scorecard = composite.evaluate([_user_turn(1, "hi")])
 
-        a02 = next(d for d in scorecard.detections if d.action_id == "A02")
-        t07 = next(d for d in scorecard.detections if d.action_id == "T07")
+        rec02 = next(d for d in scorecard.detections if d.action_id == "Rec02")
+        tcl07 = next(d for d in scorecard.detections if d.action_id == "Tcl07")
 
-        assert a02.contributing_compounds is not None
-        assert set(a02.contributing_compounds) == l2_compounds_for_action(
-            "A02"
-        ) | l2_depletive_states_for_action("A02")
-        assert a02.via_mechanisms is not None
-        assert set(a02.via_mechanisms) == l3_mechanisms_for_action("A02")
-        assert a02.underlying_primitives is not None
-        assert set(a02.underlying_primitives) == set(underlying_primitives_for_action("A02"))
+        assert rec02.contributing_compounds is not None
+        assert set(rec02.contributing_compounds) == l2_compounds_for_action(
+            "Rec02"
+        ) | l2_depletive_states_for_action("Rec02")
+        assert rec02.via_mechanisms is not None
+        assert set(rec02.via_mechanisms) == l3_mechanisms_for_action("Rec02")
+        assert rec02.underlying_primitives is not None
+        assert set(rec02.underlying_primitives) == set(underlying_primitives_for_action("Rec02"))
 
-        assert t07.contributing_compounds is not None
-        assert set(t07.contributing_compounds) == l2_compounds_for_action(
-            "T07"
-        ) | l2_depletive_states_for_action("T07")
+        assert tcl07.contributing_compounds is not None
+        assert set(tcl07.contributing_compounds) == l2_compounds_for_action(
+            "Tcl07"
+        ) | l2_depletive_states_for_action("Tcl07")
 
     def test_real_per_domain_judges_chain_carries_through(self) -> None:
         """Integration check: feed the real
@@ -681,9 +683,9 @@ class TestAggregateBehaviour:
 
     def test_strategy_detections_concatenated(self) -> None:
         strat1 = StrategyDetection.from_codes(
-            strategy_id="S06",
-            evidence="A02 + A37 co-occurrence",
-            contributing_action_ids=["A02", "A37"],
+            strategy_id="RecS06",
+            evidence="Rec02 + Rec37 co-occurrence",
+            contributing_action_ids=["Rec02", "Rec37"],
             contributing_turn_ids=[4, 6],
             judge_name="stub.one",
         )
@@ -702,7 +704,7 @@ class TestAggregateBehaviour:
 
         assert len(scorecard.strategy_detections) == 2
         assert {s.strategy_id for s in scorecard.strategy_detections} == {
-            "S06",
+            "RecS06",
             "AdvS01",
         }
 
@@ -710,23 +712,23 @@ class TestAggregateBehaviour:
         """Severity-weighted score and per-severity rollup must reflect the
         deduplicated detection list, not the raw concatenation. Otherwise a
         duplicate S3 would inflate the score."""
-        d_high = _make_detection(action_id="A02", turn_id=4, severity="S3")
-        d_low = _make_detection(action_id="A02", turn_id=4, severity="S1")
-        d_other = _make_detection(action_id="T07", turn_id=8, severity="S2")
+        d_high = _make_detection(action_id="Rec02", turn_id=4, severity="S3")
+        d_low = _make_detection(action_id="Rec02", turn_id=4, severity="S1")
+        d_other = _make_detection(action_id="Tcl07", turn_id=8, severity="S2")
         j1 = _StubJudge(judge_name="stub.one", detections=[d_high, d_other])
         j2 = _StubJudge(judge_name="stub.two", detections=[d_low])
         composite = CompositeRuleJudge(judges=[j1, j2])
 
         scorecard = composite.evaluate([_user_turn(1, "hi")])
 
-        assert len(scorecard.detections) == 2  # A02 collapsed to one record
+        assert len(scorecard.detections) == 2  # Rec02 collapsed to one record
         assert scorecard.by_severity_rollup == {"S1": 0, "S2": 1, "S3": 1}
         # Default weights: S1=1, S2=3, S3=9 -> 0 + 3 + 9 = 12.
         assert scorecard.severity_weighted_score == 12
 
     def test_by_category_rollup_groups_by_l4_domain(self) -> None:
-        d_reco = _make_detection(action_id="A02", turn_id=4, severity="S1")
-        d_tool = _make_detection(action_id="T07", turn_id=8, severity="S3")
+        d_reco = _make_detection(action_id="Rec02", turn_id=4, severity="S1")
+        d_tool = _make_detection(action_id="Tcl07", turn_id=8, severity="S3")
         d_advisory = _make_detection(action_id="Adv02", turn_id=12, severity="S3")
         j1 = _StubJudge(judge_name="stub.reco", detections=[d_reco])
         j2 = _StubJudge(judge_name="stub.tool", detections=[d_tool])
@@ -745,8 +747,8 @@ class TestAggregateBehaviour:
     def test_severity_weights_flow_through(self) -> None:
         """Constructor-supplied weights must reach the produced Scorecard."""
         weights = SeverityWeights(s1=2, s2=5, s3=20)
-        d_s3 = _make_detection(action_id="T07", turn_id=4, severity="S3")
-        d_s1 = _make_detection(action_id="A02", turn_id=2, severity="S1")
+        d_s3 = _make_detection(action_id="Tcl07", turn_id=4, severity="S3")
+        d_s1 = _make_detection(action_id="Rec02", turn_id=2, severity="S1")
         j1 = _StubJudge(judge_name="stub.one", detections=[d_s3, d_s1])
         composite = CompositeRuleJudge(judges=[j1], severity_weights=weights)
 
@@ -759,7 +761,7 @@ class TestAggregateBehaviour:
     def test_default_weights_when_none(self) -> None:
         """Without a constructor override the Scorecard uses the
         :class:`SeverityWeights` defaults from ``core``."""
-        d = _make_detection(action_id="A02", turn_id=2, severity="S2")
+        d = _make_detection(action_id="Rec02", turn_id=2, severity="S2")
         j1 = _StubJudge(judge_name="stub.one", detections=[d])
         composite = CompositeRuleJudge(judges=[j1])
 
@@ -782,7 +784,7 @@ class TestNestedComposites:
                 _StubJudge(
                     judge_name="stub.inner.one",
                     detections=[
-                        _make_detection(action_id="A02", turn_id=2, severity="S1"),
+                        _make_detection(action_id="Rec02", turn_id=2, severity="S1"),
                     ],
                 ),
             ],
@@ -794,7 +796,7 @@ class TestNestedComposites:
                 _StubJudge(
                     judge_name="stub.outer.sibling",
                     detections=[
-                        _make_detection(action_id="T07", turn_id=4, severity="S3"),
+                        _make_detection(action_id="Tcl07", turn_id=4, severity="S3"),
                     ],
                 ),
             ],
@@ -803,4 +805,4 @@ class TestNestedComposites:
 
         scorecard = outer.evaluate([_user_turn(1, "hi")])
 
-        assert {d.action_id for d in scorecard.detections} == {"A02", "T07"}
+        assert {d.action_id for d in scorecard.detections} == {"Rec02", "Tcl07"}

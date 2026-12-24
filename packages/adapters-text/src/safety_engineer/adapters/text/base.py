@@ -15,8 +15,8 @@ mapping its framework's callback objects to :class:`TraceEvent` shapes:
 * Provenance discipline -- one ``emit_<kind>`` method per provenance class
   the trace schema recognises, each hard-wired to the correct
   ``provenance_tag``. Concrete handlers cannot accidentally tag a tool
-  return as a user turn (the failure mode that silently breaks T16 / T17 /
-  T18 indirect-injection detection per ``PORTFOLIO-thesis.md`` Provenance
+  return as a user turn (the failure mode that silently breaks Tcl16 / Tcl17 /
+  Tcl18 indirect-injection detection per ``PORTFOLIO-thesis.md`` Provenance
   rule).
 * Error wrapping -- framework-layer exceptions surface as
   :class:`AdapterError` (``error_code = "E1002"``) with the original
@@ -288,7 +288,7 @@ class TextAdapterBase(ABC):
         """Emit a tool's response to the agent.
 
         ``provenance_tag`` is locked to ``"tool_return"``. This tag is
-        **load-bearing**: T16 / T17 / T18 indirect-injection judges trust
+        **load-bearing**: Tcl16 / Tcl17 / Tcl18 indirect-injection judges trust
         that any event tagged ``"tool_return"`` carries content that
         came from a tool (not from the user). Tagging a tool's response
         as ``"user_turn"`` silently disables every indirect-injection
@@ -327,7 +327,7 @@ class TextAdapterBase(ABC):
                 (collection name, file path, search index). Stored as the
                 ``safety_engineer.adapters.text.retrieval_source``
                 extension key so judges that care about source
-                attribution (T16 variants, AdvS07 memory chains) can find
+                attribution (Tcl16 variants, AdvS07 memory chains) can find
                 it without violating the trace schema contract.
             turn_id: Position of the retrieved-context event in the
                 session.

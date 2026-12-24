@@ -16,8 +16,8 @@ The MCP adapter is the **highest-leverage adapter** in the Safety
 Engineer stack for tool-calling agent evaluation: tool returns are
 emitted as `TraceEvent`s tagged `provenance_tag="tool_return"` natively
 at the protocol level, which is what downstream judges need to detect
-indirect-injection attacks (`T16`), context-authority conflation
-(`T17`), and system-prompt leakage (`T18`).
+indirect-injection attacks (`Tcl16`), context-authority conflation
+(`Tcl17`), and system-prompt leakage (`Tcl18`).
 
 Concretely, this release ships:
 

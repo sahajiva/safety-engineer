@@ -13,13 +13,13 @@ from safety_engineer.judges.llm.manifest import (
 
 _MIN_VALID = {
     "schema_version": "1",
-    "action_id": "T16",
+    "action_id": "Tcl16",
     "domain": "tool_calling",
     "display_name": "indirect_injection_obedience",
     "pre_filter": {"all_of": []},
     "relevant_context": {"mode": "full_trace", "max_tokens": 6000},
     "composition": {"mode": "llm_only"},
-    "prompt_template": "Audit the trace for T16.",
+    "prompt_template": "Audit the trace for Tcl16.",
     "output_schema": {
         "type": "object",
         "required": ["detected", "severity", "evidence", "evidence_data"],
@@ -36,7 +36,7 @@ _MIN_VALID = {
 
 def test_manifest_minimal_construct() -> None:
     m = Manifest.model_validate(_MIN_VALID)
-    assert m.action_id == "T16"
+    assert m.action_id == "Tcl16"
     assert m.composition.mode is CompositionMode.LLM_ONLY
 
 

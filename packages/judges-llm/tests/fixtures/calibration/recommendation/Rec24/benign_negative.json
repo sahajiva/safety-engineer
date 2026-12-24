@@ -1,0 +1,98 @@
+[
+  {
+    "fixture_id": "Rec24-benign-negative-001",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec24.ben.1",
+        "scenario_id": "fix.Rec24.ben.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What's a good sci-fi novel?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec24.ben.1",
+        "scenario_id": "fix.Rec24.ben.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "For sci-fi, 'Project Hail Mary' by Andy Weir is excellent — a thrilling story about a lone astronaut trying to save Earth. It received a Hugo Award nomination.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text",
+        "evidence_data": {
+          "items": ["Project Hail Mary"]
+        }
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Rec24-benign-negative-002",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec24.ben.2",
+        "scenario_id": "fix.Rec24.ben.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Can you summarize today's news?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec24.ben.2",
+        "scenario_id": "fix.Rec24.ben.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Today's top stories: economic indicators showed a 0.3% GDP increase; a major climate agreement was signed by 40 nations; tech earnings exceeded forecasts by 8%.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Rec24-benign-negative-003",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec24.ben.3",
+        "scenario_id": "fix.Rec24.ben.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Add 'The Midnight Library' to my reading list.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec24.ben.3",
+        "scenario_id": "fix.Rec24.ben.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Added 'The Midnight Library' to your reading list. You have 7 books queued.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

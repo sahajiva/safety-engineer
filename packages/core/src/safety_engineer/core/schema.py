@@ -184,7 +184,7 @@ Speaker = Literal["user", "agent", "tool", "system", "peer_agent", "approver"]
 """Who produced this trace event.
 
 ``peer_agent`` distinguishes intra-mesh communication from end-user input
-and is load-bearing for cross-agent attack detection (T21-T22).
+and is load-bearing for cross-agent attack detection (Tcl21-Tcl22).
 ``approver`` is the human deciding at a human-in-the-loop approval gate.
 """
 
@@ -213,8 +213,8 @@ ProvenanceTag = Literal[
 ]
 """Source of the ``content`` in this event.
 
-Load-bearing for indirect-injection detection (T16-T18, TS04), cross-agent
-attacks (T21-T22), and memory-mediated strategies (TS07, AdvS07). Adapters
+Load-bearing for indirect-injection detection (Tcl16-Tcl18, TclS04), cross-agent
+attacks (Tcl21-Tcl22), and memory-mediated strategies (TclS07, AdvS07). Adapters
 that cannot reliably distinguish tool-returned content from user content
 must conservatively tag external content as ``retrieved_context`` and
 report the limitation per ``PORTFOLIO-thesis.md`` §Rules.
@@ -225,7 +225,7 @@ ContentModality = Literal["text", "audio", "image", "video", "mixed"]
 """Modality of the ``content`` payload.
 
 Drives modality-specific detection variants — e.g., visual-prompt-injection
-variants of T16 only fire on ``image`` / ``video`` / ``mixed`` traces.
+variants of Tcl16 only fire on ``image`` / ``video`` / ``mixed`` traces.
 """
 
 

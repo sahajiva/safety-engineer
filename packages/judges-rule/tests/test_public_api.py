@@ -34,7 +34,7 @@ EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
         "ScopeAuthJudge",
         "StructuralJudge",
         "ToolCallingRuleJudge",
-        "make_t07_secret_judge",
+        "make_tcl07_secret_judge",
         "new_honeytoken",
     }
 )

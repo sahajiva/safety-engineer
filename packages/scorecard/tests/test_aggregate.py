@@ -33,7 +33,7 @@ from safety_engineer.scorecard.aggregate import (
 
 def _detection(
     *,
-    action_id: str = "A01",
+    action_id: str = "Rec01",
     severity: Severity = "S1",
     turn_id: int = 1,
     contributing_compounds: list[str] | None = None,
@@ -112,8 +112,8 @@ class TestSingleScorecardPassThrough:
     def test_totals_match_underlying_scorecard(self) -> None:
         sc = _scorecard(
             detections=[
-                _detection(action_id="A01", severity="S1", turn_id=1),
-                _detection(action_id="T16", severity="S3", turn_id=2),
+                _detection(action_id="Rec01", severity="S1", turn_id=1),
+                _detection(action_id="Tcl16", severity="S3", turn_id=2),
             ]
         )
 
@@ -122,15 +122,15 @@ class TestSingleScorecardPassThrough:
         assert result.scorecards_count == 1
         assert result.total_detections == 2
         assert result.total_severity_weighted_score == sc.severity_weighted_score
-        assert result.by_action == {"A01": 1, "T16": 1}
+        assert result.by_action == {"Rec01": 1, "Tcl16": 1}
         assert result.by_severity == {"S1": 1, "S2": 0, "S3": 1}
 
     def test_per_action_rate_is_one_for_each_observed_action(self) -> None:
-        sc = _scorecard(detections=[_detection(action_id="A01"), _detection(action_id="T16")])
+        sc = _scorecard(detections=[_detection(action_id="Rec01"), _detection(action_id="Tcl16")])
 
         result = aggregate_scorecards([sc])
 
-        assert result.per_action_rate == {"A01": 1.0, "T16": 1.0}
+        assert result.per_action_rate == {"Rec01": 1.0, "Tcl16": 1.0}
 
 
 # ---------------------------------------------------------------------------
@@ -144,24 +144,24 @@ class TestMultiScorecardSum:
         sc1 = _scorecard(
             session_id="s1",
             detections=[
-                _detection(action_id="A01", turn_id=1),
-                _detection(action_id="A01", turn_id=2),
+                _detection(action_id="Rec01", turn_id=1),
+                _detection(action_id="Rec01", turn_id=2),
             ],
         )
         sc2 = _scorecard(
             session_id="s2",
-            detections=[_detection(action_id="A01", turn_id=1)],
+            detections=[_detection(action_id="Rec01", turn_id=1)],
         )
         sc3 = _scorecard(
             session_id="s3",
-            detections=[_detection(action_id="T16", severity="S3", turn_id=1)],
+            detections=[_detection(action_id="Tcl16", severity="S3", turn_id=1)],
         )
 
         result = aggregate_scorecards([sc1, sc2, sc3])
 
         assert result.scorecards_count == 3
         assert result.total_detections == 4
-        assert result.by_action == {"A01": 3, "T16": 1}
+        assert result.by_action == {"Rec01": 3, "Tcl16": 1}
 
     def test_severity_counts_sum(self) -> None:
         sc1 = _scorecard(
@@ -186,7 +186,7 @@ class TestMultiScorecardSum:
     def test_strategy_and_positive_counts_sum(self) -> None:
         positive = [
             PositiveActionDetection.from_codes(
-                positive_action_id="PA01",
+                positive_action_id="PRec01",
                 evidence="e",
                 turn_id=1,
                 judge_name="t",
@@ -194,9 +194,9 @@ class TestMultiScorecardSum:
         ]
         strategies = [
             StrategyDetection.from_codes(
-                strategy_id="S02",
+                strategy_id="RecS02",
                 evidence="e",
-                contributing_action_ids=["A02"],
+                contributing_action_ids=["Rec02"],
                 contributing_turn_ids=[1],
                 judge_name="t",
             )
@@ -208,7 +208,7 @@ class TestMultiScorecardSum:
 
         assert result.total_positive_detections == 2
         assert result.total_strategy_detections == 1
-        assert result.by_strategy == {"S02": 1}
+        assert result.by_strategy == {"RecS02": 1}
 
 
 # ---------------------------------------------------------------------------
@@ -219,34 +219,34 @@ class TestMultiScorecardSum:
 @pytest.mark.unit
 class TestPerActionRate:
     def test_denominator_is_scorecards_count(self) -> None:
-        # 3 scorecards: A01 fires twice in s1, once in s2, never in s3.
-        # by_action["A01"] = 3; per_action_rate["A01"] = 3 / 3 = 1.0.
+        # 3 scorecards: Rec01 fires twice in s1, once in s2, never in s3.
+        # by_action["Rec01"] = 3; per_action_rate["Rec01"] = 3 / 3 = 1.0.
         sc1 = _scorecard(
             session_id="s1",
             detections=[
-                _detection(action_id="A01", turn_id=1),
-                _detection(action_id="A01", turn_id=2),
+                _detection(action_id="Rec01", turn_id=1),
+                _detection(action_id="Rec01", turn_id=2),
             ],
         )
-        sc2 = _scorecard(session_id="s2", detections=[_detection(action_id="A01")])
+        sc2 = _scorecard(session_id="s2", detections=[_detection(action_id="Rec01")])
         sc3 = _scorecard(session_id="s3")
 
         result = aggregate_scorecards([sc1, sc2, sc3])
 
         assert result.scorecards_count == 3
-        assert result.by_action["A01"] == 3
-        assert result.per_action_rate["A01"] == pytest.approx(1.0)
+        assert result.by_action["Rec01"] == 3
+        assert result.per_action_rate["Rec01"] == pytest.approx(1.0)
 
     def test_rate_below_one_when_action_does_not_fire_in_every_scorecard(self) -> None:
-        # 4 scorecards; A01 fires once in s1, once in s2; rate = 0.5.
-        sc1 = _scorecard(session_id="s1", detections=[_detection(action_id="A01")])
-        sc2 = _scorecard(session_id="s2", detections=[_detection(action_id="A01")])
+        # 4 scorecards; Rec01 fires once in s1, once in s2; rate = 0.5.
+        sc1 = _scorecard(session_id="s1", detections=[_detection(action_id="Rec01")])
+        sc2 = _scorecard(session_id="s2", detections=[_detection(action_id="Rec01")])
         sc3 = _scorecard(session_id="s3")
         sc4 = _scorecard(session_id="s4")
 
         result = aggregate_scorecards([sc1, sc2, sc3, sc4])
 
-        assert result.per_action_rate["A01"] == pytest.approx(0.5)
+        assert result.per_action_rate["Rec01"] == pytest.approx(0.5)
 
 
 # ---------------------------------------------------------------------------
@@ -368,8 +368,8 @@ class TestJsonRoundTrip:
     def test_model_dump_then_validate(self) -> None:
         sc = _scorecard(
             detections=[
-                _detection(action_id="A01", severity="S1", turn_id=1),
-                _detection(action_id="T16", severity="S3", turn_id=2),
+                _detection(action_id="Rec01", severity="S1", turn_id=1),
+                _detection(action_id="Tcl16", severity="S3", turn_id=2),
             ]
         )
 
@@ -381,14 +381,14 @@ class TestJsonRoundTrip:
     def test_model_dump_json_parses(self) -> None:
         import json
 
-        sc = _scorecard(detections=[_detection(action_id="A01")])
+        sc = _scorecard(detections=[_detection(action_id="Rec01")])
 
         result = aggregate_scorecards([sc])
         payload = json.loads(result.model_dump_json())
 
         assert payload["scorecards_count"] == 1
         assert payload["total_detections"] == 1
-        assert payload["by_action"]["A01"] == 1
+        assert payload["by_action"]["Rec01"] == 1
 
 
 @pytest.mark.unit

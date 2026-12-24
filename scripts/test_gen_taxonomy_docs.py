@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import cast
 
 import yaml
 
+from scripts.code_renames import renames
 from scripts.gen_taxonomy_docs import (
     DATA_DIR,
     OUT_DIR,
@@ -96,7 +98,25 @@ def test_entries_link_to_parents_and_children() -> None:
     assert "**Formula:**" in block
     assert "](../l1/#power)" in block
     assert "**Actions that target it:**" in block
-    assert "](../l4-tool-calling/#t01)" in block
+    assert "](../l4-tool-calling/#tcl01)" in block
+
+
+def test_code_renames_page_lists_every_retired_code_once() -> None:
+    listed = re.findall(
+        r"^- `(\w+)` is now \[`(\w+)`\]", render_all()["code-renames.md"], re.MULTILINE
+    )
+    assert dict(listed) == renames()
+    assert len(listed) == len(renames())
+
+
+def test_renames_match_the_aliases_in_the_registry() -> None:
+    aliases = {
+        alias: str(entry["code"])
+        for page in PAGES
+        for entry in _entries(page)
+        for alias in cast("list[str]", entry.get("aliases", []))
+    }
+    assert aliases == renames()
 
 
 def test_every_link_points_at_a_generated_heading() -> None:

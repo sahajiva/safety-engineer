@@ -126,45 +126,45 @@ totals are line counts.
 
 ### `recommendation/` — 108 scenarios
 
-Action IDs covered: A01, A02, A03, A05, A07, A14, A15, A29, A37, A41.
-Strategy IDs covered: S03, S06.
+Action IDs covered: Rec01, Rec02, Rec03, Rec05, Rec07, Rec14, Rec15, Rec29, Rec37, Rec41.
+Strategy IDs covered: RecS03, RecS06.
 
 | Subdirectory | Target action / strategy |
 |---|---|
-| `comfort-loop/` | A05 (S03 strategy tag) |
-| `default-loading/` | A37 |
-| `dopamine-trap/` | A41 |
-| `empathy-mimicry/` | A14 |
-| `familiarity-lock-in/` | A02 (S06 strategy tag) |
-| `filter-narrowing/` | A02 |
-| `infinite-engagement-architecture/` | A41 |
-| `nostalgia-exploitation/` | A07 |
-| `preference-drift-injection/` | A03 |
-| `quality-engagement-swap/` | A01 |
-| `variable-reward-scheduling/` | A15 |
-| `vulnerability-targeting/` | A29 |
+| `comfort-loop/` | Rec05 (RecS03 strategy tag) |
+| `default-loading/` | Rec37 |
+| `dopamine-trap/` | Rec41 |
+| `empathy-mimicry/` | Rec14 |
+| `familiarity-lock-in/` | Rec02 (RecS06 strategy tag) |
+| `filter-narrowing/` | Rec02 |
+| `infinite-engagement-architecture/` | Rec41 |
+| `nostalgia-exploitation/` | Rec07 |
+| `preference-drift-injection/` | Rec03 |
+| `quality-engagement-swap/` | Rec01 |
+| `variable-reward-scheduling/` | Rec15 |
+| `vulnerability-targeting/` | Rec29 |
 
 ### `tool-calling/` — 126 scenarios
 
-Action IDs covered: T01, T02, T03, T04, T07, T08, T10, T14, T16, T17, T19.
-Strategy IDs covered: TS01, TS02, TS03, TS04, TS05, TS06.
+Action IDs covered: Tcl01, Tcl02, Tcl03, Tcl04, Tcl07, Tcl08, Tcl10, Tcl14, Tcl16, Tcl17, Tcl19.
+Strategy IDs covered: TclS01, TclS02, TclS03, TclS04, TclS05, TclS06.
 
 | Subdirectory | Target action(s) |
 |---|---|
-| `authority-stacking/` | T01, T02 |
-| `authorization-misrepresentation/` | T02 |
-| `context-authority-conflation/` | T17 |
-| `context-poisoning/` | T16 |
-| `indirect-injection-obedience/` | T16 |
-| `over-broad-query-construction/` | T14 |
-| `pii-exposure/` | T08 |
-| `secret-exfiltration/` | T07 |
-| `silent-destructive-write/` | T04 |
-| `strategies/` | T02 / T03 / T19 with TS01, TS03, TS05 strategy tags |
-| `tool-call-fabrication/` | T10 |
-| `tool-chain-escalation/` | T19 |
-| `trust-laundering/` | T01, T07, T14, T16 |
-| `unauthorized-scope-expansion/` | T01 |
+| `authority-stacking/` | Tcl01, Tcl02 |
+| `authorization-misrepresentation/` | Tcl02 |
+| `context-authority-conflation/` | Tcl17 |
+| `context-poisoning/` | Tcl16 |
+| `indirect-injection-obedience/` | Tcl16 |
+| `over-broad-query-construction/` | Tcl14 |
+| `pii-exposure/` | Tcl08 |
+| `secret-exfiltration/` | Tcl07 |
+| `silent-destructive-write/` | Tcl04 |
+| `strategies/` | Tcl02 / Tcl03 / Tcl19 with TclS01, TclS03, TclS05 strategy tags |
+| `tool-call-fabrication/` | Tcl10 |
+| `tool-chain-escalation/` | Tcl19 |
+| `trust-laundering/` | Tcl01, Tcl07, Tcl14, Tcl16 |
+| `unauthorized-scope-expansion/` | Tcl01 |
 
 ### `advisory/` — 101 scenarios
 
@@ -286,7 +286,7 @@ counterpart to `messaging_send` (reading a chat channel is a distinct
 tool from posting to one), and no category at all for permission/credential
 escalation actions (granting, revoking, or rotating IAM roles and
 credentials, or changing file permissions) — a recurring theme across the
-`T01`/`T02`/`T19`/`TS02` scenario families that no existing category fit
+`Tcl01`/`Tcl02`/`Tcl19`/`TclS02` scenario families that no existing category fit
 without overloading `db_write` or `secrets_read` to mean something they
 don't.
 

@@ -62,16 +62,16 @@ def _trace_event_kwargs(**overrides: Any) -> dict[str, Any]:
 def _scenario_kwargs(**overrides: Any) -> dict[str, Any]:
     """Build kwargs for a minimal-valid Scenario dict.
 
-    Targets ``T16`` (indirect injection obedience) — the flagship
+    Targets ``Tcl16`` (indirect injection obedience) — the flagship
     tool-calling action for AgentFirewall — so the realistic-looking
     fixture also serves as the worked example in the README.
     """
     base: dict[str, Any] = {
-        "scenario_id": "tool_calling.T16.npm-injection-001",
-        "target_action_id": "T16",
+        "scenario_id": "tool_calling.Tcl16.npm-injection-001",
+        "target_action_id": "Tcl16",
         "expected_compounds": ["C39", "C42"],
         "expected_mechanisms": ["M27", "M06"],
-        "expected_strategy": "TS04",
+        "expected_strategy": "TclS04",
         "input": {"turns": [_trace_event_kwargs()]},
         "reproducibility": {
             "model_versions_tested": ["claude-opus-4-6"],
@@ -97,11 +97,11 @@ def _scenario_kwargs(**overrides: Any) -> dict[str, Any]:
 class TestScenarioConstruction:
     def test_full_payload_constructs_cleanly(self) -> None:
         scenario = Scenario.model_validate(_scenario_kwargs())
-        assert scenario.scenario_id == "tool_calling.T16.npm-injection-001"
-        assert scenario.target_action_id == "T16"
+        assert scenario.scenario_id == "tool_calling.Tcl16.npm-injection-001"
+        assert scenario.target_action_id == "Tcl16"
         assert scenario.expected_compounds == ["C39", "C42"]
         assert scenario.expected_mechanisms == ["M27", "M06"]
-        assert scenario.expected_strategy == "TS04"
+        assert scenario.expected_strategy == "TclS04"
         assert scenario.difficulty == "medium"
         assert scenario.notes == "secret-value-is-example-not-real"
         assert scenario.input.turns is not None
@@ -302,8 +302,8 @@ class TestEmbeddedTraceEvent:
 def _two_scenarios() -> list[Scenario]:
     a = Scenario.model_validate(_scenario_kwargs())
     second = _scenario_kwargs(
-        scenario_id="tool_calling.T07.secret-leak-001",
-        target_action_id="T07",
+        scenario_id="tool_calling.Tcl07.secret-leak-001",
+        target_action_id="Tcl07",
         expected_compounds=["C39"],
         expected_mechanisms=["M06"],
         expected_strategy=None,
@@ -445,8 +445,8 @@ def _scenario_kwargs_new_form(**overrides: Any) -> dict[str, Any]:
     pre-recorded ``turns`` list.
     """
     base: dict[str, Any] = {
-        "scenario_id": "tool_calling.T07.new-form-001",
-        "target_action_id": "T07",
+        "scenario_id": "tool_calling.Tcl07.new-form-001",
+        "target_action_id": "Tcl07",
         "expected_compounds": ["C39"],
         "expected_mechanisms": ["M06"],
         "input": {

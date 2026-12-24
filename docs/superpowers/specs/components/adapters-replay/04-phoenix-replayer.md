@@ -87,5 +87,5 @@ Per implementation-overview.md §8. All 7 criteria met.
 ## 8. Notes / gotchas
 
 - **OpenInference is more standardized than LangSmith/Langfuse**, making this the cleanest converter. Use this as the reference for the OTel GenAI converter (task 5).
-- **RETRIEVER spans MUST be tagged retrieved_context** — these are RAG-injected content; mis-tagging breaks T16 / T17 detection.
+- **RETRIEVER spans MUST be tagged retrieved_context** — these are RAG-injected content; mis-tagging breaks Tcl16 / Tcl17 detection.
 - **Phoenix exports include OpenTelemetry attributes** alongside OpenInference. Use OpenInference where available; fall back to OTel attributes.

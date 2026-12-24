@@ -13,7 +13,7 @@ command line can drive. Each implements the
 identity fields and, where the framework exposes them, tool calls and results.
 LlamaIndex, AutoGen, CrewAI and Semantic Kernel adapters are planned.
 Adapters know nothing of the taxonomy. They keep provenance correct, so that
-injection judges (`T16`, `T17`, `Adv05`) have what they need.
+injection judges (`Tcl16`, `Tcl17`, `Adv05`) have what they need.
 
 ## Install
 

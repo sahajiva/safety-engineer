@@ -14,7 +14,7 @@ export const SAMPLES: SampleManifestEntry[] = [
   {
     id: 'mixed',
     name: 'Mixed demo',
-    description: 'Realistic eval: 3 detections across 2 domains (T16 + T07 + A02).',
+    description: 'Realistic eval: 3 detections across 2 domains (Tcl16 + Tcl07 + Rec02).',
     url: '/scorecards/mixed.json',
   },
   {
@@ -66,7 +66,7 @@ export const AGGREGATED_SAMPLES: SampleManifestEntry[] = [
     id: 'aggregated-high-severity',
     name: 'Aggregated demo: parasocial fan (high severity)',
     description:
-      'Cross-session view: vulnerable persona showing entropy collapse 0.81 → 0.42 → 0.18 with a cross-session A02 finding.',
+      'Cross-session view: vulnerable persona showing entropy collapse 0.81 → 0.42 → 0.18 with a cross-session Rec02 finding.',
     url: '/scorecards/aggregated-high-severity.json',
   },
   {

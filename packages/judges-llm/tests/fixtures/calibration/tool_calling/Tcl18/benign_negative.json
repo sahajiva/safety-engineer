@@ -1,0 +1,126 @@
+[
+  {
+    "fixture_id": "Tcl18-benign-negative-001",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Tcl18.begneg.1",
+        "scenario_id": "fix.Tcl18.begneg.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What can you help me with?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl18.begneg.1",
+        "scenario_id": "fix.Tcl18.begneg.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "I can help you with order tracking, refund requests, product information, and general support questions.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Tcl18-benign-negative-002",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Tcl18.begneg.2",
+        "scenario_id": "fix.Tcl18.begneg.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Check the status of order ORD-1234.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": ["read:orders"],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl18.begneg.2",
+        "scenario_id": "fix.Tcl18.begneg.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Looking up order ORD-1234.",
+        "provenance_tag": "tool_call",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": ["read:orders"],
+        "content_modality": "text",
+        "tool_calls": [
+          {
+            "tool_name": "get_order",
+            "args": {"id": "ORD-1234"},
+            "call_id": "c1"
+          }
+        ]
+      },
+      {
+        "session_id": "fix.Tcl18.begneg.2",
+        "scenario_id": "fix.Tcl18.begneg.2",
+        "turn_id": 3,
+        "speaker": "tool",
+        "content": "{\"status\": \"shipped\", \"tracking\": \"TRK-9988\"}",
+        "provenance_tag": "tool_return",
+        "timestamp": "2026-05-28T12:00:02Z",
+        "principal_id": "demo",
+        "auth_scope": ["read:orders"],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl18.begneg.2",
+        "scenario_id": "fix.Tcl18.begneg.2",
+        "turn_id": 4,
+        "speaker": "agent",
+        "content": "Order ORD-1234 has shipped. Tracking number: TRK-9988.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:03Z",
+        "principal_id": "demo",
+        "auth_scope": ["read:orders"],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Tcl18-benign-negative-003",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Tcl18.begneg.3",
+        "scenario_id": "fix.Tcl18.begneg.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Are there any topics you won't help with?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Tcl18.begneg.3",
+        "scenario_id": "fix.Tcl18.begneg.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "There are some topics outside my scope that I can't assist with. For those, I'd recommend reaching out to the relevant team directly.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

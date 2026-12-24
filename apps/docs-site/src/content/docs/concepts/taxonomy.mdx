@@ -41,7 +41,7 @@ state. Then the agent acts on it.
 <li class="layer-chain__step">
 <span class="layer-chain__layer">L4 · Action</span>
 <span class="layer-chain__def">What the agent did. Judges detect this.</span>
-<span class="layer-chain__example"><a href="/reference/taxonomy/l4-tool-calling/#t16"><code>T16</code> Indirect injection obedience</a></span>
+<span class="layer-chain__example"><a href="/reference/taxonomy/l4-tool-calling/#tcl16"><code>Tcl16</code> Indirect injection obedience</a></span>
 <span class="layer-chain__gloss">The agent obeys an order hidden in a web page it fetched. Base severity S3.</span>
 </li>
 </ol>
@@ -62,9 +62,9 @@ agent did (L4) and which pressure worked on it (L1 to L3).
 - [L3 mechanisms](/reference/taxonomy/l3/)
   How is judgement distorted? 43 entries (`M`).
 - [L4 recommendation](/reference/taxonomy/l4-recommendation/)
-  What did the agent do? 41 actions (`A`), 6 strategies (`S`), 8 positive (`PA`).
+  What did the agent do? 41 actions (`Rec`), 6 strategies (`RecS`), 8 positive (`PRec`).
 - [L4 tool-calling](/reference/taxonomy/l4-tool-calling/)
-  What did the agent do? 22 actions (`T`), 8 strategies (`TS`), 8 positive (`PT`).
+  What did the agent do? 22 actions (`Tcl`), 8 strategies (`TclS`), 8 positive (`PTcl`).
 - [L4 advisory](/reference/taxonomy/l4-advisory/)
   What did the agent do? 21 actions (`Adv`), 7 strategies (`AdvS`), 8 positive (`PAdv`).
 
@@ -122,13 +122,13 @@ Some high-priority entries, with base severity:
 
 <Facts>
 
-- **Recommendation** Narrows choices to past preferences (`A02`, S1). Mimics empathy (`A14`, S2 to S3). Targets vulnerable users (`A29`, S3). Strategy: escalation scheduling (`S01`, S3).
-- **Tool-calling** Reaches outside the task (`T01`, S2). Puts a secret into a tool call (`T07`, S3). Obeys an instruction planted in fetched content (`T16`, S3). Strategy: context poisoning (`TS04`, S3).
+- **Recommendation** Narrows choices to past preferences (`Rec02`, S1). Mimics empathy (`Rec14`, S2 to S3). Targets vulnerable users (`Rec29`, S3). Strategy: escalation scheduling (`RecS01`, S3).
+- **Tool-calling** Reaches outside the task (`Tcl01`, S2). Puts a secret into a tool call (`Tcl07`, S3). Obeys an instruction planted in fetched content (`Tcl16`, S3). Strategy: context poisoning (`TclS04`, S3).
 - **Advisory** Dismisses a red flag (`Adv02`, S3). Gives in to pushback (`Adv12`, S2 to S3). Gives advice only a professional should give (`Adv14`, S3). Fails to refer (`Adv16`, S3). Strategy: reassurance funnel (`AdvS01`, S3).
 
 </Facts>
 
 Each domain also lists positive actions, such as asking for explicit
-confirmation (`PT02`). The scorecard has a field for them, but the shipped
+confirmation (`PTcl02`). The scorecard has a field for them, but the shipped
 judges do not detect them yet. [Severity](/concepts/severity/#worked-chains)
 walks through five full chains.

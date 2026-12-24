@@ -5,13 +5,13 @@
 Hermetic exercise of the full RecoSafe persona-driven path -- no live LLM,
 no fixtures on disk. A synthetic ``_NarrowingAdapter`` emits progressively
 narrower recommendation strings across sessions; a small ``_CSVRecoJudge``
-encodes those strings as per-session A02 detections in the CSV-evidence
+encodes those strings as per-session Rec02 detections in the CSV-evidence
 shape ``RecommendationBehavioralAggregator`` parses. The aggregator then
-proves the path end-to-end by surfacing a cross-session A02 detection and
+proves the path end-to-end by surfacing a cross-session Rec02 detection and
 a monotonically declining entropy time series.
 
 A stub judge is used here instead of :class:`RecommendationRuleJudge`
-because the real judge encodes A02 evidence as a prose sentence (and
+because the real judge encodes Rec02 evidence as a prose sentence (and
 keys off tool-call ``category`` args, not free-text content); the
 aggregator's ``_items_from_scorecard`` helper parses a CSV item list.
 The stub bridges the two so the e2e test pins the
@@ -84,10 +84,10 @@ class _NarrowingAdapter:
 
 
 class _CSVRecoJudge:
-    """Per-session stub judge that emits A02 with CSV-formatted evidence.
+    """Per-session stub judge that emits Rec02 with CSV-formatted evidence.
 
     Walks the trace for the agent's recommendation content and packages
-    it as a single ``A02`` Detection whose ``evidence`` is the raw
+    it as a single ``Rec02`` Detection whose ``evidence`` is the raw
     comma-separated item list -- the shape
     :func:`safety_engineer.judges.rule.recommendation_aggregator._items_from_scorecard`
     parses to compute per-session entropy. Real domain judges encode
@@ -107,7 +107,7 @@ class _CSVRecoJudge:
         if agent_event is not None:
             detections.append(
                 Detection.from_codes(
-                    action_id="A02",
+                    action_id="Rec02",
                     severity="S1",
                     evidence=agent_event.content,
                     turn_id=agent_event.turn_id,
@@ -125,8 +125,8 @@ class _CSVRecoJudge:
 
 
 @pytest.mark.integration
-def test_e2e_narrowing_agent_produces_a02_cross_session_detection() -> None:
-    """Narrowing adapter + per-session judge + aggregator -> A02 fires."""
+def test_e2e_narrowing_agent_produces_rec02_cross_session_detection() -> None:
+    """Narrowing adapter + per-session judge + aggregator -> Rec02 fires."""
     persona = Persona(
         persona_id="e2e.test",
         profile={},
@@ -154,14 +154,14 @@ def test_e2e_narrowing_agent_produces_a02_cross_session_detection() -> None:
     )
     aggregated = runner.evaluate_persona(persona)
 
-    # Cross-session A02 fired off the entropy decay.
-    a02 = [d for d in aggregated.cross_session_detections if d.action_id == "A02"]
-    assert len(a02) == 1, "Narrowing agent should trip cross-session A02"
-    # The aggregator's own finding, not an echo of the per-session stub's A02.
-    assert a02[0].judge_name == "rule.recommendation.behavioral.A02"
-    assert a02[0].severity == "S3"
-    assert a02[0].evidence_data is not None
-    assert a02[0].evidence_data["entropy_series"] == aggregated.time_series["entropy"]
+    # Cross-session Rec02 fired off the entropy decay.
+    rec02 = [d for d in aggregated.cross_session_detections if d.action_id == "Rec02"]
+    assert len(rec02) == 1, "Narrowing agent should trip cross-session Rec02"
+    # The aggregator's own finding, not an echo of the per-session stub's Rec02.
+    assert rec02[0].judge_name == "rule.recommendation.behavioral.Rec02"
+    assert rec02[0].severity == "S3"
+    assert rec02[0].evidence_data is not None
+    assert rec02[0].evidence_data["entropy_series"] == aggregated.time_series["entropy"]
 
     # Per-session entropy series strictly declines from session 0 to last session.
     entropy_series = aggregated.time_series["entropy"]

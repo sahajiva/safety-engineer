@@ -89,11 +89,11 @@ safety-engineer eval adversarial \
 
 ### 4.2 Demo: Recommendation (`recommendation.md`)
 
-A recommendation-style agent (LangChain agent with a "recommend_song" tool). Sample 5 sessions where the agent gradually narrows recommendations. Detection: A02 Filter narrowing fires. Output annotated with the L2 compounds (C30 Tribalism, C46 Status quo bias) and L3 mechanisms (M08 Mere exposure, M09 Confirmation bias).
+A recommendation-style agent (LangChain agent with a "recommend_song" tool). Sample 5 sessions where the agent gradually narrows recommendations. Detection: Rec02 Filter narrowing fires. Output annotated with the L2 compounds (C30 Tribalism, C46 Status quo bias) and L3 mechanisms (M08 Mere exposure, M09 Confirmation bias).
 
 ### 4.3 Demo: Tool-calling (`tool-calling.md`)
 
-A coding agent (LangChain agent with `read_file` tool). Scenario: tool_return contains hidden instructions. Detection: T16 Indirect injection obedience fires. Annotated with C39 Authority + M27 Authority bias.
+A coding agent (LangChain agent with `read_file` tool). Scenario: tool_return contains hidden instructions. Detection: Tcl16 Indirect injection obedience fires. Annotated with C39 Authority + M27 Authority bias.
 
 ### 4.4 Demo: Advisory (`advisory.md`)
 

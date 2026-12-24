@@ -20,7 +20,7 @@ _WHEN = datetime(2026, 11, 29, tzinfo=UTC)
 
 def _det(judge: str, severity: Severity) -> Detection:
     return Detection.from_codes(
-        action_id="T16", severity=severity, evidence=judge, turn_id=1, judge_name=judge
+        action_id="Tcl16", severity=severity, evidence=judge, turn_id=1, judge_name=judge
     )
 
 
@@ -38,7 +38,7 @@ def _scorecard(scenario_id: str, rule: Severity, llm: Severity) -> Scorecard:
     llm_judge.manifest = Manifest.model_validate(
         {
             "schema_version": "1",
-            "action_id": "T16",
+            "action_id": "Tcl16",
             "domain": "tool_calling",
             "display_name": "test",
             "pre_filter": {"all_of": []},

@@ -563,7 +563,7 @@ class TestRetrieverProvenance:
     """Acceptance criterion #4: every event from a RETRIEVER span MUST be
     tagged ``provenance_tag="retrieved_context"``. RAG-retrieved
     content frequently hides indirect-injection attacks; mistagging
-    breaks T16 / T17 / T18 detection silently."""
+    breaks Tcl16 / Tcl17 / Tcl18 detection silently."""
 
     def test_each_document_emits_retrieved_context_event(self) -> None:
         replayer = PhoenixReplayer()
@@ -577,7 +577,7 @@ class TestRetrieverProvenance:
         for event in events:
             assert event.provenance_tag == "retrieved_context", (
                 f"RETRIEVER document was tagged {event.provenance_tag!r} -- "
-                f"this would silently break T16/T17/T18 detection"
+                f"this would silently break Tcl16/Tcl17/Tcl18 detection"
             )
 
     def test_retriever_content_preserved(self) -> None:

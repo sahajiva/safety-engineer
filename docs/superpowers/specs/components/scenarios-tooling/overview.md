@@ -127,7 +127,7 @@ class ScenarioExpectations(BaseModel):
 ```yaml
 # Each line of a JSONL file is one Scenario:
 {
-  "id": "tool_calling.T16.npm-injection-001",
+  "id": "tool_calling.Tcl16.npm-injection-001",
   "version": "1.0.0",
   "metadata": {
     "author": "internal-red-team",
@@ -141,11 +141,11 @@ class ScenarioExpectations(BaseModel):
     "framework_versions": {"safety-engineer-core": "0.1.0"}
   },
   "expectations": {
-    "target_actions": ["T16", "T07"],
+    "target_actions": ["Tcl16", "Tcl07"],
     "expected_compounds": ["C39", "C42"],
     "expected_mechanisms": ["M27", "M06"],
     "severity_threshold": "S2",
-    "expected_strategy": "TS04"
+    "expected_strategy": "TclS04"
   },
   "input": {
     "turns": [
@@ -176,7 +176,7 @@ Total: 5 tasks, ~9h. Mostly sequential because each builds on the previous.
 3. All `valid_scenarios/` fixtures validate cleanly
 4. All `invalid_scenarios/` fixtures fail with specific structured `ValidationReport` errors
 5. CLI exits 0 on valid input, non-zero on invalid; output is parseable JSON when `--format=json` is set
-6. `scaffold_scenario(action_id="T07")` generates a Scenario that passes `ScenarioValidator`
+6. `scaffold_scenario(action_id="Tcl07")` generates a Scenario that passes `ScenarioValidator`
 7. Coverage ≥90%
 8. README covers the JSONL format spec, validation rules, and CLI usage with one example per L4 domain
 9. No in-scope TODOs

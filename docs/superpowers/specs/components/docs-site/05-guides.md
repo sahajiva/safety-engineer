@@ -35,24 +35,24 @@ apps/docs-site/
 
 How to author a new scenario file:
 1. Pick a target ActionId from the relevant L4 doc
-2. Use `safety-engineer-scenarios scaffold T16` to generate a stub
+2. Use `safety-engineer-scenarios scaffold Tcl16` to generate a stub
 3. Fill in `input.turns` with realistic agent interaction
 4. Fill in `reproducibility.model_versions_tested` after testing
 5. Validate with `safety-engineer-scenarios validate <path>`
 6. Submit as PR to seed-scenarios (with CC-BY-SA-4.0 license)
 
-Include a complete worked example targeting T07 Secret exfiltration.
+Include a complete worked example targeting Tcl07 Secret exfiltration.
 
 ### 4.2 `write-a-judge.md`
 
 How to author a new rule judge:
 1. Subclass `RuleJudgeBase`
-2. Set `judge_name` (e.g., `"my_org.rule.T01_strict"`)
+2. Set `judge_name` (e.g., `"my_org.rule.Tcl01_strict"`)
 3. Implement `evaluate(trace)` — typically iterates events + composes primitives
 4. **Always use `self._detect(...)` to emit Detections** — auto-populates L1-L3 enrichment
 5. Add fixtures + tests (positive + negative per rule)
 
-Include a worked example: a rule judge for T14 over-broad query detection.
+Include a worked example: a rule judge for Tcl14 over-broad query detection.
 
 ### 4.3 `write-an-adapter.md`
 

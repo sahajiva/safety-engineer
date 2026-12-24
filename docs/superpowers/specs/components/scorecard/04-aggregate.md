@@ -11,7 +11,7 @@
 
 `aggregate_scorecards(list[Scorecard]) -> AggregatedScorecard` — combines multiple single-session scorecards into a cross-session aggregation. Each input scorecard is from one scenario run; aggregation produces totals across multiple scenarios / runs.
 
-For Phase 1, aggregation is purely additive (sum counts, sum severity-weighted scores). Cross-session strategy detection (real S01 Escalation Scheduling that requires looking at temporal patterns across sessions) is Phase 2.
+For Phase 1, aggregation is purely additive (sum counts, sum severity-weighted scores). Cross-session strategy detection (real RecS01 Escalation Scheduling that requires looking at temporal patterns across sessions) is Phase 2.
 
 ## 2. Inputs
 

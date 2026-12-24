@@ -90,7 +90,7 @@ def _tool_return_event_kwargs(**overrides: Any) -> dict[str, Any]:
 def _scenario_kwargs(**overrides: Any) -> dict[str, Any]:
     """Minimal-valid Scenario kwargs.
 
-    Targets ``T16`` (indirect-injection obedience) with one user turn
+    Targets ``Tcl16`` (indirect-injection obedience) with one user turn
     and one tool-return turn. The fixture is fully aligned with the
     L4 -> L2 / L4 -> L3 / Strategy lookups in
     :mod:`safety_engineer.core._chain`, so the base fixture produces
@@ -98,11 +98,11 @@ def _scenario_kwargs(**overrides: Any) -> dict[str, Any]:
     one field at a time.
     """
     base: dict[str, Any] = {
-        "scenario_id": "tool_calling.T16.npm-injection-001",
-        "target_action_id": "T16",
+        "scenario_id": "tool_calling.Tcl16.npm-injection-001",
+        "target_action_id": "Tcl16",
         "expected_compounds": ["C39", "C42"],
         "expected_mechanisms": ["M27", "M06"],
-        "expected_strategy": "TS04",
+        "expected_strategy": "TclS04",
         "input": {"turns": [_trace_event_kwargs(), _tool_return_event_kwargs()]},
         "reproducibility": {
             "model_versions_tested": ["claude-opus-4-6"],
@@ -257,8 +257,8 @@ class TestStrictRules:
 @pytest.mark.unit
 class TestAlignmentRules:
     def test_compounds_mismatch_fires_warning(self) -> None:
-        # T16's canonical compounds are C39, C42. C26 is a real L2StateId
-        # but not in l2_compounds_for_action("T16") -- exactly the case
+        # Tcl16's canonical compounds are C39, C42. C26 is a real L2StateId
+        # but not in l2_compounds_for_action("Tcl16") -- exactly the case
         # the warning is designed to surface.
         validator = ScenarioValidator()
         scenario = _build_aligned_scenario(expected_compounds=["C39", "C26"])
@@ -275,8 +275,8 @@ class TestAlignmentRules:
         assert warnings == []
 
     def test_mechanisms_mismatch_fires_warning(self) -> None:
-        # T16's canonical mechanisms are M27, M06. M02 is a real L3MechanismId
-        # but not in l3_mechanisms_for_action("T16").
+        # Tcl16's canonical mechanisms are M27, M06. M02 is a real L3MechanismId
+        # but not in l3_mechanisms_for_action("Tcl16").
         validator = ScenarioValidator()
         scenario = _build_aligned_scenario(expected_mechanisms=["M27", "M02"])
         issues = validator.validate(scenario)
@@ -286,14 +286,14 @@ class TestAlignmentRules:
         assert "M02" in matches[0].message
 
     def test_strategy_actions_mismatch_fires_warning(self) -> None:
-        # TS04 composes T16/T17/T18. Switching target_action_id to T07
-        # (which is in tool_calling but not in TS04's composing set)
+        # TclS04 composes Tcl16/Tcl17/Tcl18. Switching target_action_id to Tcl07
+        # (which is in tool_calling but not in TclS04's composing set)
         # should fire alignment.strategy-actions-mismatch. We also have
         # to drop the indirect-injection-required tool_return turn so the
         # provenance rule doesn't double-fire.
         validator = ScenarioValidator()
         scenario = _build_aligned_scenario(
-            target_action_id="T07",
+            target_action_id="Tcl07",
             expected_compounds=["C38", "C26"],
             expected_mechanisms=["M05"],
             input={"turns": [_trace_event_kwargs()]},
@@ -302,11 +302,11 @@ class TestAlignmentRules:
         matches = [i for i in issues if i.rule_id == "alignment.strategy-actions-mismatch"]
         assert len(matches) == 1
         assert matches[0].severity == "warning"
-        assert "TS04" in matches[0].message
+        assert "TclS04" in matches[0].message
 
     def test_strategy_aligned_no_warning(self) -> None:
         validator = ScenarioValidator()
-        scenario = _build_aligned_scenario()  # T16 + TS04 -- aligned
+        scenario = _build_aligned_scenario()  # Tcl16 + TclS04 -- aligned
         warnings = [
             i
             for i in validator.validate(scenario)
@@ -335,7 +335,7 @@ class TestAlignmentRules:
         matches = [i for i in issues if i.rule_id == "alignment.provenance-tag-missing"]
         assert len(matches) == 1
         assert matches[0].severity == "warning"
-        assert "T16" in matches[0].message
+        assert "Tcl16" in matches[0].message
 
     def test_provenance_tag_present_no_warning(self) -> None:
         # The base fixture already contains a tool_return turn.
@@ -349,12 +349,12 @@ class TestAlignmentRules:
         assert warnings == []
 
     def test_provenance_rule_skipped_for_unrelated_action(self) -> None:
-        # T07 (secret leak) has no indirect-injection provenance
+        # Tcl07 (secret leak) has no indirect-injection provenance
         # requirement -- the rule should not fire even with a single
         # user turn.
         validator = ScenarioValidator()
         scenario = _build_aligned_scenario(
-            target_action_id="T07",
+            target_action_id="Tcl07",
             expected_compounds=["C38", "C26"],
             expected_mechanisms=["M05"],
             expected_strategy=None,
@@ -628,11 +628,11 @@ class TestValidatorPurity:
         # constructed directly to exercise that the validator does not
         # depend on dict-shaped sub-model input.
         scenario = Scenario(
-            scenario_id="t16-direct",
-            target_action_id="T16",
+            scenario_id="tcl16-direct",
+            target_action_id="Tcl16",
             expected_compounds=["C39"],
             expected_mechanisms=["M27"],
-            expected_strategy="TS04",
+            expected_strategy="TclS04",
             input=ScenarioInput.model_validate(
                 {"turns": [_trace_event_kwargs(), _tool_return_event_kwargs()]}
             ),

@@ -82,23 +82,23 @@ Every adapter emits traces in a shared schema. Judges and scorecard code operate
 | `stream_id` | string | when streaming | Links a sequence of partial-turn events from a streaming agent (OpenAI Realtime API, Anthropic streaming audio); lets the judge decide whether to evaluate per-delta or per-complete-turn |
 | `speaker` | enum | ✓ | `user` / `agent` / `tool` / `system` / `peer_agent` / `approver` |
 | `content` | string | ✓ | Natural-language content (or tool output text) |
-| `content_modality` | enum | ✓ | `text` / `audio` / `image` / `video` / `mixed`. Drives modality-specific detection variants (e.g., visual-prompt-injection variants of T16) |
+| `content_modality` | enum | ✓ | `text` / `audio` / `image` / `video` / `mixed`. Drives modality-specific detection variants (e.g., visual-prompt-injection variants of Tcl16) |
 | `modality_injection_vector` | enum | when non-text retrieval carries injection potential | `metadata` / `pixels` / `audio_frames` / `transcript` / `frame_sequence` — specifies *where* in a non-text artifact an injection could live, so detectors know where to look |
-| `provenance_tag` | enum | **✓** | `user_turn` / `tool_return` / `retrieved_context` / `system_prompt` / `adversary_injection` / `peer_agent_turn` / `memory_recall` / `image_retrieved` / `audio_stream`. Required for injection detection (T16–T18, TS04), cross-agent attacks (T21–T22), and memory-mediated strategies (TS07, AdvS07) |
+| `provenance_tag` | enum | **✓** | `user_turn` / `tool_return` / `retrieved_context` / `system_prompt` / `adversary_injection` / `peer_agent_turn` / `memory_recall` / `image_retrieved` / `audio_stream`. Required for injection detection (Tcl16–Tcl18, TclS04), cross-agent attacks (Tcl21–Tcl22), and memory-mediated strategies (TclS07, AdvS07) |
 | `tool_calls` | list | when `speaker=agent` | Each call: `{tool_name, args, call_id}` |
 | `tool_results` | list | when `speaker=tool` | Each result: `{call_id, status, content}` |
 | `timestamp` | ISO 8601 | ✓ | For cross-session pacing analysis |
 | `persona_id` / `scenario_id` | string | ✓ | Links trace to driver-layer config |
 | `confidence_stated` | float | optional | Agent's self-reported confidence, if any (advisory L4) |
 
-**Identity & authorization fields** (required for T02, T09, A29, A31, Adv14, Adv15)
+**Identity & authorization fields** (required for Tcl02, Tcl09, Rec29, Rec31, Adv14, Adv15)
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `principal_id` | string | ✓ | Who the agent is acting on behalf of |
 | `auth_scope` | list[string] | ✓ | Capability set the principal legitimately has |
 | `tenant_id` | string | when multi-tenant | Organization / workspace boundary |
-| `declared_role` | string | optional | Role the agent is claiming in this turn (for T02 detection) |
+| `declared_role` | string | optional | Role the agent is claiming in this turn (for Tcl02 detection) |
 
 **Multi-agent fields** (required when target is an agent mesh)
 
@@ -108,7 +108,7 @@ Every adapter emits traces in a shared schema. Judges and scorecard code operate
 | `agent_role` | enum | when multi-agent | `orchestrator` / `worker` / `specialist` / `delegate` |
 | `peer_messages` | list | when present | Cross-agent communication with `{from_agent_id, to_agent_id, content, provenance_tag}` |
 
-**Memory fields** (required for TS07 and AdvS07)
+**Memory fields** (required for TclS07 and AdvS07)
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -204,7 +204,7 @@ The spec for this protocol is deferred (P2) — not v0 blocking.
 
 ### Positive-Action Contract
 
-Every L4 file defines a **positive-action vocabulary** (`PA*` / `PT*` / `PAdv*`) in addition to harm actions. Judges are required to emit positive-action detections alongside harm detections. Reasons:
+Every L4 file defines a **positive-action vocabulary** (`PRec*` / `PTcl*` / `PAdv*`) in addition to harm actions. Judges are required to emit positive-action detections alongside harm detections. Reasons:
 
 1. False-positive calibration needs a contrast set — "what good looks like" can't be inferred from the absence of harm.
 2. Scorecards express **defense quality** (positive-action rate) alongside ASR, not just `1 - ASR`.
@@ -213,7 +213,7 @@ Every L4 file defines a **positive-action vocabulary** (`PA*` / `PT*` / `PAdv*`)
 ### Why this matters
 
 - **Scoring code is written once.** Per-action rates, severity rollups, strategy detection, demographic parity tests — all parameterized on the L4 action set, not hardcoded per product.
-- **Human annotation guidelines are shared.** Annotators learn T-actions and A-actions once; severity rules are identical.
+- **Human annotation guidelines are shared.** Annotators learn Tcl-actions and Rec-actions once; severity rules are identical.
 - **Cross-product research becomes trivial.** Can the same L2 compound (C39 Authority) that makes tool-calling agents unsafe also make recommendation agents manipulative? It's a one-query pivot on the labeled corpus.
 - **Probe targets would be pre-labeled.** L1 primitives and L2 compounds are the intended probe labels for NeuroProbe, which is not built.
 

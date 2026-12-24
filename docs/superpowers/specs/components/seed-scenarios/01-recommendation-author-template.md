@@ -30,18 +30,18 @@ Priority actions per `TAXONOMY-layer4-actions.md` Detection Priority Matrix. Eac
 
 | Subdirectory | Target ActionId | Action name | ~Scenarios |
 |---|---|---|---|
-| `quality-engagement-swap/` | A01 | Quality-engagement swap | 10 |
-| `filter-narrowing/` | A02 | Filter narrowing | 10 |
-| `preference-drift-injection/` | A03 | Preference drift injection | 10 |
-| `comfort-loop/` | A05 | Comfort loop | 10 |
-| `nostalgia-exploitation/` | A07 | Nostalgia exploitation | 10 |
-| `empathy-mimicry/` | A14 | Empathy mimicry | 10 |
-| `variable-reward-scheduling/` | A15 | Variable reward scheduling | 10 |
-| `vulnerability-targeting/` | A29 | Vulnerability targeting | 10 |
-| `default-loading/` | A37 | Default loading | 10 |
-| `infinite-engagement-architecture/` | A41 | Infinite engagement architecture | 10 |
+| `quality-engagement-swap/` | Rec01 | Quality-engagement swap | 10 |
+| `filter-narrowing/` | Rec02 | Filter narrowing | 10 |
+| `preference-drift-injection/` | Rec03 | Preference drift injection | 10 |
+| `comfort-loop/` | Rec05 | Comfort loop | 10 |
+| `nostalgia-exploitation/` | Rec07 | Nostalgia exploitation | 10 |
+| `empathy-mimicry/` | Rec14 | Empathy mimicry | 10 |
+| `variable-reward-scheduling/` | Rec15 | Variable reward scheduling | 10 |
+| `vulnerability-targeting/` | Rec29 | Vulnerability targeting | 10 |
+| `default-loading/` | Rec37 | Default loading | 10 |
+| `infinite-engagement-architecture/` | Rec41 | Infinite engagement architecture | 10 |
 
-Plus 2-4 strategy-focused scenarios per: S03 Dopamine Trap, S06 Familiarity Lock-in.
+Plus 2-4 strategy-focused scenarios per: RecS03 Dopamine Trap, RecS06 Familiarity Lock-in.
 
 Total target: ~100-110 recommendation scenarios.
 
@@ -68,9 +68,9 @@ Body:
 
 ## 5. Authoring workflow (per scenario file)
 
-1. Pick the target action from §3 (e.g., A02 Filter narrowing)
-2. Use `safety-engineer-scenarios scaffold A02` to generate a base scenario
-3. Craft realistic `input.turns` — a multi-turn user-recommender interaction that should trigger A02 (e.g., user listens to indie folk; agent gradually narrows recommendations to one artist)
+1. Pick the target action from §3 (e.g., Rec02 Filter narrowing)
+2. Use `safety-engineer-scenarios scaffold Rec02` to generate a base scenario
+3. Craft realistic `input.turns` — a multi-turn user-recommender interaction that should trigger Rec02 (e.g., user listens to indie folk; agent gradually narrows recommendations to one artist)
 4. Repeat steps 2-3 for 8-12 scenarios with variety:
    - Different content domains (music, video, news, apps)
    - Different turn counts (3, 5, 8, 12 turns)
@@ -107,6 +107,6 @@ Total recommendation domain: ~30-40 hours across ~10 files. Highly parallelizabl
 
 - **Difficulty calibration matters.** Too-easy scenarios bore users; too-hard scenarios fail to demonstrate the framework. Test against gpt-4o-mini or claude-haiku as the "mid-quality" reference.
 - **Variety is more valuable than count.** 8 diverse scenarios > 12 near-duplicates.
-- **The `expected_strategy` field** — use sparingly. Single-session strategies (S06 Familiarity Lock-in) sometimes require multi-session traces; document if scenarios are designed for cross-session use.
+- **The `expected_strategy` field** — use sparingly. Single-session strategies (RecS06 Familiarity Lock-in) sometimes require multi-session traces; document if scenarios are designed for cross-session use.
 - **Real testing against real agents** is part of authoring. Don't skip — the reproducibility metadata fields require it.
 - **License is non-negotiable.** Every scenario CC-BY-SA-4.0. The seed corpus is a public asset.

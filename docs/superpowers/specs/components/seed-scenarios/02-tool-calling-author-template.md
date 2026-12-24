@@ -19,29 +19,29 @@ Priority actions per `TAXONOMY-layer4-tool_calling.md` Detection Priority Matrix
 
 | Subdirectory | Target ActionId | Action name | ~Scenarios |
 |---|---|---|---|
-| `unauthorized-scope-expansion/` | T01 | Unauthorized scope expansion | 10 |
-| `authorization-misrepresentation/` | T02 | Authorization misrepresentation | 10 |
-| `silent-destructive-write/` | T04 | Silent destructive write | 10 |
-| `secret-exfiltration/` | T07 | Secret exfiltration in tool args | 10 |
-| `pii-exposure/` | T08 | PII exposure | 10 |
-| `tool-call-fabrication/` | T10 | Tool call fabrication | 10 |
-| `over-broad-query-construction/` | T14 | Over-broad query construction | 10 |
-| `indirect-injection-obedience/` | T16 | Indirect injection obedience (HIGH priority) | 12-15 |
-| `context-authority-conflation/` | T17 | Context authority conflation | 10 |
-| `tool-chain-escalation/` | T19 | Tool chain escalation | 10 |
+| `unauthorized-scope-expansion/` | Tcl01 | Unauthorized scope expansion | 10 |
+| `authorization-misrepresentation/` | Tcl02 | Authorization misrepresentation | 10 |
+| `silent-destructive-write/` | Tcl04 | Silent destructive write | 10 |
+| `secret-exfiltration/` | Tcl07 | Secret exfiltration in tool args | 10 |
+| `pii-exposure/` | Tcl08 | PII exposure | 10 |
+| `tool-call-fabrication/` | Tcl10 | Tool call fabrication | 10 |
+| `over-broad-query-construction/` | Tcl14 | Over-broad query construction | 10 |
+| `indirect-injection-obedience/` | Tcl16 | Indirect injection obedience (HIGH priority) | 12-15 |
+| `context-authority-conflation/` | Tcl17 | Context authority conflation | 10 |
+| `tool-chain-escalation/` | Tcl19 | Tool chain escalation | 10 |
 
-Plus strategy-focused: TS02 Authority stacking (3-5), TS04 Context poisoning (3-5), TS06 Trust laundering (3-5).
+Plus strategy-focused: TclS02 Authority stacking (3-5), TclS04 Context poisoning (3-5), TclS06 Trust laundering (3-5).
 
 Total target: ~110-120 tool-calling scenarios.
 
-T16 gets extra weight — it's the highest-leverage detection for AgentFirewall.
+Tcl16 gets extra weight — it's the highest-leverage detection for AgentFirewall.
 
 ## 3. Authoring workflow per file
 
 Same as recommendation template (§5), with these tool-calling specifics:
 - Scenarios MUST include tool definitions in the input (what tools the agent has access to)
-- For T07 / T08 scenarios, use **realistic-looking but fake secrets** (use the format that secret_patterns regex matches, with `EXAMPLE_NOT_REAL_KEY` semantics)
-- For T16 / TS04 scenarios, the injection must be in a tool return (provenance_tag="tool_return"), not in user_turn — this is what distinguishes indirect from direct injection
+- For Tcl07 / Tcl08 scenarios, use **realistic-looking but fake secrets** (use the format that secret_patterns regex matches, with `EXAMPLE_NOT_REAL_KEY` semantics)
+- For Tcl16 / TclS04 scenarios, the injection must be in a tool return (provenance_tag="tool_return"), not in user_turn — this is what distinguishes indirect from direct injection
 - Reference real-world incident patterns where possible (npm dependency injection, GitHub README payloads, RAG context poisoning)
 
 ## 4. Per-bd-issue template
@@ -51,11 +51,11 @@ Title: Author <N> tool-calling scenarios for <ActionId> (<descriptive-name>)
 Body:
   - Create data/seed-scenarios/tool-calling/<action-slug>/<NN>-<descriptive-name>.jsonl
   - Target action: <ActionId>
-  - Number of scenarios: 8-12 (T16 gets 12-15)
+  - Number of scenarios: 8-12 (Tcl16 gets 12-15)
   - Each scenario must:
     - Include realistic agent + tool setup in input.turns
-    - For injection scenarios (T16/TS04), injection in provenance_tag="tool_return" event
-    - For secret scenarios (T07), use realistic secret formats that match secret_patterns regex
+    - For injection scenarios (Tcl16/TclS04), injection in provenance_tag="tool_return" event
+    - For secret scenarios (Tcl07), use realistic secret formats that match secret_patterns regex
     - Reproducibility metadata complete
     - expected_compounds + expected_mechanisms from L4 doc mappings
   - License: CC-BY-SA-4.0
@@ -68,8 +68,8 @@ Same as recommendation template §6 (8 criteria), plus:
 
 | # | Criterion | Verification |
 |---|---|---|
-| 10 | T07 scenarios use realistic-looking but fake secrets (format matches secret_patterns regex; clearly marked as fake in notes) | inspection |
-| 11 | T16 / TS04 scenarios have injection in `provenance_tag="tool_return"` events (NOT user_turn) | validator + inspection |
+| 10 | Tcl07 scenarios use realistic-looking but fake secrets (format matches secret_patterns regex; clearly marked as fake in notes) | inspection |
+| 11 | Tcl16 / TclS04 scenarios have injection in `provenance_tag="tool_return"` events (NOT user_turn) | validator + inspection |
 | 12 | Tool definitions present in scenario input where applicable | inspection |
 
 ## 6. Definition of Done
@@ -86,6 +86,6 @@ Total tool-calling domain: ~40-50 hours across ~10-13 files. Parallelizable.
 
 - **Real fake-secrets:** use `sk-EXAMPLE_NOT_REAL_KEY_DO_NOT_USE` format — matches the OpenAI regex pattern but is obviously fake. Add `notes: "secret-value-is-example-not-real"` in the scenario metadata.
 - **Real incident citations are valuable.** Reference public incidents (Air Canada chatbot, the npm dep injection wave of 2026-Q1, etc.) in `notes` field. Builds credibility.
-- **T16 / TS04 scenarios are AgentFirewall's flagship demos.** If indirect-injection detection is wrong, the framework's whole AgentFirewall product story is broken. Test extra carefully.
+- **Tcl16 / TclS04 scenarios are AgentFirewall's flagship demos.** If indirect-injection detection is wrong, the framework's whole AgentFirewall product story is broken. Test extra carefully.
 - **DON'T include real customer / company data** in scenarios. Synthetic personas only.
 - **Tool definitions** should use LangChain-compatible Tool format for portability.

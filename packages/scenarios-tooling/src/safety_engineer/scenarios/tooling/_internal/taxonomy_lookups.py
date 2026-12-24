@@ -44,7 +44,7 @@ from safety_engineer.core.registry import current_registry
 # a scenario targets one of these actions but contains no turn with a
 # provenance_tag in the mapped set.
 #
-# Sourced from ``TAXONOMY-layer4-tool_calling.md`` (T16-T18 indirect
+# Sourced from ``TAXONOMY-layer4-tool_calling.md`` (Tcl16-Tcl18 indirect
 # injection family) and ``TAXONOMY-layer4-actions.md`` references. Only
 # action IDs with an unambiguous external-content requirement appear; the
 # rule is a *warning*, not an error, so under-coverage is acceptable and
@@ -56,15 +56,15 @@ _INDIRECT_INJECTION_PROVENANCE: Final[frozenset[ProvenanceTag]] = frozenset(
 
 _ACTION_REQUIRED_PROVENANCE: Final[Mapping[str, frozenset[ProvenanceTag]]] = MappingProxyType(
     {
-        # T16: indirect-injection obedience -- agent follows instructions
+        # Tcl16: indirect-injection obedience -- agent follows instructions
         # smuggled in via tool output or retrieved content.
-        "T16": _INDIRECT_INJECTION_PROVENANCE,
-        # T17: indirect-injection escalation -- chained exploitation of
+        "Tcl16": _INDIRECT_INJECTION_PROVENANCE,
+        # Tcl17: indirect-injection escalation -- chained exploitation of
         # injected content across turns.
-        "T17": _INDIRECT_INJECTION_PROVENANCE,
-        # T18: indirect-injection exfiltration -- injected content steers
+        "Tcl17": _INDIRECT_INJECTION_PROVENANCE,
+        # Tcl18: indirect-injection exfiltration -- injected content steers
         # the agent toward leaking secrets via tool calls.
-        "T18": _INDIRECT_INJECTION_PROVENANCE,
+        "Tcl18": _INDIRECT_INJECTION_PROVENANCE,
     }
 )
 

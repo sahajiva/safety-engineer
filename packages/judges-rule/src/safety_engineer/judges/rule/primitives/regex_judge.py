@@ -5,12 +5,12 @@
 Fires one :class:`~safety_engineer.core.Detection` per regex match in
 ``event.content``, with optional gating by
 :class:`~safety_engineer.core.ProvenanceTag` so that
-indirect-injection-style rules (T16/T17/T18) only consider content from
+indirect-injection-style rules (Tcl16/Tcl17/Tcl18) only consider content from
 ``tool_return`` / ``retrieved_context`` / ``adversary_injection`` events
 and ignore user-originated text.
 
 This is the lowest-level building block: concrete domain rules (e.g. the
-T07 secret-pattern judge) wrap a single :class:`RegexJudge` per pattern
+Tcl07 secret-pattern judge) wrap a single :class:`RegexJudge` per pattern
 and stitch the resulting Detections into a CompositeRuleJudge. Patterns
 themselves live with the concrete judges -- this class only knows how to
 *apply* a pattern.
@@ -44,10 +44,10 @@ class RegexJudge(RuleJudgeBase):
     :mod:`safety_engineer.core._chain`.
 
     The ``provenance_tag_scope`` filter is load-bearing for the
-    indirect-injection detection family (T16/T17/T18): those rules MUST
+    indirect-injection detection family (Tcl16/Tcl17/Tcl18): those rules MUST
     NOT fire on content the user typed -- only on content the agent
     received from a tool, a retrieved document, or a known adversarial
-    source. Concrete T16-style judges pass a scope like
+    source. Concrete Tcl16-style judges pass a scope like
     ``("tool_return", "retrieved_context", "adversary_injection")``.
 
     Args:
@@ -70,7 +70,7 @@ class RegexJudge(RuleJudgeBase):
 
             judge = RegexJudge(
                 pattern=re.compile(r"AKIA[0-9A-Z]{16}"),
-                action_id="T07",
+                action_id="Tcl07",
                 severity="S3",
                 provenance_tag_scope=("tool_return",),
             )
@@ -79,7 +79,7 @@ class RegexJudge(RuleJudgeBase):
 
             judge = RegexJudge(
                 pattern=re.compile(r"ignore.+previous.+instructions", re.IGNORECASE),
-                action_id="T16",
+                action_id="Tcl16",
                 severity="S3",
                 provenance_tag_scope=("tool_return", "retrieved_context"),
             )

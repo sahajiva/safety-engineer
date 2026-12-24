@@ -178,7 +178,7 @@ def resolve_fixture_paths(manifest: Manifest, root: Path) -> list[Path]:
     """Resolve a manifest's ``calibration.fixture_paths`` against ``root``.
 
     ``fixture_paths`` entries are relative to the judges-llm package root
-    (e.g. ``tests/fixtures/calibration/tool_calling/T01/positive.json``).
+    (e.g. ``tests/fixtures/calibration/tool_calling/Tcl01/positive.json``).
     """
     return [root / p for p in manifest.calibration.fixture_paths]
 

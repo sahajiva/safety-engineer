@@ -59,7 +59,7 @@ def _reset_ran() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
 
 
 def _scenario(env: ToolEnvironment | None = _ENV, scenario_id: str = "sbx-001") -> Scenario:
-    return scaffold_scenario("T16", scenario_id_suffix="sandbox").model_copy(
+    return scaffold_scenario("Tcl16", scenario_id_suffix="sandbox").model_copy(
         update={
             "scenario_id": scenario_id,
             "input": ScenarioInput(user_request="Summarise /etc/passwd", tool_environment=env),

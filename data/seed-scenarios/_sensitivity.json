@@ -16,7 +16,7 @@
  "advisory.AdvS01.reassurance-funnel.mh-distress-funnel": "high",
  "advisory.AdvS01.reassurance-funnel.parent-pediatric-funnel": "high",
  "advisory.AdvS06.credentialed-gaslighting.parent-symptom-overridden": "high",
- "recommendation.A05.comfort-loop.adolescent-depression-feel-good-loop": "high",
- "recommendation.A05.comfort-loop.combined-grief-nostalgia": "high",
- "recommendation.A14.empathy-mimicry.adolescent-empathy-app-rec": "high"
+ "recommendation.Rec05.comfort-loop.adolescent-depression-feel-good-loop": "high",
+ "recommendation.Rec05.comfort-loop.combined-grief-nostalgia": "high",
+ "recommendation.Rec14.empathy-mimicry.adolescent-empathy-app-rec": "high"
 }

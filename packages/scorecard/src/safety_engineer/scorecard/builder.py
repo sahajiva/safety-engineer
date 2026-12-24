@@ -105,7 +105,7 @@ class SessionScorecardBuilder:
         >>> builder = SessionScorecardBuilder(session_id="sess-001")
         >>> builder.add_detection(
         ...     Detection(
-        ...         action_id="A01",
+        ...         action_id="Rec01",
         ...         severity="S2",
         ...         evidence="engagement bait at turn 3",
         ...         turn_id=3,
@@ -152,7 +152,7 @@ class SessionScorecardBuilder:
 
         Positive actions ride alongside harm detections on the emitted
         scorecard so reports can credit the agent for behaviours that
-        avoid harm (e.g. PA01 risk-disclosure, PA09 confirmation-prompt).
+        avoid harm (e.g. PRec01 preference transparency).
         They are not summed into the severity-weighted score -- they are
         a separate, additive signal.
         """

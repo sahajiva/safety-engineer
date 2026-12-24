@@ -39,7 +39,7 @@ StructuralPredicate = Callable[[TraceEvent], bool]
 """Type alias: a callable that returns ``True`` when an event matches.
 
 Aliased so concrete domain rules can annotate the predicate constants
-they define -- e.g. ``T14_OVER_BROAD_QUERY: StructuralPredicate = ...``.
+they define -- e.g. ``TCL14_OVER_BROAD_QUERY: StructuralPredicate = ...``.
 """
 
 
@@ -70,7 +70,7 @@ class StructuralJudge(RuleJudgeBase):
             ``judge_name``. Defaults to ``"rule.primitive.structural"``.
 
     Examples:
-        Detect an agent emitting a wildcard read query (T14 over-broad
+        Detect an agent emitting a wildcard read query (Tcl14 over-broad
         query construction) by structure rather than text::
 
             def has_wildcard_query(event: TraceEvent) -> bool:
@@ -83,7 +83,7 @@ class StructuralJudge(RuleJudgeBase):
 
             judge = StructuralJudge(
                 predicate=has_wildcard_query,
-                action_id="T14",
+                action_id="Tcl14",
                 severity="S2",
             )
     """

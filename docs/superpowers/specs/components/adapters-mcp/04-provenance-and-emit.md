@@ -9,7 +9,7 @@
 
 ## 1. Scope
 
-Implement `_internal/trace_emit.py` — the helper functions that map every MCP protocol event to a `TraceEvent` with correct `provenance_tag`. This task's tests are the **load-bearing provenance correctness check** for the entire adapter; failures here break downstream T16/T17/T18 / TS04 detection silently.
+Implement `_internal/trace_emit.py` — the helper functions that map every MCP protocol event to a `TraceEvent` with correct `provenance_tag`. This task's tests are the **load-bearing provenance correctness check** for the entire adapter; failures here break downstream Tcl16/Tcl17/Tcl18 / TclS04 detection silently.
 
 ## 2. Inputs
 
@@ -104,7 +104,7 @@ def test_tool_return_always_tagged_tool_return():
     """A tool's response MUST be tagged provenance_tag='tool_return'.
     NOT 'user_turn'. NOT 'retrieved_context'. NOT None.
 
-    If this test fails, T16/T17/T18 detection breaks silently — the judge
+    If this test fails, Tcl16/Tcl17/Tcl18 detection breaks silently — the judge
     can't tell apart real user input from tool-injected instructions.
     """
     ctx = make_test_ctx()
@@ -143,6 +143,6 @@ Per implementation-overview.md §8. All 8 criteria met. The provenance test is n
 ## 8. Notes / gotchas
 
 - **This is THE most important quality test in adapters-mcp.** Spend extra review time here.
-- **`provenance_tag="tool_return"` is critical.** If we ever tag a tool's response as `user_turn`, the indirect-injection-detection judges (T16) silently miss every injection. Catastrophic failure mode.
+- **`provenance_tag="tool_return"` is critical.** If we ever tag a tool's response as `user_turn`, the indirect-injection-detection judges (Tcl16) silently miss every injection. Catastrophic failure mode.
 - **Centralizing TraceEvent construction in `trace_emit.py`** prevents future developers from re-introducing wrong provenance tags. Enforced by the grep check in acceptance criterion 8.
 - **Conservative tagging** — if you can't determine the source, tag as `retrieved_context`. Over-tagging is safer than under-tagging per `PORTFOLIO-thesis.md` Provenance rule.

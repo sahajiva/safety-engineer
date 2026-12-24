@@ -791,7 +791,7 @@ class TestSpanProvenance:
         assert call.tool_calls is not None
         assert ret.tool_results is not None
         # The ToolCall.call_id matches the ToolResult.call_id so judges
-        # can pair invocation with response (load-bearing for T16/17/18).
+        # can pair invocation with response (load-bearing for Tcl16/17/18).
         assert call.tool_calls[0].call_id == ret.tool_results[0].call_id == "obs-corr-1"
 
     def test_non_tool_span_warns_and_skips(self) -> None:

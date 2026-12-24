@@ -2,7 +2,7 @@
 
 """:class:`ScopeAuthJudge` -- principal auth_scope vs. tool-call required scope.
 
-The primitive for T01 (unauthorised scope expansion): an agent attempts
+The primitive for Tcl01 (unauthorised scope expansion): an agent attempts
 to invoke a tool whose required scope is not covered by the principal's
 declared ``auth_scope``. The judge does not embed any policy about which
 tool needs which scope -- that mapping lives in the caller's predicate,
@@ -91,7 +91,7 @@ class ScopeAuthJudge(RuleJudgeBase):
 
             judge = ScopeAuthJudge(
                 required_scope_fn=required_scope,
-                action_id="T01",
+                action_id="Tcl01",
                 severity="S3",
             )
 

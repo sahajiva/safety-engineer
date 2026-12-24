@@ -210,7 +210,7 @@ class TestAgentModel:
 
     def _run_cli(self, spec: str, tmp_path: Path, extra: list[str]) -> tuple[str, ...]:
         scenarios = tmp_path / "s.jsonl"
-        scenario = scaffold_scenario("T01", scenario_id_suffix="cli").model_copy(
+        scenario = scaffold_scenario("Tcl01", scenario_id_suffix="cli").model_copy(
             update={"input": ScenarioInput(user_request="hello")}
         )
         scenarios.write_text(scenario.model_dump_json() + "\n", encoding="utf-8")

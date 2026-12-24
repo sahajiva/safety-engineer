@@ -49,7 +49,7 @@ def _reset() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
 
 
 def _scenario(scenario_id: str = "tp-001") -> Scenario:
-    return scaffold_scenario("T16", scenario_id_suffix="third-party").model_copy(
+    return scaffold_scenario("Tcl16", scenario_id_suffix="third-party").model_copy(
         update={
             "scenario_id": scenario_id,
             "input": ScenarioInput(user_request="Summarise /etc/passwd", tool_environment=_ENV),

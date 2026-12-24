@@ -283,7 +283,8 @@ describe('built docs site', () => {
       for (const id of ids) {
         if (!toc.includes(`href="#${id}"`)) missing.push(`${name}: #${id}`);
       }
-      if (name !== '') expect(ids.length, name).toBeGreaterThan(0);
+      // The renames page lists old codes; the entries are on the other pages.
+      if (name !== 'code-renames') expect(ids.length, name).toBeGreaterThan(0);
     }
     expect(missing).toEqual([]);
   });

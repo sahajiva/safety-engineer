@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Lets a markdown heading set its own anchor: `### T07 Credential exfiltration {#t07}`
-// renders as <h3 id="t07">T07 Credential exfiltration</h3>. The generated
+// Lets a markdown heading set its own anchor: `### Tcl07 Credential exfiltration {#tcl07}`
+// renders as <h3 id="tcl07">Tcl07 Credential exfiltration</h3>. The generated
 // taxonomy pages use it so each ID keeps the short anchor that the registry's
 // source_doc_url values point at, while the heading (and the right-hand
 // "On this page" index) shows the ID and its name. It runs before Astro

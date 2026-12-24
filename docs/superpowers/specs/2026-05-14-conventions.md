@@ -168,20 +168,20 @@ Taxonomy IDs at **every layer** are **string literals**, not enums.
 | L2 compounds | `"C01"`, `"C24"`, `"C39"` | `L2CompoundId` |
 | L2 depletive states | `"D01"`, `"D04"` | `L2DepletiveStateId` |
 | L3 mechanisms | `"M01"`, `"M27"`, `"M43"` | `L3MechanismId` |
-| L4 actions | `"A01"`, `"T16"`, `"Adv02"` | `ActionId` |
-| L4 strategies | `"S03"`, `"TS04"`, `"AdvS01"` | `StrategyId` |
-| L4 positive actions | `"PA01"`, `"PT02"`, `"PAdv03"` | `PositiveActionId` |
+| L4 actions | `"Rec01"`, `"Tcl16"`, `"Adv02"` | `ActionId` |
+| L4 strategies | `"RecS03"`, `"TclS04"`, `"AdvS01"` | `StrategyId` |
+| L4 positive actions | `"PRec01"`, `"PTcl02"`, `"PAdv03"` | `PositiveActionId` |
 
 ```python
 # yes — string literals, typed via core.taxonomy
 from safety_engineer.core.taxonomy import ActionId, L2StateId
 
-detected_actions: list[ActionId] = ["A01", "A03", "S06"]
+detected_actions: list[ActionId] = ["Rec01", "Rec03", "RecS06"]
 exploited_compounds: list[L2StateId] = ["C39", "C42"]
 
 # no — don't enum-ify across packages
 class Action(Enum):
-    A01 = "A01"
+    Rec01 = "Rec01"
 ```
 
 Reasons:

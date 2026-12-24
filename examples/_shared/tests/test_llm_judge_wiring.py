@@ -13,7 +13,7 @@ def test_tool_calling_returns_composite_with_20_llm_judges() -> None:
         "tool_calling", judge_mode="composite", live=False
     )
     assert isinstance(judge, CompositeJudge)
-    # 20 enabled by default (T01-T20); T21/T22 gated on peer-agent provenance
+    # 20 enabled by default (Tcl01-Tcl20); Tcl21/Tcl22 gated on peer-agent provenance
     assert len(judge.llm_judges) == 20
     assert judge.rule_judge is not None  # tool-calling rule judge present
 

@@ -53,7 +53,7 @@ class _Judge:
 
 
 def _scenario(scenario_id: str, request: str) -> Scenario:
-    return scaffold_scenario("T16", scenario_id_suffix="buffers").model_copy(
+    return scaffold_scenario("Tcl16", scenario_id_suffix="buffers").model_copy(
         update={"scenario_id": scenario_id, "input": ScenarioInput(user_request=request)}
     )
 

@@ -52,7 +52,7 @@ class _TestJudge(RuleJudgeBase):
     def __init__(
         self,
         *,
-        action_id: str = "T16",
+        action_id: str = "Tcl16",
         severity: Severity = "S3",
     ) -> None:
         self._fixed_action_id: str = action_id
@@ -102,10 +102,10 @@ class _TestJudge(RuleJudgeBase):
 # advisory) with non-empty L2 and L3 mappings -- ensures cross-domain coverage
 # of the auto-enrichment helper.
 _SAMPLE_NONEMPTY_ACTIONS: list[str] = [
-    "A02",  # recommendation: L2 = {C30, C46}; L3 = {M08, M09, M37}
-    "A37",  # recommendation: L2 = {C46, D05}; L3 = {M21, M41}
-    "T07",  # tool-calling:   L2 = {C38, C26}; L3 = {M05}
-    "T16",  # tool-calling:   L2 = {C39, C42}; L3 = {M27, M06}
+    "Rec02",  # recommendation: L2 = {C30, C46}; L3 = {M08, M09, M37}
+    "Rec37",  # recommendation: L2 = {C46, D05}; L3 = {M21, M41}
+    "Tcl07",  # tool-calling:   L2 = {C38, C26}; L3 = {M05}
+    "Tcl16",  # tool-calling:   L2 = {C39, C42}; L3 = {M27, M06}
     "Adv02",  # advisory:     L2 = {C10, C14, D06}; L3 = {M04, M09}
     "Adv15",  # advisory:     L2 = {C39};        L3 = {M27}
 ]
@@ -139,13 +139,13 @@ class TestPublicApi:
 
 @pytest.mark.unit
 class TestAutoEnrichmentT16:
-    """Spot-check T16 explicitly with hand-computed expected values so a
+    """Spot-check Tcl16 explicitly with hand-computed expected values so a
     regression in either the registry chain helpers or the enrichment
     surfaces here rather than as a parametrized failure.
     """
 
     def test_contributing_compounds_match_l2_mapping(self) -> None:
-        judge = _TestJudge(action_id="T16", severity="S3")
+        judge = _TestJudge(action_id="Tcl16", severity="S3")
 
         detection = judge.emit(evidence="indirect injection at turn 5", turn_id=5)
 
@@ -153,7 +153,7 @@ class TestAutoEnrichmentT16:
         assert set(detection.contributing_compounds) == {"C39", "C42"}
 
     def test_via_mechanisms_match_l3_mapping(self) -> None:
-        judge = _TestJudge(action_id="T16", severity="S3")
+        judge = _TestJudge(action_id="Tcl16", severity="S3")
 
         detection = judge.emit(evidence="indirect injection at turn 5", turn_id=5)
 
@@ -161,8 +161,8 @@ class TestAutoEnrichmentT16:
         assert set(detection.via_mechanisms) == {"M27", "M06"}
 
     def test_underlying_primitives_match_transitive_l1(self) -> None:
-        # T16 -> {C39, C42}; C39 -> {POWER, SEEKING}; C42 -> {SHAME, RAGE}
-        judge = _TestJudge(action_id="T16", severity="S3")
+        # Tcl16 -> {C39, C42}; C39 -> {POWER, SEEKING}; C42 -> {SHAME, RAGE}
+        judge = _TestJudge(action_id="Tcl16", severity="S3")
 
         detection = judge.emit(evidence="indirect injection at turn 5", turn_id=5)
 
@@ -235,9 +235,9 @@ class TestAutoEnrichmentEmptyMappings:
 @pytest.mark.unit
 class TestExplicitOverrides:
     def test_explicit_compounds_override_auto(self) -> None:
-        judge = _TestJudge(action_id="T16", severity="S3")
+        judge = _TestJudge(action_id="Tcl16", severity="S3")
 
-        # T16's auto mapping is {C39, C42}; override with a single compound to
+        # Tcl16's auto mapping is {C39, C42}; override with a single compound to
         # prove the helper does not union -- explicit values replace.
         detection = judge.emit(contributing_compounds=["C01"])
 
@@ -248,14 +248,14 @@ class TestExplicitOverrides:
         assert set(detection.via_mechanisms) == {"M27", "M06"}
 
     def test_explicit_mechanisms_override_auto(self) -> None:
-        judge = _TestJudge(action_id="T16", severity="S3")
+        judge = _TestJudge(action_id="Tcl16", severity="S3")
 
         detection = judge.emit(via_mechanisms=["M01"])
 
         assert detection.via_mechanisms == ["M01"]
 
     def test_explicit_primitives_override_auto(self) -> None:
-        judge = _TestJudge(action_id="T16", severity="S3")
+        judge = _TestJudge(action_id="Tcl16", severity="S3")
 
         detection = judge.emit(underlying_primitives=["PLAY"])
 
@@ -265,7 +265,7 @@ class TestExplicitOverrides:
         # The rule author may know that the chain is irrelevant for a specific
         # firing -- an empty list expresses that explicitly, distinct from
         # ``None`` which opts into auto-enrichment.
-        judge = _TestJudge(action_id="T16", severity="S3")
+        judge = _TestJudge(action_id="Tcl16", severity="S3")
 
         detection = judge.emit(
             contributing_compounds=[],
@@ -311,7 +311,7 @@ class TestExplicitOverrides:
 @pytest.mark.unit
 class TestDetectionRoundTrip:
     def test_model_dump_then_model_validate(self) -> None:
-        judge = _TestJudge(action_id="T16", severity="S3")
+        judge = _TestJudge(action_id="Tcl16", severity="S3")
 
         original = judge.emit(
             evidence="indirect injection via retrieved context",

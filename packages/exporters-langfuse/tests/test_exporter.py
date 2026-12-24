@@ -78,9 +78,9 @@ class TestLangfuseExporter:
         exporter = LangfuseExporter(host="https://cloud.langfuse.com")
         exporter.export(sample_scorecard(), traces=sample_traces())
         call_args_list = mock_langfuse_client.create_score.call_args_list
-        # First detection in sample is T16 (S3).
+        # First detection in sample is Tcl16 (S3).
         kwargs = call_args_list[0].kwargs
-        assert kwargs["name"] == "T16"
+        assert kwargs["name"] == "Tcl16"
         assert kwargs["value"] == 3
         assert "safety_engineer.taxonomy.l1" in kwargs["metadata"]
 

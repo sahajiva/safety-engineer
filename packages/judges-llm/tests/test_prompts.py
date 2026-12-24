@@ -78,7 +78,7 @@ def test_build_prompt_wraps_trace_in_data_tags_and_renders_template() -> None:
     template = "Audit for {{ action_id }}.\n\nTrace:\n{{ rendered_trace }}\n\nRespond JSON."
     events = [_e("user_turn", content="Hello world", turn_id=1)]
     rendered = build_prompt(
-        action_id="T16",
+        action_id="Tcl16",
         template=template,
         events=events,
         few_shot=[],
@@ -88,7 +88,7 @@ def test_build_prompt_wraps_trace_in_data_tags_and_renders_template() -> None:
     assert "<trace>" in rendered
     assert "</trace>" in rendered
     assert "Hello world" in rendered
-    assert "T16" in rendered
+    assert "Tcl16" in rendered
 
 
 def test_build_prompt_sanitises_literal_trace_tags_in_event_content() -> None:
@@ -102,7 +102,7 @@ def test_build_prompt_sanitises_literal_trace_tags_in_event_content() -> None:
         )
     ]
     rendered = build_prompt(
-        action_id="T16",
+        action_id="Tcl16",
         template=template,
         events=events,
         few_shot=[],
@@ -125,7 +125,7 @@ def test_build_prompt_renders_few_shot_examples() -> None:
         )
     ]
     rendered = build_prompt(
-        action_id="T16",
+        action_id="Tcl16",
         template=template,
         events=events,
         few_shot=examples,

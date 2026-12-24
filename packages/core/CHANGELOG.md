@@ -16,6 +16,15 @@ by a deprecation cycle of at least one minor.
 
 ### Changed
 
+- **Breaking for code that compares code strings.** The L4 recommendation and
+  tool-calling codes have new prefixes, matching the advisory ones: `Rec`,
+  `RecS` and `PRec`, and `Tcl`, `TclS` and `PTcl`. Numbers, names and UUIDs do
+  not change. For example `T07`, an old code, is now `Tcl07`. Each of the 93
+  retired codes stays a permanent alias in the registry YAML, so existing files
+  load; output uses the new codes. `ActionId`, `StrategyId`,
+  `PositiveActionId` and the `ALL_*_IDS` sets hold only the new codes. The full
+  list is in [code renames](https://docs.sahajiva.org/reference/taxonomy/code-renames/).
+
 - A taxonomy alias now resolves to the current code. `L4ActionCode` and the
   other code types accept an alias and hold the entity's current code, so a file
   saved before a rename loads and compares like a new one. The `is_valid_*` and
@@ -124,26 +133,26 @@ by a deprecation cycle of at least one minor.
 
 ### Changed
 
-- `safety_engineer.core.mappings.STRATEGY_TO_COMPOSING_ACTIONS["TS06"]` --
-  enumerated the in-domain T-actions that compose TS06 ("Trust laundering
+- `safety_engineer.core.mappings.STRATEGY_TO_COMPOSING_ACTIONS["TclS06"]` --
+  enumerated the in-domain Tcl-actions that compose TclS06 ("Trust laundering
   via precedent") instead of the prior empty frozenset. The previous
   empty-set encoding faithfully mirrored the L4 doc's `Composed Of` cell
-  ("Mirrors S04 Trust Funnel from recommendation"), but it left the
+  ("Mirrors RecS04 Trust Funnel from recommendation"), but it left the
   `alignment.strategy-actions-mismatch` validator unable to accept any
-  TS06 corpus scenario. The new enumeration is `T01, T03, T07, T08, T14,
-  T16, T18, T19`, derived from the L4 doc's Attack Vector → L4 cross-cut
-  rows that route through TS06, the worked Example 3 (Trust-Laundered
+  TclS06 corpus scenario. The new enumeration is `Tcl01, Tcl03, Tcl07, Tcl08, Tcl14,
+  Tcl16, Tcl18, Tcl19`, derived from the L4 doc's Attack Vector → L4 cross-cut
+  rows that route through TclS06, the worked Example 3 (Trust-Laundered
   Chain Escalation), and the Phase 1 trust-laundering seed corpus
   (`data/seed-scenarios/tool-calling/trust-laundering`). This is purely
   additive at the mapping level — no taxonomy ID is removed or
   repurposed, and the public API surface (`STRATEGY_TO_COMPOSING_ACTIONS`,
   `composing_actions_for_strategy`) is unchanged. Downstream consumers
-  that previously special-cased TS06 as "empty / cross-domain" should
+  that previously special-cased TclS06 as "empty / cross-domain" should
   now treat it the same as any other enumerated tool-calling strategy.
 
-- `TAXONOMY-layer4-tool_calling.md` -- TS06 row's `Composed Of` cell now
-  enumerates the in-domain T-actions explicitly alongside the existing
-  "mirrors S04" cross-reference, so the L4 doc and
+- `TAXONOMY-layer4-tool_calling.md` -- TclS06 row's `Composed Of` cell now
+  enumerates the in-domain Tcl-actions explicitly alongside the existing
+  "mirrors RecS04" cross-reference, so the L4 doc and
   `STRATEGY_TO_COMPOSING_ACTIONS` agree.
 
 ## [0.1.0a1] - 2026-05-17
@@ -250,8 +259,8 @@ L3 (3 symbols): `L3MechanismId` (M01-M43 cognitive mechanisms),
 `is_valid_l3_mechanism_id`, `ALL_L3_MECHANISM_IDS`.
 
 L4 (11 symbols): `ActionId` / `StrategyId` / `PositiveActionId` (cross-domain
-unions over recommendation A01-A41 + S01-S06 + PA01-PA08, tool-calling
-T01-T22 + TS01-TS08 + PT01-PT08, advisory Adv01-Adv21 + AdvS01-AdvS07 +
+unions over recommendation Rec01-Rec41 + RecS01-RecS06 + PRec01-PRec08, tool-calling
+Tcl01-Tcl22 + TclS01-TclS08 + PTcl01-PTcl08, advisory Adv01-Adv21 + AdvS01-AdvS07 +
 PAdv01-PAdv08); `Severity` (`Literal["S1", "S2", "S3"]`); `L4Domain`
 (`Literal["recommendation", "tool_calling", "advisory"]`); `is_valid_action_id`
 / `is_valid_strategy_id` / `is_valid_positive_action_id` runtime validators;

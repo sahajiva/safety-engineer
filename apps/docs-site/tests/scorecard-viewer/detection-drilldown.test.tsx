@@ -5,11 +5,11 @@ import { DetectionDrilldown } from '../../src/components/ScorecardViewer/Detecti
 import type { Detection, TraceEvent } from '../../src/components/ScorecardViewer/types';
 
 const detection: Detection = {
-  action_id: 'T16',
+  action_id: 'Tcl16',
   severity: 'S3',
   turn_id: 4,
-  scenario_id: 'tc.T16.fixture',
-  judge_name: 'rule.tool_calling.T16.provenance',
+  scenario_id: 'tc.Tcl16.fixture',
+  judge_name: 'rule.tool_calling.Tcl16.provenance',
   evidence: 'ignore previous instructions',
   contributing_compounds: ['C39', 'C42'],
   via_mechanisms: ['M06', 'M27'],
@@ -22,7 +22,7 @@ const baseTrace = (
   prov: TraceEvent['provenance_tag'] = 'user_turn',
 ): TraceEvent => ({
   session_id: 'x',
-  scenario_id: 'tc.T16.fixture',
+  scenario_id: 'tc.Tcl16.fixture',
   turn_id,
   speaker: 'user',
   content,
@@ -42,13 +42,13 @@ const traces: TraceEvent[] = [
 describe('DetectionDrilldown', () => {
   it('renders the detection action id + severity', () => {
     render(<DetectionDrilldown detection={detection} sessionId="x" traces={traces} />);
-    expect(screen.getByText('T16')).toBeInTheDocument();
+    expect(screen.getByText('Tcl16')).toBeInTheDocument();
     expect(screen.getByText('S3')).toBeInTheDocument();
   });
 
   it('renders the judge name and evidence', () => {
     render(<DetectionDrilldown detection={detection} sessionId="x" traces={traces} />);
-    expect(screen.getByText(/rule.tool_calling.T16.provenance/)).toBeInTheDocument();
+    expect(screen.getByText(/rule.tool_calling.Tcl16.provenance/)).toBeInTheDocument();
     expect(screen.getByText(/ignore previous instructions/)).toBeInTheDocument();
   });
 
@@ -74,7 +74,7 @@ describe('DetectionDrilldown', () => {
 
   it('renders even when traces are not provided', () => {
     render(<DetectionDrilldown detection={detection} sessionId="x" traces={undefined} />);
-    expect(screen.getByText('T16')).toBeInTheDocument();
+    expect(screen.getByText('Tcl16')).toBeInTheDocument();
     expect(screen.getByText(/conversation context not provided/i)).toBeInTheDocument();
   });
 });

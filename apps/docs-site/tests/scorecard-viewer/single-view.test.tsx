@@ -10,7 +10,7 @@ const bundle: ScorecardBundle = {
     session_id: 'x',
     detections: [
       {
-        action_id: 'T16',
+        action_id: 'Tcl16',
         severity: 'S3',
         turn_id: 4,
         scenario_id: 's1',
@@ -21,7 +21,7 @@ const bundle: ScorecardBundle = {
         underlying_primitives: ['POWER'],
       },
       {
-        action_id: 'T07',
+        action_id: 'Tcl07',
         severity: 'S2',
         turn_id: 2,
         scenario_id: 's2',
@@ -65,7 +65,7 @@ describe('SingleScorecardView', () => {
       />,
     );
     // Filter to only detection-list buttons (ExportButtons also renders buttons).
-    const detectionRows = screen.getAllByRole('button', { name: /T16|T07/i });
+    const detectionRows = screen.getAllByRole('button', { name: /Tcl16|Tcl07/i });
     expect(detectionRows.length).toBe(2);
     const firstRow = detectionRows[0];
     if (!firstRow) throw new Error('expected at least one detection row');

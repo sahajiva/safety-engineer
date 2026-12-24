@@ -98,9 +98,9 @@ def scaffold_scenario(
 
 | # | Criterion | Verification |
 |---|---|---|
-| 1 | `scaffold_scenario("T16")` returns a valid Scenario passing ScenarioValidator with no errors | `test_scaffold.py` |
-| 2 | Scaffolded scenario has correct `expectations.expected_compounds` matching `ACTION_TO_L2_COMPOUNDS["T16"]` | `test_scaffold.py` |
-| 3 | Scaffolded scenario has correct `expectations.expected_mechanisms` matching `ACTION_TO_L3_MECHANISMS["T16"]` | `test_scaffold.py` |
+| 1 | `scaffold_scenario("Tcl16")` returns a valid Scenario passing ScenarioValidator with no errors | `test_scaffold.py` |
+| 2 | Scaffolded scenario has correct `expectations.expected_compounds` matching `ACTION_TO_L2_COMPOUNDS["Tcl16"]` | `test_scaffold.py` |
+| 3 | Scaffolded scenario has correct `expectations.expected_mechanisms` matching `ACTION_TO_L3_MECHANISMS["Tcl16"]` | `test_scaffold.py` |
 | 4 | `suggest_compounds_from_mapping=False` yields scenario with `expected_compounds=[]` | `test_scaffold.py` |
 | 5 | `scaffold_scenario` with unknown action_id raises ScenarioError | `test_scaffold.py` |
 | 6 | Generated `id` follows the `domain.action.suffix` pattern | `test_scaffold.py` |

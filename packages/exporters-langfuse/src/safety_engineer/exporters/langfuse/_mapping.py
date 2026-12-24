@@ -24,7 +24,7 @@ def severity_to_numeric(severity: Severity) -> int:
 def detection_to_score_kwargs(detection: Detection) -> dict[str, Any]:
     """Translate a :class:`Detection` to ``langfuse.Langfuse.create_score(**kwargs)``.
 
-    The Score's name is the L4 action_id (e.g. ``"T16"``). The value is the
+    The Score's name is the L4 action_id (e.g. ``"Tcl16"``). The value is the
     severity tier as an integer 1/2/3 (Langfuse's NUMERIC ``data_type``
     supports range scoring). The comment is the ``evidence`` excerpt for
     human-readable inline context. The L1-L3 taxonomy chain plus judge

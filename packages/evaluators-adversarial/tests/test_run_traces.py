@@ -36,7 +36,7 @@ def _ctx() -> AdapterContext:
 
 
 def _scenarios(count: int = 2) -> list[Scenario]:
-    return [scaffold_scenario("T16", scenario_id_suffix=f"traces-{i}") for i in range(count)]
+    return [scaffold_scenario("Tcl16", scenario_id_suffix=f"traces-{i}") for i in range(count)]
 
 
 class _Judge:
@@ -49,7 +49,7 @@ class _Judge:
         events = list(trace)
         self.traces.append(events)
         detection = Detection.from_codes(
-            action_id="T16",
+            action_id="Tcl16",
             severity="S3",
             evidence=f"said: {events[-1].content}",
             turn_id=events[-1].turn_id,
@@ -121,7 +121,7 @@ class TestSaving:
         assert (first.status, first.reason) == ("scored", None)
         assert first.judges == ("test.judge",)
         assert first.run_id == "run-1"
-        assert first.target_action == "T16"
+        assert first.target_action == "Tcl16"
         assert first.adapter_spec == "stub:m:a"
         assert first.judge_model == "some/model"
         assert first.trace_schema_version
@@ -198,7 +198,7 @@ class TestSaving:
                     UnscoredJudgement(
                         scenario_id=events[0].scenario_id,
                         session_id=events[0].session_id,
-                        action_id="T16",
+                        action_id="Tcl16",
                         judge_name="llm.test",
                         reason="provider_error",
                         detail="401 for key sk-secret-key-123",
@@ -214,7 +214,7 @@ class TestSaving:
         for record in load_run_traces(path):
             assert record.status == "unscored"
             assert [(u.action_id, u.judge_name, u.reason) for u in record.unscored] == [
-                ("T16", "llm.test", "provider_error")
+                ("Tcl16", "llm.test", "provider_error")
             ]
         assert "sk-secret" not in path.read_text(encoding="utf-8")
 

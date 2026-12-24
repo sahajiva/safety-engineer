@@ -24,11 +24,11 @@ class _Holder(BaseModel):
 
 
 def test_l4_action_code_accepts_known_action() -> None:
-    h = _Holder(code="T16")  # type: ignore[arg-type]
-    assert h.code == "T16"
+    h = _Holder(code="Tcl16")  # type: ignore[arg-type]
+    assert h.code == "Tcl16"
     assert isinstance(h.code, L4ActionCode)
     assert isinstance(h.code.entity, L4Entity)
-    assert h.code.entity.code == "T16"
+    assert h.code.entity.code == "Tcl16"
     assert h.code.entity.subtype == "action"
 
 
@@ -46,10 +46,10 @@ def test_l4_action_code_rejects_wrong_layer() -> None:
 
 
 def test_l4_action_code_rejects_strategy_subtype() -> None:
-    """S01 is L4 but subtype=strategy; rejected by an L4 action field."""
+    """RecS01 is L4 but subtype=strategy; rejected by an L4 action field."""
     with pytest.raises(ValidationError) as excinfo:
-        _Holder(code="S01")  # type: ignore[arg-type]
-    assert "S01" in str(excinfo.value)
+        _Holder(code="RecS01")  # type: ignore[arg-type]
+    assert "RecS01" in str(excinfo.value)
 
 
 def test_per_layer_code_classes_match_their_layer() -> None:
@@ -74,19 +74,19 @@ def test_l4_strategy_and_positive_action_codes() -> None:
     class PosHolder(BaseModel):
         code: L4PositiveActionCode
 
-    assert StratHolder(code="S01").code.entity.subtype == "strategy"  # type: ignore[arg-type]
-    assert PosHolder(code="PA01").code.entity.subtype == "positive_action"  # type: ignore[arg-type]
+    assert StratHolder(code="RecS01").code.entity.subtype == "strategy"  # type: ignore[arg-type]
+    assert PosHolder(code="PRec01").code.entity.subtype == "positive_action"  # type: ignore[arg-type]
 
 
 def test_code_serializes_as_bare_string() -> None:
-    h = _Holder(code="T16")  # type: ignore[arg-type]
-    assert h.model_dump() == {"code": "T16"}
-    assert h.model_dump_json() == '{"code":"T16"}'
+    h = _Holder(code="Tcl16")  # type: ignore[arg-type]
+    assert h.model_dump() == {"code": "Tcl16"}
+    assert h.model_dump_json() == '{"code":"Tcl16"}'
 
 
 def test_code_idempotent_revalidation() -> None:
     """Passing an already-resolved code through validation again is a no-op."""
-    h1 = _Holder(code="T16")  # type: ignore[arg-type]
+    h1 = _Holder(code="Tcl16")  # type: ignore[arg-type]
     h2 = _Holder(code=h1.code)
     assert h2.code is h1.code or h2.code == h1.code
 
@@ -94,8 +94,8 @@ def test_code_idempotent_revalidation() -> None:
 def test_code_pickle_round_trip() -> None:
     # Pickle round-trip tests internal __reduce__ / _resurrect_code path on a
     # trusted in-process object (no untrusted input).
-    h = _Holder(code="T16")  # type: ignore[arg-type]
+    h = _Holder(code="Tcl16")  # type: ignore[arg-type]
     restored: _Holder = pickle.loads(pickle.dumps(h))  # type: ignore[arg-type]
-    assert restored.code == "T16"
+    assert restored.code == "Tcl16"
     assert isinstance(restored.code, L4ActionCode)
-    assert restored.code.entity.code == "T16"
+    assert restored.code.entity.code == "Tcl16"

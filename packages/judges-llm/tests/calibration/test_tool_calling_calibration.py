@@ -4,7 +4,7 @@
 This is NOT judge-accuracy calibration -- see ``_harness.py`` docstring.
 It only proves the pre-filter + manifest wiring reaches the judge for the
 right fixtures; the "model" is a stub that echoes each fixture's expected
-answer. Parameterized over every T*.yaml manifest in the pack. Each test:
+answer. Parameterized over every Tcl*.yaml manifest in the pack. Each test:
   - Loads the fixture set for that action from tests/fixtures/calibration/tool_calling/<action_id>/
   - Runs the stub-completion harness (no live LLM calls)
   - Asserts F1 >= manifest.calibration.target_f1
@@ -32,7 +32,7 @@ FIXTURES_ROOT = Path(__file__).parent.parent / "fixtures" / "calibration" / "too
 
 
 def _manifest_paths() -> list[Path]:
-    return sorted(p for p in PACK_DIR.glob("T*.yaml") if not p.name.startswith("_"))
+    return sorted(p for p in PACK_DIR.glob("Tcl*.yaml") if not p.name.startswith("_"))
 
 
 @pytest.mark.parametrize("manifest_path", _manifest_paths(), ids=lambda p: p.stem)

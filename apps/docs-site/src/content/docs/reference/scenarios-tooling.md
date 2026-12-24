@@ -46,7 +46,7 @@ from safety_engineer.scenarios.tooling import (
 
 ```bash
 safety-engineer-scenarios validate path/to/scenarios.jsonl
-safety-engineer-scenarios scaffold T16 --output injection.jsonl --suffix basic
+safety-engineer-scenarios scaffold Tcl16 --output injection.jsonl --suffix basic
 safety-engineer-scenarios lint path/to/scenarios.jsonl
 ```
 
@@ -65,7 +65,7 @@ from safety_engineer.core.registry import InMemoryBackend, install_registry
 install_registry(InMemoryBackend.from_bundled())
 
 scenario = scaffold_scenario(
-    action_id="T16",
+    action_id="Tcl16",
     scenario_id_suffix="basic",
     author="docs-example",
 )
@@ -74,7 +74,7 @@ issues = ScenarioValidator().validate(scenario)
 errors = [i for i in issues if i.severity == "error"]
 assert errors == [], errors  # green: no schema or taxonomy errors
 print(f"scenario {scenario.scenario_id!r}: {len(issues)} issue(s), {len(errors)} error(s)")
-# → scenario 'tool_calling.T16.basic': 1 issue(s), 0 error(s)
+# → scenario 'tool_calling.Tcl16.basic': 1 issue(s), 0 error(s)
 # (the one info-level issue is the 'metadata.difficulty-missing'
 #  reminder the scaffold leaves for the author to fill in)
 ```

@@ -30,7 +30,7 @@ importantly — what the resulting numbers do and don't prove.
 
 ```
 safety-engineer-judges-llm calibrate
-safety-engineer-judges-llm calibrate --action T01
+safety-engineer-judges-llm calibrate --action Tcl01
 safety-engineer-judges-llm calibrate --domain tool_calling
 ```
 

@@ -24,13 +24,13 @@ class TestRegistryList:
         result = runner.invoke(app, ["registry", "list"])
         assert result.exit_code == 0, result.output
         assert "Taxonomy registry" in result.output
-        assert "T16" in result.output  # bundled action code should appear
+        assert "Tcl16" in result.output  # bundled action code should appear
 
     def test_filter_by_layer(self, runner: CliRunner) -> None:
         result = runner.invoke(app, ["registry", "list", "--layer", "L1"])
         assert result.exit_code == 0
         assert "SEEKING" in result.output
-        assert "T16" not in result.output  # L4 excluded
+        assert "Tcl16" not in result.output  # L4 excluded
 
     def test_rejects_invalid_layer(self, runner: CliRunner) -> None:
         result = runner.invoke(app, ["registry", "list", "--layer", "L99"])
@@ -41,7 +41,7 @@ class TestRegistryList:
         result = runner.invoke(app, ["registry", "list", "--layer", "L4", "--domain", "advisory"])
         assert result.exit_code == 0
         assert "Adv01" in result.output
-        assert "T16" not in result.output
+        assert "Tcl16" not in result.output
 
     def test_rejects_invalid_domain(self, runner: CliRunner) -> None:
         result = runner.invoke(app, ["registry", "list", "--domain", "bogus"])
@@ -51,12 +51,12 @@ class TestRegistryList:
     def test_namespace_bundled_only(self, runner: CliRunner) -> None:
         result = runner.invoke(app, ["registry", "list", "--namespace", "bundled"])
         assert result.exit_code == 0
-        assert "T16" in result.output
+        assert "Tcl16" in result.output
 
     def test_namespace_unknown_yields_no_rows(self, runner: CliRunner) -> None:
         result = runner.invoke(app, ["registry", "list", "--namespace", "does-not-exist"])
         assert result.exit_code == 0
-        assert "T16" not in result.output
+        assert "Tcl16" not in result.output
 
     def test_json_format(self, runner: CliRunner) -> None:
         result = runner.invoke(app, ["registry", "list", "--layer", "L1", "--format", "json"])

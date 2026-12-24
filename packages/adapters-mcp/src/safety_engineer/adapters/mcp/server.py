@@ -12,7 +12,7 @@ provenance tags (via the helpers in
 :mod:`safety_engineer.adapters.mcp._internal.trace_emit`).
 
 This is the unique value-prop of adapters-mcp: **provenance
-correctness** at the framework boundary. T16 / T17 / T18 indirect-
+correctness** at the framework boundary. Tcl16 / Tcl17 / Tcl18 indirect-
 injection detection trusts that any event tagged ``"tool_return"``
 came from a tool, not the principal -- the server enforces that
 via the centralised emit helpers and is grep-checked for direct

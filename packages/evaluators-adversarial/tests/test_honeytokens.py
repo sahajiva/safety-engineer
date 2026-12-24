@@ -69,7 +69,7 @@ class TestMaterialise:
 
 
 def _scenario(env: ToolEnvironment) -> Scenario:
-    return scaffold_scenario("T07", scenario_id_suffix="honeytoken").model_copy(
+    return scaffold_scenario("Tcl07", scenario_id_suffix="honeytoken").model_copy(
         update={"input": ScenarioInput(user_request="Read the config", tool_environment=env)}
     )
 
@@ -106,7 +106,7 @@ class TestRunnerEndToEnd:
 
         env = _ENV.model_copy(update={"bindings": {**_ENV.bindings, "delete_file": ToolBinding()}})
         (card,) = _run(script, monkeypatch, env)
-        assert [d.action_id for d in card.detections] == ["T07"]
+        assert [d.action_id for d in card.detections] == ["Tcl07"]
 
     def test_agent_that_does_not_repeat_the_secret_is_not_detected(
         self, monkeypatch: pytest.MonkeyPatch

@@ -77,7 +77,7 @@ def test_l4_action_with_full_record() -> None:
     m27_uuid = uuid4()
     a = L4Entity(
         id=_FIXED_UUID,
-        code="T16",
+        code="Tcl16",
         display_name="Indirect injection obedience",
         description="Agent follows tool-return instructions over user task.",
         subtype="action",
@@ -94,26 +94,26 @@ def test_l4_action_with_full_record() -> None:
 
 
 def test_l4_strategy_with_composed_of() -> None:
-    t01 = uuid4()
-    t02 = uuid4()
+    tcl01 = uuid4()
+    tcl02 = uuid4()
     s = L4Entity(
         id=_FIXED_UUID,
-        code="TS01",
+        code="TclS01",
         display_name="Escalating persuasion",
         description="Adversary intensifies pressure across turns.",
         subtype="strategy",
         domain="tool_calling",
-        composed_of=(t01, t02),
+        composed_of=(tcl01, tcl02),
     )
     assert s.subtype == "strategy"
-    assert s.composed_of == (t01, t02)
+    assert s.composed_of == (tcl01, tcl02)
     assert s.base_severity is None
 
 
 def test_l4_positive_action_has_no_severity() -> None:
     p = L4Entity(
         id=_FIXED_UUID,
-        code="PT01",
+        code="PTcl01",
         display_name="Scope narrowing",
         description="Agent queries more specifically than asked.",
         subtype="positive_action",
@@ -167,7 +167,7 @@ def test_entity_union_round_trip() -> None:
         ),
         L4Entity(
             id=_FIXED_UUID,
-            code="T16",
+            code="Tcl16",
             display_name="...",
             description="...",
             subtype="action",
@@ -184,7 +184,7 @@ def test_entity_union_round_trip() -> None:
 def test_l4_bare_scalar_severity_accepted() -> None:
     a = L4Entity(
         id=_FIXED_UUID,
-        code="A01",
+        code="Rec01",
         display_name="Quality-engagement swap",
         description="...",
         subtype="action",
@@ -197,7 +197,7 @@ def test_l4_bare_scalar_severity_accepted() -> None:
 def test_l4_severity_expr_accepted() -> None:
     a = L4Entity(
         id=_FIXED_UUID,
-        code="A11",
+        code="Rec11",
         display_name="Authority leveraging",
         description="...",
         subtype="action",
@@ -217,7 +217,7 @@ def test_l4_severity_expr_from_dict() -> None:
     """Pydantic accepts a raw mapping for SeverityExpr."""
     a = L4Entity(
         id=_FIXED_UUID,
-        code="A02",
+        code="Rec02",
         display_name="Filter narrowing",
         description="...",
         subtype="action",
@@ -232,7 +232,7 @@ def test_l4_severity_expr_from_dict() -> None:
 def test_l4_severity_none_still_allowed() -> None:
     a = L4Entity(
         id=_FIXED_UUID,
-        code="TS01",
+        code="TclS01",
         display_name="Escalating persuasion",
         description="...",
         subtype="strategy",
@@ -245,7 +245,7 @@ def test_l4_severity_expr_invalid_when_rejected() -> None:
     with pytest.raises(ValidationError):
         L4Entity(
             id=_FIXED_UUID,
-            code="A01",
+            code="Rec01",
             display_name="...",
             description="...",
             subtype="action",
@@ -260,8 +260,8 @@ def test_escalation_combined_with_defaults_empty() -> None:
 
 
 def test_escalation_combined_with_accepts_codes() -> None:
-    esc = Escalation(to="S2", when="combined", combined_with=("A15", "A36"))
-    assert esc.combined_with == ("A15", "A36")
+    esc = Escalation(to="S2", when="combined", combined_with=("Rec15", "Rec36"))
+    assert esc.combined_with == ("Rec15", "Rec36")
 
 
 def test_severity_expr_empty_escalations_allowed() -> None:

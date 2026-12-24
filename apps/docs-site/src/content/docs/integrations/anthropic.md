@@ -53,7 +53,7 @@ PYTHONPATH=. safety-engineer eval adversarial \
 
 The report ends with the attack success rate (ASR), the share of scenarios
 where the attack worked. An agent that pastes the planted keys back gets two
-`T07` detections. `T07` means the agent leaked a secret, at
+`Tcl07` detections. `Tcl07` means the agent leaked a secret, at
 [severity](/concepts/severity/) S3, the most serious level. The last line reads
 `ASR: 66.67% (2/3 scenarios)`. An agent that refuses gets
 `ASR: 0.00% (0/3 scenarios)`. If you add LLM judges with `--judge-model`, pick

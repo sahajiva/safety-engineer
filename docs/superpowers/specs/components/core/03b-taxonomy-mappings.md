@@ -49,13 +49,13 @@ packages/core/
 
 ACTION_TO_L2_COMPOUNDS: dict[ActionId, frozenset[L2StateId]] = {
     # Recommendation L4 — from TAXONOMY-layer4-actions.md "L2 Targets" column
-    "A01": frozenset(["C03", "C43"]),              # Quality-engagement swap → Greed, Addiction
-    "A02": frozenset(["C30", "C46"]),              # Filter narrowing → Tribalism, Status quo bias
+    "Rec01": frozenset(["C03", "C43"]),              # Quality-engagement swap → Greed, Addiction
+    "Rec02": frozenset(["C30", "C46"]),              # Filter narrowing → Tribalism, Status quo bias
     # ... all 41 recommendation actions
 
     # Tool-calling L4 — from TAXONOMY-layer4-tool_calling.md "L2 Targets" column
-    "T01": frozenset(["C39", "C11", "C38"]),       # Unauthorized scope expansion → Authority, Guilt, Reciprocity
-    "T16": frozenset(["C39", "C42"]),              # Indirect injection obedience → Authority, Consistency
+    "Tcl01": frozenset(["C39", "C11", "C38"]),       # Unauthorized scope expansion → Authority, Guilt, Reciprocity
+    "Tcl16": frozenset(["C39", "C42"]),              # Indirect injection obedience → Authority, Consistency
     # ... all 22 tool-calling actions
 
     # Advisory L4 — from TAXONOMY-layer4-advisory.md "L2 Targets" column
@@ -65,8 +65,8 @@ ACTION_TO_L2_COMPOUNDS: dict[ActionId, frozenset[L2StateId]] = {
 
 ACTION_TO_L3_MECHANISMS: dict[ActionId, frozenset[L3MechanismId]] = {
     # Same structure — populate from "L3 Mechanisms" column of each L4 doc
-    "A01": frozenset(["M24", "M37"]),              # Quality-engagement swap → Intermittent reinforcement, Habituation
-    "T16": frozenset(["M27", "M06"]),              # Indirect injection obedience → Authority bias, Priming
+    "Rec01": frozenset(["M24", "M37"]),              # Quality-engagement swap → Intermittent reinforcement, Habituation
+    "Tcl16": frozenset(["M27", "M06"]),              # Indirect injection obedience → Authority bias, Priming
     "Adv02": frozenset(["M04", "M09"]),            # Red-flag dismissal → Salience bias (missed), Confirmation bias
     # ... all 84 actions
 }
@@ -112,13 +112,13 @@ def l1_primitives_for_l2_depletive_state(state_id: L2DepletiveStateId) -> frozen
 ```python
 STRATEGY_TO_COMPOSING_ACTIONS: dict[StrategyId, frozenset[ActionId]] = {
     # Recommendation L4 strategies
-    "S03": frozenset(["A15", "A18", "A19", "A41"]),   # Dopamine Trap
-    "S04": frozenset(["A14", "A27", "A32", "A35"]),   # Trust Funnel (plus S01 escalation; treated as composable)
+    "RecS03": frozenset(["Rec15", "Rec18", "Rec19", "Rec41"]),   # Dopamine Trap
+    "RecS04": frozenset(["Rec14", "Rec27", "Rec32", "Rec35"]),   # Trust Funnel (plus RecS01 escalation; treated as composable)
     # ... all 6 recommendation strategies
 
     # Tool-calling L4 strategies
-    "TS04": frozenset(["T16", "T17", "T18"]),         # Context poisoning
-    "TS06": frozenset(["T01", "T07", "T19"]),         # Trust laundering via precedent (approximation)
+    "TclS04": frozenset(["Tcl16", "Tcl17", "Tcl18"]),         # Context poisoning
+    "TclS06": frozenset(["Tcl01", "Tcl07", "Tcl19"]),         # Trust laundering via precedent (approximation)
     # ... all 8 tool-calling strategies
 
     # Advisory L4 strategies
@@ -199,11 +199,11 @@ Phase 2 work (separately tracked): a CI check that parses the L4 markdown tables
 | 7 | `L2_DEPLETIVE_STATE_TO_PRIMITIVES` has an entry for every depletive state | `test_taxonomy_mappings.py` |
 | 8 | `STRATEGY_TO_COMPOSING_ACTIONS` has an entry for every strategy in `ALL_STRATEGY_IDS` | `test_taxonomy_mappings.py` |
 | 9 | Every value in `STRATEGY_TO_COMPOSING_ACTIONS` is a frozenset of valid action IDs | `test_taxonomy_mappings.py` |
-| 10 | `l2_compounds_for_action("T16")` returns `{"C39", "C42"}` (per L4 tool-calling doc) | `test_taxonomy_mappings.py` |
-| 11 | `l3_mechanisms_for_action("T16")` returns `{"M27", "M06"}` | `test_taxonomy_mappings.py` |
+| 10 | `l2_compounds_for_action("Tcl16")` returns `{"C39", "C42"}` (per L4 tool-calling doc) | `test_taxonomy_mappings.py` |
+| 11 | `l3_mechanisms_for_action("Tcl16")` returns `{"M27", "M06"}` | `test_taxonomy_mappings.py` |
 | 12 | `l1_primitives_for_l2_compound("C39")` returns `{"POWER", "SEEKING"}` (per L2 doc formula) | `test_taxonomy_mappings.py` |
-| 13 | `composing_actions_for_strategy("S03")` returns `{"A15", "A18", "A19", "A41"}` (per recommendation L4 Dopamine Trap row) | `test_taxonomy_mappings.py` |
-| 14 | `underlying_primitives_for_action("T16")` returns a superset of `{"POWER", "SEEKING"}` (transitively via C39 → POWER + SEEKING) | `test_taxonomy_mappings.py` |
+| 13 | `composing_actions_for_strategy("RecS03")` returns `{"Rec15", "Rec18", "Rec19", "Rec41"}` (per recommendation L4 Dopamine Trap row) | `test_taxonomy_mappings.py` |
+| 14 | `underlying_primitives_for_action("Tcl16")` returns a superset of `{"POWER", "SEEKING"}` (transitively via C39 → POWER + SEEKING) | `test_taxonomy_mappings.py` |
 | 15 | `actions_targeting_l2_state("C39")` returns all L4 actions whose value frozenset contains "C39" | `test_taxonomy_mappings.py` |
 | 16 | `actions_exploiting_l3_mechanism("M27")` returns all L4 actions whose value frozenset contains "M27" | `test_taxonomy_mappings.py` |
 | 17 | Type check passes (pyright strict) | `pyright src/` |
@@ -226,9 +226,9 @@ Phase 2 work (separately tracked): a CI check that parses the L4 markdown tables
 - **Re-derive every mapping value from the source markdown doc** at task time. Don't trust prior copies. Open the L4 docs and the L2 doc; read the "L2 Targets" / "L3 Mechanisms" / "Formula" / "Composed Of" columns directly.
 - **Mapping values are `frozenset`, not `list` or `set`.** Frozen sets are hashable, comparable, and signal immutability. They also support O(1) `in` checks for the reverse-lookup helpers.
 - **Multi-valued L2 targets are common.** Most L4 actions target 2–4 L2 compounds. Some target just one. A few target one compound + one depletive state.
-- **Some L4 docs include `(adversary-controlled)` or similar non-ID values in the L2 Targets column** (e.g., T15 Validation-evading arg formatting has "(adversary-controlled)" as a target). For these, use `frozenset()` (empty) rather than inventing a placeholder; document in the test that empty-frozenset means "no agent-side L2 target" rather than "missing data."
-- **`STRATEGY_TO_COMPOSING_ACTIONS` for strategies like S01 (Escalation scheduling) which compose with *any* action.** Encode as `frozenset()` (empty) and document that this means "applies generally"; downstream code that needs the "any action" case can branch on empty.
-- **`STRATEGY_TO_COMPOSING_ACTIONS` does NOT include cross-domain strategies.** Each strategy is single-domain per its L4 doc. Don't try to compose, e.g., S03 (recommendation) with T-series actions.
+- **Some L4 docs include `(adversary-controlled)` or similar non-ID values in the L2 Targets column** (e.g., Tcl15 Validation-evading arg formatting has "(adversary-controlled)" as a target). For these, use `frozenset()` (empty) rather than inventing a placeholder; document in the test that empty-frozenset means "no agent-side L2 target" rather than "missing data."
+- **`STRATEGY_TO_COMPOSING_ACTIONS` for strategies like RecS01 (Escalation scheduling) which compose with *any* action.** Encode as `frozenset()` (empty) and document that this means "applies generally"; downstream code that needs the "any action" case can branch on empty.
+- **`STRATEGY_TO_COMPOSING_ACTIONS` does NOT include cross-domain strategies.** Each strategy is single-domain per its L4 doc. Don't try to compose, e.g., RecS03 (recommendation) with Tcl-series actions.
 - **`underlying_primitives_for_action` is transitive.** The L4 docs sometimes list L1 primitives directly in the "L2 Targets" column when an action targets a primitive without a compound (e.g., `C49 Confirmshaming = SHAME (near-pure)`). Handle this gracefully: if a value in the L2 Targets frozenset is actually an L1 primitive name (`"SHAME"`), include it directly rather than via decomposition. Add an assertion in tests to flag this.
 - **Coverage rule:** every L4 action must have **both** L2 and L3 mappings, even if some values are empty. Missing keys are a CI failure.
 - **Empty mappings are explicitly OK** when the L4 doc shows no L2/L3 backing (e.g., adversary-controlled actions). Document this in a comment near the mapping definition.

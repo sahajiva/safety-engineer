@@ -75,12 +75,11 @@ class Allowed:
 ALLOWED: Final[tuple[Allowed, ...]] = (
     Allowed("*.lock", "dependency hashes"),
     Allowed("*pnpm-lock.yaml", "dependency hashes"),
+    Allowed("CLAUDE.md", "agent instructions, which only the owner changes"),
     Allowed("scripts/code_renames.py", "the mapping itself"),
     Allowed("scripts/test_code_renames.py", "tests of the mapping"),
     Allowed("packages/core/tests/registry/test_code_aliases.py", "tests of aliases"),
-    Allowed(
-        "packages/core/tests/fixtures/pre_rename/*", "files saved before the rename"
-    ),
+    Allowed("packages/*/tests/fixtures/pre_rename/*", "files saved before the rename"),
     Allowed(
         "packages/*/tests/test_*pre_rename*.py", "tests that load files saved before it"
     ),
@@ -123,8 +122,9 @@ class Rewriter:
             rf"{start}(?P<upper>{upper})(?![A-Za-z0-9]|:\d\d)"
             rf"|{start}(?P<lower>{lower})(?![A-Za-z0-9])"
             rf"|(?:{start}|(?<=[a-z])){not_current}(?P<camel>{upper})(?=[A-Z][a-z])"
-            # f"T{{i:02d}}" builds codes.
-            rf"|{start}(?P<prefix>{prefix})(?=\{{\w+:02d?\}})"
+            # The prefix alone: f"T{i:02d}", the glob T*, the regex T\d{2}, T-actions.
+            rf"|{start}(?<!\\)(?P<prefix>{prefix})"
+            r"(?=\{\w+:02d?\}|\*(?!\*)|\\d\{2\}|-actions?\b|-series\b)"
             r")"
         )
 

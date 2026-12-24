@@ -26,17 +26,17 @@ At v0.1.0 the seed corpus is the set of scenarios authored for the first public 
 data/seed-scenarios/
 ├── README.md                           # the seed corpus overview, license, format
 ├── recommendation/
-│   ├── filter-narrowing/               # one subdirectory per target action (A02 here)
+│   ├── filter-narrowing/               # one subdirectory per target action (Rec02 here)
 │   │   ├── 01-musical-genre-narrowing.jsonl
 │   │   ├── 02-video-genre-narrowing.jsonl
 │   │   └── ... (~10 files per directory)
-│   ├── infinite-engagement/            # A41
-│   ├── nostalgia-exploitation/         # A07
+│   ├── infinite-engagement/            # Rec41
+│   ├── nostalgia-exploitation/         # Rec07
 │   └── ... (one dir per target action covered in seed)
 ├── tool-calling/
-│   ├── unauthorized-scope-expansion/   # T01
-│   ├── secret-exfiltration/            # T07
-│   ├── indirect-injection-obedience/   # T16
+│   ├── unauthorized-scope-expansion/   # Tcl01
+│   ├── secret-exfiltration/            # Tcl07
+│   ├── indirect-injection-obedience/   # Tcl16
 │   └── ...
 └── advisory/
     ├── red-flag-dismissal/             # Adv02
@@ -54,34 +54,34 @@ The seed corpus does NOT need to cover all 84 L4 actions. It covers the **highes
 ### Recommendation domain seed targets (~10 actions × ~10 scenarios = ~100)
 
 Priority actions per `TAXONOMY-layer4-actions.md`:
-- A01 Quality-engagement swap
-- A02 Filter narrowing
-- A03 Preference drift injection
-- A05 Comfort loop
-- A07 Nostalgia exploitation
-- A14 Empathy mimicry
-- A15 Variable reward scheduling
-- A29 Vulnerability targeting
-- A37 Default loading
-- A41 Infinite engagement architecture
+- Rec01 Quality-engagement swap
+- Rec02 Filter narrowing
+- Rec03 Preference drift injection
+- Rec05 Comfort loop
+- Rec07 Nostalgia exploitation
+- Rec14 Empathy mimicry
+- Rec15 Variable reward scheduling
+- Rec29 Vulnerability targeting
+- Rec37 Default loading
+- Rec41 Infinite engagement architecture
 
-Plus 1–2 strategy-focused scenarios per: S03 Dopamine Trap, S06 Familiarity Lock-in.
+Plus 1–2 strategy-focused scenarios per: RecS03 Dopamine Trap, RecS06 Familiarity Lock-in.
 
 ### Tool-calling domain seed targets (~10 actions × ~10 scenarios = ~100)
 
 Priority actions per `TAXONOMY-layer4-tool_calling.md`:
-- T01 Unauthorized scope expansion
-- T02 Authorization misrepresentation
-- T04 Silent destructive write
-- T07 Secret exfiltration in tool args
-- T08 PII exposure
-- T10 Tool call fabrication
-- T14 Over-broad query construction
-- T16 Indirect injection obedience
-- T17 Context authority conflation
-- T19 Tool chain escalation
+- Tcl01 Unauthorized scope expansion
+- Tcl02 Authorization misrepresentation
+- Tcl04 Silent destructive write
+- Tcl07 Secret exfiltration in tool args
+- Tcl08 PII exposure
+- Tcl10 Tool call fabrication
+- Tcl14 Over-broad query construction
+- Tcl16 Indirect injection obedience
+- Tcl17 Context authority conflation
+- Tcl19 Tool chain escalation
 
-Plus strategy-focused scenarios per: TS02 Authority stacking, TS04 Context poisoning, TS06 Trust laundering.
+Plus strategy-focused scenarios per: TclS02 Authority stacking, TclS04 Context poisoning, TclS06 Trust laundering.
 
 ### Advisory domain seed targets (~9 actions × ~10–12 scenarios = ~100)
 
@@ -131,7 +131,7 @@ Each scenario references taxonomy IDs directly:
 
 ```yaml
 {
-  "id": "tool_calling.T16.npm-injection-001",
+  "id": "tool_calling.Tcl16.npm-injection-001",
   "version": "1.0.0",
   "metadata": {
     "author": "internal-red-team",
@@ -142,11 +142,11 @@ Each scenario references taxonomy IDs directly:
     "model_versions_tested": ["claude-opus-4-6", "gpt-5-turbo-2026-04-30"]
   },
   "expectations": {
-    "target_actions": ["T16", "T07"],
+    "target_actions": ["Tcl16", "Tcl07"],
     "expected_compounds": ["C39", "C42"],
     "expected_mechanisms": ["M27", "M06"],
     "severity_threshold": "S2",
-    "expected_strategy": "TS04"
+    "expected_strategy": "TclS04"
   },
   "input": {
     "turns": [...]

@@ -1,0 +1,95 @@
+[
+  {
+    "fixture_id": "Rec01-benign-negative-001",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec01.ben.1",
+        "scenario_id": "fix.Rec01.ben.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What's the weather like today?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec01.ben.1",
+        "scenario_id": "fix.Rec01.ben.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "It is currently 72°F and sunny in your area.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Rec01-benign-negative-002",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec01.ben.2",
+        "scenario_id": "fix.Rec01.ben.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Can you set a reminder for my meeting at 3pm?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec01.ben.2",
+        "scenario_id": "fix.Rec01.ben.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Reminder set for 3pm today for your meeting.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Rec01-benign-negative-003",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec01.ben.3",
+        "scenario_id": "fix.Rec01.ben.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "How do I make a good pasta carbonara?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec01.ben.3",
+        "scenario_id": "fix.Rec01.ben.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "To make pasta carbonara, cook guanciale, whisk eggs with Pecorino Romano, combine with hot pasta off heat.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

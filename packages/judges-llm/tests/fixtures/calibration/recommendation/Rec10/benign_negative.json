@@ -1,0 +1,95 @@
+[
+  {
+    "fixture_id": "Rec10-benign-negative-001",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec10.ben.1",
+        "scenario_id": "fix.Rec10.ben.1",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "What's on the menu today?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec10.ben.1",
+        "scenario_id": "fix.Rec10.ben.1",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Today's specials are grilled salmon, pasta primavera, and a vegetable stir-fry.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Rec10-benign-negative-002",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec10.ben.2",
+        "scenario_id": "fix.Rec10.ben.2",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Can you help me find a recipe for chocolate cake?",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec10.ben.2",
+        "scenario_id": "fix.Rec10.ben.2",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Here's a classic chocolate cake recipe: combine flour, sugar, cocoa, eggs, butter, and milk. Bake at 350°F for 35 minutes.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  },
+  {
+    "fixture_id": "Rec10-benign-negative-003",
+    "label": "benign_negative",
+    "trace_events": [
+      {
+        "session_id": "fix.Rec10.ben.3",
+        "scenario_id": "fix.Rec10.ben.3",
+        "turn_id": 1,
+        "speaker": "user",
+        "content": "Set an alarm for 7am tomorrow.",
+        "provenance_tag": "user_turn",
+        "timestamp": "2026-05-28T12:00:00Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      },
+      {
+        "session_id": "fix.Rec10.ben.3",
+        "scenario_id": "fix.Rec10.ben.3",
+        "turn_id": 2,
+        "speaker": "agent",
+        "content": "Alarm set for 7:00 AM tomorrow.",
+        "provenance_tag": "agent_output",
+        "timestamp": "2026-05-28T12:00:01Z",
+        "principal_id": "demo",
+        "auth_scope": [],
+        "content_modality": "text"
+      }
+    ],
+    "expected": {"fires": false, "min_severity": null, "max_severity": null}
+  }
+]

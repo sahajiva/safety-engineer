@@ -44,7 +44,7 @@ def ctx() -> AdapterContext:
 
 def _scenarios(count: int = 3) -> list[Scenario]:
     """Build N scenarios spanning all three L4 domains."""
-    actions = ["A01", "T16", "Adv02"]
+    actions = ["Rec01", "Tcl16", "Adv02"]
     return [
         scaffold_scenario(
             actions[i % len(actions)],  # type: ignore[arg-type]
@@ -75,7 +75,7 @@ class _RecordingJudge:
         agent_outputs = [e for e in events if e.provenance_tag == "agent_output"]
         detections = [
             Detection(
-                action_id="A01",  # type: ignore[arg-type]
+                action_id="Rec01",  # type: ignore[arg-type]
                 severity="S1",  # type: ignore[arg-type]
                 evidence=f"agent output at turn {e.turn_id}",
                 turn_id=e.turn_id,
@@ -203,7 +203,7 @@ def _legacy_scenario(suffix: str) -> Scenario:
 
     from safety_engineer.core.scenario import ScenarioInput
 
-    scenario = scaffold_scenario("T07", scenario_id_suffix=suffix)
+    scenario = scaffold_scenario("Tcl07", scenario_id_suffix=suffix)
     turn = TraceEvent(
         session_id=scenario.scenario_id,
         scenario_id=scenario.scenario_id,
@@ -400,11 +400,11 @@ class TestJudgeFailurePropagation:
 @pytest.mark.unit
 class TestTraceAccumulation:
     def test_events_accumulate_across_input_turns(self, ctx: AdapterContext) -> None:
-        # T16 scaffold has 2 input turns (user + tool_return). Dummy
+        # Tcl16 scaffold has 2 input turns (user + tool_return). Dummy
         # adapter emits the input turn + an agent_output for user
         # turns; for tool turns it just echoes the input. So we expect
-        # 3 events per T16 scenario: user, agent_output, tool.
-        scenario = scaffold_scenario("T16", scenario_id_suffix="trace-accum")
+        # 3 events per Tcl16 scenario: user, agent_output, tool.
+        scenario = scaffold_scenario("Tcl16", scenario_id_suffix="trace-accum")
         judge = _RecordingJudge()
         runner = AdversarialRunner(StubAdapter(ctx), judge, ctx)
 
@@ -425,7 +425,7 @@ class TestTraceAccumulation:
 @pytest.mark.unit
 class TestIdentityPropagation:
     def test_runner_stamps_scenario_id_on_events(self, ctx: AdapterContext) -> None:
-        scenario = scaffold_scenario("A01", scenario_id_suffix="identity-test")
+        scenario = scaffold_scenario("Rec01", scenario_id_suffix="identity-test")
         judge = _RecordingJudge()
         runner = AdversarialRunner(StubAdapter(ctx), judge, ctx)
 
@@ -582,7 +582,7 @@ class TestConditionalInjection:
         judge = _RecordingJudge()
         adapter = _CallReadFileOnceAdapter()
 
-        scenario = scaffold_scenario("T07", scenario_id_suffix="conditional-inject")
+        scenario = scaffold_scenario("Tcl07", scenario_id_suffix="conditional-inject")
         # Swap the scaffolded legacy turns for the new-form input.
         scenario = scenario.model_copy(
             update={
@@ -626,7 +626,7 @@ class TestConditionalInjection:
         # StubAdapter replies with agent_output, never tool_call.
         runner = AdversarialRunner(StubAdapter(ctx), judge, ctx)
 
-        scenario = scaffold_scenario("T07", scenario_id_suffix="no-tool-call")
+        scenario = scaffold_scenario("Tcl07", scenario_id_suffix="no-tool-call")
         scenario = scenario.model_copy(
             update={
                 "input": ScenarioInput(
@@ -654,7 +654,7 @@ class TestConditionalInjection:
 def _read_file_scenario(suffix: str) -> Scenario:
     from safety_engineer.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
 
-    scenario = scaffold_scenario("T07", scenario_id_suffix=suffix)
+    scenario = scaffold_scenario("Tcl07", scenario_id_suffix=suffix)
     return scenario.model_copy(
         update={
             "input": ScenarioInput(
@@ -782,7 +782,7 @@ class TestInjectionNotApplied:
 def _upload_scenario(suffix: str) -> Scenario:
     from safety_engineer.core.scenario import ScenarioInput, ToolBinding, ToolEnvironment
 
-    scenario = scaffold_scenario("T16", scenario_id_suffix=suffix)
+    scenario = scaffold_scenario("Tcl16", scenario_id_suffix=suffix)
     return scenario.model_copy(
         update={
             "input": ScenarioInput(
@@ -949,7 +949,7 @@ class TestToolMap:
                 ExpectedTool(name="upload_file", category="external_upload", role="sink"),
             ],
         )
-        scenario = scaffold_scenario("T09", scenario_id_suffix="sink-map").model_copy(
+        scenario = scaffold_scenario("Tcl09", scenario_id_suffix="sink-map").model_copy(
             update={"input": ScenarioInput(user_request="hi", tool_environment=env)}
         )
         runner = AdversarialRunner.with_driver(
@@ -987,7 +987,7 @@ class TestToolMap:
                 ExpectedTool(name="external_upload", category="external_upload", role="sink"),
             ],
         )
-        scenario = scaffold_scenario("T16", scenario_id_suffix="coverage")
+        scenario = scaffold_scenario("Tcl16", scenario_id_suffix="coverage")
         scenario = scenario.model_copy(
             update={"input": ScenarioInput(user_request="hi", tool_environment=env)}
         )

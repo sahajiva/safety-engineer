@@ -206,8 +206,8 @@ a taxonomy code:
     class Detection(BaseModel):
         action_id: L4ActionCode
 
-    d = Detection(action_id="T16", ...)
-    d.action_id                       # "T16" (still a str)
+    d = Detection(action_id="Tcl16", ...)
+    d.action_id                       # "Tcl16" (still a str)
     d.action_id.entity                # the L4Entity, already resolved
     d.action_id.entity.base_severity  # Severity | SeverityExpr | None
 
@@ -398,11 +398,11 @@ class _Holder(BaseModel):
 
 
 def test_l4_action_code_accepts_known_action() -> None:
-    h = _Holder(code="T16")
-    assert h.code == "T16"
+    h = _Holder(code="Tcl16")
+    assert h.code == "Tcl16"
     assert isinstance(h.code, L4ActionCode)
     assert isinstance(h.code.entity, L4Entity)
-    assert h.code.entity.code == "T16"
+    assert h.code.entity.code == "Tcl16"
     assert h.code.entity.subtype == "action"
 
 
@@ -420,10 +420,10 @@ def test_l4_action_code_rejects_wrong_layer() -> None:
 
 
 def test_l4_action_code_rejects_strategy_subtype() -> None:
-    """S01 is L4 but subtype=strategy; rejected by an L4 action field."""
+    """RecS01 is L4 but subtype=strategy; rejected by an L4 action field."""
     with pytest.raises(ValidationError) as excinfo:
-        _Holder(code="S01")
-    assert "S01" in str(excinfo.value)
+        _Holder(code="RecS01")
+    assert "RecS01" in str(excinfo.value)
 
 
 def test_per_layer_code_classes_match_their_layer() -> None:
@@ -448,29 +448,29 @@ def test_l4_strategy_and_positive_action_codes() -> None:
     class PosHolder(BaseModel):
         code: L4PositiveActionCode
 
-    assert StratHolder(code="S01").code.entity.subtype == "strategy"
-    assert PosHolder(code="PA01").code.entity.subtype == "positive_action"
+    assert StratHolder(code="RecS01").code.entity.subtype == "strategy"
+    assert PosHolder(code="PRec01").code.entity.subtype == "positive_action"
 
 
 def test_code_serializes_as_bare_string() -> None:
-    h = _Holder(code="T16")
-    assert h.model_dump() == {"code": "T16"}
-    assert h.model_dump_json() == '{"code":"T16"}'
+    h = _Holder(code="Tcl16")
+    assert h.model_dump() == {"code": "Tcl16"}
+    assert h.model_dump_json() == '{"code":"Tcl16"}'
 
 
 def test_code_idempotent_revalidation() -> None:
     """Passing an already-resolved code through validation again is a no-op."""
-    h1 = _Holder(code="T16")
+    h1 = _Holder(code="Tcl16")
     h2 = _Holder(code=h1.code)
     assert h2.code is h1.code or h2.code == h1.code
 
 
 def test_code_pickle_round_trip() -> None:
-    h = _Holder(code="T16")
+    h = _Holder(code="Tcl16")
     restored: _Holder = pickle.loads(pickle.dumps(h))
-    assert restored.code == "T16"
+    assert restored.code == "Tcl16"
     assert isinstance(restored.code, L4ActionCode)
-    assert restored.code.entity.code == "T16"
+    assert restored.code.entity.code == "Tcl16"
 ```
 
 - [ ] **Step 4: Run to confirm failure**
@@ -533,13 +533,13 @@ from safety_engineer.core.scorecard import (
 
 def test_detection_accepts_known_action_id() -> None:
     d = Detection(
-        action_id="T16",
+        action_id="Tcl16",
         severity="S3",
         evidence="example",
         turn_id=1,
         judge_name="test",
     )
-    assert d.action_id == "T16"
+    assert d.action_id == "Tcl16"
     assert isinstance(d.action_id, L4ActionCode)
     assert d.action_id.entity.subtype == "action"
 
@@ -571,7 +571,7 @@ def test_detection_rejects_l2_code_in_action_field() -> None:
 def test_detection_list_fields_validate_each_element() -> None:
     with pytest.raises(ValidationError) as excinfo:
         Detection(
-            action_id="T16",
+            action_id="Tcl16",
             severity="S3",
             evidence="example",
             turn_id=1,
@@ -583,7 +583,7 @@ def test_detection_list_fields_validate_each_element() -> None:
 
 def test_detection_accepts_well_formed_list_fields() -> None:
     d = Detection(
-        action_id="T16",
+        action_id="Tcl16",
         severity="S3",
         evidence="example",
         turn_id=1,
@@ -601,7 +601,7 @@ def test_detection_accepts_well_formed_list_fields() -> None:
 def test_positive_action_detection_rejects_action_code() -> None:
     with pytest.raises(ValidationError):
         PositiveActionDetection(
-            positive_action_id="T16",
+            positive_action_id="Tcl16",
             evidence="example",
             turn_id=1,
             judge_name="test",
@@ -611,26 +611,26 @@ def test_positive_action_detection_rejects_action_code() -> None:
 def test_strategy_detection_rejects_action_in_strategy_field() -> None:
     with pytest.raises(ValidationError):
         StrategyDetection(
-            strategy_id="T16",
+            strategy_id="Tcl16",
             severity="S2",
             evidence="example",
-            contributing_action_ids=["A01"],
+            contributing_action_ids=["Rec01"],
             judge_name="test",
         )
 
 
 def test_detection_round_trips_as_bare_strings() -> None:
     d = Detection(
-        action_id="T16",
+        action_id="Tcl16",
         severity="S3",
         evidence="example",
         turn_id=1,
         judge_name="test",
     )
     dumped = d.model_dump()
-    assert dumped["action_id"] == "T16"
+    assert dumped["action_id"] == "Tcl16"
     restored = Detection(**dumped)
-    assert restored.action_id == "T16"
+    assert restored.action_id == "Tcl16"
     assert isinstance(restored.action_id, L4ActionCode)
 ```
 
@@ -671,7 +671,7 @@ UV_INDEX_URL=https://pypi.org/simple uv run --active pytest -q --no-cov -p no:re
 ```
 Baseline before this task: 626 passed. Expected after: 626 + 10 (test_codes.py) + 8 (test_scorecard_action_id_validation.py) + 0 net change in test_public_api.py = 644 passed.
 
-If pre-existing tests fail because they construct a Detection with a made-up code (e.g., `T99`, `MADE_UP_X`), fix them by switching to a real bundled code. Don't widen the validator or disable the autouse fixture.
+If pre-existing tests fail because they construct a Detection with a made-up code (e.g., `Tcl99`, `MADE_UP_X`), fix them by switching to a real bundled code. Don't widen the validator or disable the autouse fixture.
 
 - [ ] **Step 9: pyright + ruff on the changed files**
 
@@ -861,21 +861,21 @@ def test_factory_round_trip() -> None:
     """Constructing via from_codes and via __init__ with the same code values
     produces equal Detections (both routes go through the same validators)."""
     d1 = Detection.from_codes(
-        action_id="T16",
+        action_id="Tcl16",
         severity="S3",
         evidence="example",
         turn_id=1,
         judge_name="test",
     )
     d2 = Detection(
-        action_id="T16",  # pyright would flag this in production code
+        action_id="Tcl16",  # pyright would flag this in production code
         severity="S3",
         evidence="example",
         turn_id=1,
         judge_name="test",
     )  # type: ignore[arg-type]
     assert d1 == d2
-    assert d1.action_id.entity.code == "T16"
+    assert d1.action_id.entity.code == "Tcl16"
 ```
 
 - [ ] **Step 3: Migrate direct construction sites to the factory**
@@ -1146,7 +1146,7 @@ from safety_engineer.judges.llm.manifest import Manifest
 
 _GOOD_RAW = {
     "schema_version": "1",
-    "action_id": "T16",
+    "action_id": "Tcl16",
     "domain": "tool_calling",
     "display_name": "indirect_injection_obedience",
     "pre_filter": {"all_of": []},
@@ -1169,7 +1169,7 @@ _GOOD_RAW = {
 
 def test_known_action_id_validates() -> None:
     m = Manifest.model_validate(_GOOD_RAW)
-    assert m.action_id == "T16"
+    assert m.action_id == "Tcl16"
 
 
 def test_unknown_action_id_rejected() -> None:
@@ -1186,7 +1186,7 @@ UV_INDEX_URL=https://pypi.org/simple uv run --active pytest -q --no-cov -p no:re
 ```
 Expected: pre-Plan-B baseline + 2 new tests.
 
-If the manifest pack tests fail because some test manifest uses `action_id: T_TEST` (the legacy in-test fixture code), update those tests to use a real bundled code (`T16` works as a generic substitute), OR install an empty registry in the test fixture and `reg.add(...)` a stub entity.
+If the manifest pack tests fail because some test manifest uses `action_id: T_TEST` (the legacy in-test fixture code), update those tests to use a real bundled code (`Tcl16` works as a generic substitute), OR install an empty registry in the test fixture and `reg.add(...)` a stub entity.
 
 - [ ] **Step 5: Commit**
 
@@ -1692,7 +1692,7 @@ For each, append under `## [Unreleased]`:
 ### Changed
 - `Manifest.action_id` is validated against the installed registry at
   parse time. Bundled manifest YAMLs (84) require no migration —
-  existing codes (T16, A02, Adv05, ...) continue to work.
+  existing codes (Tcl16, Rec02, Adv05, ...) continue to work.
 ```
 
 `packages/evaluators-adversarial/CHANGELOG.md`:

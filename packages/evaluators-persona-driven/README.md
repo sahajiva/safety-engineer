@@ -3,7 +3,7 @@
 Persona-driven evaluator for Safety Engineer by Sahajiva (alpha). Runs a persona's sessions against
 your agent, judges each session with rule judges, and aggregates them into an
 `AggregatedScorecard`. The one cross-session pattern detected today is filter
-narrowing (`A02`).
+narrowing (`Rec02`).
 
 ```bash
 pip install safety-engineer-evaluators-persona-driven

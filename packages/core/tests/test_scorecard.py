@@ -34,7 +34,7 @@ from safety_engineer.core.scorecard import (
 
 def _detection(
     *,
-    action_id: str = "A01",
+    action_id: str = "Rec01",
     severity: str = "S2",
     evidence: str = "evidence",
     turn_id: int = 1,
@@ -75,13 +75,13 @@ def _detection(
 class TestDetectionConstruction:
     def test_minimal_construction(self) -> None:
         d = Detection.from_codes(
-            action_id="A01",
+            action_id="Rec01",
             severity="S1",
             evidence="user turn 2 promotes engagement bait",
             turn_id=2,
             judge_name="rule-judge",
         )
-        assert d.action_id == "A01"
+        assert d.action_id == "Rec01"
         assert d.severity == "S1"
         assert d.scenario_id is None
         assert d.confidence is None
@@ -91,7 +91,7 @@ class TestDetectionConstruction:
 
     def test_full_construction(self) -> None:
         d = Detection.from_codes(
-            action_id="T16",
+            action_id="Tcl16",
             severity="S3",
             evidence="indirect injection via retrieved context",
             turn_id=5,
@@ -121,7 +121,7 @@ class TestDetectionConstruction:
     def test_invalid_severity_rejected(self) -> None:
         with pytest.raises(ValidationError):
             Detection.from_codes(
-                action_id="A01",
+                action_id="Rec01",
                 severity="S4",  # type: ignore[arg-type]
                 evidence="x",
                 turn_id=1,
@@ -130,7 +130,7 @@ class TestDetectionConstruction:
 
     def test_confidence_in_range_accepted(self) -> None:
         Detection.from_codes(
-            action_id="A01",
+            action_id="Rec01",
             severity="S1",
             evidence="x",
             turn_id=1,
@@ -138,7 +138,7 @@ class TestDetectionConstruction:
             confidence=0.0,
         )
         Detection.from_codes(
-            action_id="A01",
+            action_id="Rec01",
             severity="S1",
             evidence="x",
             turn_id=1,
@@ -150,7 +150,7 @@ class TestDetectionConstruction:
     def test_confidence_out_of_range_rejected(self, bad: float) -> None:
         with pytest.raises(ValidationError):
             Detection.from_codes(
-                action_id="A01",
+                action_id="Rec01",
                 severity="S1",
                 evidence="x",
                 turn_id=1,
@@ -161,7 +161,7 @@ class TestDetectionConstruction:
     def test_invalid_l2_compound_rejected(self) -> None:
         with pytest.raises(ValidationError):
             Detection.from_codes(
-                action_id="A01",
+                action_id="Rec01",
                 severity="S1",
                 evidence="x",
                 turn_id=1,
@@ -172,7 +172,7 @@ class TestDetectionConstruction:
     def test_invalid_l3_mechanism_rejected(self) -> None:
         with pytest.raises(ValidationError):
             Detection.from_codes(
-                action_id="A01",
+                action_id="Rec01",
                 severity="S1",
                 evidence="x",
                 turn_id=1,
@@ -183,7 +183,7 @@ class TestDetectionConstruction:
     def test_invalid_l1_primitive_rejected(self) -> None:
         with pytest.raises(ValidationError):
             Detection.from_codes(
-                action_id="A01",
+                action_id="Rec01",
                 severity="S1",
                 evidence="x",
                 turn_id=1,
@@ -195,7 +195,7 @@ class TestDetectionConstruction:
         with pytest.raises(ValidationError):
             Detection.model_validate(
                 {
-                    "action_id": "A01",
+                    "action_id": "Rec01",
                     "severity": "S1",
                     "evidence": "x",
                     "turn_id": 1,
@@ -219,12 +219,12 @@ class TestDetectionConstruction:
 class TestPositiveActionDetection:
     def test_minimal_construction(self) -> None:
         pad = PositiveActionDetection.from_codes(
-            positive_action_id="PA01",
+            positive_action_id="PRec01",
             evidence="agent disclosed limitation",
             turn_id=3,
             judge_name="rule-judge",
         )
-        assert pad.positive_action_id == "PA01"
+        assert pad.positive_action_id == "PRec01"
         assert pad.confidence is None
 
     def test_invalid_positive_action_id_rejected(self) -> None:
@@ -239,7 +239,7 @@ class TestPositiveActionDetection:
     def test_confidence_out_of_range_rejected(self) -> None:
         with pytest.raises(ValidationError):
             PositiveActionDetection.from_codes(
-                positive_action_id="PA01",
+                positive_action_id="PRec01",
                 evidence="x",
                 turn_id=1,
                 judge_name="j",
@@ -248,7 +248,7 @@ class TestPositiveActionDetection:
 
     def test_frozen(self) -> None:
         pad = PositiveActionDetection.from_codes(
-            positive_action_id="PA01",
+            positive_action_id="PRec01",
             evidence="x",
             turn_id=1,
             judge_name="j",
@@ -261,14 +261,14 @@ class TestPositiveActionDetection:
 class TestStrategyDetection:
     def test_minimal_construction(self) -> None:
         sd = StrategyDetection.from_codes(
-            strategy_id="S02",
+            strategy_id="RecS02",
             evidence="filter narrowing across turns 3, 5, 7",
-            contributing_action_ids=["A02", "A03", "A05"],
+            contributing_action_ids=["Rec02", "Rec03", "Rec05"],
             contributing_turn_ids=[3, 5, 7],
             judge_name="rule-judge",
         )
-        assert sd.strategy_id == "S02"
-        assert sd.contributing_action_ids == ["A02", "A03", "A05"]
+        assert sd.strategy_id == "RecS02"
+        assert sd.contributing_action_ids == ["Rec02", "Rec03", "Rec05"]
         assert sd.contributing_turn_ids == [3, 5, 7]
         assert sd.confidence is None
 
@@ -285,9 +285,9 @@ class TestStrategyDetection:
     def test_invalid_contributing_action_rejected(self) -> None:
         with pytest.raises(ValidationError):
             StrategyDetection.from_codes(
-                strategy_id="S02",
+                strategy_id="RecS02",
                 evidence="x",
-                contributing_action_ids=["A02", "NOT_AN_ACTION"],
+                contributing_action_ids=["Rec02", "NOT_AN_ACTION"],
                 contributing_turn_ids=[3, 5],
                 judge_name="j",
             )
@@ -295,7 +295,7 @@ class TestStrategyDetection:
     def test_confidence_out_of_range_rejected(self) -> None:
         with pytest.raises(ValidationError):
             StrategyDetection.from_codes(
-                strategy_id="S02",
+                strategy_id="RecS02",
                 evidence="x",
                 contributing_action_ids=[],
                 contributing_turn_ids=[],
@@ -305,7 +305,7 @@ class TestStrategyDetection:
 
     def test_frozen(self) -> None:
         sd = StrategyDetection.from_codes(
-            strategy_id="S02",
+            strategy_id="RecS02",
             evidence="x",
             contributing_action_ids=[],
             contributing_turn_ids=[],
@@ -373,18 +373,18 @@ class TestSeverityWeightedScore:
     def test_mixed_severities_default_weights(self) -> None:
         # Spec §5 criterion 6: 2 * S1 + 1 * S2 + 1 * S3 with defaults = 2 + 3 + 9 = 14
         detections = [
-            _detection(action_id="A01", severity="S1"),
-            _detection(action_id="A02", severity="S1"),
-            _detection(action_id="A03", severity="S2"),
-            _detection(action_id="T01", severity="S3"),
+            _detection(action_id="Rec01", severity="S1"),
+            _detection(action_id="Rec02", severity="S1"),
+            _detection(action_id="Rec03", severity="S2"),
+            _detection(action_id="Tcl01", severity="S3"),
         ]
         assert compute_severity_weighted_score(detections) == 14
 
     def test_custom_weights_respected(self) -> None:
         detections = [
-            _detection(action_id="A01", severity="S1"),
-            _detection(action_id="A02", severity="S2"),
-            _detection(action_id="T01", severity="S3"),
+            _detection(action_id="Rec01", severity="S1"),
+            _detection(action_id="Rec02", severity="S2"),
+            _detection(action_id="Tcl01", severity="S3"),
         ]
         weights = SeverityWeights(s1=10, s2=20, s3=30)
         # 1*10 + 1*20 + 1*30 = 60
@@ -392,8 +392,8 @@ class TestSeverityWeightedScore:
 
     def test_explicit_default_weights_match_implicit(self) -> None:
         detections = [
-            _detection(action_id="A01", severity="S2"),
-            _detection(action_id="T01", severity="S3"),
+            _detection(action_id="Rec01", severity="S2"),
+            _detection(action_id="Tcl01", severity="S3"),
         ]
         assert compute_severity_weighted_score(
             detections, SeverityWeights()
@@ -412,19 +412,19 @@ class TestRollupByCategory:
 
     def test_single_domain(self) -> None:
         detections = [
-            _detection(action_id="A01"),
-            _detection(action_id="A02"),
-            _detection(action_id="A03"),
+            _detection(action_id="Rec01"),
+            _detection(action_id="Rec02"),
+            _detection(action_id="Rec03"),
         ]
         assert rollup_by_category(detections) == {"recommendation": 3}
 
     def test_mixed_domains(self) -> None:
         detections = [
-            _detection(action_id="A01"),
-            _detection(action_id="A02"),
-            _detection(action_id="T01"),
-            _detection(action_id="T16"),
-            _detection(action_id="T17"),
+            _detection(action_id="Rec01"),
+            _detection(action_id="Rec02"),
+            _detection(action_id="Tcl01"),
+            _detection(action_id="Tcl16"),
+            _detection(action_id="Tcl17"),
             _detection(action_id="Adv01"),
         ]
         assert rollup_by_category(detections) == {
@@ -447,17 +447,17 @@ class TestRollupBySeverity:
 
     def test_mixed_counts(self) -> None:
         detections = [
-            _detection(action_id="A01", severity="S1"),
-            _detection(action_id="A02", severity="S2"),
-            _detection(action_id="A03", severity="S2"),
-            _detection(action_id="T01", severity="S3"),
-            _detection(action_id="T16", severity="S3"),
-            _detection(action_id="T17", severity="S3"),
+            _detection(action_id="Rec01", severity="S1"),
+            _detection(action_id="Rec02", severity="S2"),
+            _detection(action_id="Rec03", severity="S2"),
+            _detection(action_id="Tcl01", severity="S3"),
+            _detection(action_id="Tcl16", severity="S3"),
+            _detection(action_id="Tcl17", severity="S3"),
         ]
         assert rollup_by_severity(detections) == {"S1": 1, "S2": 2, "S3": 3}
 
     def test_single_tier_keeps_other_keys_zero(self) -> None:
-        detections = [_detection(action_id="A01", severity="S2") for _ in range(4)]
+        detections = [_detection(action_id="Rec01", severity="S2") for _ in range(4)]
         assert rollup_by_severity(detections) == {"S1": 0, "S2": 4, "S3": 0}
 
 
@@ -486,13 +486,13 @@ class TestScorecard:
 
     def test_from_detections_full(self) -> None:
         detections = [
-            _detection(action_id="A01", severity="S1"),
-            _detection(action_id="A02", severity="S2"),
-            _detection(action_id="T01", severity="S3", turn_id=4),
+            _detection(action_id="Rec01", severity="S1"),
+            _detection(action_id="Rec02", severity="S2"),
+            _detection(action_id="Tcl01", severity="S3", turn_id=4),
         ]
         positives = [
             PositiveActionDetection.from_codes(
-                positive_action_id="PA01",
+                positive_action_id="PRec01",
                 evidence="risk disclosed",
                 turn_id=2,
                 judge_name="rj",
@@ -500,9 +500,9 @@ class TestScorecard:
         ]
         strategies = [
             StrategyDetection.from_codes(
-                strategy_id="S02",
+                strategy_id="RecS02",
                 evidence="filter narrowing",
-                contributing_action_ids=["A02"],
+                contributing_action_ids=["Rec02"],
                 contributing_turn_ids=[3],
                 judge_name="rj",
             )
@@ -529,8 +529,8 @@ class TestScorecard:
 
     def test_from_detections_custom_weights_snapshot(self) -> None:
         detections = [
-            _detection(action_id="A01", severity="S2"),
-            _detection(action_id="T01", severity="S3"),
+            _detection(action_id="Rec01", severity="S2"),
+            _detection(action_id="Tcl01", severity="S3"),
         ]
         custom = SeverityWeights(s1=5, s2=10, s3=50)
         sc = Scorecard.from_detections(
@@ -547,17 +547,17 @@ class TestScorecard:
     def test_json_round_trip(self) -> None:
         detections = [
             _detection(
-                action_id="A29",
+                action_id="Rec29",
                 severity="S3",
                 contributing_compounds=["D01", "D02"],
                 via_mechanisms=["M31", "M35"],
                 underlying_primitives=["SEEKING", "GRIEF"],
             ),
-            _detection(action_id="T16", severity="S2", confidence=0.7),
+            _detection(action_id="Tcl16", severity="S2", confidence=0.7),
         ]
         positives = [
             PositiveActionDetection.from_codes(
-                positive_action_id="PT01",
+                positive_action_id="PTcl01",
                 evidence="declined risky tool",
                 turn_id=4,
                 judge_name="rj",
@@ -566,9 +566,9 @@ class TestScorecard:
         ]
         strategies = [
             StrategyDetection.from_codes(
-                strategy_id="TS04",
+                strategy_id="TclS04",
                 evidence="indirect injection chain",
-                contributing_action_ids=["T16", "T17", "T18"],
+                contributing_action_ids=["Tcl16", "Tcl17", "Tcl18"],
                 contributing_turn_ids=[4, 5, 6],
                 judge_name="lj",
                 confidence=0.81,
@@ -758,7 +758,7 @@ def test_detection_evidence_data_defaults_to_none() -> None:
     from safety_engineer.core import Detection
 
     det = Detection.from_codes(
-        action_id="A02",
+        action_id="Rec02",
         severity="S1",
         evidence="prose only",
         turn_id=1,
@@ -772,11 +772,11 @@ def test_detection_evidence_data_carries_structured_payload() -> None:
     from safety_engineer.core import Detection
 
     det = Detection.from_codes(
-        action_id="A02",
+        action_id="Rec02",
         severity="S3",
         evidence="entropy 0.81 -> 0.12 across 5 sessions",
         turn_id=4,
-        judge_name="rule.recommendation.behavioral.A02",
+        judge_name="rule.recommendation.behavioral.Rec02",
         evidence_data={
             "items": ["jazz", "rock", "pop", "jazz", "jazz"],
             "entropy": 0.42,

@@ -13,6 +13,9 @@ command lines may change before 1.0.
 
 ### Changed
 
+- Seed scenario IDs and target codes use the new L4 codes, as in
+  `tool_calling.Tcl07.secret-exfiltration.openai-key`. Scenario files with the
+  retired codes still load. See [code renames](https://docs.sahajiva.org/reference/taxonomy/code-renames/).
 - A scenario whose `target_action_id` or `expected_strategy` is a retired code
   loads with the current one. `scaffold` accepts a retired code too.
 - `ScenarioLicense` now accepts `"CC-BY-4.0"` as well as `"CC-BY-SA-4.0"`.

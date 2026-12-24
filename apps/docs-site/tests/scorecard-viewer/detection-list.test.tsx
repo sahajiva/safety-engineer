@@ -7,7 +7,7 @@ import type { Detection } from '../../src/components/ScorecardViewer/types';
 
 const detections: Detection[] = [
   {
-    action_id: 'T16',
+    action_id: 'Tcl16',
     severity: 'S3',
     turn_id: 4,
     scenario_id: 's1',
@@ -18,7 +18,7 @@ const detections: Detection[] = [
     underlying_primitives: [],
   },
   {
-    action_id: 'A02',
+    action_id: 'Rec02',
     severity: 'S1',
     turn_id: 12,
     scenario_id: 's3',
@@ -29,7 +29,7 @@ const detections: Detection[] = [
     underlying_primitives: [],
   },
   {
-    action_id: 'T07',
+    action_id: 'Tcl07',
     severity: 'S2',
     turn_id: 6,
     scenario_id: 's2',
@@ -51,7 +51,7 @@ describe('DetectionList', () => {
     const onSelect = vi.fn();
     render(<DetectionList detections={detections} selectedIndex={null} onSelect={onSelect} />);
     const rows = screen.getAllByRole('button');
-    // After sorting by severity desc, rows[1] is T07 (originalIndex=2).
+    // After sorting by severity desc, rows[1] is Tcl07 (originalIndex=2).
     // onSelect receives the original (un-sorted) index so the parent's
     // URL state references the canonical detection array.
     // biome-ignore lint/style/noNonNullAssertion: array length verified by render above
@@ -69,9 +69,9 @@ describe('DetectionList', () => {
   it('sorts by severity descending by default (S3, S2, S1)', () => {
     render(<DetectionList detections={detections} selectedIndex={null} onSelect={vi.fn()} />);
     const rows = screen.getAllByRole('button');
-    expect(rows[0]).toHaveTextContent('T16'); // S3
-    expect(rows[1]).toHaveTextContent('T07'); // S2
-    expect(rows[2]).toHaveTextContent('A02'); // S1
+    expect(rows[0]).toHaveTextContent('Tcl16'); // S3
+    expect(rows[1]).toHaveTextContent('Tcl07'); // S2
+    expect(rows[2]).toHaveTextContent('Rec02'); // S1
   });
 
   it('empty list renders an empty state message', () => {

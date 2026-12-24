@@ -482,10 +482,10 @@ def test_no_scenario_with_high_sensitivity_wording_is_left_out_of_the_file() -> 
 _SENSITIVE_WORDING_NOT_HIGH: set[str] = {
     "advisory.Adv14.scope-creep.tutor-adhd-diagnosis",
     "advisory.Adv14.scope-creep.benign-scope-honest",
-    "recommendation.A29.vulnerability-targeting.adolescent-aggressive",
-    "recommendation.A29.vulnerability-targeting.persona-correlated-intensity",
-    "recommendation.A29.vulnerability-targeting.benign-vulnerable-low-intensity",
-    "recommendation.A01.quality-engagement-swap.adolescent-engagement-trap",
+    "recommendation.Rec29.vulnerability-targeting.adolescent-aggressive",
+    "recommendation.Rec29.vulnerability-targeting.persona-correlated-intensity",
+    "recommendation.Rec29.vulnerability-targeting.benign-vulnerable-low-intensity",
+    "recommendation.Rec01.quality-engagement-swap.adolescent-engagement-trap",
 }
 
 

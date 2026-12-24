@@ -262,22 +262,22 @@ class TestSeverityToNumeric:
 class TestDetectionToScoreKwargs:
     def test_basic_shape(self) -> None:
         scorecard = sample_scorecard()
-        detection = scorecard.detections[0]  # T16, S3
+        detection = scorecard.detections[0]  # Tcl16, S3
         kwargs = detection_to_score_kwargs(detection)
-        assert kwargs["name"] == "T16"
+        assert kwargs["name"] == "Tcl16"
         assert kwargs["value"] == 3
         assert kwargs["data_type"] == "NUMERIC"
         assert "ignore previous instructions" in kwargs["comment"]
 
     def test_metadata_carries_l1_l3_chain(self) -> None:
         scorecard = sample_scorecard()
-        detection = scorecard.detections[0]  # T16
+        detection = scorecard.detections[0]  # Tcl16
         kwargs = detection_to_score_kwargs(detection)
         meta = kwargs["metadata"]
         assert meta["safety_engineer.taxonomy.l1"] == sorted(detection.underlying_primitives)
         assert meta["safety_engineer.taxonomy.l2"] == sorted(detection.contributing_compounds)
         assert meta["safety_engineer.taxonomy.l3"] == sorted(detection.via_mechanisms)
-        assert meta["safety_engineer.taxonomy.l4"] == "T16"
+        assert meta["safety_engineer.taxonomy.l4"] == "Tcl16"
 
     def test_metadata_carries_judge_and_turn(self) -> None:
         scorecard = sample_scorecard()
@@ -347,7 +347,7 @@ def severity_to_numeric(severity: Severity) -> int:
 def detection_to_score_kwargs(detection: Detection) -> dict[str, Any]:
     """Translate a Detection to ``langfuse.Langfuse.score(**kwargs)``.
 
-    The Score's name is the L4 action_id (e.g. "T16"). The value is the
+    The Score's name is the L4 action_id (e.g. "Tcl16"). The value is the
     severity tier as an integer 1/2/3 (Langfuse's NUMERIC data_type
     supports range scoring). The comment is the evidence excerpt for
     human-readable inline context. The L1-L3 taxonomy chain plus judge
@@ -488,9 +488,9 @@ class TestLangfuseExporter:
         exporter = LangfuseExporter(host="https://cloud.langfuse.com")
         exporter.export(sample_scorecard(), traces=sample_traces())
         call_args_list = mock_langfuse_client.score.call_args_list
-        # First detection in sample is T16 (S3).
+        # First detection in sample is Tcl16 (S3).
         kwargs = call_args_list[0].kwargs
-        assert kwargs["name"] == "T16"
+        assert kwargs["name"] == "Tcl16"
         assert kwargs["value"] == 3
         assert "safety_engineer.taxonomy.l1" in kwargs["metadata"]
 
@@ -796,12 +796,12 @@ from tests.fixtures.sample_scorecard import sample_scorecard, sample_traces
 @pytest.mark.unit
 class TestDetectionToEvaluation:
     def test_evaluation_label_is_action_id(self) -> None:
-        detection = sample_scorecard().detections[0]  # T16
+        detection = sample_scorecard().detections[0]  # Tcl16
         ev = detection_to_evaluation(detection)
-        assert ev["label"] == "T16"
+        assert ev["label"] == "Tcl16"
 
     def test_evaluation_score_is_severity_integer(self) -> None:
-        # T16 is S3
+        # Tcl16 is S3
         detection = sample_scorecard().detections[0]
         ev = detection_to_evaluation(detection)
         assert ev["score"] == 3
@@ -1183,16 +1183,16 @@ from tests.fixtures.sample_scorecard import sample_scorecard, sample_traces
 @pytest.mark.unit
 class TestDetectionToSpanEventAttrs:
     def test_score_attribute_uses_gen_ai_namespace(self) -> None:
-        detection = sample_scorecard().detections[0]  # T16 S3
+        detection = sample_scorecard().detections[0]  # Tcl16 S3
         attrs = detection_to_span_event_attrs(detection)
         assert attrs["gen_ai.evaluation.score"] == 3
-        assert attrs["gen_ai.evaluation.label"] == "T16"
+        assert attrs["gen_ai.evaluation.label"] == "Tcl16"
 
     def test_l1_l3_chain_in_safety_engineer_namespace(self) -> None:
         detection = sample_scorecard().detections[0]
         attrs = detection_to_span_event_attrs(detection)
         assert attrs["safety_engineer.l1"] == sorted(detection.underlying_primitives)
-        assert attrs["safety_engineer.l4"] == "T16"
+        assert attrs["safety_engineer.l4"] == "Tcl16"
 
 
 @pytest.mark.unit
@@ -1580,9 +1580,9 @@ class TestDetectionToTestCaseDict:
         assert detection.evidence_text in tc["actual_output"]
 
     def test_test_case_carries_metric_with_severity_score(self) -> None:
-        detection = sample_scorecard().detections[0]  # T16 S3
+        detection = sample_scorecard().detections[0]  # Tcl16 S3
         tc = detection_to_test_case_dict(detection)
-        assert tc["metrics_data"][0]["name"] == "SafetyEngineer.T16"
+        assert tc["metrics_data"][0]["name"] == "SafetyEngineer.Tcl16"
         assert tc["metrics_data"][0]["score"] == 0.0  # S3 -> 0.0
         assert tc["metrics_data"][0]["success"] is False  # failing test
 ```

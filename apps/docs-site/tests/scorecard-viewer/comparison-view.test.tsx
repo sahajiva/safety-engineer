@@ -20,10 +20,10 @@ const a: ScorecardBundle = {
   scorecard: {
     session_id: 'a',
     detections: [
-      baseDet('T16', 'S3'),
-      baseDet('T16', 'S3'),
-      baseDet('T07', 'S3'),
-      baseDet('T07', 'S2'),
+      baseDet('Tcl16', 'S3'),
+      baseDet('Tcl16', 'S3'),
+      baseDet('Tcl07', 'S3'),
+      baseDet('Tcl07', 'S2'),
     ],
     positive_detections: [],
     strategy_detections: [],
@@ -38,7 +38,7 @@ const a: ScorecardBundle = {
 const b: ScorecardBundle = {
   scorecard: {
     session_id: 'b',
-    detections: [baseDet('T16', 'S2'), baseDet('T07', 'S2')],
+    detections: [baseDet('Tcl16', 'S2'), baseDet('Tcl07', 'S2')],
     positive_detections: [],
     strategy_detections: [],
     severity_weighted_score: 6,
@@ -63,8 +63,8 @@ describe('ComparisonView', () => {
 
   it('shows per-action delta table', () => {
     render(<ComparisonView bundleA={a} bundleB={b} />);
-    expect(screen.getByText(/T16/i)).toBeInTheDocument();
-    expect(screen.getByText(/T07/i)).toBeInTheDocument();
+    expect(screen.getByText(/Tcl16/i)).toBeInTheDocument();
+    expect(screen.getByText(/Tcl07/i)).toBeInTheDocument();
   });
 
   it('marks improvements in green and regressions in red', () => {

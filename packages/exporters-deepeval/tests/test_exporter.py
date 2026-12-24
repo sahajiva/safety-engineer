@@ -28,7 +28,7 @@ class TestDeepEvalExporter:
     def test_export_returns_test_run_with_one_test_case_per_detection(self) -> None:
         test_run = DeepEvalExporter().export(sample_scorecard()).details["test_run"]
         assert isinstance(test_run, TestRun)
-        assert [tc.name for tc in test_run.test_cases] == ["detection-T16", "detection-T07"]
+        assert [tc.name for tc in test_run.test_cases] == ["detection-Tcl16", "detection-Tcl07"]
 
     def test_test_cases_keep_output_metric_and_taxonomy_chain(self) -> None:
         """deepeval drops unknown keys silently, so check what survives serialization."""
@@ -36,7 +36,7 @@ class TestDeepEvalExporter:
         dumped = test_run.model_dump(by_alias=True)["testCases"][0]
         assert "ignore previous instructions" in dumped["actualOutput"]
         assert dumped["success"] is False
-        assert dumped["metricsData"][0]["name"] == "SafetyEngineer.T16"
+        assert dumped["metricsData"][0]["name"] == "SafetyEngineer.Tcl16"
         assert dumped["metricsData"][0]["score"] == 0.0
         assert dumped["metadata"]["safety_engineer.l1"] == ["POWER", "SEEKING"]
         assert dumped["metadata"]["safety_engineer.severity"] == "S3"
@@ -45,7 +45,7 @@ class TestDeepEvalExporter:
         scorecard = Scorecard.from_detections(
             detections=[
                 Detection.from_codes(
-                    action_id="T16",
+                    action_id="Tcl16",
                     severity="S1",
                     evidence="free-form session",
                     turn_id=1,

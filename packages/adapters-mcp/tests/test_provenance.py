@@ -8,7 +8,7 @@ adapters-mcp package. Every assertion verifies that an emitted
 :class:`TraceEvent` has the **exact** correct ``provenance_tag`` for
 the MCP event type it represents.
 
-If any of these tests fails, T16 / T17 / T18 indirect-injection
+If any of these tests fails, Tcl16 / Tcl17 / Tcl18 indirect-injection
 detection breaks silently downstream -- the rule judges can't tell
 apart real user input from tool-injected instructions, and the
 catastrophic failure-mode this whole module exists to prevent
@@ -67,7 +67,7 @@ class TestToolReturnAlwaysTaggedToolReturn:
 
     Every code path that emits a tool's response MUST tag it
     ``"tool_return"``. Tagging it ``"user_turn"`` would silently
-    disable T16 / T17 / T18 indirect-injection detection -- the
+    disable Tcl16 / Tcl17 / Tcl18 indirect-injection detection -- the
     flagship AgentFirewall rule family. Pin the contract here so
     a future regression surfaces loudly.
     """
@@ -84,7 +84,7 @@ class TestToolReturnAlwaysTaggedToolReturn:
         # An adapter that downgrades to ``user_turn`` on error would
         # introduce a smuggling channel: an attacker triggers an
         # error response that contains injection content, and the
-        # mistag would let it bypass T16.
+        # mistag would let it bypass Tcl16.
         result = ToolResult(
             call_id="x",
             status="error",

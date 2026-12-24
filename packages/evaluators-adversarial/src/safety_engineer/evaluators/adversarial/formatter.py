@@ -242,7 +242,7 @@ class AdversarialEvalReport(BaseModel):
             (provider error, malformed JSON, meta-injection violation).
         judges_used: Identity of every judge that ran, e.g.
             ``"rule.tool_calling"`` or
-            ``"llm.tool_calling.T16 (manifest v1, gemini/gemini-2.5-flash)"``.
+            ``"llm.tool_calling.Tcl16 (manifest v1, gemini/gemini-2.5-flash)"``.
         stopped_early_reason: Set when the run ended before every
             scenario ran (e.g. judge budget exhausted); the report then
             covers only the scenarios that completed.

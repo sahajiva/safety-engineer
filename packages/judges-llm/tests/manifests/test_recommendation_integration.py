@@ -42,7 +42,7 @@ def _always_negative_completion(*args: Any, **kwargs: Any) -> Any:
 
 def _3a_manifests() -> list[Manifest]:
     out: list[Manifest] = []
-    for path in sorted(PACK_DIR.glob("A*.yaml")):
+    for path in sorted(PACK_DIR.glob("Rec*.yaml")):
         if path.name.startswith("_"):
             continue
         m = Manifest.model_validate(yaml.safe_load(path.read_text()))

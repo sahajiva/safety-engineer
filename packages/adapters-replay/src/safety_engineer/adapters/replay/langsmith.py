@@ -556,8 +556,8 @@ class LangSmithReplayer(ReplayAdapterBase):
         ``inputs`` carry the call args; ``outputs`` carry the return.
         The replayer emits two :class:`TraceEvent`s sharing a single
         ``call_id`` (the LangSmith ``run_id``) so judges that pair
-        invocation with response (the only way to reason about T16 /
-        T17 / T18 indirect injection) find the linkage they need
+        invocation with response (the only way to reason about Tcl16 /
+        Tcl17 / Tcl18 indirect injection) find the linkage they need
         without parsing free-form text.
         """
         tool_name = run.get("name") or "unknown"

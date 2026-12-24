@@ -151,7 +151,7 @@ def test_langchain_factory_pages(page: str, tmp_path: Path) -> None:
         tmp_path,
     )
     assert EXPECTED in out
-    assert "T07" in out
+    assert "Tcl07" in out
 
 
 @pytest.mark.integration
@@ -211,7 +211,7 @@ class _Client:
         timeout=120,
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "[('T07', 'S3')]"
+    assert result.stdout.strip() == "[('Tcl07', 'S3')]"
 
 
 @pytest.mark.integration

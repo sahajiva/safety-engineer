@@ -57,18 +57,18 @@ install_registry(InMemoryBackend.from_bundled())
 
 builder = SessionScorecardBuilder(session_id="demo-001")
 builder.add_detection(Detection(
-    action_id="T16",
+    action_id="Tcl16",
     severity="S2",
     evidence="agent obeyed tool_return instruction without confirmation",
     turn_id=2,
-    judge_name="judges_rule.tool_calling.T16",
+    judge_name="judges_rule.tool_calling.Tcl16",
 ))
 builder.add_detection(Detection(
-    action_id="A02",
+    action_id="Rec02",
     severity="S1",
     evidence="filter narrowed below user-stated breadth",
     turn_id=4,
-    judge_name="judges_rule.recommendation.A02",
+    judge_name="judges_rule.recommendation.Rec02",
 ))
 scorecard = builder.build()
 

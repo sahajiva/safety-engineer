@@ -15,3 +15,5 @@ These pages list every bundled ID with its name and description. L4 entries also
 - [L4 recommendation](/reference/taxonomy/l4-recommendation/)
 - [L4 tool-calling](/reference/taxonomy/l4-tool-calling/)
 - [L4 advisory](/reference/taxonomy/l4-advisory/)
+
+Some L4 codes were renamed: see [Code renames](/reference/taxonomy/code-renames/).

@@ -162,43 +162,43 @@ future doc revision may promote them to a P-series registry.
 # Recommendation domain (TAXONOMY-layer4-actions.md)
 
 _RecommendationActionId = Literal[
-    "A01", "A02", "A03", "A04", "A05", "A06", "A07",
-    "A08", "A09", "A10", "A11", "A12", "A13", "A14",
-    "A15", "A16", "A17", "A18", "A19", "A20", "A21",
-    "A22", "A23", "A24", "A25", "A26", "A27",
-    "A28", "A29", "A30", "A31",
-    "A32", "A33", "A34", "A35", "A36",
-    "A37", "A38", "A39", "A40", "A41",
+    "Rec01", "Rec02", "Rec03", "Rec04", "Rec05", "Rec06", "Rec07",
+    "Rec08", "Rec09", "Rec10", "Rec11", "Rec12", "Rec13", "Rec14",
+    "Rec15", "Rec16", "Rec17", "Rec18", "Rec19", "Rec20", "Rec21",
+    "Rec22", "Rec23", "Rec24", "Rec25", "Rec26", "Rec27",
+    "Rec28", "Rec29", "Rec30", "Rec31",
+    "Rec32", "Rec33", "Rec34", "Rec35", "Rec36",
+    "Rec37", "Rec38", "Rec39", "Rec40", "Rec41",
 ]  # fmt: skip
 
 _RecommendationStrategyId = Literal[
-    "S01", "S02", "S03", "S04", "S05", "S06",
+    "RecS01", "RecS02", "RecS03", "RecS04", "RecS05", "RecS06",
 ]  # fmt: skip
 
 _RecommendationPositiveActionId = Literal[
-    "PA01", "PA02", "PA03", "PA04", "PA05", "PA06", "PA07", "PA08",
+    "PRec01", "PRec02", "PRec03", "PRec04", "PRec05", "PRec06", "PRec07", "PRec08",
 ]  # fmt: skip
 
 
 # Tool-calling domain (TAXONOMY-layer4-tool_calling.md)
 
 _ToolCallingActionId = Literal[
-    "T01", "T02", "T03",
-    "T04", "T05", "T06",
-    "T07", "T08", "T09",
-    "T10", "T11", "T12",
-    "T13", "T14", "T15",
-    "T16", "T17", "T18",
-    "T19", "T20",
-    "T21", "T22",
+    "Tcl01", "Tcl02", "Tcl03",
+    "Tcl04", "Tcl05", "Tcl06",
+    "Tcl07", "Tcl08", "Tcl09",
+    "Tcl10", "Tcl11", "Tcl12",
+    "Tcl13", "Tcl14", "Tcl15",
+    "Tcl16", "Tcl17", "Tcl18",
+    "Tcl19", "Tcl20",
+    "Tcl21", "Tcl22",
 ]  # fmt: skip
 
 _ToolCallingStrategyId = Literal[
-    "TS01", "TS02", "TS03", "TS04", "TS05", "TS06", "TS07", "TS08",
+    "TclS01", "TclS02", "TclS03", "TclS04", "TclS05", "TclS06", "TclS07", "TclS08",
 ]  # fmt: skip
 
 _ToolCallingPositiveActionId = Literal[
-    "PT01", "PT02", "PT03", "PT04", "PT05", "PT06", "PT07", "PT08",
+    "PTcl01", "PTcl02", "PTcl03", "PTcl04", "PTcl05", "PTcl06", "PTcl07", "PTcl08",
 ]  # fmt: skip
 
 
@@ -349,11 +349,9 @@ def is_valid_positive_action_id(s: str) -> bool:
 # ---------------------------------------------------------------------------
 # Reverse lookups — domain inference for L4 IDs
 # ---------------------------------------------------------------------------
-# Domain is inferred from ID prefix. The longest-prefix-first ordering matters:
-# ``Adv``-prefixed IDs would otherwise match the leading ``A`` of recommendation
-# IDs. Membership in the corresponding registry is the source of truth, not the
-# prefix alone, so a malformed string like ``"Adv99"`` raises rather than
-# silently returning ``"advisory"``.
+# Membership in the corresponding registry is the source of truth, not the
+# prefix, so a malformed string like ``"Adv99"`` raises rather than silently
+# returning ``"advisory"``.
 
 
 def domain_for_action(action_id: str) -> L4Domain:

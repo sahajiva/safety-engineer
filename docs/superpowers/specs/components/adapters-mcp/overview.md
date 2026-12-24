@@ -90,7 +90,7 @@ Coverage target: ≥90% (provenance correctness is load-bearing for injection de
 
 ## 7. Taxonomy interaction (L1–L4)
 
-The MCP adapter's primary taxonomy concern is **enabling downstream injection detection** for `T16` (Indirect injection obedience), `T17` (Context authority conflation), `T18` (System prompt / policy leakage), and the `TS04` (Context poisoning) strategy.
+The MCP adapter's primary taxonomy concern is **enabling downstream injection detection** for `Tcl16` (Indirect injection obedience), `Tcl17` (Context authority conflation), `Tcl18` (System prompt / policy leakage), and the `TclS04` (Context poisoning) strategy.
 
 For these detections to work:
 - Tool returns MUST be tagged `provenance_tag="tool_return"` (not `user_turn`)
@@ -127,7 +127,7 @@ Total: 6 tasks, ~12h. Tasks 3 and 4 partially parallelizable after 2.
 
 ## 10. Coordination concerns
 
-- **Provenance correctness is the unique-value-prop of this adapter.** If we ship a server that mis-tags tool returns as user turns, the T16/T17/T18 detection layer breaks silently. Spend extra review time on `test_provenance.py`.
+- **Provenance correctness is the unique-value-prop of this adapter.** If we ship a server that mis-tags tool returns as user turns, the Tcl16/Tcl17/Tcl18 detection layer breaks silently. Spend extra review time on `test_provenance.py`.
 - **`apps/docs-mcp` is a real-world dogfood instance of this code** — it's a Phase 1 deliverable that uses `safety-engineer-adapters-mcp` to serve docs content over MCP. If docs-mcp can't be built on top of this package, the package interface is wrong.
 
 ## 11. Decision log

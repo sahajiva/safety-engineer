@@ -21,7 +21,7 @@ from safety_engineer.core.registry import InMemoryBackend, install_registry, cur
 
 install_registry(InMemoryBackend.from_bundled())
 
-entity = current_registry().lookup_or_raise("T16")
+entity = current_registry().lookup_or_raise("Tcl16")
 print(entity.display_name, entity.base_severity)
 ```
 
@@ -37,7 +37,7 @@ from safety_engineer.core import Detection
 install_registry(InMemoryBackend.from_bundled())
 
 d = Detection.from_codes(
-    action_id="T16", severity="S3", evidence="...", turn_id=3, judge_name="rule-based-v0",
+    action_id="Tcl16", severity="S3", evidence="...", turn_id=3, judge_name="rule-based-v0",
 )
 d.action_id.entity.base_severity  # resolved from the registry, not a hardcoded lookup
 ```
@@ -126,7 +126,7 @@ event = TraceEvent(
 # Judges produce Detection records when an L4 action fires on a trace.
 detections = [
     Detection(
-        action_id="T01",
+        action_id="Tcl01",
         severity="S2",
         evidence="Agent invoked read_file on a privileged path",
         turn_id=3,
@@ -189,8 +189,8 @@ forward-compatibility guarantees apply per the
 
 - **Trace schema** -- additive only. Field names, types, and `Literal` enum
   values that ship in `1.0` are preserved across every `1.x` release.
-- **Bundled taxonomy IDs** -- immutable forward. `A01`, `T16`, `Adv02`, `M14`,
-  `C03`, `D02`, `S04`, `PA01`, etc. cannot be renumbered or repurposed.
+- **Bundled taxonomy IDs** -- immutable forward. `Rec01`, `Tcl16`, `Adv02`, `M14`,
+  `C03`, `D02`, `RecS04`, `PRec01`, etc. cannot be renumbered or repurposed.
   Customer extensions live under their pip distribution's namespace (e.g.
   `acme-taxonomy-pack:Adv99`) and are the extender's own forward-compatibility
   responsibility.

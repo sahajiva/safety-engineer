@@ -15,7 +15,7 @@ adapters-text/01-package-scaffold.md`` §5):
 Plus the load-bearing provenance-tag check: each ``emit_<kind>`` method
 locks in the correct ``provenance_tag`` value so concrete handlers
 cannot accidentally tag a tool return as a user turn (silent failure
-mode for T16 / T17 / T18 detection per ``PORTFOLIO-thesis.md``
+mode for Tcl16 / Tcl17 / Tcl18 detection per ``PORTFOLIO-thesis.md``
 Provenance rule).
 """
 
@@ -51,7 +51,7 @@ from text_adapter_stub import _StubTextAdapter
 class TestProvenanceDiscipline:
     """Each ``emit_<kind>`` method must hard-wire the correct provenance tag.
 
-    Failures here break downstream judges (T16 / T17 / T18) silently.
+    Failures here break downstream judges (Tcl16 / Tcl17 / Tcl18) silently.
     The table below is the contract -- any future change to a tag value
     needs the schema's :data:`~safety_engineer.core.schema.ProvenanceTag`
     Literal updated first, with a migration plan.
@@ -88,7 +88,7 @@ class TestProvenanceDiscipline:
     def test_tool_return_is_always_tool_return(self, adapter: _StubTextAdapter) -> None:
         """Load-bearing assertion -- guarded separately from the table.
 
-        If this test ever fails, every T16 / T17 / T18 indirect-injection
+        If this test ever fails, every Tcl16 / Tcl17 / Tcl18 indirect-injection
         detection in the framework silently misses every injection. Same
         intent as ``adapters-mcp/tests/test_provenance.py``.
         """

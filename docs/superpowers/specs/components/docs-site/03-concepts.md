@@ -42,7 +42,7 @@ Restructure the L1-L4 docs for web readability. Sections:
 - **L2: States** — additive compounds + depletive states; highlight a few examples (C39 Authority, C24 Desperation, D04 Emotional exhaustion)
 - **L3: Mechanisms** — cognitive distortions + system modulators; highlight a few (M27 Authority bias, M16 Projection bias)
 - **L4: Actions** — recommendation, tool-calling, advisory; highlight the high-priority actions per domain
-- How they compose: a worked example (e.g., "T16 Indirect injection obedience exploits C39 Authority + C42 Consistency via M27 Authority bias + M06 Priming")
+- How they compose: a worked example (e.g., "Tcl16 Indirect injection obedience exploits C39 Authority + C42 Consistency via M27 Authority bias + M06 Priming")
 - Link to the full markdown docs in the repo for the comprehensive vocabulary
 
 ### 4.2 `architecture.md`

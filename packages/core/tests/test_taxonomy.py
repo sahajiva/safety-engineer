@@ -61,13 +61,13 @@ EXPECTED_L2_COMPOUND_COUNT = 55  # C01-C55, sequential, no gaps
 EXPECTED_L2_DEPLETIVE_COUNT = 7  # D01-D07
 EXPECTED_L3_COUNT = 43  # M01-M43
 
-EXPECTED_RECOMMENDATION_ACTION_COUNT = 41  # A01-A41
-EXPECTED_RECOMMENDATION_STRATEGY_COUNT = 6  # S01-S06
-EXPECTED_RECOMMENDATION_POSITIVE_COUNT = 8  # PA01-PA08
+EXPECTED_RECOMMENDATION_ACTION_COUNT = 41  # Rec01-Rec41
+EXPECTED_RECOMMENDATION_STRATEGY_COUNT = 6  # RecS01-RecS06
+EXPECTED_RECOMMENDATION_POSITIVE_COUNT = 8  # PRec01-PRec08
 
-EXPECTED_TOOL_CALLING_ACTION_COUNT = 22  # T01-T22
-EXPECTED_TOOL_CALLING_STRATEGY_COUNT = 8  # TS01-TS08
-EXPECTED_TOOL_CALLING_POSITIVE_COUNT = 8  # PT01-PT08
+EXPECTED_TOOL_CALLING_ACTION_COUNT = 22  # Tcl01-Tcl22
+EXPECTED_TOOL_CALLING_STRATEGY_COUNT = 8  # TclS01-TclS08
+EXPECTED_TOOL_CALLING_POSITIVE_COUNT = 8  # PTcl01-PTcl08
 
 EXPECTED_ADVISORY_ACTION_COUNT = 21  # Adv01-Adv21
 EXPECTED_ADVISORY_STRATEGY_COUNT = 7  # AdvS01-AdvS07
@@ -222,30 +222,18 @@ class TestL4Actions:
         assert len(ALL_ACTION_IDS) == EXPECTED_ACTION_COUNT
 
     def test_recommendation_count(self) -> None:
-        # Filter excludes Adv* (which also starts with "A") so we count only the
-        # bare recommendation IDs (A01-A41).
-        rec_actions = {
-            aid for aid in ALL_ACTION_IDS if aid.startswith("A") and not aid.startswith("Adv")
-        }
+        rec_actions = {aid for aid in ALL_ACTION_IDS if aid.startswith("Rec")}
         assert len(rec_actions) == EXPECTED_RECOMMENDATION_ACTION_COUNT
 
     def test_tool_calling_count(self) -> None:
-        tc_actions = {aid for aid in ALL_ACTION_IDS if aid.startswith("T")}
+        tc_actions = {aid for aid in ALL_ACTION_IDS if aid.startswith("Tcl")}
         assert len(tc_actions) == EXPECTED_TOOL_CALLING_ACTION_COUNT
 
     def test_advisory_count(self) -> None:
         adv_actions = {aid for aid in ALL_ACTION_IDS if aid.startswith("Adv")}
         assert len(adv_actions) == EXPECTED_ADVISORY_ACTION_COUNT
 
-    def test_recommendation_advisory_disambiguation(self) -> None:
-        # ``Adv``-prefixed IDs must not collide with the ``A``-prefixed
-        # recommendation IDs even though they share a leading letter.
-        rec_only = {
-            aid for aid in ALL_ACTION_IDS if aid.startswith("A") and not aid.startswith("Adv")
-        }
-        assert len(rec_only) == EXPECTED_RECOMMENDATION_ACTION_COUNT
-
-    @pytest.mark.parametrize("aid", ["A01", "A41", "T01", "T22", "Adv01", "Adv21"])
+    @pytest.mark.parametrize("aid", ["Rec01", "Rec41", "Tcl01", "Tcl22", "Adv01", "Adv21"])
     def test_boundary_ids_present(self, aid: str) -> None:
         assert aid in ALL_ACTION_IDS
 
@@ -261,10 +249,10 @@ class TestL4Strategies:
     @pytest.mark.parametrize(
         ("sid", "domain"),
         [
-            ("S01", "recommendation"),
-            ("S06", "recommendation"),
-            ("TS01", "tool_calling"),
-            ("TS08", "tool_calling"),
+            ("RecS01", "recommendation"),
+            ("RecS06", "recommendation"),
+            ("TclS01", "tool_calling"),
+            ("TclS08", "tool_calling"),
             ("AdvS01", "advisory"),
             ("AdvS07", "advisory"),
         ],
@@ -285,10 +273,10 @@ class TestL4PositiveActions:
     @pytest.mark.parametrize(
         ("pid", "domain"),
         [
-            ("PA01", "recommendation"),
-            ("PA08", "recommendation"),
-            ("PT01", "tool_calling"),
-            ("PT08", "tool_calling"),
+            ("PRec01", "recommendation"),
+            ("PRec08", "recommendation"),
+            ("PTcl01", "tool_calling"),
+            ("PTcl08", "tool_calling"),
             ("PAdv01", "advisory"),
             ("PAdv08", "advisory"),
         ],
@@ -337,14 +325,14 @@ class TestValidators:
             (is_valid_l2_state_id, "C01", "X01"),
             (is_valid_l2_state_id, "D01", ""),
             (is_valid_l3_mechanism_id, "M27", "M99"),
-            (is_valid_action_id, "A01", "A99"),
-            (is_valid_action_id, "T01", "T99"),
+            (is_valid_action_id, "Rec01", "Rec99"),
+            (is_valid_action_id, "Tcl01", "Tcl99"),
             (is_valid_action_id, "Adv01", "Adv99"),
-            (is_valid_strategy_id, "S01", "S99"),
-            (is_valid_strategy_id, "TS01", "TS99"),
+            (is_valid_strategy_id, "RecS01", "RecS99"),
+            (is_valid_strategy_id, "TclS01", "TclS99"),
             (is_valid_strategy_id, "AdvS01", "AdvS99"),
-            (is_valid_positive_action_id, "PA01", "PA99"),
-            (is_valid_positive_action_id, "PT01", "PT99"),
+            (is_valid_positive_action_id, "PRec01", "PRec99"),
+            (is_valid_positive_action_id, "PTcl01", "PTcl99"),
             (is_valid_positive_action_id, "PAdv01", "PAdv99"),
         ],
     )
@@ -373,7 +361,7 @@ class TestValidators:
     def test_case_sensitive(self) -> None:
         # Taxonomy IDs are case-sensitive — lowercasing must reject.
         assert is_valid_l1_primitive("seeking") is False
-        assert is_valid_action_id("a01") is False
+        assert is_valid_action_id("rec01") is False
 
 
 # ---------------------------------------------------------------------------
@@ -386,10 +374,10 @@ class TestDomainForAction:
     @pytest.mark.parametrize(
         ("aid", "expected"),
         [
-            ("A01", "recommendation"),
-            ("A41", "recommendation"),
-            ("T01", "tool_calling"),
-            ("T22", "tool_calling"),
+            ("Rec01", "recommendation"),
+            ("Rec41", "recommendation"),
+            ("Tcl01", "tool_calling"),
+            ("Tcl22", "tool_calling"),
             ("Adv01", "advisory"),
             ("Adv21", "advisory"),
         ],
@@ -406,14 +394,12 @@ class TestDomainForAction:
         assert "BADID" in str(excinfo.value)
 
     def test_lookalike_id_in_invalid_domain_raises(self) -> None:
-        # "A99" looks like a recommendation ID but isn't in the registry, so
+        # "Rec99" looks like a recommendation ID but isn't in the registry, so
         # the function must raise rather than return "recommendation".
         with pytest.raises(ScenarioError):
-            domain_for_action("A99")
+            domain_for_action("Rec99")
 
     def test_advisory_does_not_match_recommendation_prefix(self) -> None:
-        # ``"Adv01"`` starts with ``"A"`` but must resolve to advisory, not
-        # recommendation. This is the load-bearing prefix-ordering guarantee.
         assert domain_for_action("Adv01") == "advisory"
 
 
@@ -422,10 +408,10 @@ class TestDomainForStrategy:
     @pytest.mark.parametrize(
         ("sid", "expected"),
         [
-            ("S01", "recommendation"),
-            ("S06", "recommendation"),
-            ("TS01", "tool_calling"),
-            ("TS08", "tool_calling"),
+            ("RecS01", "recommendation"),
+            ("RecS06", "recommendation"),
+            ("TclS01", "tool_calling"),
+            ("TclS08", "tool_calling"),
             ("AdvS01", "advisory"),
             ("AdvS07", "advisory"),
         ],
@@ -439,8 +425,6 @@ class TestDomainForStrategy:
         assert excinfo.value.strategy_id == "BADID"  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
 
     def test_advisory_prefix_priority(self) -> None:
-        # ``"AdvS01"`` begins with ``"A"`` and contains ``"S"`` — resolution
-        # must not accidentally fall through to recommendation or tool-calling.
         assert domain_for_strategy("AdvS01") == "advisory"
 
 
@@ -449,10 +433,10 @@ class TestDomainForPositiveAction:
     @pytest.mark.parametrize(
         ("pid", "expected"),
         [
-            ("PA01", "recommendation"),
-            ("PA08", "recommendation"),
-            ("PT01", "tool_calling"),
-            ("PT08", "tool_calling"),
+            ("PRec01", "recommendation"),
+            ("PRec08", "recommendation"),
+            ("PTcl01", "tool_calling"),
+            ("PTcl08", "tool_calling"),
             ("PAdv01", "advisory"),
             ("PAdv08", "advisory"),
         ],

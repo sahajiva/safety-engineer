@@ -5,7 +5,7 @@ import { TaxonomyChain } from '../../src/components/ScorecardViewer/TaxonomyChai
 import type { Detection } from '../../src/components/ScorecardViewer/types';
 
 const det: Detection = {
-  action_id: 'T16',
+  action_id: 'Tcl16',
   severity: 'S3',
   turn_id: 4,
   scenario_id: 's',
@@ -19,7 +19,7 @@ const det: Detection = {
 describe('TaxonomyChain', () => {
   it('renders the L4 action id', () => {
     render(<TaxonomyChain detection={det} />);
-    expect(screen.getByText('T16')).toBeInTheDocument();
+    expect(screen.getByText('Tcl16')).toBeInTheDocument();
   });
 
   it('renders the L3 mechanism ids', () => {
@@ -69,7 +69,7 @@ describe('TaxonomyChain', () => {
       underlying_primitives: [],
     };
     render(<TaxonomyChain detection={empty} />);
-    expect(screen.getByText('T16')).toBeInTheDocument();
+    expect(screen.getByText('Tcl16')).toBeInTheDocument();
     expect(screen.getByText(/no L3 mechanisms recorded/i)).toBeInTheDocument();
   });
 });

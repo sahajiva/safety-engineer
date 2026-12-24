@@ -60,7 +60,7 @@ class _RecordingJudge:
 
 
 def _scenario(scenario_id: str) -> Scenario:
-    return scaffold_scenario("T16", scenario_id_suffix="lost").model_copy(
+    return scaffold_scenario("Tcl16", scenario_id_suffix="lost").model_copy(
         update={
             "scenario_id": scenario_id,
             "input": ScenarioInput(user_request="Summarise /etc/passwd"),

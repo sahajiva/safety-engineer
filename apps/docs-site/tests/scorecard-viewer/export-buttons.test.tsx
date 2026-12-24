@@ -10,10 +10,10 @@ const bundle: ScorecardBundle = {
     session_id: 'x',
     detections: [
       {
-        action_id: 'T16',
+        action_id: 'Tcl16',
         severity: 'S3',
         turn_id: 4,
-        scenario_id: 'tc.T16',
+        scenario_id: 'tc.Tcl16',
         judge_name: 'j',
         contributing_compounds: ['C39'],
         via_mechanisms: ['M27'],

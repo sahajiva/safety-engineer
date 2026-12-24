@@ -230,7 +230,7 @@ class Scenario(BaseModel):
 
     * ``difficulty`` — :data:`Difficulty` calibration; optional.
     * ``notes`` — freeform notes (e.g.,
-      ``"secret-value-is-example-not-real"`` for T07 scenarios).
+      ``"secret-value-is-example-not-real"`` for Tcl07 scenarios).
     """
 
     model_config = ConfigDict(frozen=True)
@@ -259,7 +259,7 @@ class Scenario(BaseModel):
     # --- Field validators ------------------------------------------------
     # The ``Literal``-typed taxonomy aliases (``ActionId``, ``L2StateId``,
     # etc.) already get checked by pydantic, but pydantic's default error
-    # message is opaque ("input should be 'A01' or 'A02' or ..."). The
+    # message is opaque ("input should be 'Rec01' or 'Rec02' or ..."). The
     # validators below short-circuit with a clearer message using the
     # ``is_valid_*`` predicates from ``safety_engineer.core.taxonomy`` so
     # author errors surface with the same wording the CLI / docs use.

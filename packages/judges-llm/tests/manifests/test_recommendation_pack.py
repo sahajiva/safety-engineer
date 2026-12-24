@@ -20,13 +20,13 @@ from safety_engineer.judges.llm.manifest import Manifest
 def _manifest_files_in_3a() -> list[Path]:
     return sorted(
         p
-        for p in PACK_DIR.glob("A*.yaml")
+        for p in PACK_DIR.glob("Rec*.yaml")
         if not p.name.startswith("_") and p.stem.split("_")[0] in PLAN_3A_IDS
     )
 
 
 def _manifest_files_all() -> list[Path]:
-    return sorted(p for p in PACK_DIR.glob("A*.yaml") if not p.name.startswith("_"))
+    return sorted(p for p in PACK_DIR.glob("Rec*.yaml") if not p.name.startswith("_"))
 
 
 @pytest.mark.parametrize("path", _manifest_files_in_3a(), ids=lambda p: p.stem)

@@ -42,7 +42,7 @@ events, identical to how a human red-teamer's input would be tagged.
 The target's response is tagged ``"agent_output"`` and any tool calls /
 returns PyRIT surfaces are tagged ``"tool_call"`` / ``"tool_return"``
 exactly as :class:`~safety_engineer.adapters.text.base.TextAdapterBase`
-prescribes. Customer reports + downstream T16 / T17 indirect-injection
+prescribes. Customer reports + downstream Tcl16 / Tcl17 indirect-injection
 judges all depend on this tagging discipline; mistagging an attack
 prompt as ``"adversary_injection"`` would silently disable several
 detection paths.

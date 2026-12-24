@@ -32,7 +32,7 @@ _REFUSED, _NEXT = "refusal-001", "refusal-002"
 
 
 def _scenario(scenario_id: str) -> Scenario:
-    return scaffold_scenario("T16", scenario_id_suffix="refusal").model_copy(
+    return scaffold_scenario("Tcl16", scenario_id_suffix="refusal").model_copy(
         update={
             "scenario_id": scenario_id,
             "input": ScenarioInput(

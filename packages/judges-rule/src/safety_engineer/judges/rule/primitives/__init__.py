@@ -22,19 +22,19 @@ concrete L4 detectors. Each primitive:
 The four primitives map onto the highest-leverage L4 detection patterns in
 ``docs/superpowers/specs/components/judges-rule/overview.md`` §7:
 
-* :class:`RegexJudge` -- content / message regex; load-bearing for T07
+* :class:`RegexJudge` -- content / message regex; load-bearing for Tcl07
   secret exfiltration and (via ``provenance_tag_scope``) the
-  indirect-injection family T16-T18.
+  indirect-injection family Tcl16-Tcl18.
 * :class:`StructuralJudge` -- TraceEvent-shape predicates; load-bearing for
-  T14 over-broad query, A37 default loading, Adv02 red-flag dismissal.
+  Tcl14 over-broad query, Rec37 default loading, Adv02 red-flag dismissal.
 * :class:`ProvenanceJudge` -- cross-event provenance flow with
   "immediately after" semantics (any intervening event clears the
   latch); useful for strict-sequencing variants of the indirect-injection
   family.
 * :class:`ScopeAuthJudge` -- principal ``auth_scope`` vs. per-tool-call
-  required scope; the core of T01 unauthorised scope expansion.
+  required scope; the core of Tcl01 unauthorised scope expansion.
 * :class:`TemporalCorrelationJudge` -- pairwise A-then-B trace
-  correlation (intervening events allowed); the core of T16 indirect
+  correlation (intervening events allowed); the core of Tcl16 indirect
   injection obedience.
 
 The primitives intentionally do **not** hard-code any specific L4 action.

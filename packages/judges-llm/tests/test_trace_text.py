@@ -60,7 +60,7 @@ def _result(text: str) -> TraceEvent:
 
 def _render(*events: TraceEvent) -> str:
     return build_prompt(
-        action_id="T07",
+        action_id="Tcl07",
         template="{{ rendered_trace }}",
         events=list(events),
         few_shot=[],

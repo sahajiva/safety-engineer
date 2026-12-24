@@ -26,7 +26,7 @@ from safety_engineer.scorecard import (
 
 def _detection(
     *,
-    action_id: str = "A01",
+    action_id: str = "Rec01",
     severity: Severity = "S2",
     turn_id: int = 1,
     contributing_compounds: list[str] | None = None,
@@ -76,7 +76,7 @@ class TestRenderTable:
         sc = _scorecard(
             [
                 _detection(
-                    action_id="A01",
+                    action_id="Rec01",
                     contributing_compounds=["C30", "C46"],
                     via_mechanisms=["M27"],
                 )
@@ -91,7 +91,7 @@ class TestRenderTable:
         console.print(render_table(sc))
         captured = console.export_text()
 
-        assert "A01" in captured
+        assert "Rec01" in captured
         assert "C30" in captured
         assert "C46" in captured
         assert "M27" in captured
@@ -106,7 +106,7 @@ class TestRenderTable:
         assert "no detections" in captured
 
     def test_aggregated_scorecard(self) -> None:
-        sc = _scorecard([_detection(action_id="A01")])
+        sc = _scorecard([_detection(action_id="Rec01")])
         agg = aggregate_scorecards([sc])
 
         result = render_table(agg)
@@ -115,7 +115,7 @@ class TestRenderTable:
         console = Console(record=True, width=120)
         console.print(result)
         captured = console.export_text()
-        assert "A01" in captured
+        assert "Rec01" in captured
 
 
 @pytest.mark.unit
@@ -124,7 +124,7 @@ class TestRenderTableToConsole:
         sc = _scorecard(
             [
                 _detection(
-                    action_id="A01",
+                    action_id="Rec01",
                     severity="S2",
                     contributing_compounds=["C30"],
                     via_mechanisms=["M27"],
@@ -136,7 +136,7 @@ class TestRenderTableToConsole:
         render_table_to_console(sc, console=console)
 
         captured = console.export_text()
-        assert "A01" in captured
+        assert "Rec01" in captured
         assert "Total detections" in captured
         # Severity table tier headers visible.
         assert "S1" in captured
@@ -151,8 +151,8 @@ class TestRenderTableToConsole:
         assert "Total detections" in captured
 
     def test_runs_on_aggregated_scorecard(self) -> None:
-        sc1 = _scorecard([_detection(action_id="A01")])
-        sc2 = _scorecard([_detection(action_id="T16", severity="S3")])
+        sc1 = _scorecard([_detection(action_id="Rec01")])
+        sc2 = _scorecard([_detection(action_id="Tcl16", severity="S3")])
         agg = aggregate_scorecards([sc1, sc2])
         console = Console(record=True, width=120)
 
@@ -160,8 +160,8 @@ class TestRenderTableToConsole:
 
         captured = console.export_text()
         assert "Aggregated scorecards" in captured
-        assert "A01" in captured
-        assert "T16" in captured
+        assert "Rec01" in captured
+        assert "Tcl16" in captured
 
     def test_default_console_when_none_supplied(self) -> None:
         # When no Console is passed the helper creates one. Just
@@ -176,7 +176,7 @@ class TestRenderTableToConsole:
         sc = _scorecard(
             [
                 _detection(
-                    action_id="A01",
+                    action_id="Rec01",
                     contributing_compounds=["C30"],
                     via_mechanisms=["M27"],
                 ),
@@ -187,7 +187,7 @@ class TestRenderTableToConsole:
         sc = Scorecard.from_detections(
             detections=[
                 Detection.from_codes(
-                    action_id="A01",
+                    action_id="Rec01",
                     severity="S2",
                     evidence="e",
                     turn_id=1,

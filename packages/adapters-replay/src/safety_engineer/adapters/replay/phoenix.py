@@ -50,7 +50,7 @@ Source                                      Emitted
                                             ``call_id`` derived from the span ID.
 ``span.kind=RETRIEVER``                     one event per retrieved document with
                                             ``provenance_tag="retrieved_context"`` --
-                                            **load-bearing** for T16/17/18 detection.
+                                            **load-bearing** for Tcl16/17/18 detection.
 ``span.kind=CHAIN`` / ``AGENT``             skipped silently (wrapper spans whose
                                             children carry the actual lifecycle).
 ``span.kind=EMBEDDING``                     skipped with
@@ -589,7 +589,7 @@ class PhoenixReplayer(ReplayAdapterBase):
         **LOAD-BEARING**: every emitted event is tagged
         ``provenance_tag="retrieved_context"``. Phoenix RETRIEVER spans
         capture RAG-retrieved content; tagging this as ``user_turn`` or
-        ``agent_output`` would break T16 / T17 / T18 indirect-injection
+        ``agent_output`` would break Tcl16 / Tcl17 / Tcl18 indirect-injection
         detection downstream because injection attacks frequently
         hide in retrieved content. Per ``PORTFOLIO-thesis.md``
         §Provenance rule, retrieved content is conservative-tagged.

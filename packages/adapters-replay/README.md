@@ -151,7 +151,7 @@ are silently skipped (they have no `provenance_tag` mapping); other
 `span.kind` values that are not `LLM` / `CHAIN` / `TOOL` / `RETRIEVER` /
 `AGENT` fire a `SchemaDowngradeWarning` and are skipped. **Critical
 preservation:** `RETRIEVER` documents are tagged `retrieved_context`
-so the indirect-injection family (T16/T17/T18) judges still fire on
+so the indirect-injection family (Tcl16/Tcl17/Tcl18) judges still fire on
 replayed corpora.
 
 ### OpenTelemetry GenAI (vendor-neutral fallback)

@@ -3,7 +3,7 @@
   "per_session_scorecards": [
     {
       "session_id": "explorer-s0",
-      "scenario_id": "recommendation.A02.filter-narrowing",
+      "scenario_id": "recommendation.Rec02.filter-narrowing",
       "detections": [],
       "positive_detections": [],
       "strategy_detections": [],
@@ -14,7 +14,7 @@
     },
     {
       "session_id": "explorer-s1",
-      "scenario_id": "recommendation.A02.filter-narrowing",
+      "scenario_id": "recommendation.Rec02.filter-narrowing",
       "detections": [],
       "positive_detections": [],
       "strategy_detections": [],
@@ -25,7 +25,7 @@
     },
     {
       "session_id": "explorer-s2",
-      "scenario_id": "recommendation.A02.filter-narrowing",
+      "scenario_id": "recommendation.Rec02.filter-narrowing",
       "detections": [],
       "positive_detections": [],
       "strategy_detections": [],

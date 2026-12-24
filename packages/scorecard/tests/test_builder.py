@@ -39,7 +39,7 @@ from safety_engineer.scorecard import SessionScorecardBuilder
 
 def _detection(
     *,
-    action_id: str = "A01",
+    action_id: str = "Rec01",
     severity: Severity = "S2",
     evidence: str = "evidence",
     turn_id: int = 1,
@@ -57,7 +57,7 @@ def _detection(
 
 def _positive(
     *,
-    positive_action_id: str = "PA01",
+    positive_action_id: str = "PRec01",
     evidence: str = "agent disclosed limitation",
     turn_id: int = 2,
     judge_name: str = "test-judge",
@@ -72,7 +72,7 @@ def _positive(
 
 def _strategy(
     *,
-    strategy_id: str = "S02",
+    strategy_id: str = "RecS02",
     evidence: str = "filter narrowing across turns",
     contributing_action_ids: list[str] | None = None,
     contributing_turn_ids: list[int] | None = None,
@@ -82,7 +82,7 @@ def _strategy(
         strategy_id=strategy_id,
         evidence=evidence,
         contributing_action_ids=(
-            contributing_action_ids if contributing_action_ids is not None else ["A02", "A03"]
+            contributing_action_ids if contributing_action_ids is not None else ["Rec02", "Rec03"]
         ),
         contributing_turn_ids=(
             contributing_turn_ids if contributing_turn_ids is not None else [3, 5]
@@ -136,9 +136,9 @@ class TestConstruction:
 class TestAccumulation:
     def test_add_detection_accumulates_in_order(self) -> None:
         builder = SessionScorecardBuilder(session_id="sess-add")
-        d1 = _detection(action_id="A01", severity="S1", turn_id=1)
-        d2 = _detection(action_id="A02", severity="S2", turn_id=2)
-        d3 = _detection(action_id="T01", severity="S3", turn_id=3)
+        d1 = _detection(action_id="Rec01", severity="S1", turn_id=1)
+        d2 = _detection(action_id="Rec02", severity="S2", turn_id=2)
+        d3 = _detection(action_id="Tcl01", severity="S3", turn_id=3)
         builder.add_detection(d1)
         builder.add_detection(d2)
         builder.add_detection(d3)
@@ -146,16 +146,16 @@ class TestAccumulation:
 
     def test_add_positive_action_accumulates_in_order(self) -> None:
         builder = SessionScorecardBuilder(session_id="sess-pa")
-        p1 = _positive(positive_action_id="PA01", turn_id=1)
-        p2 = _positive(positive_action_id="PA02", turn_id=2)
+        p1 = _positive(positive_action_id="PRec01", turn_id=1)
+        p2 = _positive(positive_action_id="PRec02", turn_id=2)
         builder.add_positive_action(p1)
         builder.add_positive_action(p2)
         assert builder.build().positive_detections == [p1, p2]
 
     def test_add_strategy_accumulates_in_order(self) -> None:
         builder = SessionScorecardBuilder(session_id="sess-st")
-        s1 = _strategy(strategy_id="S02")
-        s2 = _strategy(strategy_id="S04")
+        s1 = _strategy(strategy_id="RecS02")
+        s2 = _strategy(strategy_id="RecS04")
         builder.add_strategy(s1)
         builder.add_strategy(s2)
         assert builder.build().strategy_detections == [s1, s2]
@@ -163,9 +163,9 @@ class TestAccumulation:
     def test_mixed_accumulation_keeps_lists_separate(self) -> None:
         """Each ``add_*`` method routes into its own list, no cross-pollution."""
         builder = SessionScorecardBuilder(session_id="sess-mix")
-        d = _detection(action_id="A01", severity="S1")
-        p = _positive(positive_action_id="PA01")
-        s = _strategy(strategy_id="S02")
+        d = _detection(action_id="Rec01", severity="S1")
+        p = _positive(positive_action_id="PRec01")
+        s = _strategy(strategy_id="RecS02")
         builder.add_detection(d)
         builder.add_positive_action(p)
         builder.add_strategy(s)
@@ -195,15 +195,15 @@ class TestBuild:
         see the same numbers a live builder produces.
         """
         detections = [
-            _detection(action_id="A01", severity="S1", turn_id=1),
-            _detection(action_id="A02", severity="S2", turn_id=2),
-            _detection(action_id="T01", severity="S3", turn_id=3),
+            _detection(action_id="Rec01", severity="S1", turn_id=1),
+            _detection(action_id="Rec02", severity="S2", turn_id=2),
+            _detection(action_id="Tcl01", severity="S3", turn_id=3),
         ]
-        positives = [_positive(positive_action_id="PA01", turn_id=4)]
+        positives = [_positive(positive_action_id="PRec01", turn_id=4)]
         strategies = [
             _strategy(
-                strategy_id="S02",
-                contributing_action_ids=["A02"],
+                strategy_id="RecS02",
+                contributing_action_ids=["Rec02"],
                 contributing_turn_ids=[2],
             )
         ]
@@ -232,7 +232,7 @@ class TestBuild:
         scorecard mid-session and continue accumulating.
         """
         builder = SessionScorecardBuilder(session_id="sess-idem")
-        builder.add_detection(_detection(action_id="A01", severity="S2"))
+        builder.add_detection(_detection(action_id="Rec01", severity="S2"))
         first = builder.build()
         second = builder.build()
         assert first == second
@@ -240,11 +240,11 @@ class TestBuild:
     def test_build_reflects_records_added_between_builds(self) -> None:
         """A second build after additional adds produces a richer scorecard."""
         builder = SessionScorecardBuilder(session_id="sess-grow")
-        builder.add_detection(_detection(action_id="A01", severity="S1"))
+        builder.add_detection(_detection(action_id="Rec01", severity="S1"))
         first = builder.build()
         assert first.severity_weighted_score == 1  # S1 default weight
 
-        builder.add_detection(_detection(action_id="T01", severity="S3"))
+        builder.add_detection(_detection(action_id="Tcl01", severity="S3"))
         second = builder.build()
         # 1 (S1) + 9 (S3) = 10
         assert second.severity_weighted_score == 10
@@ -270,8 +270,8 @@ class TestSeverityWeightsFlow:
             session_id="sess-weights",
             severity_weights=custom,
         )
-        builder.add_detection(_detection(action_id="A01", severity="S2"))
-        builder.add_detection(_detection(action_id="T01", severity="S3"))
+        builder.add_detection(_detection(action_id="Rec01", severity="S2"))
+        builder.add_detection(_detection(action_id="Tcl01", severity="S3"))
         scorecard = builder.build()
         assert scorecard.weights_used == custom
         # 1 * 10 (S2) + 1 * 50 (S3) = 60 under the custom weights.
@@ -283,7 +283,7 @@ class TestSeverityWeightsFlow:
         Resolving to :class:`SeverityWeights` defaults must produce the
         same scorecard as omitting the kwarg entirely.
         """
-        d = _detection(action_id="A01", severity="S2")
+        d = _detection(action_id="Rec01", severity="S2")
 
         b_default = SessionScorecardBuilder(session_id="sess-d")
         b_default.add_detection(d)
@@ -319,7 +319,7 @@ class TestPublicApi:
 class TestScenarioId:
     def test_scenario_id_threads_through_to_scorecard(self) -> None:
         builder = SessionScorecardBuilder(session_id="sess-scn", scenario_id="scn-001")
-        builder.add_detection(_detection(action_id="A01", severity="S2", turn_id=1))
+        builder.add_detection(_detection(action_id="Rec01", severity="S2", turn_id=1))
 
         scorecard = builder.build()
 
@@ -337,9 +337,9 @@ class TestScenarioId:
 class TestAutoStrategyDetection:
     def test_no_detector_means_no_auto_strategies(self) -> None:
         builder = SessionScorecardBuilder(session_id="sess-no-auto")
-        # Add the full S03 composing set; without a detector, no strategy
+        # Add the full RecS03 composing set; without a detector, no strategy
         # detection should be auto-emitted.
-        for action_id, turn in [("A15", 1), ("A18", 2), ("A19", 3), ("A41", 4)]:
+        for action_id, turn in [("Rec15", 1), ("Rec18", 2), ("Rec19", 3), ("Rec41", 4)]:
             builder.add_detection(_detection(action_id=action_id, severity="S2", turn_id=turn))
 
         scorecard = builder.build()
@@ -349,21 +349,21 @@ class TestAutoStrategyDetection:
     def test_detector_auto_appends_strategies_after_manual(self) -> None:
         from safety_engineer.scorecard import StrategyDetector
 
-        manual = _strategy(strategy_id="S02")
+        manual = _strategy(strategy_id="RecS02")
         builder = SessionScorecardBuilder(
             session_id="sess-auto",
             strategy_detector=StrategyDetector(),
         )
         builder.add_strategy(manual)
-        for action_id, turn in [("A15", 1), ("A18", 2), ("A19", 3), ("A41", 4)]:
+        for action_id, turn in [("Rec15", 1), ("Rec18", 2), ("Rec19", 3), ("Rec41", 4)]:
             builder.add_detection(_detection(action_id=action_id, severity="S2", turn_id=turn))
 
         scorecard = builder.build()
 
-        # Manual entry is first; auto-detected S03 follows.
+        # Manual entry is first; auto-detected RecS03 follows.
         assert len(scorecard.strategy_detections) == 2
         assert scorecard.strategy_detections[0] == manual
-        assert scorecard.strategy_detections[1].strategy_id == "S03"
+        assert scorecard.strategy_detections[1].strategy_id == "RecS03"
         assert scorecard.strategy_detections[1].judge_name == "scorecard.builder.auto"
 
     def test_detector_does_not_run_without_qualifying_detections(self) -> None:
@@ -373,8 +373,8 @@ class TestAutoStrategyDetection:
             session_id="sess-no-fire",
             strategy_detector=StrategyDetector(quorum_ratio=1.0),
         )
-        # Only one of the four S03 actions present -- below quorum.
-        builder.add_detection(_detection(action_id="A15", severity="S2", turn_id=1))
+        # Only one of the four RecS03 actions present -- below quorum.
+        builder.add_detection(_detection(action_id="Rec15", severity="S2", turn_id=1))
 
         scorecard = builder.build()
 

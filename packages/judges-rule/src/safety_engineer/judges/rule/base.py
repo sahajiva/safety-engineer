@@ -59,7 +59,7 @@ class RuleJudgeBase:
     """Shared base for rule-based judges.
 
     Subclasses override :attr:`judge_name` with a specific identifier (e.g.
-    ``"recommendation.rule.A02"``, ``"tool_calling.rule.T16"``) so that
+    ``"recommendation.rule.Rec02"``, ``"tool_calling.rule.Tcl16"``) so that
     scorecards can trace which judge fired which detection. They then
     implement the :meth:`safety_engineer.core.Judge.evaluate` method (added
     in tasks 2-8), calling :meth:`_detect` whenever a rule fires.

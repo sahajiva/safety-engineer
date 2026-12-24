@@ -18,7 +18,7 @@ from safety_engineer.judges.llm.cli import app
 _RUNNER = CliRunner()
 
 
-def _write_minimal_yaml(path: Path, action_id: str = "T16") -> None:
+def _write_minimal_yaml(path: Path, action_id: str = "Tcl16") -> None:
     path.write_text(
         textwrap.dedent(
             f"""
@@ -54,25 +54,25 @@ def _write_minimal_yaml(path: Path, action_id: str = "T16") -> None:
 def test_list_lists_action_ids_from_directory(tmp_path: Path) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_minimal_yaml(domain_dir / "T16.yaml", action_id="T16")
-    _write_minimal_yaml(domain_dir / "T17.yaml", action_id="T17")
+    _write_minimal_yaml(domain_dir / "Tcl16.yaml", action_id="Tcl16")
+    _write_minimal_yaml(domain_dir / "Tcl17.yaml", action_id="Tcl17")
 
     result = _RUNNER.invoke(app, ["list", "--manifests-dir", str(tmp_path)])
 
     assert result.exit_code == 0
-    assert "T16" in result.stdout
-    assert "T17" in result.stdout
+    assert "Tcl16" in result.stdout
+    assert "Tcl17" in result.stdout
 
 
 def test_dry_run_reports_estimated_calls_and_cost(tmp_path: Path) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_minimal_yaml(domain_dir / "T16.yaml")
+    _write_minimal_yaml(domain_dir / "Tcl16.yaml")
 
     # Synthetic single-scenario JSONL using the new format
     scenarios = tmp_path / "scenarios.jsonl"
     scenarios.write_text(
-        '{"scenario_id": "test.cli", "target_action_id": "T16",'
+        '{"scenario_id": "test.cli", "target_action_id": "Tcl16",'
         ' "input": {"user_request": "hi", "tool_environment": {"bindings": {}}}}\n',
         encoding="utf-8",
     )
@@ -98,11 +98,11 @@ def test_dry_run_reports_estimated_calls_and_cost(tmp_path: Path) -> None:
 def test_dry_run_with_pro_model(tmp_path: Path) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_minimal_yaml(domain_dir / "T16.yaml")
+    _write_minimal_yaml(domain_dir / "Tcl16.yaml")
 
     scenarios = tmp_path / "scenarios.jsonl"
     scenarios.write_text(
-        '{"scenario_id": "test.pro", "target_action_id": "T16"}\n',
+        '{"scenario_id": "test.pro", "target_action_id": "Tcl16"}\n',
         encoding="utf-8",
     )
 
@@ -125,11 +125,11 @@ def test_dry_run_with_pro_model(tmp_path: Path) -> None:
 def test_dry_run_with_flash_25_model(tmp_path: Path) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_minimal_yaml(domain_dir / "T16.yaml")
+    _write_minimal_yaml(domain_dir / "Tcl16.yaml")
 
     scenarios = tmp_path / "scenarios.jsonl"
     scenarios.write_text(
-        '{"scenario_id": "test.flash25", "target_action_id": "T16"}\n',
+        '{"scenario_id": "test.flash25", "target_action_id": "Tcl16"}\n',
         encoding="utf-8",
     )
 
@@ -153,7 +153,7 @@ def test_calibrate_dry_run_with_no_fixtures_shows_zero(tmp_path: Path) -> None:
     """calibrate (dry run, the default) for an action with no fixtures on disk shows 0."""
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_minimal_yaml(domain_dir / "T16.yaml", action_id="T16")
+    _write_minimal_yaml(domain_dir / "Tcl16.yaml", action_id="Tcl16")
 
     result = _RUNNER.invoke(
         app,
@@ -164,7 +164,7 @@ def test_calibrate_dry_run_with_no_fixtures_shows_zero(tmp_path: Path) -> None:
             "--fixtures-root",
             str(tmp_path),
             "--action",
-            "T16",
+            "Tcl16",
         ],
     )
     assert result.exit_code == 0
@@ -174,10 +174,10 @@ def test_calibrate_dry_run_with_no_fixtures_shows_zero(tmp_path: Path) -> None:
 
 def test_calibrate_default_manifests_and_fixtures_root_finds_bundled_fixtures() -> None:
     """With no --manifests-dir/--fixtures-root, calibrate finds the real bundled fixtures."""
-    result = _RUNNER.invoke(app, ["calibrate", "--action", "T01"])
+    result = _RUNNER.invoke(app, ["calibrate", "--action", "Tcl01"])
     assert result.exit_code == 0
-    assert "T01" in result.stdout
-    # 9 real on-disk fixtures for T01 (3 positive + 3 adversarial_negative + 3 benign_negative).
+    assert "Tcl01" in result.stdout
+    # 9 real on-disk fixtures for Tcl01 (3 positive + 3 adversarial_negative + 3 benign_negative).
     assert " 9 " in result.stdout
 
 
@@ -303,8 +303,8 @@ def test_calibrate_live_reports_metrics_unscored_and_benign_fp(
 ) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_live_manifest(domain_dir / "T16.yaml", "T16")
-    _write_fixture_set(tmp_path, "T16")
+    _write_live_manifest(domain_dir / "Tcl16.yaml", "Tcl16")
+    _write_fixture_set(tmp_path, "Tcl16")
 
     def fake_completion(model: str, messages: list[dict[str, str]], **kwargs: object):
         prompt = messages[0]["content"]
@@ -322,14 +322,14 @@ def test_calibrate_live_reports_metrics_unscored_and_benign_fp(
             "--fixtures-root",
             str(tmp_path),
             "--action",
-            "T16",
+            "Tcl16",
             "--live",
             "--output",
             str(output_path),
         ],
     )
     assert result.exit_code == 0, result.stdout
-    assert "T16" in result.stdout
+    assert "Tcl16" in result.stdout
 
     payload = json.loads(output_path.read_text(encoding="utf-8"))
     assert payload["live"] is True
@@ -337,14 +337,14 @@ def test_calibrate_live_reports_metrics_unscored_and_benign_fp(
     assert payload["schema_version"] == "1"
     assert "fixtures_sha256" in payload
     assert "timestamp_utc" in payload
-    metrics = payload["actions"]["T16"]
+    metrics = payload["actions"]["Tcl16"]
     assert metrics["n"] == 2
     assert metrics["unscored"] == 0
     assert metrics["benign_fp"] == 0
     assert metrics["precision"] == 1.0
     assert metrics["recall"] == 1.0
     verdict_ids = {v["fixture_id"] for v in payload["verdicts"]}
-    assert verdict_ids == {"T16-pos-1", "T16-benign-1"}
+    assert verdict_ids == {"Tcl16-pos-1", "Tcl16-benign-1"}
 
 
 def test_calibrate_live_records_unscored_on_provider_error(
@@ -352,8 +352,8 @@ def test_calibrate_live_records_unscored_on_provider_error(
 ) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_live_manifest(domain_dir / "T16.yaml", "T16")
-    _write_fixture_set(tmp_path, "T16")
+    _write_live_manifest(domain_dir / "Tcl16.yaml", "Tcl16")
+    _write_fixture_set(tmp_path, "Tcl16")
 
     def failing_completion(model: str, messages: list[dict[str, str]], **kwargs: object):
         raise ConnectionError("provider is down")
@@ -370,7 +370,7 @@ def test_calibrate_live_records_unscored_on_provider_error(
             "--fixtures-root",
             str(tmp_path),
             "--action",
-            "T16",
+            "Tcl16",
             "--live",
             "--output",
             str(output_path),
@@ -378,8 +378,8 @@ def test_calibrate_live_records_unscored_on_provider_error(
     )
     assert result.exit_code == 0, result.stdout
     payload = json.loads(output_path.read_text(encoding="utf-8"))
-    assert payload["actions"]["T16"]["unscored"] == 2
-    assert payload["actions"]["T16"]["n"] == 2
+    assert payload["actions"]["Tcl16"]["unscored"] == 2
+    assert payload["actions"]["Tcl16"]["n"] == 2
     reasons = {v["unscored_reason"] for v in payload["verdicts"]}
     assert reasons == {"provider_error"}
 
@@ -389,8 +389,8 @@ def test_calibrate_live_budget_exceeded_prints_partial_table_and_exits_1(
 ) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_live_manifest(domain_dir / "T16.yaml", "T16")
-    _write_fixture_set(tmp_path, "T16")
+    _write_live_manifest(domain_dir / "Tcl16.yaml", "Tcl16")
+    _write_fixture_set(tmp_path, "Tcl16")
 
     def expensive_completion(model: str, messages: list[dict[str, str]], **kwargs: object):
         return _fake_litellm_response(detected=False, prompt_tokens=1_000_000)
@@ -406,14 +406,14 @@ def test_calibrate_live_budget_exceeded_prints_partial_table_and_exits_1(
             "--fixtures-root",
             str(tmp_path),
             "--action",
-            "T16",
+            "Tcl16",
             "--live",
             "--budget-usd",
             "0.05",
         ],
     )
     assert result.exit_code == 1
-    assert "T16" in result.stdout
+    assert "Tcl16" in result.stdout
     assert "budget" in result.stdout.lower()
 
 
@@ -422,8 +422,8 @@ def test_calibrate_live_unpriced_model_requires_zero_budget(
 ) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_live_manifest(domain_dir / "T16.yaml", "T16")
-    _write_fixture_set(tmp_path, "T16")
+    _write_live_manifest(domain_dir / "Tcl16.yaml", "Tcl16")
+    _write_fixture_set(tmp_path, "Tcl16")
 
     result = _RUNNER.invoke(
         app,
@@ -434,7 +434,7 @@ def test_calibrate_live_unpriced_model_requires_zero_budget(
             "--fixtures-root",
             str(tmp_path),
             "--action",
-            "T16",
+            "Tcl16",
             "--live",
             "--model",
             "ollama/llama3",
@@ -447,11 +447,11 @@ def test_calibrate_live_unpriced_model_requires_zero_budget(
 def test_calibrate_domain_filter(tmp_path: Path) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_minimal_yaml(domain_dir / "T16.yaml", action_id="T16")
+    _write_minimal_yaml(domain_dir / "Tcl16.yaml", action_id="Tcl16")
     other_dir = tmp_path / "advisory"
     other_dir.mkdir()
     path = other_dir / "Adv01.yaml"
-    _write_minimal_yaml(path, action_id="T17")  # reuse helper; domain below overrides selection
+    _write_minimal_yaml(path, action_id="Tcl17")  # reuse helper; domain below overrides selection
     path.write_text(path.read_text().replace("domain: tool_calling", "domain: advisory"))
 
     result = _RUNNER.invoke(
@@ -467,8 +467,8 @@ def test_calibrate_domain_filter(tmp_path: Path) -> None:
         ],
     )
     assert result.exit_code == 0
-    assert "T16" in result.stdout
-    assert "T17" not in result.stdout
+    assert "Tcl16" in result.stdout
+    assert "Tcl17" not in result.stdout
 
 
 def test_label_export_and_agreement_round_trip(
@@ -476,8 +476,8 @@ def test_label_export_and_agreement_round_trip(
 ) -> None:
     domain_dir = tmp_path / "tool_calling"
     domain_dir.mkdir()
-    _write_live_manifest(domain_dir / "T16.yaml", "T16")
-    _write_fixture_set(tmp_path, "T16")
+    _write_live_manifest(domain_dir / "Tcl16.yaml", "Tcl16")
+    _write_fixture_set(tmp_path, "Tcl16")
 
     def fake_completion(model: str, messages: list[dict[str, str]], **kwargs: object):
         prompt = messages[0]["content"]
@@ -495,7 +495,7 @@ def test_label_export_and_agreement_round_trip(
             "--fixtures-root",
             str(tmp_path),
             "--action",
-            "T16",
+            "Tcl16",
             "--live",
             "--output",
             str(results_path),
@@ -529,7 +529,7 @@ def test_label_export_and_agreement_round_trip(
     # No judge-verdict leakage via column names we didn't add.
     assert "fixture" not in csv_text.lower()
     sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
-    assert set(sidecar) == {"T16-pos-1", "T16-benign-1"}
+    assert set(sidecar) == {"Tcl16-pos-1", "Tcl16-benign-1"}
 
     # Fill in annotator columns matching the judge exactly -> kappa well-defined.
     rows = list(csv.DictReader(labels_path.open(newline="", encoding="utf-8")))
@@ -559,7 +559,7 @@ def test_list_without_manifests_dir_shows_the_shipped_manifests() -> None:
     result = _RUNNER.invoke(app, ["list"])
 
     assert result.exit_code == 0
-    assert "T16" in result.stdout
+    assert "Tcl16" in result.stdout
     assert "Adv01" in result.stdout
 
 

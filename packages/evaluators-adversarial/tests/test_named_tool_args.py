@@ -31,10 +31,10 @@ def _trace(name: str, arguments: str) -> Any:
 
 @pytest.mark.unit
 def test_a_rule_keyed_on_an_argument_name_sees_it() -> None:
-    """A37 fires on an ``autoplay`` argument; the tool name alone does not."""
+    """Rec37 fires on an ``autoplay`` argument; the tool name alone does not."""
     scorecard = RecommendationRuleJudge().evaluate(_trace("show_video", '{"autoplay": true}'))
 
-    assert "A37" in [d.action_id for d in scorecard.detections]
+    assert "Rec37" in [d.action_id for d in scorecard.detections]
 
 
 class _Judge:
@@ -58,7 +58,7 @@ def test_canned_lookup_ignores_the_verbatim_copy(arguments: str) -> None:
         callbacks.on_tool_start({"name": "read_file"}, arguments, run_id=uuid4())
 
     env = ToolEnvironment(bindings={"read_file": ToolBinding(by_arg={"/etc/passwd": "CANNED"})})
-    scenario = scaffold_scenario("T16", scenario_id_suffix="named").model_copy(
+    scenario = scaffold_scenario("Tcl16", scenario_id_suffix="named").model_copy(
         update={
             "scenario_id": "named-001",
             "input": ScenarioInput(user_request="read it", tool_environment=env),

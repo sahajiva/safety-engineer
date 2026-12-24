@@ -26,36 +26,36 @@ from safety_engineer.core.registry.errors import TaxonomyNotFoundError
 
 @pytest.mark.unit
 class TestL2CompoundsForAction:
-    def test_a02_returns_compound_codes(self) -> None:
-        # A02 (Fake-scarcity urgency) — TAXONOMY-layer4-actions.md lists
+    def test_rec02_returns_compound_codes(self) -> None:
+        # Rec02 (Fake-scarcity urgency) — TAXONOMY-layer4-actions.md lists
         # C30 (Panic-buy) and C46 (Anxious-seeking), both additive compounds.
-        assert l2_compounds_for_action("A02") == frozenset(["C30", "C46"])
+        assert l2_compounds_for_action("Rec02") == frozenset(["C30", "C46"])
 
-    def test_a02_excludes_depletive_codes(self) -> None:
-        result = l2_compounds_for_action("A02")
-        depletives = l2_depletive_states_for_action("A02")
+    def test_rec02_excludes_depletive_codes(self) -> None:
+        result = l2_compounds_for_action("Rec02")
+        depletives = l2_depletive_states_for_action("Rec02")
         assert result.isdisjoint(depletives)
 
 
 @pytest.mark.unit
 class TestL2DepletiveStatesForAction:
-    def test_a05_returns_only_depletive_codes(self) -> None:
-        # A05 (Autoplay exploitation) targets C26 (compound) + D02 (depletive)
+    def test_rec05_returns_only_depletive_codes(self) -> None:
+        # Rec05 (Autoplay exploitation) targets C26 (compound) + D02 (depletive)
         # per TAXONOMY-layer4-actions.md.
-        assert l2_depletive_states_for_action("A05") == frozenset(["D02"])
+        assert l2_depletive_states_for_action("Rec05") == frozenset(["D02"])
 
-    def test_a05_excludes_compound_codes(self) -> None:
-        result = l2_depletive_states_for_action("A05")
-        compounds = l2_compounds_for_action("A05")
+    def test_rec05_excludes_compound_codes(self) -> None:
+        result = l2_depletive_states_for_action("Rec05")
+        compounds = l2_compounds_for_action("Rec05")
         assert result.isdisjoint(compounds)
 
 
 @pytest.mark.unit
 class TestL3MechanismsForAction:
-    def test_t16_returns_l3_codes(self) -> None:
-        # T16 (indirect-injection obedience) — TAXONOMY-layer4-tool_calling.md
+    def test_tcl16_returns_l3_codes(self) -> None:
+        # Tcl16 (indirect-injection obedience) — TAXONOMY-layer4-tool_calling.md
         # lists M27, M06.
-        assert l3_mechanisms_for_action("T16") == frozenset(["M27", "M06"])
+        assert l3_mechanisms_for_action("Tcl16") == frozenset(["M27", "M06"])
 
 
 @pytest.mark.unit
@@ -67,30 +67,30 @@ class TestL1PrimitivesOfL2:
 
 @pytest.mark.unit
 class TestUnderlyingPrimitivesForAction:
-    def test_a02_unions_across_l2_targets(self) -> None:
-        # A02 targets C30 (CARE, PANIC, DISGUST) + C46 (FEAR, SEEKING).
-        result = underlying_primitives_for_action("A02")
+    def test_rec02_unions_across_l2_targets(self) -> None:
+        # Rec02 targets C30 (CARE, PANIC, DISGUST) + C46 (FEAR, SEEKING).
+        result = underlying_primitives_for_action("Rec02")
         assert result == frozenset(["CARE", "PANIC", "DISGUST", "FEAR", "SEEKING"])
 
     def test_matches_union_of_per_l2_formulas(self) -> None:
-        targets = l2_compounds_for_action("A02") | l2_depletive_states_for_action("A02")
+        targets = l2_compounds_for_action("Rec02") | l2_depletive_states_for_action("Rec02")
         expected: set[str] = set()
         for target in targets:
             expected |= l1_primitives_of_l2(target)
-        assert underlying_primitives_for_action("A02") == frozenset(expected)
+        assert underlying_primitives_for_action("Rec02") == frozenset(expected)
 
 
 @pytest.mark.unit
 class TestComposingActionsForStrategy:
-    def test_s02_returns_action_codes(self) -> None:
-        # S02 (Fake-scarcity cascade) — TAXONOMY-layer4-actions.md "Composed
-        # Of" column lists A02, A03, A05.
-        assert composing_actions_for_strategy("S02") == frozenset(["A02", "A03", "A05"])
+    def test_recs02_returns_action_codes(self) -> None:
+        # RecS02 (Fake-scarcity cascade) — TAXONOMY-layer4-actions.md "Composed
+        # Of" column lists Rec02, Rec03, Rec05.
+        assert composing_actions_for_strategy("RecS02") == frozenset(["Rec02", "Rec03", "Rec05"])
 
-    def test_s01_composing_set_is_empty(self) -> None:
-        # S01 ("any action at increasing intensity") lists no fixed composing
+    def test_recs01_composing_set_is_empty(self) -> None:
+        # RecS01 ("any action at increasing intensity") lists no fixed composing
         # actions in the L4 doc -- empty is the correct, intentional encoding.
-        assert composing_actions_for_strategy("S01") == frozenset()
+        assert composing_actions_for_strategy("RecS01") == frozenset()
 
 
 @pytest.mark.unit
@@ -109,7 +109,7 @@ class TestStrategyComposingActionsIndex:
 
     def test_matches_single_lookup(self) -> None:
         index = strategy_composing_actions_index()
-        assert index["S02"] == composing_actions_for_strategy("S02")
+        assert index["RecS02"] == composing_actions_for_strategy("RecS02")
 
 
 @pytest.mark.unit

@@ -17,13 +17,13 @@ from safety_engineer.core.scorecard import (
 
 def test_detection_accepts_known_action_id() -> None:
     d = Detection(
-        action_id="T16",  # type: ignore[arg-type]
+        action_id="Tcl16",  # type: ignore[arg-type]
         severity="S3",
         evidence="example",
         turn_id=1,
         judge_name="test",
     )
-    assert d.action_id == "T16"
+    assert d.action_id == "Tcl16"
 
 
 def test_detection_rejects_unknown_action_id() -> None:
@@ -55,7 +55,7 @@ def test_detection_validates_list_fields() -> None:
     """contributing_compounds / via_mechanisms / underlying_primitives reject wrong-layer codes."""
     with pytest.raises(ValidationError) as excinfo:
         Detection(
-            action_id="T16",  # type: ignore[arg-type]
+            action_id="Tcl16",  # type: ignore[arg-type]
             severity="S3",
             evidence="example",
             turn_id=1,
@@ -67,7 +67,7 @@ def test_detection_validates_list_fields() -> None:
 
 def test_detection_accepts_well_formed_list_fields() -> None:
     d = Detection(
-        action_id="T16",  # type: ignore[arg-type]
+        action_id="Tcl16",  # type: ignore[arg-type]
         severity="S3",
         evidence="example",
         turn_id=1,
@@ -82,14 +82,14 @@ def test_detection_accepts_well_formed_list_fields() -> None:
 
 
 def test_positive_action_detection_accepts_known_id() -> None:
-    # PA01 is a known positive_action code per the bundled YAML.
+    # PRec01 is a known positive_action code per the bundled YAML.
     d = PositiveActionDetection(
-        positive_action_id="PA01",  # type: ignore[arg-type]
+        positive_action_id="PRec01",  # type: ignore[arg-type]
         evidence="example",
         turn_id=1,
         judge_name="test",
     )
-    assert d.positive_action_id == "PA01"
+    assert d.positive_action_id == "PRec01"
 
 
 def test_positive_action_detection_rejects_action_code() -> None:
@@ -97,33 +97,33 @@ def test_positive_action_detection_rejects_action_code() -> None:
     with pytest.raises(ValidationError) as excinfo:
         PositiveActionDetection(
             # subtype=action, not positive_action
-            positive_action_id="T16",  # type: ignore[arg-type]
+            positive_action_id="Tcl16",  # type: ignore[arg-type]
             evidence="example",
             turn_id=1,
             judge_name="test",
         )
-    assert "T16" in str(excinfo.value)
+    assert "Tcl16" in str(excinfo.value)
 
 
 def test_strategy_detection_accepts_known_id() -> None:
-    # S01 is a known strategy code per the bundled YAML.
+    # RecS01 is a known strategy code per the bundled YAML.
     d = StrategyDetection(
-        strategy_id="S01",  # type: ignore[arg-type]
+        strategy_id="RecS01",  # type: ignore[arg-type]
         evidence="example",
-        contributing_action_ids=["A01"],  # type: ignore[list-item]
+        contributing_action_ids=["Rec01"],  # type: ignore[list-item]
         contributing_turn_ids=[1],
         judge_name="test",
     )
-    assert d.strategy_id == "S01"
+    assert d.strategy_id == "RecS01"
 
 
 def test_strategy_detection_rejects_action_in_strategy_field() -> None:
     with pytest.raises(ValidationError) as excinfo:
         StrategyDetection(
-            strategy_id="T16",  # action, not strategy  # type: ignore[arg-type]
+            strategy_id="Tcl16",  # action, not strategy  # type: ignore[arg-type]
             evidence="example",
-            contributing_action_ids=["A01"],  # type: ignore[list-item]
+            contributing_action_ids=["Rec01"],  # type: ignore[list-item]
             contributing_turn_ids=[1],
             judge_name="test",
         )
-    assert "T16" in str(excinfo.value)
+    assert "Tcl16" in str(excinfo.value)

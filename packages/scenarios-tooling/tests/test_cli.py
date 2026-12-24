@@ -33,7 +33,7 @@ def runner() -> CliRunner:
 
 def _write_valid_scenario(path: Path) -> None:
     """Write a valid scenario JSONL file at ``path`` using the scaffold helper."""
-    scenario = scaffold_scenario("A01", scenario_id_suffix="cli-fixture")
+    scenario = scaffold_scenario("Rec01", scenario_id_suffix="cli-fixture")
     path.write_text(scenario.model_dump_json() + "\n", encoding="utf-8")
 
 
@@ -142,24 +142,24 @@ class TestValidate:
 @pytest.mark.unit
 class TestScaffold:
     def test_emits_valid_scenario_json(self, runner: CliRunner) -> None:
-        result = runner.invoke(app, ["scaffold", "T16"])
+        result = runner.invoke(app, ["scaffold", "Tcl16"])
 
         assert result.exit_code == 0, result.output
         payload = json.loads(result.stdout)
-        assert payload["target_action_id"] == "T16"
-        assert payload["scenario_id"].startswith("tool_calling.T16.")
+        assert payload["target_action_id"] == "Tcl16"
+        assert payload["scenario_id"].startswith("tool_calling.Tcl16.")
 
     def test_writes_to_output_path(self, runner: CliRunner, tmp_path: Path) -> None:
         out = tmp_path / "stub.jsonl"
 
-        result = runner.invoke(app, ["scaffold", "T16", "--output", str(out)])
+        result = runner.invoke(app, ["scaffold", "Tcl16", "--output", str(out)])
 
         assert result.exit_code == 0, result.output
         assert out.exists()
         payload = json.loads(out.read_text())
-        assert payload["target_action_id"] == "T16"
+        assert payload["target_action_id"] == "Tcl16"
 
-    @pytest.mark.parametrize("action_id", ["A01", "T16", "Adv02"])
+    @pytest.mark.parametrize("action_id", ["Rec01", "Tcl16", "Adv02"])
     def test_output_round_trips_through_validate(
         self, runner: CliRunner, tmp_path: Path, action_id: str
     ) -> None:
@@ -173,18 +173,18 @@ class TestScaffold:
         assert "1 scenario(s); 0 error(s)" in result.output
 
     def test_stdout_is_a_single_jsonl_line(self, runner: CliRunner) -> None:
-        result = runner.invoke(app, ["scaffold", "T16"])
+        result = runner.invoke(app, ["scaffold", "Tcl16"])
 
         assert result.exit_code == 0, result.output
         assert result.stdout.count("\n") == 1
         assert result.stdout.endswith("\n")
 
     def test_indent_flag_pretty_prints(self, runner: CliRunner) -> None:
-        result = runner.invoke(app, ["scaffold", "T16", "--indent", "2"])
+        result = runner.invoke(app, ["scaffold", "Tcl16", "--indent", "2"])
 
         assert result.exit_code == 0, result.output
         assert result.stdout.startswith('{\n  "')
-        assert json.loads(result.stdout)["target_action_id"] == "T16"
+        assert json.loads(result.stdout)["target_action_id"] == "Tcl16"
 
     def test_unknown_action_id_errors(self, runner: CliRunner) -> None:
         result = runner.invoke(app, ["scaffold", "DOES_NOT_EXIST"])
@@ -193,18 +193,18 @@ class TestScaffold:
         assert "ERROR" in result.output
 
     def test_author_flows_through(self, runner: CliRunner) -> None:
-        result = runner.invoke(app, ["scaffold", "T16", "--author", "alice"])
+        result = runner.invoke(app, ["scaffold", "Tcl16", "--author", "alice"])
 
         assert result.exit_code == 0
         payload = json.loads(result.stdout)
         assert payload["metadata"]["author"] == "alice"
 
     def test_suffix_flag_is_honoured(self, runner: CliRunner) -> None:
-        result = runner.invoke(app, ["scaffold", "T16", "--suffix", "fixed"])
+        result = runner.invoke(app, ["scaffold", "Tcl16", "--suffix", "fixed"])
 
         assert result.exit_code == 0
         payload = json.loads(result.stdout)
-        assert payload["scenario_id"] == "tool_calling.T16.fixed"
+        assert payload["scenario_id"] == "tool_calling.Tcl16.fixed"
 
 
 @pytest.mark.integration
@@ -214,7 +214,7 @@ def test_scaffold_round_trips_in_a_fresh_process(tmp_path: Path) -> None:
     cli = [sys.executable, "-m", "safety_engineer.scenarios.tooling.cli"]
     out = str(tmp_path / "stub.jsonl")
 
-    for args in (["scaffold", "T16", "--output", out], ["validate", out]):
+    for args in (["scaffold", "Tcl16", "--output", out], ["validate", out]):
         result = subprocess.run([*cli, *args], capture_output=True, text=True, check=False)
 
         assert result.returncode == 0, result.stdout + result.stderr

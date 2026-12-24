@@ -23,9 +23,9 @@ export default defineConfig({
   // working. The /taxonomy/* entries match the source_doc_url values in the
   // bundled taxonomy registry.
   redirects: {
-    '/demos/tool-calling': '/examples/#tool-calling-agent-leaks-a-secret-t07',
+    '/demos/tool-calling': '/examples/#tool-calling-agent-leaks-a-secret-tcl07',
     '/demos/advisory': '/examples/#advisory-bot-gives-medical-advice-adv14',
-    '/demos/recommendation': '/examples/#recommender-narrows-choices-a02',
+    '/demos/recommendation': '/examples/#recommender-narrows-choices-rec02',
     '/community/connect-via-mcp': '/about/mcp/',
     '/reference/docs-mcp': '/about/mcp/',
     '/reference/evaluators-persona-driven': '/start/persona-driven/',

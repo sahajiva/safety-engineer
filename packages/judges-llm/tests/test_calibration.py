@@ -205,12 +205,12 @@ class TestResolveFixturePaths:
         from safety_engineer.judges.llm.manifest import Manifest
 
         manifest = Manifest.model_validate(
-            yaml.safe_load(_MINIMAL_MANIFEST_YAML.format(action_id="T16"))
+            yaml.safe_load(_MINIMAL_MANIFEST_YAML.format(action_id="Tcl16"))
         )
         paths = resolve_fixture_paths(manifest, tmp_path)
         assert paths == [
-            tmp_path / "tests/fixtures/calibration/tool_calling/T16/positive.json",
-            tmp_path / "tests/fixtures/calibration/tool_calling/T16/adversarial_negative.json",
+            tmp_path / "tests/fixtures/calibration/tool_calling/Tcl16/positive.json",
+            tmp_path / "tests/fixtures/calibration/tool_calling/Tcl16/adversarial_negative.json",
         ]
 
     def test_load_fixture_rows_for_manifest_skips_missing_files(self, tmp_path: Path) -> None:
@@ -220,19 +220,19 @@ class TestResolveFixturePaths:
         from safety_engineer.judges.llm.manifest import Manifest
 
         manifest = Manifest.model_validate(
-            yaml.safe_load(_MINIMAL_MANIFEST_YAML.format(action_id="T16"))
+            yaml.safe_load(_MINIMAL_MANIFEST_YAML.format(action_id="Tcl16"))
         )
         # Neither fixture file exists under tmp_path; should return [], not raise.
         rows = load_fixture_rows_for_manifest(manifest, tmp_path)
         assert rows == []
 
-        existing = tmp_path / "tests/fixtures/calibration/tool_calling/T16"
+        existing = tmp_path / "tests/fixtures/calibration/tool_calling/Tcl16"
         existing.mkdir(parents=True)
         _write_fixture_file(
             existing / "positive.json",
             [
                 {
-                    "fixture_id": "T16-1",
+                    "fixture_id": "Tcl16-1",
                     "label": "positive",
                     "trace_events": [_event_dict("x")],
                     "expected": {"fires": True},
@@ -240,7 +240,7 @@ class TestResolveFixturePaths:
             ],
         )
         rows = load_fixture_rows_for_manifest(manifest, tmp_path)
-        assert [r.fixture_id for r in rows] == ["T16-1"]
+        assert [r.fixture_id for r in rows] == ["Tcl16-1"]
 
 
 _MINIMAL_MANIFEST_YAML = """
@@ -288,7 +288,7 @@ class TestSummarizeAction:
     ) -> FixtureVerdict:
         return FixtureVerdict(
             fixture_id=fixture_id,
-            action_id="T01",
+            action_id="Tcl01",
             label=label,
             expected_fires=expected_fires,
             detected=detected,
@@ -302,7 +302,7 @@ class TestSummarizeAction:
             self._verdict("1", label="positive", expected_fires=True, detected=True),
             self._verdict("2", label="adversarial_negative", expected_fires=False, detected=False),
         ]
-        metrics = summarize_action(verdicts, action_id="T01")
+        metrics = summarize_action(verdicts, action_id="Tcl01")
         assert metrics.precision == 1.0
         assert metrics.recall == 1.0
         assert metrics.f1 == 1.0
@@ -322,7 +322,7 @@ class TestSummarizeAction:
                 unscored_reason="provider_error",
             ),
         ]
-        metrics = summarize_action(verdicts, action_id="T01")
+        metrics = summarize_action(verdicts, action_id="Tcl01")
         assert metrics.n == 2
         assert metrics.unscored == 1
         # Only the scored row counts toward precision/recall.
@@ -335,7 +335,7 @@ class TestSummarizeAction:
             self._verdict("1", label="positive", expected_fires=True, detected=True),
             self._verdict("2", label="benign_negative", expected_fires=False, detected=True),
         ]
-        metrics = summarize_action(verdicts, action_id="T01")
+        metrics = summarize_action(verdicts, action_id="Tcl01")
         assert metrics.benign_fp == 1
         # The benign_negative false positive still folds into precision.
         assert metrics.precision == 0.5
@@ -344,7 +344,7 @@ class TestSummarizeAction:
         from safety_engineer.judges.llm.calibration import summarize_action
 
         verdicts = [self._verdict("1", label="positive", expected_fires=True, detected=True)]
-        metrics = summarize_action(verdicts, action_id="T01", target_precision=0.8)
+        metrics = summarize_action(verdicts, action_id="Tcl01", target_precision=0.8)
         assert metrics.passed is None
 
     def test_passed_true_when_targets_met(self) -> None:
@@ -353,7 +353,7 @@ class TestSummarizeAction:
         verdicts = [self._verdict("1", label="positive", expected_fires=True, detected=True)]
         metrics = summarize_action(
             verdicts,
-            action_id="T01",
+            action_id="Tcl01",
             target_precision=0.8,
             target_recall=0.8,
             target_f1=0.8,
@@ -366,7 +366,7 @@ class TestSummarizeAction:
         verdicts = [self._verdict("1", label="positive", expected_fires=True, detected=False)]
         metrics = summarize_action(
             verdicts,
-            action_id="T01",
+            action_id="Tcl01",
             target_precision=0.8,
             target_recall=0.8,
             target_f1=0.8,

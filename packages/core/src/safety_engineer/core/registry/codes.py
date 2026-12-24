@@ -9,8 +9,8 @@ a taxonomy code:
     class Detection(BaseModel):
         action_id: L4ActionCode
 
-    d = Detection(action_id="T16", ...)
-    d.action_id                       # "T16" (still a str)
+    d = Detection(action_id="Tcl16", ...)
+    d.action_id                       # "Tcl16" (still a str)
     d.action_id.entity                # the L4Entity, already resolved
     d.action_id.entity.base_severity  # Severity | SeverityExpr | None
 

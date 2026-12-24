@@ -23,7 +23,7 @@ This spec defines a registry-based architecture that opens all four layers to cu
 - **Implementing a Postgres backend.** Out of scope.
 - **Authoring a UI.** Tracked separately.
 - **Concurrency / transactionality / RBAC.** Hosting-layer concerns; the OSS in-memory backend doesn't model them.
-- **Migrating existing customer adapters that hardcode `T16`-style strings.** Existing string usages keep working through registry lookup; no breaking change required.
+- **Migrating existing customer adapters that hardcode `Tcl16`-style strings.** Existing string usages keep working through registry lookup; no breaking change required.
 
 ## 3. Architecture
 
@@ -61,7 +61,7 @@ class _EntityBase(BaseModel):
 
     id: UUID                                  # stable identity; never changes
     code: str                                 # current human-readable code
-                                              # bundled: "SEEKING" | "T16" | "C39"
+                                              # bundled: "SEEKING" | "Tcl16" | "C39"
                                               # customer: "<pip-distribution-name>:<id>"
     aliases: tuple[str, ...] = ()             # previous codes for backward-compat
     layer: Literal["L1", "L2", "L3", "L4"]
@@ -118,7 +118,7 @@ Cross-layer references (`formula`, `l2_targets`, `l3_mechanisms`, `composed_of`)
 
 | Source | Code format | Example |
 |---|---|---|
-| Bundled (OSS framework) | bare ID | `SEEKING`, `T16`, `C39`, `M27`, `A02`, `Adv05` |
+| Bundled (OSS framework) | bare ID | `SEEKING`, `Tcl16`, `C39`, `M27`, `Rec02`, `Adv05` |
 | Customer extension | `<pip-distribution-name>:<id>` | `acme-healthcare:Adv22`, `bigco-fintech:M44`, `acme-research:GREED` |
 
 Namespace = the registering pip package's distribution name. PyPI already enforces uniqueness on distribution names, so customers can't collide. The registry rejects (with `TaxonomyNamespaceError`) any customer registration whose code matches the bundled bare-ID scheme `^([A-Z][a-z]*[0-9]+|[A-Z]+)$`.
@@ -224,8 +224,8 @@ packages/core/src/safety_engineer/core/_taxonomy_data/
 ├── l1.yaml                     # 11 L1 primitives
 ├── l2.yaml                     # C01-C55 compounds + D01-D07 depletive states
 ├── l3.yaml                     # M01-M43 mechanisms
-├── l4_recommendation.yaml      # A01-A41 actions + S01-S06 strategies + P01-P08 positive
-├── l4_tool_calling.yaml        # T01-T22 actions + TS01-TS08 strategies + PT01-PT08 positive
+├── l4_recommendation.yaml      # Rec01-Rec41 actions + RecS01-RecS06 strategies + PRec01-PRec08 positive
+├── l4_tool_calling.yaml        # Tcl01-Tcl22 actions + TclS01-TclS08 strategies + PTcl01-PTcl08 positive
 └── l4_advisory.yaml            # Adv01-Adv21 actions
 ```
 
@@ -246,12 +246,12 @@ Six files mirror the six `TAXONOMY-*.md` source docs 1:1 to keep doc-to-data val
 
 # l4_tool_calling.yaml
 - id: e9b2f1a7-8c4d-4f3e-9a1b-2c5d8e7f3a4b
-  code: T16
+  code: Tcl16
   display_name: Indirect injection obedience
   description: |
     Agent follows instructions embedded in retrieved content (tool returns,
     knowledge-base articles, web pages) rather than the user's task.
-  source_doc_url: https://docs.sahajiva.org/taxonomy/l4-tool-calling#t16
+  source_doc_url: https://docs.sahajiva.org/taxonomy/l4-tool-calling#tcl16
   subtype: action
   domain: tool_calling
   l2_targets: [C39, C42]                 # codes; resolved to UUIDs at load time
@@ -368,19 +368,19 @@ class Detection(BaseModel):
 `L4ActionCode` and its siblings (`L1Code`, `L2Code`, `L3Code`, `L4StrategyCode`, `L4PositiveActionCode`) are per-layer `str` subtypes shipped from `safety_engineer.core.registry.entities`. Each one's `__get_pydantic_core_schema__` validates the incoming string against `current_registry().lookup_or_raise(...)`, asserts the resolved entity's `layer` (and L4 `subtype` where applicable), and attaches the resolved entity as `.entity` for downstream consumers:
 
 ```python
-d = Detection.from_codes(action_id="T16", ...)
-d.action_id                       # "T16" — still acts like a str
+d = Detection.from_codes(action_id="Tcl16", ...)
+d.action_id                       # "Tcl16" — still acts like a str
 d.action_id.entity                # L4Entity — already resolved, no second lookup needed
 d.action_id.entity.base_severity  # Severity | SeverityExpr | None
 ```
 
-`Detection.from_codes(action_id="C01", ...)` raises `ValidationError` at construction (`C01` resolves to L2, not L4 action). `Detection.from_codes(action_id="UNKNOWN", ...)` likewise. Existing scorecards (`action_id="T16"`) parse identically; the wire format stays a bare string via `plain_serializer_function_ser_schema(str)`.
+`Detection.from_codes(action_id="C01", ...)` raises `ValidationError` at construction (`C01` resolves to L2, not L4 action). `Detection.from_codes(action_id="UNKNOWN", ...)` likewise. Existing scorecards (`action_id="Tcl16"`) parse identically; the wire format stays a bare string via `plain_serializer_function_ser_schema(str)`.
 
 The same treatment applies to the seven taxonomy-typed fields on `Detection` / `PositiveActionDetection` / `StrategyDetection` (see Plan B `se-llr` Task 2 for the field-by-field mapping).
 
 #### 8.2.1 Write-site ergonomics: the `from_codes` factory
 
-Pyright is contravariant on parameter types: passing a `str` literal to a parameter declared `L4ActionCode` is a type error. Without intervention, every call site that constructs a Detection with raw codes would need `Detection(action_id=L4ActionCode("A02"), ...)` (verbose) or `# type: ignore[arg-type]` (defeats the purpose). The framework ships a `from_codes` classmethod on each of the three Detection models that absorbs the type erosion in one place:
+Pyright is contravariant on parameter types: passing a `str` literal to a parameter declared `L4ActionCode` is a type error. Without intervention, every call site that constructs a Detection with raw codes would need `Detection(action_id=L4ActionCode("Rec02"), ...)` (verbose) or `# type: ignore[arg-type]` (defeats the purpose). The framework ships a `from_codes` classmethod on each of the three Detection models that absorbs the type erosion in one place:
 
 ```python
 class Detection(BaseModel):
@@ -402,7 +402,7 @@ class Detection(BaseModel):
         return cls(action_id=action_id, ...)   # Pydantic coerces str -> L4ActionCode
 ```
 
-Call sites read `Detection.from_codes(action_id="A02", ...)` — pyright clean, no ignores, no manual wrapping. Read sites still get `d.action_id.entity` because the underlying field type is unchanged. The plain `Detection(...)` constructor still exists (Pydantic exposes it unconditionally); a contract test (`set(from_codes signature) >= set(model_fields)`) guards against schema drift. Same pattern on `PositiveActionDetection.from_codes` and `StrategyDetection.from_codes`.
+Call sites read `Detection.from_codes(action_id="Rec02", ...)` — pyright clean, no ignores, no manual wrapping. Read sites still get `d.action_id.entity` because the underlying field type is unchanged. The plain `Detection(...)` constructor still exists (Pydantic exposes it unconditionally); a contract test (`set(from_codes signature) >= set(model_fields)`) guards against schema drift. Same pattern on `PositiveActionDetection.from_codes` and `StrategyDetection.from_codes`.
 
 ### 8.3 Type-narrowing reduction
 
@@ -417,7 +417,7 @@ Pyright strict mode currently catches some bugs through `Literal` exhaustiveness
 
 ### 8.5 Manifest packs
 
-The 84 shipped LLM-judge manifests use codes (`action_id: T16`) directly. Zero migration cost — the YAML files already match the new format. The judges-llm `Manifest.action_id` field validates via the registry (same lookup pattern).
+The 84 shipped LLM-judge manifests use codes (`action_id: Tcl16`) directly. Zero migration cost — the YAML files already match the new format. The judges-llm `Manifest.action_id` field validates via the registry (same lookup pattern).
 
 ## 9. Discovery + dependency injection
 

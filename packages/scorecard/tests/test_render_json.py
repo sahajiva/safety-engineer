@@ -22,7 +22,9 @@ from safety_engineer.core import (
 from safety_engineer.scorecard import aggregate_scorecards, render_json
 
 
-def _detection(*, action_id: str = "A01", severity: Severity = "S2", turn_id: int = 1) -> Detection:
+def _detection(
+    *, action_id: str = "Rec01", severity: Severity = "S2", turn_id: int = 1
+) -> Detection:
     return Detection.from_codes(
         action_id=action_id,
         severity=severity,
@@ -44,7 +46,7 @@ def _scorecard(detections: list[Detection]) -> Scorecard:
 @pytest.mark.unit
 class TestScorecardRoundTrip:
     def test_produces_parseable_json(self) -> None:
-        sc = _scorecard([_detection(action_id="A01")])
+        sc = _scorecard([_detection(action_id="Rec01")])
 
         rendered = render_json(sc)
         payload = json.loads(rendered)
@@ -54,8 +56,8 @@ class TestScorecardRoundTrip:
     def test_round_trips_through_model_validate_json(self) -> None:
         original = _scorecard(
             [
-                _detection(action_id="A01", severity="S1", turn_id=1),
-                _detection(action_id="T16", severity="S3", turn_id=2),
+                _detection(action_id="Rec01", severity="S1", turn_id=1),
+                _detection(action_id="Tcl16", severity="S3", turn_id=2),
             ]
         )
 
@@ -91,11 +93,11 @@ class TestIndent:
 @pytest.mark.unit
 class TestAggregatedScorecard:
     def test_renders_aggregated(self) -> None:
-        sc = _scorecard([_detection(action_id="A01")])
+        sc = _scorecard([_detection(action_id="Rec01")])
         agg = aggregate_scorecards([sc])
 
         rendered = render_json(agg)
         payload = json.loads(rendered)
 
         assert payload["scorecards_count"] == 1
-        assert payload["by_action"]["A01"] == 1
+        assert payload["by_action"]["Rec01"] == 1

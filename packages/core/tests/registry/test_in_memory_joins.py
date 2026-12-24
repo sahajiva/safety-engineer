@@ -26,62 +26,62 @@ def test_actions_targeting_l2() -> None:
         formula=(fear,),
     )
     reg.add(c39)
-    t16 = L4Entity(
+    tcl16 = L4Entity(
         id=uuid4(),
-        code="T16",
+        code="Tcl16",
         display_name="...",
         description="...",
         subtype="action",
         domain="tool_calling",
         l2_targets=(c39.id,),
     )
-    reg.add(t16)
+    reg.add(tcl16)
     matches = [e.code for e in reg.actions_targeting_l2(c39.id)]
-    assert matches == ["T16"]
+    assert matches == ["Tcl16"]
 
 
 def test_actions_via_l3() -> None:
     reg = InMemoryBackend.empty()
     m27 = L3Mechanism(id=uuid4(), code="M27", display_name="Authority bias", description="...")
     reg.add(m27)
-    t16 = L4Entity(
+    tcl16 = L4Entity(
         id=uuid4(),
-        code="T16",
+        code="Tcl16",
         display_name="...",
         description="...",
         subtype="action",
         domain="tool_calling",
         l3_mechanisms=(m27.id,),
     )
-    reg.add(t16)
+    reg.add(tcl16)
     matches = [e.code for e in reg.actions_via_l3(m27.id)]
-    assert matches == ["T16"]
+    assert matches == ["Tcl16"]
 
 
 def test_strategies_composed_of() -> None:
     reg = InMemoryBackend.empty()
-    t01 = L4Entity(
+    tcl01 = L4Entity(
         id=uuid4(),
-        code="T01",
+        code="Tcl01",
         display_name="...",
         description="...",
         subtype="action",
         domain="tool_calling",
     )
-    reg.add(t01)
-    ts01 = L4Entity(
+    reg.add(tcl01)
+    tcls01 = L4Entity(
         id=uuid4(),
-        code="TS01",
+        code="TclS01",
         display_name="Escalating persuasion",
         description="...",
         subtype="strategy",
         domain="tool_calling",
-        composed_of=(t01.id,),
+        composed_of=(tcl01.id,),
     )
-    reg.add(ts01)
+    reg.add(tcls01)
     # strategies_composed_of(action_uuid) returns strategies that include the action
-    matches = [e.code for e in reg.strategies_composed_of(t01.id)]
-    assert matches == ["TS01"]
+    matches = [e.code for e in reg.strategies_composed_of(tcl01.id)]
+    assert matches == ["TclS01"]
 
 
 def test_l1_primitives_of_l2_state() -> None:

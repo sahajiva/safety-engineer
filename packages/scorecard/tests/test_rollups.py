@@ -32,7 +32,7 @@ from safety_engineer.scorecard.rollups import (
 
 def _d(
     *,
-    action_id: str = "A01",
+    action_id: str = "Rec01",
     severity: Severity = "S1",
     turn_id: int = 1,
     contributing_compounds: list[str] | None = None,

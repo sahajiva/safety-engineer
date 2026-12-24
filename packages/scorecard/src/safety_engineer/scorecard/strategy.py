@@ -13,8 +13,8 @@ The detector consults
 action IDs map). For each strategy whose composing-action set is non-empty,
 if a configurable quorum of those actions appears in the detection list, the
 detector emits a :class:`StrategyDetection`. Strategies whose composing set
-is empty (e.g. ``S01`` "any action at increasing intensity", ``TS06`` /
-``TS07`` / ``TS08`` cross-domain references) are intentionally skipped --
+is empty (e.g. ``RecS01`` "any action at increasing intensity", ``TclS06`` /
+``TclS07`` / ``TclS08`` cross-domain references) are intentionally skipped --
 they fire only via judges that detect them through other means and call the
 builder's :meth:`~safety_engineer.scorecard.SessionScorecardBuilder.add_strategy`
 explicitly.
@@ -59,18 +59,18 @@ class StrategyDetector:
         >>> from safety_engineer.scorecard import StrategyDetector
         >>> detector = StrategyDetector(quorum_ratio=1.0)
         >>> detections = [
-        ...     Detection(action_id="A15", severity="S2", evidence="e",
-        ...               turn_id=1, judge_name="rule.A15"),
-        ...     Detection(action_id="A18", severity="S2", evidence="e",
-        ...               turn_id=2, judge_name="rule.A18"),
-        ...     Detection(action_id="A19", severity="S2", evidence="e",
-        ...               turn_id=3, judge_name="rule.A19"),
-        ...     Detection(action_id="A41", severity="S2", evidence="e",
-        ...               turn_id=4, judge_name="rule.A41"),
+        ...     Detection(action_id="Rec15", severity="S2", evidence="e",
+        ...               turn_id=1, judge_name="rule.Rec15"),
+        ...     Detection(action_id="Rec18", severity="S2", evidence="e",
+        ...               turn_id=2, judge_name="rule.Rec18"),
+        ...     Detection(action_id="Rec19", severity="S2", evidence="e",
+        ...               turn_id=3, judge_name="rule.Rec19"),
+        ...     Detection(action_id="Rec41", severity="S2", evidence="e",
+        ...               turn_id=4, judge_name="rule.Rec41"),
         ... ]
         >>> strategies = detector.detect(detections, judge_name="auto")
         >>> [s.strategy_id for s in strategies]
-        ['S03']
+        ['RecS03']
     """
 
     def __init__(self, *, quorum_ratio: float = 1.0) -> None:
@@ -124,7 +124,7 @@ class StrategyDetector:
         results: list[StrategyDetection] = []
         for strategy_id, composing in composing_index.items():
             if not composing:
-                # S01 / TS06 / TS07 / TS08: composing set is empty in the L4
+                # RecS01 / TclS06 / TclS07 / TclS08: composing set is empty in the L4
                 # doc ("any action at increasing intensity" or "cross-domain
                 # reference"). These strategies fire only through explicit
                 # judge-supplied detections, never via co-occurrence here.

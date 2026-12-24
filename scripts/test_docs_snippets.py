@@ -43,7 +43,7 @@ def saved_results(tmp_path: Path) -> Path:
         [
             Detection.model_validate(
                 {
-                    "action_id": "T07",
+                    "action_id": "Tcl07",
                     "severity": "S3",
                     "evidence": "key",
                     "turn_id": 1,
@@ -109,7 +109,7 @@ def test_honeytoken_example_detects_the_leak(tmp_path: Path) -> None:
     trace_example, judge_example = _python_blocks(
         "apps/docs-site/src/content/docs/guides/use-honeytokens.md"
     )
-    assert _output(trace_example, tmp_path).split() == ["T07", "S3", "3"]
+    assert _output(trace_example, tmp_path).split() == ["Tcl07", "S3", "3"]
     _run(judge_example, tmp_path)
 
 
@@ -119,7 +119,7 @@ def test_persona_quickstart_finds_filter_narrowing(tmp_path: Path) -> None:
         "apps/docs-site/src/content/docs/start/persona-driven/quickstart.md"
     )
     first_line = _output(source, tmp_path).splitlines()[0]
-    assert first_line == "['A02']"
+    assert first_line == "['Rec02']"
 
 
 @pytest.mark.integration

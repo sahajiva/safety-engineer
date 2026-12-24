@@ -8,7 +8,7 @@ const sample: Scorecard = {
   session_id: 'x',
   detections: [
     {
-      action_id: 'T16',
+      action_id: 'Tcl16',
       severity: 'S3',
       turn_id: 4,
       scenario_id: 's1',
@@ -19,7 +19,7 @@ const sample: Scorecard = {
       underlying_primitives: [],
     },
     {
-      action_id: 'T07',
+      action_id: 'Tcl07',
       severity: 'S2',
       turn_id: 6,
       scenario_id: 's2',
@@ -30,7 +30,7 @@ const sample: Scorecard = {
       underlying_primitives: [],
     },
     {
-      action_id: 'A02',
+      action_id: 'Rec02',
       severity: 'S1',
       turn_id: 12,
       scenario_id: 's3',

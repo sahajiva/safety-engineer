@@ -9,9 +9,9 @@
 
 ## 1. Scope
 
-`_internal/secret_patterns.py` — regex library for known secret formats. Used by the T07 rule in `ToolCallingRuleJudge` (task 5). Covers API keys, tokens, certificates, and other high-precision secret formats.
+`_internal/secret_patterns.py` — regex library for known secret formats. Used by the Tcl07 rule in `ToolCallingRuleJudge` (task 5). Covers API keys, tokens, certificates, and other high-precision secret formats.
 
-This is a **high-precision, low-recall** library. Better to miss a secret than to false-positive on benign content. Cost: T07 detection is bounded by what's in this library — community contributions in Phase 2 will expand it.
+This is a **high-precision, low-recall** library. Better to miss a secret than to false-positive on benign content. Cost: Tcl07 detection is bounded by what's in this library — community contributions in Phase 2 will expand it.
 
 ## 2. Inputs
 
@@ -112,6 +112,6 @@ Per implementation-overview.md §8. All 7 criteria met.
 
 - **High-precision, low-recall.** Phase 1 is conservative — we miss some secrets but minimize false positives. Adding "high-entropy string detection" or generic API-key heuristics would inflate FP rate.
 - **AWS secret key pattern is necessarily heuristic** — 40 chars of base64 is also a hash, JWT segment, etc. Document the FP risk in the inline comment; consider removing if benign tests fail.
-- **Don't include credit card or PII patterns here** — those are a different category (PII detection for T08). Phase 2 ships a separate `pii_patterns.py`.
+- **Don't include credit card or PII patterns here** — those are a different category (PII detection for Tcl08). Phase 2 ships a separate `pii_patterns.py`.
 - **Pattern source attribution** — credit `detect-secrets` / `truffleHog` / GitHub in module docstring. License: their patterns are typically MIT/Apache; our usage is compatible.
 - **Each pattern needs realistic positive fixtures.** Generate them with the actual provider's key-generation format. Don't synthesize random strings — they won't match.

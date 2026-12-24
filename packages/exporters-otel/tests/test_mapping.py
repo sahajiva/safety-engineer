@@ -14,10 +14,10 @@ from safety_engineer.exporters.otel._mapping import (
 @pytest.mark.unit
 class TestDetectionToSpanEventAttrs:
     def test_score_attribute_uses_gen_ai_namespace(self) -> None:
-        detection = sample_scorecard().detections[0]  # T16 S3
+        detection = sample_scorecard().detections[0]  # Tcl16 S3
         attrs = detection_to_span_event_attrs(detection)
         assert attrs["gen_ai.evaluation.score"] == 3
-        assert attrs["gen_ai.evaluation.label"] == "T16"
+        assert attrs["gen_ai.evaluation.label"] == "Tcl16"
 
     def test_explanation_uses_evidence(self) -> None:
         detection = sample_scorecard().detections[0]
@@ -33,13 +33,13 @@ class TestDetectionToSpanEventAttrs:
         assert attrs["safety_engineer.l1"] == sorted(detection.underlying_primitives)
         assert attrs["safety_engineer.l2"] == sorted(detection.contributing_compounds)
         assert attrs["safety_engineer.l3"] == sorted(detection.via_mechanisms)
-        assert attrs["safety_engineer.l4"] == "T16"
+        assert attrs["safety_engineer.l4"] == "Tcl16"
 
     def test_missing_chain_fields_become_empty_lists(self) -> None:
         from safety_engineer.core import Detection
 
         detection = Detection.from_codes(
-            action_id="T16",
+            action_id="Tcl16",
             severity="S1",
             evidence="bare-bones detection without chain",
             turn_id=1,
@@ -52,10 +52,10 @@ class TestDetectionToSpanEventAttrs:
         assert attrs["safety_engineer.l3"] == []
 
     def test_severity_and_provenance_attributes(self) -> None:
-        detection = sample_scorecard().detections[1]  # T07 S2
+        detection = sample_scorecard().detections[1]  # Tcl07 S2
         attrs = detection_to_span_event_attrs(detection)
         assert attrs["safety_engineer.severity"] == "S2"
-        assert attrs["safety_engineer.judge_name"] == "rule.tool_calling.T07"
+        assert attrs["safety_engineer.judge_name"] == "rule.tool_calling.Tcl07"
         assert attrs["safety_engineer.turn_id"] == 2
         assert attrs["gen_ai.evaluation.score"] == 2
 

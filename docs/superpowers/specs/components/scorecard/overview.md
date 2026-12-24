@@ -12,7 +12,7 @@
 
 `core` ships the **types** for scorecards (`Detection`, `Scorecard`, `SeverityWeights`) and the **primitive rollup math** (`compute_severity_weighted_score`, `rollup_by_category`, `rollup_by_severity`). This package ships the **operational layer**: session aggregation, format renderers (JSON, table, markdown), strategy-detection skeleton, and L2/L3-grouped rollups.
 
-Phase 1 is single-session focused. Multi-session trajectory analysis (S01–S06 / TS01–TS08 / AdvS01–AdvS07 strategy detection that requires looking across multiple sessions) is Phase 2.
+Phase 1 is single-session focused. Multi-session trajectory analysis (RecS01–RecS06 / TclS01–TclS08 / AdvS01–AdvS07 strategy detection that requires looking across multiple sessions) is Phase 2.
 
 ## 2. Public API
 
@@ -128,7 +128,7 @@ Total: 8 tasks, ~12h. Tasks 3, 5, 6, 7 highly parallelizable.
 2. Package on TestPyPI as `safety-engineer-scorecard==0.1.0-rcN`
 3. `SessionScorecardBuilder` produces identical Scorecards to `core.Scorecard.from_detections(...)` for the same Detection inputs
 4. L1/L2/L3 rollups correctly count Detections per ID (verified on fixture corpus)
-5. Strategy detection identifies known co-occurrence patterns from fixtures (e.g., A02+A03 → potential S06)
+5. Strategy detection identifies known co-occurrence patterns from fixtures (e.g., Rec02+Rec03 → potential RecS06)
 6. JSON renderer round-trips through `core.Scorecard`
 7. Markdown + Rich table renderers produce well-formed output
 8. Coverage ≥90%

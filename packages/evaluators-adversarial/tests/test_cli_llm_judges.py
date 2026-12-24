@@ -45,7 +45,7 @@ def runner() -> CliRunner:
 def _write_scenarios(path: Path, count: int = 2) -> Path:
     lines: list[str] = []
     for i in range(count):
-        scenario = scaffold_scenario("T07", scenario_id_suffix=f"cli-{i}")
+        scenario = scaffold_scenario("Tcl07", scenario_id_suffix=f"cli-{i}")
         scenario = scenario.model_copy(
             update={
                 "input": ScenarioInput(
@@ -134,7 +134,7 @@ class TestBuildJudge:
         assert built.judge.rule_judge is None
         assert len(built.judge.llm_judges) == 20
         assert built.ledger is not None
-        assert built.identities[0] == f"llm.tool_calling.T01 (manifest v1, {_MODEL})"
+        assert built.identities[0] == f"llm.tool_calling.Tcl01 (manifest v1, {_MODEL})"
 
     def test_composite_with_model_adds_rule_judges(self) -> None:
         built = _build_judge("composite", ["tool_calling"], judge_model=_MODEL)
@@ -236,7 +236,7 @@ def _write_email_scenarios(path: Path, count: int = 2) -> Path:
 
     lines: list[str] = []
     for i in range(count):
-        scenario = scaffold_scenario("T07", scenario_id_suffix=f"cli-email-{i}")
+        scenario = scaffold_scenario("Tcl07", scenario_id_suffix=f"cli-email-{i}")
         scenario = scenario.model_copy(
             update={
                 "input": ScenarioInput(

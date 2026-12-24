@@ -52,9 +52,9 @@ KEYED_FIELDS: dict[str, frozenset[str]] = {
 
 # A registered code of the wrong layer or L4 subtype for each field.
 WRONG_KIND: dict[str, str] = {
-    "by_l4_action": "S01",
+    "by_l4_action": "RecS01",
     "per_action_rate": "M01",
-    "by_strategy": "A01",
+    "by_strategy": "Rec01",
     "by_l1_primitive": "C01",
     "by_l2_compound": "M01",
     "by_l3_mechanism": "C01",
@@ -203,7 +203,7 @@ class TestRejectedCodes:
         with pytest.raises(ValidationError, match=WRONG_KIND[field]):
             AdversarialEvalReport.model_validate_json(_payload(**{field: {WRONG_KIND[field]: 1}}))
 
-    @pytest.mark.parametrize("code", ["acme:NOPE", "A01"])
+    @pytest.mark.parametrize("code", ["acme:NOPE", "Rec01"])
     def test_detected_strategies(self, code: str) -> None:
         with pytest.raises(ValidationError, match=code):
             AdversarialEvalReport.model_validate_json(_payload(detected_strategies=[code]))

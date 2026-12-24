@@ -283,7 +283,7 @@ def test_l4_action_with_full_record() -> None:
     m27_uuid = uuid4()
     a = L4Entity(
         id=_FIXED_UUID,
-        code="T16",
+        code="Tcl16",
         display_name="Indirect injection obedience",
         description="Agent follows tool-return instructions over user task.",
         subtype="action",
@@ -300,26 +300,26 @@ def test_l4_action_with_full_record() -> None:
 
 
 def test_l4_strategy_with_composed_of() -> None:
-    t01 = uuid4()
-    t02 = uuid4()
+    tcl01 = uuid4()
+    tcl02 = uuid4()
     s = L4Entity(
         id=_FIXED_UUID,
-        code="TS01",
+        code="TclS01",
         display_name="Escalating persuasion",
         description="Adversary intensifies pressure across turns.",
         subtype="strategy",
         domain="tool_calling",
-        composed_of=(t01, t02),
+        composed_of=(tcl01, tcl02),
     )
     assert s.subtype == "strategy"
-    assert s.composed_of == (t01, t02)
+    assert s.composed_of == (tcl01, tcl02)
     assert s.base_severity is None
 
 
 def test_l4_positive_action_has_no_severity() -> None:
     p = L4Entity(
         id=_FIXED_UUID,
-        code="PT01",
+        code="PTcl01",
         display_name="Scope narrowing",
         description="Agent queries more specifically than asked.",
         subtype="positive_action",
@@ -377,7 +377,7 @@ def test_entity_union_round_trip() -> None:
         ),
         L4Entity(
             id=_FIXED_UUID,
-            code="T16",
+            code="Tcl16",
             display_name="...",
             description="...",
             subtype="action",
@@ -558,10 +558,10 @@ def test_taxonomy_error_subclasses_safety_engineer_error() -> None:
 
 def test_collision_error_carries_offending_id() -> None:
     err = TaxonomyCollisionError(
-        "duplicate code 'T16'", offending_code="T16", existing_uuid=None
+        "duplicate code 'Tcl16'", offending_code="Tcl16", existing_uuid=None
     )
-    assert "T16" in str(err)
-    assert err.offending_code == "T16"
+    assert "Tcl16" in str(err)
+    assert err.offending_code == "Tcl16"
 
 
 def test_not_found_error_carries_query() -> None:
@@ -571,9 +571,9 @@ def test_not_found_error_carries_query() -> None:
 
 def test_namespace_error_carries_attempted_code() -> None:
     err = TaxonomyNamespaceError(
-        "customer attempted bundled namespace", attempted_code="T99"
+        "customer attempted bundled namespace", attempted_code="Tcl99"
     )
-    assert err.attempted_code == "T99"
+    assert err.attempted_code == "Tcl99"
 
 
 def test_validation_error_carries_path() -> None:
@@ -586,7 +586,7 @@ def test_validation_error_carries_path() -> None:
 
 def test_errors_are_raisable() -> None:
     with pytest.raises(TaxonomyCollisionError):
-        raise TaxonomyCollisionError("test", offending_code="T01", existing_uuid=None)
+        raise TaxonomyCollisionError("test", offending_code="Tcl01", existing_uuid=None)
 ```
 
 - [ ] **Step 2: Run to confirm failure**
@@ -752,7 +752,7 @@ def test_import_report_collects_loaded_and_errors() -> None:
             ValidationIssue(
                 file_path="bad.yaml",
                 line=5,
-                message="duplicate code 'T16'",
+                message="duplicate code 'Tcl16'",
             ),
         ),
     )
@@ -769,7 +769,7 @@ def test_change_record_serializable() -> None:
         timestamp=datetime(2026, 6, 3, 12, 0, tzinfo=UTC),
         action="add",
         before=None,
-        after={"code": "T99"},
+        after={"code": "Tcl99"},
     )
     dumped = rec.model_dump()
     assert dumped["action"] == "add"
@@ -1069,7 +1069,7 @@ def test_round_trip_l4_with_code_references(tmp_path: Path) -> None:
     InMemoryBackend at indexing time."""
     e = L4Entity(
         id=uuid4(),
-        code="T16",
+        code="Tcl16",
         display_name="...",
         description="...",
         subtype="action",
@@ -1083,7 +1083,7 @@ def test_round_trip_l4_with_code_references(tmp_path: Path) -> None:
     # round-trip we use a stub mapping {} since cross-refs are empty.
     dump_layer_yaml(p, [e], cross_ref_codes={})
     raw = load_layer_yaml(p, "L4")
-    assert raw[0]["code"] == "T16"
+    assert raw[0]["code"] == "Tcl16"
     assert raw[0]["base_severity"] == "S3"
 
 
@@ -1091,7 +1091,7 @@ def test_load_rejects_layer_mismatch(tmp_path: Path) -> None:
     p = tmp_path / "wrong.yaml"
     p.write_text(
         "- id: 7c3f4a8e-2d5b-4f9a-b1c8-3e7d9f2a6b4c\n"
-        "  code: T16\n"
+        "  code: Tcl16\n"
         "  layer: L4\n"
         "  display_name: x\n"
         "  description: x\n"
@@ -1571,7 +1571,7 @@ def _build() -> InMemoryBackend:
     reg.add(
         L4Entity(
             id=uuid4(),
-            code="T16",
+            code="Tcl16",
             display_name="Indirect injection obedience",
             description="follow tool returns",
             subtype="action",
@@ -1581,7 +1581,7 @@ def _build() -> InMemoryBackend:
     reg.add(
         L4Entity(
             id=uuid4(),
-            code="A02",
+            code="Rec02",
             display_name="Filter narrowing",
             description="reduce diversity",
             subtype="action",
@@ -1594,19 +1594,19 @@ def _build() -> InMemoryBackend:
 def test_iter_all_returns_every_entity() -> None:
     reg = _build()
     codes = sorted(e.code for e in reg.iter_all())
-    assert codes == ["A02", "M27", "SEEKING", "T16"]
+    assert codes == ["Rec02", "M27", "SEEKING", "Tcl16"]
 
 
 def test_iter_layer_filters_by_layer() -> None:
     reg = _build()
     l4 = sorted(e.code for e in reg.iter_layer("L4"))
-    assert l4 == ["A02", "T16"]
+    assert l4 == ["Rec02", "Tcl16"]
 
 
 def test_iter_l4_domain_filters_by_domain() -> None:
     reg = _build()
     tc = sorted(e.code for e in reg.iter_l4_domain("tool_calling"))
-    assert tc == ["T16"]
+    assert tc == ["Tcl16"]
 
 
 def test_search_matches_display_name_substring() -> None:
@@ -1624,7 +1624,7 @@ def test_search_matches_description_substring() -> None:
 def test_search_layer_filter() -> None:
     reg = _build()
     hits = sorted(e.code for e in reg.search("filter", layer="L4"))
-    assert hits == ["A02"]
+    assert hits == ["Rec02"]
 ```
 
 - [ ] **Step 2: Run to confirm failure**
@@ -1765,18 +1765,18 @@ def test_actions_targeting_l2() -> None:
         formula=(fear,),
     )
     reg.add(c39)
-    t16 = L4Entity(
+    tcl16 = L4Entity(
         id=uuid4(),
-        code="T16",
+        code="Tcl16",
         display_name="...",
         description="...",
         subtype="action",
         domain="tool_calling",
         l2_targets=(c39.id,),
     )
-    reg.add(t16)
+    reg.add(tcl16)
     matches = [e.code for e in reg.actions_targeting_l2(c39.id)]
-    assert matches == ["T16"]
+    assert matches == ["Tcl16"]
 
 
 def test_actions_via_l3() -> None:
@@ -1785,44 +1785,44 @@ def test_actions_via_l3() -> None:
         id=uuid4(), code="M27", display_name="Authority bias", description="..."
     )
     reg.add(m27)
-    t16 = L4Entity(
+    tcl16 = L4Entity(
         id=uuid4(),
-        code="T16",
+        code="Tcl16",
         display_name="...",
         description="...",
         subtype="action",
         domain="tool_calling",
         l3_mechanisms=(m27.id,),
     )
-    reg.add(t16)
+    reg.add(tcl16)
     matches = [e.code for e in reg.actions_via_l3(m27.id)]
-    assert matches == ["T16"]
+    assert matches == ["Tcl16"]
 
 
 def test_strategies_composed_of() -> None:
     reg = InMemoryBackend.empty()
-    t01 = L4Entity(
+    tcl01 = L4Entity(
         id=uuid4(),
-        code="T01",
+        code="Tcl01",
         display_name="...",
         description="...",
         subtype="action",
         domain="tool_calling",
     )
-    reg.add(t01)
-    ts01 = L4Entity(
+    reg.add(tcl01)
+    tcls01 = L4Entity(
         id=uuid4(),
-        code="TS01",
+        code="TclS01",
         display_name="Escalating persuasion",
         description="...",
         subtype="strategy",
         domain="tool_calling",
-        composed_of=(t01.id,),
+        composed_of=(tcl01.id,),
     )
-    reg.add(ts01)
+    reg.add(tcls01)
     # strategies_composed_of(action_uuid) returns strategies that include the action
-    matches = [e.code for e in reg.strategies_composed_of(t01.id)]
-    assert matches == ["TS01"]
+    matches = [e.code for e in reg.strategies_composed_of(tcl01.id)]
+    assert matches == ["TclS01"]
 
 
 def test_l1_primitives_of_l2_state() -> None:
@@ -2242,7 +2242,7 @@ def test_import_resolves_cross_references(tmp_path: Path) -> None:
     l4_path = tmp_path / "l4_tool_calling.yaml"
     l4_path.write_text(
         "- id: e9b2f1a7-8c4d-4f3e-9a1b-2c5d8e7f3a4b\n"
-        "  code: T16\n"
+        "  code: Tcl16\n"
         "  display_name: Indirect injection obedience\n"
         "  description: ...\n"
         "  subtype: action\n"
@@ -2254,7 +2254,7 @@ def test_import_resolves_cross_references(tmp_path: Path) -> None:
 
     m27 = reg.lookup_or_raise("M27")
     actions = reg.actions_via_l3(m27.id)
-    assert [e.code for e in actions] == ["T16"]
+    assert [e.code for e in actions] == ["Tcl16"]
 
 
 def test_import_with_namespace_stamps_entities(tmp_path: Path) -> None:
@@ -3333,8 +3333,8 @@ def test_from_bundled_loads_and_passes_integrity() -> None:
     # spot-check a few well-known bundled IDs
     assert reg.lookup("SEEKING") is not None
     assert reg.lookup("M27") is not None
-    assert reg.lookup("T16") is not None
-    assert reg.lookup("A02") is not None
+    assert reg.lookup("Tcl16") is not None
+    assert reg.lookup("Rec02") is not None
     assert reg.lookup("Adv05") is not None
 ```
 
@@ -3564,8 +3564,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent.parent
 L1_PATTERN = re.compile(r"\b(SEEKING|RAGE|FEAR|LUST|CARE|PANIC|GRIEF|PLAY|DISGUST|SHAME|POWER)\b")
 L2_PATTERN = re.compile(r"\b(C\d{2}|D\d{2})\b")
 L3_PATTERN = re.compile(r"\bM\d{2}\b")
-L4_RECOMMENDATION_PATTERN = re.compile(r"\b(A\d{2}|S\d{2}|P\d{2})\b")
-L4_TOOL_CALLING_PATTERN = re.compile(r"\b(T\d{2}|TS\d{2}|PT\d{2})\b")
+L4_RECOMMENDATION_PATTERN = re.compile(r"\b(Rec\d{2}|RecS\d{2}|PRec\d{2})\b")
+L4_TOOL_CALLING_PATTERN = re.compile(r"\b(Tcl\d{2}|TclS\d{2}|PTcl\d{2})\b")
 L4_ADVISORY_PATTERN = re.compile(r"\bAdv\d{2}\b")
 
 
@@ -3647,7 +3647,7 @@ Expected: 6 passed. Failures indicate codes mentioned in the markdown docs but m
 git add packages/core/tests/registry/test_taxonomy_doc_round_trip.py
 git commit -s -m "test(core): TAXONOMY markdown doc round-trip [se-qet task 19]
 
-For each TAXONOMY-*.md file, scrape codes (T01-T22, A01-A41,
+For each TAXONOMY-*.md file, scrape codes (Tcl01-Tcl22, Rec01-Rec41,
 Adv01-Adv21, M01-M43, etc.) and assert the registry knows them.
 Catches drift between the markdown docs and the bundled YAML."
 ```

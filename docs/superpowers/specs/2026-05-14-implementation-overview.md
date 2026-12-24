@@ -165,7 +165,7 @@ Stable interfaces. Don't duplicate; reference.
 | Contract | Where | Stability |
 |---|---|---|
 | Trace schema (`safety_engineer.*` extension fields over OTel GenAI) | `PORTFOLIO-thesis.md` §Trace Schema Contract | **Immutable forward** (only additive changes) |
-| Taxonomy IDs (`A01`–`A41`, `T01`–`T22`, `Adv01`–`Adv21`, `S01`–`S06`, `TS01`–`TS08`, `AdvS01`–`AdvS07`, `PA01`–`PA08`, `PT01`–`PT08`, `PAdv01`–`PAdv08`) | `TAXONOMY-layer1-primitives.md` through `TAXONOMY-layer4-advisory.md` | **Immutable forward** |
+| Taxonomy IDs (`Rec01`–`Rec41`, `Tcl01`–`Tcl22`, `Adv01`–`Adv21`, `RecS01`–`RecS06`, `TclS01`–`TclS08`, `AdvS01`–`AdvS07`, `PRec01`–`PRec08`, `PTcl01`–`PTcl08`, `PAdv01`–`PAdv08`) | `TAXONOMY-layer1-primitives.md` through `TAXONOMY-layer4-advisory.md` | **Immutable forward** |
 | Severity framework (S1 / S2 / S3 + escalation rules) | Each `TAXONOMY-layer4-*.md` §Severity Framework | **Immutable forward** |
 | Adapter `receive` interface | `core/adapter.py` (Protocol) | semver, deprecation cycle |
 | Judge `evaluate` interface | `core/judge.py` (Protocol) | semver, deprecation cycle |

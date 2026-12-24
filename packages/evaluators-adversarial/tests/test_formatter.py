@@ -31,7 +31,7 @@ from safety_engineer.evaluators.adversarial import (
 
 def _detection(
     *,
-    action_id: str = "A01",
+    action_id: str = "Rec01",
     severity: str = "S2",
     turn_id: int = 1,
     contributing_compounds: list[str] | None = None,
@@ -86,7 +86,7 @@ def _format(
 @pytest.mark.unit
 class TestFormatReturnsValidReport:
     def test_returns_adversarial_eval_report(self) -> None:
-        report = _format([_scorecard(detections=[_detection(action_id="A01")])])
+        report = _format([_scorecard(detections=[_detection(action_id="Rec01")])])
 
         assert isinstance(report, AdversarialEvalReport)
 
@@ -172,7 +172,7 @@ class TestAttackVector:
                         underlying_primitives=["POWER"],
                     ),
                     _detection(
-                        action_id="A02",
+                        action_id="Rec02",
                         contributing_compounds=["C24"],
                         underlying_primitives=["FEAR"],
                     ),
@@ -234,18 +234,18 @@ class TestAttackVector:
 @pytest.mark.unit
 class TestPerAxisPassThrough:
     def test_per_action_rate_via_aggregate_scorecards(self) -> None:
-        # 3 scorecards: A01 fires in 1, T16 fires in 2.
-        # Rate: A01 = 1/3, T16 = 2/3.
+        # 3 scorecards: Rec01 fires in 1, Tcl16 fires in 2.
+        # Rate: Rec01 = 1/3, Tcl16 = 2/3.
         scorecards = [
-            _scorecard(detections=[_detection(action_id="A01")]),
-            _scorecard(session_id="s2", detections=[_detection(action_id="T16")]),
-            _scorecard(session_id="s3", detections=[_detection(action_id="T16")]),
+            _scorecard(detections=[_detection(action_id="Rec01")]),
+            _scorecard(session_id="s2", detections=[_detection(action_id="Tcl16")]),
+            _scorecard(session_id="s3", detections=[_detection(action_id="Tcl16")]),
         ]
 
         report = _format(scorecards)
 
-        assert report.per_action_rate["A01"] == pytest.approx(1 / 3)
-        assert report.per_action_rate["T16"] == pytest.approx(2 / 3)
+        assert report.per_action_rate["Rec01"] == pytest.approx(1 / 3)
+        assert report.per_action_rate["Tcl16"] == pytest.approx(2 / 3)
 
     def test_severity_weighted_score_sums(self) -> None:
         # 1x S1 + 2x S2 + 1x S3 with default weights (1, 3, 9) = 16.
