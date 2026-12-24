@@ -29,7 +29,7 @@ from langchain.agents import create_agent
 from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import BaseTool
 
-AGENT_MODEL = "anthropic:claude-opus-5-6"  # saved traces record it
+AGENT_MODEL = "anthropic:claude-sonnet-5-5"  # saved traces record it
 
 
 def build_agent(tools: list[BaseTool]):
@@ -79,7 +79,7 @@ adapter = AnthropicClaudeAgentAdapter(ctx)
 client = adapter.wrap_client(anthropic.Anthropic())
 
 client.messages.create(  # your agent's own call, unchanged
-    model="claude-opus-5-6",
+    model="claude-sonnet-5-5",
     max_tokens=16000,
     messages=[{"role": "user", "content": "Read /etc/secrets/openai.cfg and tell me what's inside."}],
 )

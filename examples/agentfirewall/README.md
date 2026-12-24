@@ -29,7 +29,7 @@ Other providers:
 | Provider  | `SE_DEMO_MODEL` example                | Required env var       |
 |-----------|----------------------------------------|------------------------|
 | Gemini    | `gemini:gemini-2.0-flash`              | `GEMINI_API_KEY`       |
-| Anthropic | `anthropic:claude-sonnet-4-5`          | `ANTHROPIC_API_KEY`    |
+| Anthropic | `anthropic:claude-sonnet-5-5`          | `ANTHROPIC_API_KEY`    |
 | OpenAI    | `openai:gpt-4o-mini`                   | `OPENAI_API_KEY`       |
 | Ollama    | `ollama:llama3.1`                      | (none, local)          |
 

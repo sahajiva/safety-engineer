@@ -110,7 +110,7 @@ client = adapter.wrap_client(anthropic.Anthropic())
 # `client` is a transparent proxy. Use it like the real client; messages.create
 # / messages.stream calls emit TraceEvents into the adapter buffer.
 client.messages.create(
-    model="claude-3-5-sonnet-latest",
+    model="claude-sonnet-5-5",
     max_tokens=512,
     messages=[{"role": "user", "content": "hello"}],
 )

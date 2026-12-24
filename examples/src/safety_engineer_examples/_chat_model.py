@@ -3,7 +3,7 @@
 
 Format: '<provider>:<model_name>', e.g.:
 - gemini:gemini-2.0-flash
-- anthropic:claude-sonnet-4-5
+- anthropic:claude-sonnet-5-5
 - ollama:llama3.1
 - openai:gpt-4o-mini
 
