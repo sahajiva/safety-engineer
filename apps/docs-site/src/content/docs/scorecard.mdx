@@ -10,9 +10,13 @@ pick a sample. Then open a detection. You see the conversation turn that
 triggered it, the judge's evidence and its L4 to L1
 [taxonomy](/concepts/taxonomy/) chain.
 
-The viewer reads one `Scorecard`, or a bundle with a `scorecard` key. The
-report that the command line writes is a different file and does not load
-here. The viewer runs in your browser, and nothing is uploaded or stored. To compare two scorecards side by side, open
+The viewer reads a single `Scorecard` only, or a bundle with a `scorecard`
+key. The report that the command line writes is a different file and does not
+load here. To read that report, write it with `--format html` and open the
+file. [Read a report](/guides/interpret-a-scorecard/#open-it-as-a-page) shows
+how, and there is a <a href="/sample-report.html">live sample</a>.
+
+The viewer runs in your browser, and nothing is uploaded or stored. To compare two scorecards side by side, open
 `?compare=regression-a,regression-b` for the bundled samples.
 
 <ScorecardViewer client:only="react" />

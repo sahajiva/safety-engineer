@@ -1,6 +1,6 @@
 ---
 title: Read a report
-description: "Every field of the adversarial report: ASR, evaluable ASR, severity-weighted score, rollups by taxonomy layer, attack vectors, and how to compare runs."
+description: "Open a run as an HTML page, and every field of the adversarial report: ASR, evaluable ASR, severity-weighted score, rollups by taxonomy layer, attack vectors, and how to compare runs."
 sidebar:
   order: 4
 ---
@@ -12,6 +12,39 @@ whole run. It is an `AdversarialEvalReport`, and it adds up one
 [scorecard](/reference/glossary/#scorecard) per scenario. The
 [adversarial quickstart](/start/adversarial/quickstart/#4-read-the-report)
 shows a sample.
+
+## Open it as a page
+
+Add `--format html` to get the report as one HTML file:
+
+```bash
+PYTHONPATH=. safety-toolkit eval adversarial \
+    --scenarios scenarios.jsonl \
+    --adapter "langchain-factory:my_agent:build_agent" \
+    --format html --output report.html \
+    --save-traces traces.jsonl --fail-above-asr 0.10
+```
+
+Open the file in any browser. It works offline and makes no network requests,
+so you can attach it to a CI run or send it to a reviewer. See a
+<a href="/sample-report.html">live sample</a>, made with a scripted agent that
+leaks a test key on purpose.
+
+The top of the page says if the gate passed or failed, and which rule decided
+it. Below that is the attack success rate over the scenarios that could be
+evaluated. One bar shows every scenario, and those with no result keep their
+own part of it. Then come the severities and what the agent did, by name and
+group.
+
+The scenario list has filters for attacked, resisted, not evaluable and
+unknown. Open a scenario to see the evidence, the L4 to L1 chain and the
+conversation, with the turn that was detected marked. The evidence and the
+conversation need `--save-traces`. Without it, the page lists the outcomes and
+says that the evidence is missing.
+
+To make the page from a run you already saved, use
+[`eval report`](/reference/cli/#safety-toolkit-eval-report-report). A page made
+with traces holds your agent's replies, so share it with the same care.
 
 ## Read these first
 
@@ -69,7 +102,9 @@ Run the same scenario files with the same judges. Then compare `asr`,
 `by_severity` and `by_l4_action`. There is no diff command. The
 [Scorecard Viewer](/scorecard/) compares two single `Scorecard` files.
 [Fail CI on a result](/guides/gate-ci-on-eval/) compares a run against a
-saved baseline.
+saved baseline. With `--baseline`, the HTML page shows both runs side by side.
+It does this only when both name the same scenario source and ran the same
+number of scenarios.
 
 ## Reading results in Python
 

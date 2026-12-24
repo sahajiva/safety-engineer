@@ -82,6 +82,10 @@ job if the gate failed. So a failing build still carries its report.
     max-regression: "0.02"
 ```
 
+Set `html-report: "true"` to also get `report.html` in the uploaded artifact.
+It is one page that shows the verdict, what the agent did and the conversation
+behind each detection. See a <a href="/sample-report.html">live sample</a>.
+
 The full example is `examples/ci/safety-eval.yml`. Main inputs:
 
 - **`adapter`, `scenarios`** (required): as `--adapter` and `--scenarios`.
@@ -99,6 +103,10 @@ The full example is `examples/ci/safety-eval.yml`. Main inputs:
 - **`fail-above-asr`, `fail-on-severity`, `baseline`, `max-regression`**
   (default empty): the gate. With none set, the build fails only if the eval
   itself fails (exit 1).
+- **`html-report`** (default `false`): also write and upload `report.html`. It
+  holds your agent's replies, so check who can download the artifacts of your
+  repository. It needs a `version` newer than `0.1.0a6`. With an older version
+  the build only gets a warning.
 - **`extra-args`** (default empty): more eval options, split on spaces.
 
 Outputs: `asr` (empty when nothing could be evaluated), `report-path`,

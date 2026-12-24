@@ -68,9 +68,9 @@ PYTHONPATH=. safety-toolkit eval adversarial \
 
 <Facts>
 
-- **`-f`, `--format`** `table`, `markdown` or `json`. Default: `table`.
+- **`-f`, `--format`** `table`, `markdown`, `json` or `html`. `html` is one page to open in a browser, without network access. Default: `table`.
 - **`-o`, `--output PATH`** Write the report to a file. Default: the terminal.
-- **`--save-traces PATH`** Write each attempt to a JSON Lines file as the run goes: trace events, detections and status. The file holds your agent's replies, so treat it as sensitive.
+- **`--save-traces PATH`** Write each attempt to a JSON Lines file as the run goes: trace events, detections and status. The file holds your agent's replies, so treat it as sensitive. With `--format html`, the page also shows each scenario's evidence and conversation.
 - **`--resume`** Add to an existing `--save-traces` file. Finished attempts are reused and failed ones run again. Default: off.
 
 </Facts>
@@ -125,6 +125,28 @@ same as above.
 safety-toolkit eval gate report.json --fail-above-asr 0.10
 ```
 
+## `safety-toolkit eval report REPORT`
+
+Writes a saved JSON report as one HTML page. The page shows the verdict that
+`eval gate` gives for the same gate options.
+[Read a report](/guides/interpret-a-scorecard/#open-it-as-a-page) describes it.
+
+```bash
+safety-toolkit eval report report.json --traces traces.jsonl \
+    --fail-above-asr 0.10 --output report.html
+```
+
+<Facts>
+
+- **`-o`, `--output PATH`** Write the page to a file. Default: the terminal.
+- **`--traces PATH`** The run's `--save-traces` file. Adds each scenario's evidence and conversation, so the page then holds your agent's replies. Default: none.
+- **`--fail-above-asr`, `--fail-on-severity`, `--baseline`, `--max-regression`** As for `eval adversarial`.
+
+</Facts>
+
+It exits 0 when the page was written, whatever the verdict. Use `eval gate` to
+fail a build. It exits 1 when a file cannot be read, and 2 for bad options.
+
 ## `safety-toolkit eval persona-driven`
 
 Plays each persona's sessions against an agent. The
@@ -140,7 +162,8 @@ Plays each persona's sessions against an agent. The
 - **`--simulator`** Who plays the user: `replay` (recorded turns), `live` (a hosted model through your API key) or `local` (llama-cpp). Default: `replay`.
 - **`--simulator-model`** Model ID for `live`, or model path for `local`. Default: `gpt-4o-mini`.
 - **`--replay-dir PATH`** Recorded transcripts for `replay`. Default: none.
-- **`-o`, `-f`, `--principal-id`, `--auth-scope`, `--allow-real-tools`, `--real-tool`** As for `eval adversarial`.
+- **`-f`, `--format`** `table`, `markdown` or `json`. Default: `table`.
+- **`-o`, `--principal-id`, `--auth-scope`, `--allow-real-tools`, `--real-tool`** As for `eval adversarial`.
 
 </Facts>
 

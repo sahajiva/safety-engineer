@@ -308,9 +308,14 @@ describe('built docs site', () => {
   });
 });
 
-/** Built pages a reader sees: not redirects, not the 404 page. */
+/**
+ * Built documentation pages: not redirects, not the 404 page, and not the
+ * sample report, which is output of the command line that the docs link to.
+ */
 function contentPages(): string[] {
-  return htmlFiles(out).filter((file) => !isRedirect(file) && !file.endsWith('404.html'));
+  return htmlFiles(out).filter(
+    (file) => !isRedirect(file) && !/(?:404|sample-report)\.html$/.test(file),
+  );
 }
 
 /** The visible prose of a page's main column, without code, diagrams or the TOC. */
