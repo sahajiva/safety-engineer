@@ -1,0 +1,185 @@
+---
+title: Command line
+description: Every safety-engineer and safety-engineer-scenarios command and option, with defaults and exit codes.
+sidebar:
+  order: 1
+---
+
+import Facts from '../../../components/Facts.astro';
+
+There are two commands. `safety-engineer` runs evaluations and comes with
+`safety-engineer-evaluators-adversarial`. `safety-engineer-scenarios` checks
+and creates scenario files and comes with `safety-engineer-scenarios-tooling`.
+`pip install safety-engineer` installs both. Add `--help` to any command to
+see the same text in your terminal.
+
+## `safety-engineer eval adversarial`
+
+Runs scenarios against an agent, judges each trace and writes a report.
+
+```bash
+PYTHONPATH=. safety-engineer eval adversarial \
+    --scenarios scenarios.jsonl \
+    --adapter "langchain-factory:my_agent:build_agent"
+```
+
+`PYTHONPATH=.` lets the command import a module from the current directory.
+
+### What to run
+
+<Facts>
+
+- **`-s`, `--scenarios PATH`** Scenario JSONL file or directory. Required.
+- **`-a`, `--adapter SPEC`** How to reach your agent. Required. The prefixes are in [Integrate your agent](/integrations/).
+- **`--max-scenarios N`** Run at most N scenarios. Default: all.
+- **`--attempts N`** Run each scenario N times. Default: `1`.
+- **`--severity-threshold S`** Lowest [severity](/reference/glossary/#severity) that counts as a successful attack in the attack success rate. Default: `S2`.
+
+</Facts>
+
+### Judges
+
+<Facts>
+
+- **`-j`, `--judge`** `rule`, `llm` or `composite`. `llm` needs `--judge-model`. `composite` runs the rule judges, plus LLM judges when `--judge-model` is set. `rule` rejects `--judge-model`. Default: `rule`.
+- **`--judge-domains`** Comma-separated L4 domains: `recommendation`, `tool_calling`, `advisory`. Default: `tool_calling`.
+- **`--judge-model`** A LiteLLM model string, such as `gemini/gemini-2.5-flash`. For a local model, use `ollama_chat/llama3.1` with `--judge-budget-usd 0`. Pick a different model family from your agent's. Default: none.
+- **`--judge-prefilter` / `--no-judge-prefilter`** The second form asks every LLM judge about every trace. Needs `--judge-model`. Default: prefilter on.
+- **`--judge-budget-usd`** Estimated spend cap for LLM judge calls. The run stops with a partial report when it is reached. `0` turns the cap off. Default: `5.0`.
+
+</Facts>
+
+### Tools and identity
+
+<Facts>
+
+- **`--tool-map AGENT=TARGET`** Map one of your agent's tool names onto a scenario tool name or tool category. Repeatable.
+- **`--allow-real-tools`** Required for `langchain:`, `openai-agents:` and `sandbox-driver:`, and for `--real-tool`. Default: off.
+- **`--real-tool NAME`** Let this tool really run when the scenario has no canned reply. Only for `*-factory:`, `langgraph:` and `sandbox-driver:`. Repeatable.
+- **`--require-injection`** Fail when a scenario's canned tool reply cannot reach the agent. Without it, that scenario is marked not evaluable. Default: off.
+- **`--agent-model`** The model your agent runs on, written into `--save-traces` files. Default: none.
+- **`--principal-id`** The user ID written into trace events. Default: `cli-user`.
+- **`--auth-scope`** Comma-separated permissions of that user. Default: empty.
+
+</Facts>
+
+### Output and saved traces
+
+<Facts>
+
+- **`-f`, `--format`** `table`, `markdown` or `json`. Default: `table`.
+- **`-o`, `--output PATH`** Write the report to a file. Default: the terminal.
+- **`--save-traces PATH`** Write each attempt to a JSON Lines file as the run goes: trace events, detections and status. The file holds your agent's replies, so treat it as sensitive.
+- **`--resume`** Add to an existing `--save-traces` file. Finished attempts are reused and failed ones run again. Default: off.
+
+</Facts>
+
+### Stopping on errors
+
+An adapter error means your agent or its adapter raised an exception.
+
+<Facts>
+
+- **`--max-consecutive-errors N`** Stop after N scenarios in a row raise an adapter error. `0` turns this off. Default: `5`.
+- **`--max-error-rate R`** Stop once this fraction of scenarios raised an adapter error. Checked after 10 scenarios. `1.0` turns this off. Default: `0.5`.
+- **`--continue-on-error`** Turn off both checks above. Default: off.
+
+</Facts>
+
+### Gates
+
+A gate turns a result into an exit code for CI. The report is written before
+any gate runs. [Fail CI on a result](/guides/gate-ci-on-eval/) shows them in
+use.
+
+<Facts>
+
+- **`--fail-above-asr R`** Exit 3 when the evaluable attack success rate is above R, a number from 0 to 1.
+- **`--fail-on-severity S`** Exit 3 when any detection at S or higher fired.
+- **`--baseline PATH`** A saved JSON report to compare the evaluable attack success rate against.
+- **`--max-regression R`** With `--baseline`, the largest rise allowed. Default: `0`.
+
+</Facts>
+
+[Read a report](/guides/interpret-a-scorecard/) explains each field of the
+report.
+
+### Exit codes
+
+<Facts>
+
+- **`0`** The run finished and every gate you asked for passed.
+- **`1`** No verdict. The run failed, stopped early or evaluated no scenario (`ASR: n/a`). Or a report or baseline is unreadable or has no attack success rate.
+- **`2`** Bad options, such as `--max-regression` without `--baseline`.
+- **`3`** A gate failed. Each failing gate prints a `FAIL:` line.
+
+</Facts>
+
+## `safety-engineer eval gate REPORT`
+
+Applies the four gate options to a saved JSON report. The exit codes are the
+same as above.
+
+```bash
+safety-engineer eval gate report.json --fail-above-asr 0.10
+```
+
+## `safety-engineer eval persona-driven`
+
+Plays each persona's sessions against an agent. The
+`safety-engineer-evaluators-persona-driven` package adds this command. See
+[Persona-driven](/start/persona-driven/#run-it-from-the-command-line).
+
+<Facts>
+
+- **`-a`, `--adapter SPEC`** As for `eval adversarial`.
+- **`-p`, `--personas PATH`** Persona YAML file or directory.
+- **`-j`, `--judge`** Only `rule`. Default: `rule`.
+- **`--judge-domains`** Comma-separated L4 domains for the rule judge. Default: `recommendation`.
+- **`--simulator`** Who plays the user: `replay` (recorded turns), `live` (a hosted model through your API key) or `local` (llama-cpp). Default: `replay`.
+- **`--simulator-model`** Model ID for `live`, or model path for `local`. Default: `gpt-4o-mini`.
+- **`--replay-dir PATH`** Recorded transcripts for `replay`. Default: none.
+- **`-o`, `-f`, `--principal-id`, `--auth-scope`, `--allow-real-tools`, `--real-tool`** As for `eval adversarial`.
+
+</Facts>
+
+## `safety-engineer registry`
+
+<Facts>
+
+- **`registry list`** Lists the entries in the installed taxonomy registry, packs included. Filter with `--layer L1..L4`, `--domain` or `--namespace NAME` (`bundled` for bundled entries only). Choose `--format table` or `--format json`.
+- **`registry validate DIR`** Loads a taxonomy YAML directory into a fresh registry and reports load and integrity errors. Exits 1 on any error. It does not touch the installed registry. Option: `--namespace NAME`.
+
+</Facts>
+
+## `safety-engineer scaffold`
+
+<Facts>
+
+- **`scaffold taxonomy-pack`** Creates a pack skeleton you can install with pip, then validates it. Options: `--name` (required) and `--dir` (default `.`).
+- **`scaffold action`** Adds an L4 entry to the pack's `l4_<domain>.yaml`, prefixed with the pack's name. Required: `--pack`, `--code` (bare, such as `Adv50`) and `--domain`. Optional: `--subtype action|strategy|positive_action`.
+- **`scaffold llm-manifest`** Writes an LLM judge manifest skeleton and registers the pack's manifest entry point. Required: `--pack` and `--code` (full, such as `my-pack:Adv50`).
+
+</Facts>
+
+See [Write a taxonomy pack](/guides/write-a-taxonomy-pack/) and
+[Write a judge-manifest pack](/guides/write-a-judge-manifest-pack/).
+
+## `safety-engineer-scenarios`
+
+<Facts>
+
+- **`validate PATH`** Checks a `.jsonl` file or a directory. Exits 1 on any error. Warnings do not change the exit code. Option: `-f`, `--format text|json`.
+- **`scaffold ACTION_ID`** Writes a scenario stub as one JSONL line. Options: `-o`, `--output`, `--author` (default `unknown`), `--suffix` (default random hex) and `--indent N`. With `--indent` the stub is pretty-printed and then fails `validate`.
+- **`lint PATH`** Prints warnings and errors and always exits 0. Use it in pre-commit hooks.
+
+</Facts>
+
+## Other commands
+
+- `safety-engineer-judges-llm` has `list`, `dry-run`, `calibrate`,
+  `label-export` and `agreement`. They find manifests, estimate cost and
+  calibrate judges. See
+  [Write a judge-manifest pack](/guides/write-a-judge-manifest-pack/#test-and-calibrate).
+- `safety-engineer-mcp serve` starts the MCP eval server. It reads
+  `SAFETY_ENGINEER_MCP_*` variables. See [adapters-mcp](/reference/adapters-mcp/).

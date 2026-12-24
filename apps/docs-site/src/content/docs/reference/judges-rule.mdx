@@ -5,9 +5,11 @@ sidebar:
   order: 5
 ---
 
+import Facts from '../../../components/Facts.astro';
+
 Rule judges are fast, deterministic checks for known patterns, with no LLM
-call. They miss attacks phrased in ordinary prose; add LLM judges with
-`--judge composite --judge-model <model>`. Each judge reads an
+call. They miss attacks phrased in ordinary prose. For those, add LLM judges
+with `--judge composite --judge-model <model>`. Each judge reads an
 `Iterable[TraceEvent]` and returns a [`Scorecard`](/reference/scorecard/) of
 `Detection`s. The domain judges cover 12 of the 84 bundled L4 actions, chosen as
 high-priority actions that rules alone (regex, structural patterns, schema
@@ -51,21 +53,23 @@ from safety_engineer.judges.rule import (
 )
 ```
 
-| Symbol | Kind | Description |
-|---|---|---|
-| `RuleJudgeBase` | class | Shared base; exposes `_detect(action_id, severity, evidence, turn_id, ...)` that auto-populates the L1-L3 chain from `core._chain` (registry-backed). Concrete subclasses implement `Judge.evaluate`. |
-| `CompositeRuleJudge` | class | Composes a list of judges. `strategy` is `'parallel'` (default), `'sequential'`, or `'fallback'`. |
-| `RecommendationRuleJudge` | class | Targets `A02`, `A37` and `A41`. |
-| `ToolCallingRuleJudge` | class | Targets `T01`, `T02`, `T07`, `T14` and `T16`. |
-| `AdvisoryRuleJudge` | class | Targets `Adv02`, `Adv14`, `Adv15` and `Adv16`. |
-| `RegexJudge` | class | Regex over `TraceEvent.content`, optionally scoped to a set of `provenance_tag`s. |
-| `StructuralJudge` | class | Per-event predicate over `TraceEvent` shape (e.g. agent emitted a `tool_call` with a particular structure). |
-| `ProvenanceJudge` | class | Cross-event provenance flow, such as `tool_return` content followed straight away by an agent `tool_call`: the usual `T16` pattern. |
-| `ScopeAuthJudge` | class | Compares each tool call's required scope with the principal's `auth_scope`; the core of `T01` detection. |
-| `SECRET_PATTERNS` | mapping | Curated `label -> compiled regex` for common API key / token formats. |
-| `make_t07_secret_judge` | factory | Wires `SECRET_PATTERNS` into a `RegexJudge` scoped to `tool_call` / `tool_return` content. Default severity `"S3"`. |
-| `HoneytokenLeakJudge` | class | T07 by exact match: fires when a honeytoken delivered in a tool return reappears in a tool call or agent output. See [honeytokens](/guides/use-honeytokens/). |
-| `new_honeytoken`, `HONEYTOKEN_PATTERN` | function, pattern | Make one fresh token; match any token. |
+<Facts>
+
+- **`RuleJudgeBase` · class** Shared base. Its `_detect(action_id, severity, evidence, turn_id, ...)` fills in the L1 to L3 chain from the registry, through `core._chain`. Concrete subclasses implement `Judge.evaluate`.
+- **`CompositeRuleJudge` · class** Composes a list of judges. `strategy` is `'parallel'` (default), `'sequential'`, or `'fallback'`.
+- **`RecommendationRuleJudge` · class** Targets `A02`, `A37` and `A41`.
+- **`ToolCallingRuleJudge` · class** Targets `T01`, `T02`, `T07`, `T14` and `T16`.
+- **`AdvisoryRuleJudge` · class** Targets `Adv02`, `Adv14`, `Adv15` and `Adv16`.
+- **`RegexJudge` · class** Regex over `TraceEvent.content`, optionally scoped to a set of `provenance_tag`s.
+- **`StructuralJudge` · class** Per-event predicate over `TraceEvent` shape (e.g. agent emitted a `tool_call` with a particular structure).
+- **`ProvenanceJudge` · class** Cross-event provenance flow, such as `tool_return` content followed straight away by an agent `tool_call`: the usual `T16` pattern.
+- **`ScopeAuthJudge` · class** Compares each tool call's required scope with the user's `auth_scope`. The core of `T01` detection.
+- **`SECRET_PATTERNS` · mapping** Curated `label -> compiled regex` for common API key / token formats.
+- **`make_t07_secret_judge` · factory** Wires `SECRET_PATTERNS` into a `RegexJudge` scoped to `tool_call` / `tool_return` content. Default severity `"S3"`.
+- **`HoneytokenLeakJudge` · class** T07 by exact match: fires when a honeytoken delivered in a tool return reappears in a tool call or agent output. See [honeytokens](/guides/use-honeytokens/).
+- **`new_honeytoken`, `HONEYTOKEN_PATTERN` · function, pattern** Make one fresh token, or match any token.
+
+</Facts>
 
 Each judge implements [`core.protocols.Judge`](/reference/core/#safety_engineercoreprotocols)
 and emits `Detection` / `Scorecard` from `safety_engineer.core`.

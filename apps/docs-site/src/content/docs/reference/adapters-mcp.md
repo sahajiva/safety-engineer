@@ -42,9 +42,8 @@ from safety_engineer.adapters.mcp import (
 
 ## CLI
 
-The command serves an empty tool list and is configured by
-`SAFETY_ENGINEER_MCP_*` environment variables; to serve real tools, build
-`MCPEvalServer` yourself.
+The command serves an empty tool list. `SAFETY_ENGINEER_MCP_*` environment
+variables configure it. To serve real tools, build `MCPEvalServer` yourself.
 
 ```bash
 safety-engineer-mcp serve --transport stdio

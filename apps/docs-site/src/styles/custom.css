@@ -69,6 +69,90 @@
 }
 
 /*
+ * Facts: a list of terms with one short description each (Facts.astro). The
+ * bold term sits on its own line above its description, so options, fields
+ * and names never force a page to scroll sideways.
+ */
+.sl-markdown-content .facts > ul {
+  list-style: none;
+  padding: 0;
+  margin-block: 1rem;
+  border-top: 1px solid var(--sl-color-gray-5);
+}
+
+.sl-markdown-content .facts > ul > li {
+  margin: 0;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+}
+
+.sl-markdown-content .facts > ul > li > strong:first-child,
+.sl-markdown-content .facts > ul > li > p:first-child > strong:first-child {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content .facts > ul > li > strong:first-child code,
+.sl-markdown-content .facts > ul > li > p:first-child > strong:first-child code {
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content .facts > ul > li > p {
+  margin: 0;
+}
+
+/*
+ * Cards: a grid of link cards (Cards.astro). Each list item is one card; its
+ * first link is the title and covers the whole card. One column on a phone.
+ */
+.sl-markdown-content .cards > ul {
+  list-style: none;
+  padding: 0;
+  margin-block: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.sl-markdown-content .cards[data-columns='2'] > ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.sl-markdown-content .cards > ul > li {
+  position: relative;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  background: var(--sl-color-gray-7, var(--sl-color-black));
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  line-height: 1.5;
+}
+
+.sl-markdown-content .cards > ul > li:hover,
+.sl-markdown-content .cards > ul > li:focus-within {
+  border-color: var(--sl-color-accent);
+}
+
+.sl-markdown-content .cards > ul > li > a:first-child {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--sl-color-white);
+  font-size: var(--sl-text-base);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sl-markdown-content .cards > ul > li > a:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/*
  * The layer-chain diagram on the taxonomy page. Plain HTML, so every word is
  * in the page for search, screen readers and the docs MCP index; the arrows
  * are decoration. One column on a phone, a label column beside the text from

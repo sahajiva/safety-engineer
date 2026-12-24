@@ -6,8 +6,8 @@ description: Run the Safety Engineer docs MCP server locally and point Claude De
 Search these docs and look up taxonomy IDs from your editor or chat client
 through a [Model Context Protocol](https://modelcontextprotocol.io/) (MCP)
 server. It reads the docs in your clone at startup. The source is in
-[`apps/docs-mcp/`](https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-mcp);
-it is not a PyPI package.
+[`apps/docs-mcp/`](https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-mcp).
+It is not a PyPI package.
 
 :::caution[No hosted endpoint]
 There is no public endpoint. Run the server from a clone, as below.
@@ -38,14 +38,14 @@ SAFETY_ENGINEER_DOCS_MCP_HTTP_HOST=127.0.0.1 \
 
 `curl http://127.0.0.1:8080/health` then returns `{"status":"ok"}`. The server
 is read-only and has no authentication, so keep it on `127.0.0.1`.
-`POST /webhook` with a valid GitHub signature reindexes the content on disk;
-it is disabled unless a secret is set.
+`POST /webhook` with a valid GitHub signature reindexes the content on disk.
+It stays off unless a secret is set.
 
 ## Client setup
 
-The server side of these snippets is tested; the clients are not, and their
-configuration formats change. Check your client's MCP documentation if one is
-not picked up.
+The server side of these snippets is tested. The clients are not, and their
+configuration formats change. If a client does not pick the server up, check
+its MCP documentation.
 
 ### Claude Desktop
 
@@ -110,7 +110,7 @@ JSON form is:
 }
 ```
 
-Newer Continue releases configure MCP servers in YAML; use the same URL with
+Newer Continue releases configure MCP servers in YAML. Use the same URL with
 the `streamable-http` type.
 
 ### Your own client
@@ -156,14 +156,16 @@ if __name__ == "__main__":
 ## Resources and tools
 
 Every docs page is a text resource at `docs://safety-engineer/<path>`, for
-example `docs://safety-engineer/quickstart` or
+example `docs://safety-engineer/start/adversarial/quickstart` or
 `docs://safety-engineer/reference/taxonomy/l4-tool-calling`. `list_resources`
 returns them all.
 
-| Tool | Arguments | Returns |
-|---|---|---|
-| `search` | `query: str`, `limit: int = 10` | A JSON list of `{path, title, score, snippet}`, ranked by BM25. |
-| `get_page` | `path: str` | The markdown of `docs://safety-engineer/<path>`. |
+There are two tools:
+
+- **`search(query: str, limit: int = 10)`** returns a JSON list of
+  `{path, title, score, snippet}`, ranked by BM25.
+- **`get_page(path: str)`** returns the markdown of
+  `docs://safety-engineer/<path>`.
 
 ## Troubleshooting
 

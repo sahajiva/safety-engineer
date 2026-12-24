@@ -1,0 +1,13 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A grid of link cards. Write a markdown list inside it; each item is one
+// link (the card title) followed by one line of text. The whole card is the
+// link's target. One column on a phone, up to `columns` side by side on wider
+// screens. Styles are in src/styles/custom.css under `.cards`.
+interface Props {
+  columns?: 2 | 3;
+}
+const { columns = 3 } = Astro.props;
+---
+
+<div class="cards" data-columns={columns}><slot /></div>

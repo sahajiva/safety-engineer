@@ -45,7 +45,7 @@ d.action_id.entity.base_severity  # resolved from the registry, not a hardcoded 
 Customers extend any layer under their own pip distribution's namespace by
 registering a `safety_engineer.taxonomy.entities` entry point that points at
 a directory of YAML files shaped like the bundled ones. See the
-[write-a-taxonomy-pack guide](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/guides/write-a-taxonomy-pack.md)
+[write-a-taxonomy-pack guide](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/guides/write-a-taxonomy-pack.mdx)
 for the end-to-end walkthrough.
 
 The legacy `safety_engineer.core.taxonomy` module (hardcoded `Literal` IDs,
@@ -160,7 +160,7 @@ print(f"By severity: {scorecard.by_severity_rollup}")
 
 The full v0.1.0 public API is enumerated in
 [`CHANGELOG.md`](https://github.com/sahajiva/safety-engineer/blob/main/packages/core/CHANGELOG.md); the docs site mirrors it at
-<https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/reference/core.md>.
+<https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/reference/core.mdx>.
 
 ## What this package is NOT
 
@@ -213,7 +213,7 @@ Contributions require DCO sign-off (`git commit -s`) per the project's
 ## Links
 
 - Documentation: <https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs>
-- API reference: <https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/reference/core.md>
+- API reference: <https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/reference/core.mdx>
 - Source code: <https://github.com/sahajiva/safety-engineer>
 - Issue tracker: <https://github.com/sahajiva/safety-engineer/issues>
 - Changelog: [`CHANGELOG.md`](https://github.com/sahajiva/safety-engineer/blob/main/packages/core/CHANGELOG.md)

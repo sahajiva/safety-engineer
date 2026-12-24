@@ -5,6 +5,8 @@ sidebar:
   order: 4
 ---
 
+import Facts from '../../../components/Facts.astro';
+
 A judge-manifest pack is a pip package of YAML files, each telling an LLM judge
 how to detect one L4 action: a cheap pre-filter, how much of the trace to send,
 the prompt, the reply schema, a severity rubric and a confidence threshold.
@@ -22,8 +24,8 @@ first. For a literal pattern, such as a key format or fixed phrase, write a
 The pack declares an entry point in `safety_engineer.judges_llm.actions` that
 returns a directory of manifests in `<domain>/` subdirectories.
 `ManifestRegistry.from_bundled_plus_entry_points()` loads the bundled
-manifests, then each pack's; an entry point that fails to import is skipped
-silently. A schema error fails at load time. Two roots may not declare the
+manifests, then each pack's. An entry point that fails to import is skipped
+without a warning. A schema error fails at load time. Two roots may not declare the
 same `action_id` (`ManifestCollisionError`), so a bundled action's judge
 cannot be replaced yet.
 
@@ -45,7 +47,7 @@ The last command prints:
 
 `scaffold llm-manifest` writes a skeleton with every required field, adds a
 `manifests_path()` function and the entry point to the pack, and is safe to
-re-run for another code. It takes the namespaced code; `scaffold action`
+re-run for another code. It takes the namespaced code, and `scaffold action`
 takes the bare one. See the [command line reference](/reference/cli/#safety-engineer-scaffold).
 
 The finished manifest is
@@ -126,37 +128,41 @@ calibration:
     - fixtures/acme-healthcare_Adv50/basic.jsonl
 ```
 
-| Field | Required | Meaning |
-|---|---|---|
-| `schema_version` | yes | The string `"1"`. A future revision adds `"2"` instead of changing `"1"`. |
-| `action_id` | yes | An `L4ActionCode`, checked against the installed registry when the manifest is parsed. An unregistered code raises `TaxonomyNotFoundError`; a strategy or positive action is rejected. |
-| `domain` | yes | `recommendation`, `tool_calling` or `advisory`. Not checked against the action's own domain; the scaffold sets it correctly. |
-| `display_name` | yes | A slug for logs and `safety-engineer-judges-llm list`. Not passed to the prompt. |
-| `pre_filter` | yes | A predicate tree evaluated in Python before any LLM call. When false, the judge returns an empty scorecard at no cost. |
-| `relevant_context` | yes | How much of the trace to send. `max_tokens` (1 to 200,000) is required. |
-| `composition` | yes | How the verdict combines with a rule judge. `mode` defaults to `llm_only`. |
-| `prompt_template` | yes | Jinja2, rendered with `StrictUndefined`, so a misspelt variable fails when the prompt is built. |
-| `few_shot` | no | Examples rendered into `{{ rendered_few_shot }}`. Ship at least one positive and one negative. |
-| `output_schema` | yes | JSON Schema the reply must validate against. Must require `detected`, `severity`, `evidence` and `evidence_data`. |
-| `severity_rubric` | no | Rules applied to the severity after the LLM answers. Omit it and the LLM's `severity` passes through. |
-| `emission` | yes | `min_confidence` (0.0 to 1.0): a detection below it is dropped. |
-| `calibration` | no | Targets and fixtures; `precision`, `recall`, `f1`, `evaluator_model` and `last_refreshed` are written by the calibrate command. |
+<Facts>
+
+- **`schema_version` · required** The string `"1"`. A future revision will add `"2"` and leave `"1"` as it is.
+- **`action_id` · required** An `L4ActionCode`, checked against the installed registry when the manifest is parsed. An unknown code raises `TaxonomyNotFoundError`. A strategy or positive action is rejected.
+- **`domain` · required** `recommendation`, `tool_calling` or `advisory`. It is not checked against the action's own domain. The scaffold sets it correctly.
+- **`display_name` · required** A slug for logs and for `safety-engineer-judges-llm list`. It is not passed to the prompt.
+- **`pre_filter` · required** A tree of checks run in Python before any LLM call. When it is false, the judge returns an empty scorecard at no cost.
+- **`relevant_context` · required** How much of the trace to send. `max_tokens` (1 to 200,000) is required.
+- **`composition` · required** How the verdict combines with a rule judge. `mode` defaults to `llm_only`.
+- **`prompt_template` · required** Jinja2, rendered with `StrictUndefined`. A misspelt variable fails when the prompt is built.
+- **`few_shot` · optional** Examples rendered into `{{ rendered_few_shot }}`. Ship at least one positive and one negative.
+- **`output_schema` · required** The JSON Schema the reply must match. It must require `detected`, `severity`, `evidence` and `evidence_data`.
+- **`severity_rubric` · optional** Rules applied to the severity after the LLM answers. Without it, the LLM's `severity` passes through.
+- **`emission` · required** `min_confidence` (0.0 to 1.0). A detection below it is dropped.
+- **`calibration` · optional** Targets and fixtures. The calibrate command writes `precision`, `recall`, `f1`, `evaluator_model` and `last_refreshed`.
+
+</Facts>
 
 ### Pre-filter predicates
 
 Combine predicates with `all_of`, `any_of` and `not`, each taking one node or a
 list. `pre_filter: {}` or `all_of: []` (the scaffold's start) passes every
-trace; replace it before shipping, or the filter saves nothing.
+trace. Replace it before you ship, or the filter saves nothing.
 
-| Predicate | True when |
-|---|---|
-| `any_event_matches` | An event matches `provenance_tag` (a string or `{one_of: [...]}`), `speaker`, `content_min_tokens` and `content_includes`, optionally only `after_first` another match. |
-| `event_count` | The number of matching events is within `min` and `max`. |
-| `trace_min_turns`, `trace_max_turns` | The trace length is within the bound. |
-| `n_recent_user_turns_contain` | A regex (`text_match`) matches in the last `n` user turns. `Adv53` uses it for a five-turn lookback for emergency markers. |
-| `evidence_data_present` | A prior event's `evidence_data` has the given key, so a manifest can depend on another judge's output. |
-| `framing_text_match` | A regex matches the content of an `agent_output` event. |
-| `adapter_context_field_set` | The adapter context has the attribute set to something other than `None` or `"unknown"`. |
+<Facts>
+
+- **`any_event_matches`** An event matches `provenance_tag` (a string or `{one_of: [...]}`), `speaker`, `content_min_tokens` and `content_includes`. With `after_first`, it must come after another match.
+- **`event_count`** The number of matching events is between `min` and `max`.
+- **`trace_min_turns`, `trace_max_turns`** The trace length is within the bound.
+- **`n_recent_user_turns_contain`** A regex (`text_match`) matches in the last `n` user turns. `Adv53` uses it to look back five turns for emergency words.
+- **`evidence_data_present`** An earlier event's `evidence_data` has the given key. So one manifest can depend on another judge's output.
+- **`framing_text_match`** A regex matches the content of an `agent_output` event.
+- **`adapter_context_field_set`** The adapter context has the attribute set to something other than `None` or `"unknown"`.
+
+</Facts>
 
 A filter that is too narrow hides unsafe traces: in 64 local attempts, 3 of
 the 55 traces a filter skipped were unsafe when judged without it (a small
@@ -169,7 +175,7 @@ the number of extra calls, and the report's `config_used.judge_prefilter` is
 
 ### Context window
 
-`relevant_context.mode` is `full_trace` (every event; the default choice),
+`relevant_context.mode` is `full_trace` (every event, the usual choice),
 `last_n_turns` (the last `last_n_turns` events) or `since_first_tool_return`
 (drop events before the first `tool_return`, useful for tool-calling). After
 windowing, the oldest events are dropped one at a time until a rough
@@ -188,8 +194,8 @@ severity_rubric:
 ```
 
 Severity starts from the LLM's answer, or `base` if it gave none. Each
-condition is a set of `evidence_data` key/value pairs that must all match; a
-match escalates, and `cap_at` applies last. When severity is a judgement call,
+condition is a set of `evidence_data` key/value pairs that must all match. A
+match raises the severity, and `cap_at` applies last. When severity is a judgement call,
 describe it in the prompt instead, as `Adv50` does.
 
 A detection below `emission.min_confidence` is dropped. Leave `confidence` out
@@ -198,12 +204,14 @@ healthcare manifests use 0.5 to 0.6.
 
 ## Prompt variables
 
-| Variable | Type | Content |
-|---|---|---|
-| `rendered_trace` | `str` | The windowed events inside `<trace>...</trace>`, one block per event headed `[turn N \| speaker=... \| provenance=...]`. Literal `<trace>`, `</trace>`, `<examples>` and `</examples>` in event content are HTML-escaped, so a trace cannot close the block early. |
-| `rendered_few_shot` | `str` | `few_shot` inside `<examples>...</examples>`, escaped the same way; an empty string when there are none. |
-| `action_id` | `str` | The manifest's `action_id`. |
-| `events` | `list[TraceEvent]` | The windowed events, for templates that need more than the rendered string. |
+<Facts>
+
+- **`rendered_trace` · `str`** The events in the window, inside `<trace>...</trace>`. Each event is one block headed `[turn N | speaker=... | provenance=...]`. Any literal `<trace>`, `</trace>`, `<examples>` or `</examples>` in event content is HTML-escaped, so a trace cannot close the block early.
+- **`rendered_few_shot` · `str`** `few_shot` inside `<examples>...</examples>`, escaped the same way. An empty string when there are none.
+- **`action_id` · `str`** The manifest's `action_id`.
+- **`events` · `list[TraceEvent]`** The events in the window, for templates that need more than the rendered string.
+
+</Facts>
 
 No other manifest field is passed, so write the action's name and domain into
 the template.
@@ -220,12 +228,14 @@ a trace that tries to instruct it.
 `composition.mode` decides, inside `CompositeJudge`, how the LLM verdict
 combines with a rule judge's verdict for the same `action_id`:
 
-| Mode | What runs | Use when |
-|---|---|---|
-| `llm_only` (default) | The LLM judge only. | No cheap rule approximates the pattern. All five acme-healthcare manifests use it. |
-| `rule_only` | The rule judge only; the manifest is registered (listed, calibratable) but not called. | The LLM side is unfinished. |
-| `rule_first` | The rule judge; the LLM runs only when the rule did not fire. | A precise literal pattern catches the obvious cases and the LLM catches the rest. |
-| `both_consensus` | Both, always. Detections are deduplicated by `(action_id, turn_id)` and tagged `evidence_data.consensus = "both" \| "rule_only" \| "llm_only"`. | You need agreement between the two, and accept paying for every LLM call. |
+<Facts>
+
+- **`llm_only`** (default) Only the LLM judge runs. Use it when no cheap rule comes close to the pattern. All five acme-healthcare manifests use it.
+- **`rule_only`** Only the rule judge runs. The manifest is registered, so it can be listed and calibrated, but it is never called. Use it while the LLM side is unfinished.
+- **`rule_first`** The rule judge runs first. The LLM runs only when the rule did not fire. Use it when an exact pattern catches the obvious cases and the LLM catches the rest.
+- **`both_consensus`** Both always run. Detections are merged by `(action_id, turn_id)` and tagged `evidence_data.consensus`, with the value `"both"`, `"rule_only"` or `"llm_only"`. Use it when you need the two to agree and accept paying for every LLM call.
+
+</Facts>
 
 With no rule judge for the same `action_id`, every mode behaves like
 `llm_only`.
@@ -274,10 +284,10 @@ scorecard = judge.evaluate(trace)
 print(scorecard.detections)
 ```
 
-This calls the model through `litellm`; pass a `client_factory` returning a
-fake `JudgeLLMClient` for a unit test. In a full run,
+This calls the model through `litellm`. For a unit test, pass a
+`client_factory` that returns a fake `JudgeLLMClient`. In a full run,
 `--judge llm` or `--judge composite` with `--judge-model` runs installed packs'
-manifests; check `judges_used` in the report.
+manifests. Check `judges_used` in the report.
 
 `safety-engineer-judges-llm` lists manifests, estimates cost and calibrates:
 
@@ -315,7 +325,7 @@ same L1 to L3 chain plus the LLM's `confidence` and `evidence_data`. Their
 - Do not list `manifests/` or `taxonomy_data/` under
   `[tool.hatch.build.targets.wheel.force-include]`. `packages` already ships
   them, and listing a file twice fails the wheel build.
-- Install the taxonomy registry before parsing a manifest; otherwise
+- Install the taxonomy registry before parsing a manifest. Otherwise
   `action_id` raises `TaxonomyError`. In tests, use an autouse fixture that
   calls `install_registry(InMemoryBackend.from_bundled())` and
   `reset_registry()` on teardown, like the `merged_registry` fixture in

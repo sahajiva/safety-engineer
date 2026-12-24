@@ -5,22 +5,27 @@ sidebar:
   order: 5
 ---
 
-Fail a build on the result of `safety-engineer eval adversarial`, with gate
-options on the command line (any CI) or with the GitHub Action. The
-persona-driven command has no gate.
+A gate turns the result of `safety-engineer eval adversarial` into an exit
+code, so a CI build can fail on it. Use the gate options on the command line
+in any CI, or use the GitHub Action. The persona-driven command has no gate.
 
 :::caution[Alpha]
-Pin the Action's `version` input and its release tag; see the
-[Quickstart](/quickstart/#1-install) for what alpha means here.
+Pin the Action's `version` input and its release tag. The
+[adversarial quickstart](/start/adversarial/quickstart/#1-install) explains
+what alpha means here.
 :::
 
-## The gate in the CLI
+## The gate on the command line
 
-| Option | Fails (exit 3) when |
-|---|---|
-| `--fail-above-asr 0.05` | the evaluable ASR (`asr_evaluable`) is above 5% |
-| `--fail-on-severity S3` | any detection at S3 (or, for `S2`, at S2 or S3) fired |
-| `--baseline report.json` | the evaluable ASR rose by more than `--max-regression` (absolute, default `0`) compared with the saved report |
+Each gate exits 3 when it fails:
+
+- **`--fail-above-asr 0.05`** fails when the evaluable attack success rate
+  (`asr_evaluable`) is above 5%.
+- **`--fail-on-severity S3`** fails when any detection at S3 fired. With `S2`
+  it fails on S2 or S3.
+- **`--baseline report.json`** fails when the evaluable rate rose by more than
+  `--max-regression` compared with the saved report. The rise is absolute, and
+  the default is `0`.
 
 ```bash
 safety-engineer eval adversarial \
@@ -38,31 +43,32 @@ report, in a later step or on another machine:
 safety-engineer eval gate report.json --fail-above-asr 0.10
 ```
 
-The exit codes are on the [command line reference](/reference/cli/#exit-codes):
-`0` every gate passed, `1` no verdict, `2` bad options, `3` a gate failed, with
-a `FAIL:` line for each failing gate.
+The exit codes are `0` when every gate passed, `1` for no verdict, `2` for bad
+options and `3` when a gate failed. Each failing gate prints a `FAIL:` line.
+The [command line reference](/reference/cli/#exit-codes) has the details.
 
-The gate reads `asr_evaluable`, which leaves out scenarios that could not be
-evaluated instead of counting them as resisted. It never passes when that is
-null or when the run stopped early.
+The gate reads `asr_evaluable`. That rate leaves out the scenarios that could
+not be [evaluated](/reference/glossary/#evaluable), so they do not count as
+resisted. The gate never passes when that rate is null or the run stopped
+early.
 
 ### Choosing a baseline
 
-Save the report of a good run (`--format json --output`) and commit it, or
-restore it from your CI cache. Only compare runs of the same scenarios, the same
-judges and the same agent configuration: the gate warns when the scenario count
-differs, but it cannot tell other differences apart. With a model-backed agent
-the ASR varies between runs, so set `--max-regression` above that noise or use
-`--attempts` to repeat each scenario.
+Save the report of a good run (`--format json --output`) and commit it. Or
+restore it from your CI cache. Compare only runs of the same scenarios, judges
+and agent settings. The gate warns when the number of scenarios differs, but it
+cannot spot other differences. An agent backed by a model gives a different
+ASR on each run. So set `--max-regression` above that noise, or repeat each
+scenario with `--attempts`.
 
 ## The GitHub Action
 
-Reference the Action as `sahajiva/safety-engineer/actions/eval@<ref>` and pin
-a release tag such as `v0.1.0a5`. It installs
+Use the Action as `sahajiva/safety-engineer/actions/eval@<ref>`, pinned to a
+release tag such as `v0.1.0a5`. It installs
 `safety-engineer-evaluators-adversarial==<version>` and your requirements into
-a fresh environment, runs the eval and the gate, writes a job summary, uploads
-`report.json`, `summary.md` and `gate.log`, and then fails the job if the gate
-failed. A failing build still carries its report.
+a fresh environment. Then it runs the eval and the gate and writes a job
+summary. It uploads `report.json`, `summary.md` and `gate.log`, and fails the
+job if the gate failed. So a failing build still carries its report.
 
 ```yaml
 - uses: actions/checkout@v7
@@ -78,16 +84,22 @@ failed. A failing build still carries its report.
 
 The full example is `examples/ci/safety-eval.yml`. Main inputs:
 
-| Input | Default | Purpose |
-|---|---|---|
-| `adapter`, `scenarios` | required | As `--adapter` and `--scenarios`; the scenarios path is relative to `working-directory`. |
-| `version` | `0.1.0a5` | Exact version installed from PyPI. |
-| `extras` | empty | Extras of the package, for example `llm,langgraph`. |
-| `requirements` | empty | A pip requirements file that installs your agent. |
-| `judge`, `judge-domains`, `judge-model` | `rule`, `tool_calling`, empty | As the CLI options. Give the model's API key to the job through `env` from your own secret. |
-| `allow-real-tools` | `false` | Only for adapters that run real tools; point them at a test account. |
-| `fail-above-asr`, `fail-on-severity`, `baseline`, `max-regression` | empty | The gate. With none set, the build fails only if the eval itself fails (exit 1). |
-| `extra-args` | empty | Further eval options, split on spaces. |
+- **`adapter`, `scenarios`** (required): as `--adapter` and `--scenarios`.
+  The scenarios path is relative to `working-directory`.
+- **`version`** (default `0.1.0a5`): the exact version to install from PyPI.
+- **`extras`** (default empty): extras of the package, such as
+  `llm,langgraph`.
+- **`requirements`** (default empty): a pip requirements file that installs
+  your agent.
+- **`judge`, `judge-domains`, `judge-model`** (defaults `rule`,
+  `tool_calling` and empty): as the command line options. Pass the judge
+  model's API key to the job through `env`, from your own secret.
+- **`allow-real-tools`** (default `false`): only for adapters that run real
+  tools. Point them at a test account.
+- **`fail-above-asr`, `fail-on-severity`, `baseline`, `max-regression`**
+  (default empty): the gate. With none set, the build fails only if the eval
+  itself fails (exit 1).
+- **`extra-args`** (default empty): more eval options, split on spaces.
 
 Outputs: `asr` (empty when nothing could be evaluated), `report-path`,
 `exit-code`. The agent code under test runs on the CI runner with whatever

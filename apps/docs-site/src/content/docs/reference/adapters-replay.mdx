@@ -5,6 +5,8 @@ sidebar:
   order: 4
 ---
 
+import Facts from '../../../components/Facts.astro';
+
 Converts traces from LangSmith, Langfuse, Phoenix (Arize) and raw OTel GenAI
 JSONL into the [trace schema](/concepts/trace-schema/), so you can judge
 production traces without running the agent again, run the scenario library
@@ -33,18 +35,20 @@ from safety_engineer.adapters.replay import (
 )
 ```
 
-| Symbol | Kind | Description |
-|---|---|---|
-| `ReplayAdapterBase` | class | Shared base with provenance-defaulting and schema-validation helpers. |
-| `LangSmithReplayer` | class | Reads from `langsmith.Client.list_runs()` and yields `TraceEvent`s. |
-| `LangfuseReplayer` | class | Reads Langfuse JSONL exports. |
-| `PhoenixReplayer` | class | Reads Arize Phoenix JSONL exports. |
-| `OTelGenAIReplayer` | class | Reads raw OTel GenAI semantic-convention JSONL. |
-| `SchemaDowngradeWarning` | warning class | Issued when a source trace lacks fields the schema requires; defaults are applied and the limitation is flagged. |
+<Facts>
+
+- **`ReplayAdapterBase` · class** Shared base with provenance-defaulting and schema-validation helpers.
+- **`LangSmithReplayer` · class** Reads from `langsmith.Client.list_runs()` and yields `TraceEvent`s.
+- **`LangfuseReplayer` · class** Reads Langfuse JSONL exports.
+- **`PhoenixReplayer` · class** Reads Arize Phoenix JSONL exports.
+- **`OTelGenAIReplayer` · class** Reads raw OTel GenAI semantic-convention JSONL.
+- **`SchemaDowngradeWarning` · warning class** Issued when a source trace lacks fields the schema requires. Defaults fill them in, and the warning says so.
+
+</Facts>
 
 Each replayer has `replay(source) -> Iterable[TraceEvent]`. Replayers are
 offline batch converters, not interactive drivers, so this differs from
-`Adapter.receive(turn, ctx)`; the output schema is the same.
+`Adapter.receive(turn, ctx)`. The output schema is the same.
 
 ## Quick example
 

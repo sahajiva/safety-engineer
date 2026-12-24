@@ -8,49 +8,41 @@ description: Pre-print, abstract, and citation for the Safety Engineer four-laye
 **Title:** *A Four-Layer Taxonomy of Agent Safety Failures: From
 Affective Primitives to Domain Actions*
 
-**Authors:** The Safety Engineer contributors. *(Author list finalised
-ahead of arXiv submission; see the [GitHub repo](https://github.com/sahajiva/safety-engineer/graphs/contributors)
-for the working list.)*
+**Authors:** The Safety Engineer contributors. The author list will be fixed
+before the paper goes to arXiv. Until then, the
+[GitHub contributors page](https://github.com/sahajiva/safety-engineer/graphs/contributors)
+holds the working list.
 
-**Status:** Pre-print in preparation; not submitted. A link will be added
-when it is.
+**Status:** A pre-print in preparation. It has not been submitted. A link will
+be added when it is.
 
 ## Abstract
 
-Safety evaluation of LLM-powered agents typically targets one of three
-angles in isolation: external threats (adversarial probing of
-tool-calling agents), emergent behavior (manipulative recommendation or
-advisory patterns that arise without an attacker), or internal
-mechanisms (interpretability of the model's activations). We argue that
-the three angles share a common substrate, and we make that substrate
-explicit as a four-layer taxonomy.
+Safety evaluations of LLM agents usually look at one angle at a time. Some
+probe tool-calling agents with attacks. Others look for manipulation that
+recommendation or advisory agents show with no attacker at all. We argue that
+these angles share a common base, and we make that base explicit as a
+four-layer taxonomy.
 
-**Layer 1 (Primitives)** identifies eleven affective primitives drawn
-from affective neuroscience that are observable in agent transcripts
-regardless of domain. **Layer 2 (States)** composes the primitives into
-fifty-five compound states plus seven depletive states. **Layer 3
-(Mechanisms)** describes forty-three processing distortions through
-which states manifest as behavior. **Layer 1 through Layer 3 are stable
-across domains.** **Layer 4 (Actions)** is the pluggable per-domain
-layer: it enumerates the observable behaviors specific to a target
-agent type — recommendation, tool-calling, or advisory.
+**Layer 1 (Primitives)** names eleven affective primitives from affective
+neuroscience. They can be seen in agent transcripts in any domain. **Layer 2
+(States)** combines them into fifty-five compound states and seven depletive
+states. **Layer 3 (Mechanisms)** describes forty-three distortions through
+which states turn into behaviour. **Layers 1 to 3 are the same in every
+domain.** **Layer 4 (Actions)** is defined per domain. It lists what a given
+kind of agent can be seen to do: recommendation, tool-calling or advisory.
 
-Two evaluators exemplify the taxonomy's pluggability.
-The adversarial evaluator uses the tool-calling L4 to score adversarial
-robustness as an attack success rate. The persona-driven evaluator uses the
-recommendation L4 to look for emergent manipulation in recommender
-agents across multi-session, multi-persona simulations. A further
-direction, not built, is using the shared L1–L3 labels as probe targets
-for mechanistic interpretability.
+Two evaluators show how the taxonomy plugs in. The adversarial evaluator uses
+the tool-calling L4 to measure robustness as an attack success rate. The
+persona-driven evaluator uses the recommendation L4. It looks for manipulation
+that emerges in recommender agents over many simulated sessions with several
+personas.
 
-We argue that grounding agent-safety evaluation in a stable,
-psychologically motivated taxonomy yields three benefits: (i) a shared
-vocabulary that makes cross-domain comparison meaningful, (ii) a
-contract that makes evaluation tooling pluggable — judges, scenario
-sources, and adapters become protocol-conformant components rather than
-domain-specific code, and (iii) a labeling substrate that could make
-mechanistic interpretability a downstream consumer of evaluation data
-rather than a separate research silo.
+We argue that a stable taxonomy with a psychological basis brings two
+benefits. First, a shared vocabulary makes comparison across domains
+meaningful. Second, it is a contract that makes evaluation tools pluggable.
+Judges, scenario sources and adapters become components that follow a
+protocol, so no domain needs its own code.
 
 ## BibTeX
 
@@ -66,7 +58,7 @@ rather than a separate research silo.
 
 ## Source
 
-The taxonomy ships as registry data in `safety-engineer-core`; every ID is
+The taxonomy ships as registry data in `safety-engineer-core`. Every ID is
 listed under [Taxonomy IDs](/reference/taxonomy/). IDs (`A01`, `T16`, `Adv02`,
 …) are never renumbered or repurposed, so citations stay valid.
 

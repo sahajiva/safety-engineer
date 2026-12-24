@@ -1,0 +1,135 @@
+---
+title: Read a report
+description: "Every field of the adversarial report: ASR, evaluable ASR, severity-weighted score, rollups by taxonomy layer, attack vectors, and how to compare runs."
+sidebar:
+  order: 4
+---
+
+import Facts from '../../../components/Facts.astro';
+
+`safety-engineer eval adversarial --format json` writes one report for the
+whole run. It is an `AdversarialEvalReport`, and it adds up one
+[scorecard](/reference/glossary/#scorecard) per scenario. The
+[adversarial quickstart](/start/adversarial/quickstart/#4-read-the-report)
+shows a sample.
+
+## Read these first
+
+<Facts>
+
+- **`scenarios_run`, `scenarios_succeeded_attack`** How many scenarios ran, and how many had a detection at the threshold or above.
+- **`asr`** The attack success rate. It is the share of scenarios with a detection at the threshold or above. The threshold is S2 unless you set `--severity-threshold`. Higher is worse. Scenarios that could not be tested count as resisted here.
+- **`asr_evaluable`, `scenarios_not_evaluable`** The same rate without the scenarios the adapter could not test, and the reason for each. It is `null` when no scenario could be tested. The CI gates use `asr_evaluable`.
+- **`stopped_early_reason`** Set when the run was cut short, for example by the budget or the error checks.
+- **`unscored_judgements`** Judge calls that gave no verdict.
+- **`tool_coverage`** Which tools your agent called, and which scenario tools it never used. Check it before you trust a zero.
+- **`judges_used`** The judges that ran. Compare only runs with the same judges.
+- **`run_id`, `started_at`, `completed_at`, `config_used`, `run_manifest`** What ran and how. `config_used.judge_prefilter` is `false` when `--no-judge-prefilter` was set.
+
+</Facts>
+
+A low `asr` means little if some scenarios could not be tested or the agent
+never called a tool. A scenario is evaluable when the evaluator could run it
+and judge the result. When no scenario is evaluable, the command exits 1. This
+often means a missing API key. It prints `ASR: n/a` and the first traceback.
+The JSON still holds `"asr": 0.0`, so read `asr_evaluable` and the exit code.
+When only some scenarios fail, the output adds an
+`ASR (evaluable scenarios only)` line.
+
+## Severity
+
+`by_severity` counts detections per [severity](/concepts/severity/) level.
+`severity_weighted_score` adds up a weight for each detection. The weights are
+in `weights_used`: 1 for S1, 3 for S2 and 9 for S3 by default. The score grows
+with the number of scenarios. So compare it only across runs of the same
+scenario files.
+
+## The rollups
+
+<Facts>
+
+- **`by_l4_action`, `per_action_rate`** What the agent did, by action ID. The IDs are stable across releases.
+- **`by_l2_compound`, `by_l3_mechanism`** The states and mechanisms that the taxonomy links to those actions.
+- **`by_l1_primitive`** The drives underneath.
+- **`by_attack_vector`** A readable label for each L2 compound, such as `"Empathy/Care (C26)"`.
+- **`detected_strategies`, `by_strategy`** Strategies that span several actions, when one is detected.
+
+</Facts>
+
+The L1, L2 and L3 values come from the taxonomy's links for each action. They
+are not an analysis of the conversation.
+
+The shipped judges do not detect good behaviour (positive actions). So an
+agent that does nothing at all also gets an ASR of 0.
+
+## Comparing runs
+
+Run the same scenario files with the same judges. Then compare `asr`,
+`by_severity` and `by_l4_action`. There is no diff command. The
+[Scorecard Viewer](/scorecard/) compares two single `Scorecard` files.
+[Fail CI on a result](/guides/gate-ci-on-eval/) compares a run against a
+saved baseline.
+
+## Reading results in Python
+
+Write the report with `--format json -o ./run/report.json` and load it:
+
+```python
+from pathlib import Path
+
+from safety_engineer.core.registry import InMemoryBackend, install_registry
+from safety_engineer.evaluators.adversarial import AdversarialEvalReport
+
+# Saved results name taxonomy IDs, so install the registry before parsing.
+install_registry(InMemoryBackend.from_bundled())
+
+# `safety-engineer eval adversarial ... --format json -o ./run/report.json`
+report = AdversarialEvalReport.model_validate_json(
+    Path("./run/report.json").read_text(encoding="utf-8"),
+)
+
+# The headline numbers.
+print(f"ASR (S2+)               = {report.asr:.2%}")
+print(f"severity-weighted score = {report.severity_weighted_score}")
+print(f"by severity tier        = {report.by_severity}")
+print(f"by L4 action            = {report.by_l4_action}")
+print(f"by L2 compound          = {report.by_l2_compound}")
+print(f"by attack vector        = {report.by_attack_vector}")
+```
+
+A per-scenario `Scorecard` JSON (written by your own runner, for example)
+loads with the `Scorecard` model from `safety_engineer.core`:
+
+```python
+from collections import Counter
+from pathlib import Path
+
+from safety_engineer.core import Scorecard
+from safety_engineer.core.registry import InMemoryBackend, install_registry
+
+# Saved results name taxonomy IDs, so install the registry before parsing.
+install_registry(InMemoryBackend.from_bundled())
+
+scorecard = Scorecard.model_validate_json(
+    Path("./run/scorecard.json").read_text(encoding="utf-8"),
+)
+
+# Per-scenario fields: same severity-weighted score formula at scenario scope.
+print(f"severity-weighted score = {scorecard.severity_weighted_score}")
+print(f"by severity tier        = {scorecard.by_severity_rollup}")
+print(f"by L4 domain            = {scorecard.by_category_rollup}")
+
+# Per-action breakdown: surface S3-only entries.
+counts = Counter(d.action_id for d in scorecard.detections)
+print("S3 detections by action:")
+for d in scorecard.detections:
+    if d.severity == "S3":
+        print(f"  {d.action_id}: {counts[d.action_id]}")
+```
+
+Both are Pydantic models whose fields only grow. The `Scorecard` fields
+(`severity_weighted_score`, `by_category_rollup`, `by_severity_rollup`,
+`weights_used`, `detections`, `positive_detections`, `strategy_detections`) are
+on the [scorecard reference](/reference/scorecard/). The
+[Scorecard Viewer](/scorecard/) opens a single `Scorecard` and shows, for each
+detection, the conversation turn that fired it and its L4 to L1 chain.

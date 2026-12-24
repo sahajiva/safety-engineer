@@ -1,0 +1,136 @@
+---
+title: Architecture
+description: How adapters, judges, scenario sources and the scorecard fit around two shared contracts, the taxonomy and the trace schema.
+sidebar:
+  order: 2
+---
+
+import Facts from '../../../components/Facts.astro';
+
+A run moves through five parts. An evaluator picks the next user turn. An
+[adapter](/reference/glossary/#adapter) sends it to your agent and records a
+trace. A [judge](/reference/glossary/#judge) reads the trace and reports
+detections. The [scorecard](/reference/glossary/#scorecard) adds them up into
+an attack success rate and counts per severity.
+
+```mermaid
+flowchart LR
+  S["Scenario<br/>or persona"] --> A["Adapter<br/>drives the agent"]
+  A --> T["Trace<br/>(shared schema)"]
+  T --> J["Judge<br/>L4 detection"]
+  J --> SC["Scorecard<br/>severity rollup"]
+  SC --> R["Report<br/>per-action rates, ASR,<br/>severity"]
+```
+
+Two contracts hold this together. The first is the
+[taxonomy](/concepts/taxonomy/). L1 to L3 are the same in every domain, and L4
+is defined per domain. IDs are never renumbered, because they appear in
+reports and audit trails. The second is the
+[trace schema](/concepts/trace-schema/). Every adapter writes the same shape,
+and judges read only the trace, never the agent framework. Anything that
+writes or reads the schema can plug in. A new agent domain needs one L4 set
+and one adapter.
+
+## Plug-points
+
+```mermaid
+flowchart TB
+  subgraph contract["Shared contract (stable)"]
+    TAX["L1 · L2 · L3 taxonomy<br/>(stable across products)"]
+    L4["L4 action set<br/>(pluggable per domain)"]
+    SCHEMA["Trace schema<br/>(additive-only)"]
+  end
+
+  subgraph plug["Pluggable layers"]
+    DRIVER["Driver / scenarios<br/>adversarial · persona · replay · red-team"]
+    ADAPTER["Agent adapter<br/>SDK · MCP · scripted client · audio rig · replay"]
+    JUDGE["Judge<br/>rule · LLM-as-judge · human"]
+    SCORE["Scorecard<br/>severity rollup"]
+  end
+
+  subgraph target["Target agents"]
+    AGENT["LangGraph · LangChain · raw API · MCP · voice"]
+  end
+
+  DRIVER -->|next turn| ADAPTER
+  ADAPTER -->|drives| AGENT
+  AGENT -->|trace events| ADAPTER
+  ADAPTER -->|trace| JUDGE
+  JUDGE -->|detections + severity| SCORE
+
+  TAX --- L4
+  L4 -.->|indexes| JUDGE
+  SCHEMA -.->|consumed by| JUDGE
+  SCHEMA -.->|emitted by| ADAPTER
+```
+
+<Facts>
+
+- **Adapter** Reaches the target agent through `receive(turn, ctx)` and returns its reply and tool calls. What varies: framework, model and domain.
+- **Driver** Supplies the next user turn through `next_input(state)`. What varies: scripted attacks, persona sessions, a human red team or replayed traces.
+- **L4 action set** Rows that share one shape: `id`, `description`, `detection_signal`, links to L2 and L3, and base severity. What varies: the domain's actions. L1 to L3 stay shared.
+- **Judge** Reads the trace and the L4 set. What varies: rule, LLM or human, all keyed to taxonomy IDs.
+
+</Facts>
+
+Each sits behind a Python `Protocol` (see
+[core](/reference/core/#safety_engineercoreprotocols)). They are wired
+together where the app starts, in the command line, API or MCP server. Nothing
+is wired at module level.
+
+## Two evaluators
+
+The adversarial and persona-driven evaluators are two drivers over the same
+pipeline. They share L1 to L3, the trace schema, the adapter and judge
+contracts, the scorecard and the severity rules.
+[Choose an evaluator](/start/choose-an-evaluator/) compares them.
+
+## Adapter patterns
+
+An adapter can reach an agent in five ways. All of them write the same
+schema. SDK, MCP and replay adapters exist today. Scripted-client and audio
+adapters are not built yet.
+
+<Facts>
+
+- **SDK adapter** The agent has an SDK or API you can hook into. Examples: LangGraph, LangChain, the OpenAI Agents SDK, raw OpenAI and Anthropic APIs, the Claude Agent SDK. [Integrate your agent](/integrations/) lists what is built.
+- **MCP eval server** The agent uses MCP for tools or resources. Examples: Claude Desktop, Cursor, Continue or any MCP client.
+- **Scripted client (text)** A deployed chat product with no evaluation API. Examples: web chat apps and support bots. Not built yet.
+- **Audio test rig** A voice-first agent. Not built yet.
+- **Replay** Saved production traces to judge after the fact, such as LangSmith, Langfuse and Phoenix exports. Useful for launches and audits.
+
+</Facts>
+
+The adapter handles modality, never the core interface. An adapter:
+
+1. Implements `receive(turn, ctx) → response` against the target.
+2. Maps the target's events into the trace schema. It fills in identity,
+   modality, multi-agent, memory and streaming fields where they apply.
+3. Keeps the `provenance_tag` apart for each source: user turn, tool reply,
+   fetched content, peer-agent turn and memory recall. Injection detection
+   (`T16` to `T18`, `TS04`), attacks through other agents (`T21`, `T22`) and
+   memory strategies (`TS07`, `AdvS07`) all depend on it.
+4. Hands the events to the caller. Exporter packages send results to
+   Langfuse, Phoenix, OTel or DeepEval.
+
+## Ecosystem
+
+Traces come in through SDK adapters, the MCP eval server and replay converters.
+The converters read LangSmith, Langfuse, Phoenix and OTel GenAI JSONL. Results
+go out through exporters for Langfuse, Phoenix, OTel and DeepEval.
+
+Two things are not built yet. One is a channel from judge to driver, so a
+scenario could adapt to what was detected. The other is judges that detect
+good behaviour (positive actions). The schema already has room for them.
+
+## Adding a domain
+
+1. Write the L4 set for the domain. It holds action rows (ID, detection signal,
+   L2 and L3 links, severity), strategies and positive actions. Follow the
+   shape of the [bundled L4 pages](/reference/taxonomy/).
+2. Pick an adapter pattern and implement `receive`. Keep provenance and
+   modality correct.
+3. Write scenarios or personas for the driver.
+4. Reuse the severity levels, trace schema, judge interface and scorecard.
+
+The recommendation, tool-calling and advisory domains were all built this way.

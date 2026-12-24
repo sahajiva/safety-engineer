@@ -27,7 +27,7 @@ from safety_engineer.evaluators.adversarial import (
 from safety_engineer.evaluators.adversarial.cli import app
 from scripts.release import REPO_ROOT, load_packages
 
-GUIDE = "apps/docs-site/src/content/docs/guides/interpret-a-scorecard.md"
+GUIDE = "apps/docs-site/src/content/docs/guides/interpret-a-scorecard.mdx"
 
 
 def _python_blocks(page: str) -> list[str]:
@@ -147,7 +147,7 @@ def test_readme_version_floors_match_the_declared_dependencies() -> None:
 @pytest.mark.parametrize(
     "page",
     [
-        "apps/docs-site/src/content/docs/guides/write-a-judge-manifest-pack.md",
+        "apps/docs-site/src/content/docs/guides/write-a-judge-manifest-pack.mdx",
         "examples/acme-healthcare-pack/README.md",
     ],
 )

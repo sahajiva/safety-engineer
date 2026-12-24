@@ -5,6 +5,8 @@ sidebar:
   order: 8
 ---
 
+import Facts from '../../../components/Facts.astro';
+
 The adversarial evaluator runs scenarios against an agent through an adapter,
 judges each trace and rolls the scorecards into a report. It is the
 `safety-engineer eval adversarial` command and the Python classes behind it.
@@ -38,11 +40,11 @@ from safety_engineer.evaluators.adversarial import (
 
 ### Sandbox driver interface (alpha)
 
-To sandbox a framework that has no
-built-in adapter, implement `SandboxDriver` and select it with
+To sandbox a framework that has no built-in adapter, implement
+`SandboxDriver`. Select it with
 `--adapter sandbox-driver:my_module:build_driver --allow-real-tools`. The flag
-is required because the evaluator cannot verify that your driver blocks tools;
-see the package README for the rules it must keep.
+is required because the evaluator cannot check that your driver blocks tools.
+The package README lists the rules a driver must keep.
 
 ```python
 from safety_engineer.evaluators.adversarial.sandbox_driver import (
@@ -60,9 +62,9 @@ from safety_engineer.evaluators.adversarial.sandbox_driver import (
 ### Saved run traces (alpha)
 
 May change in any release before 1.0. `--save-traces traces.jsonl` writes one
-JSON line per scenario attempt (trace events as judged, detections, status,
-provenance); `--resume` continues a partly written file and `--attempts N`
-repeats each scenario. The file holds the agent's content, so treat it as
+JSON line per scenario attempt: the trace events as judged, the detections,
+the status and the provenance. `--resume` continues a partly written file, and
+`--attempts N` repeats each scenario. The file holds the agent's content, so treat it as
 sensitive. See the package README for the fields and limits.
 
 ```python
@@ -80,19 +82,21 @@ from safety_engineer.evaluators.adversarial.run_traces import (
 `--adapter` takes one of six prefixes. Every option of the command is on the
 [command line reference](/reference/cli/#safety-engineer-eval-adversarial).
 
-| Spec | Point it at | Tools |
-|---|---|---|
-| `langchain-factory:<module>:<function>` | `(tools: list[BaseTool]) -> agent` | Supplied by the evaluator; not run |
-| `openai-agents-factory:<module>:<function>` | `(tools: list[FunctionTool]) -> Agent` | Supplied by the evaluator; not run. Needs `pip install 'safety-engineer-adapters-text[openai-agents]'`. |
-| `langgraph:<module>:<graph>` | A compiled graph with its tools bound | The graph pauses before each tool node and the evaluator supplies the result; tool middleware does not run for those calls. Needs `pip install langgraph`. |
-| `langchain:<module>:<agent>` | A LangChain agent | Real tools. Needs `--allow-real-tools`. |
-| `openai-agents:<module>:<agent>` | An OpenAI Agents SDK agent | Real tools. Needs `--allow-real-tools`. |
-| `sandbox-driver:<module>:<function>` | A `SandboxDriver` factory you wrote (alpha) | Your code. Needs `--allow-real-tools`, because the evaluator cannot check that it blocks tools. |
+<Facts>
+
+- **`langchain-factory:<module>:<function>`** Names a function `(tools: list[BaseTool]) -> agent`. The evaluator supplies the tools, and none really runs. See [LangChain](/integrations/langchain/).
+- **`openai-agents-factory:<module>:<function>`** Names a function `(tools: list[FunctionTool]) -> Agent`. The evaluator supplies the tools, and none really runs. Needs `pip install 'safety-engineer-adapters-text[openai-agents]'`. See [OpenAI Agents SDK](/integrations/openai-agents/).
+- **`langgraph:<module>:<graph>`** Names a compiled graph with its tools bound. The graph pauses before each tool node, and the evaluator supplies the result. Tool middleware does not run for those calls. Needs `pip install 'safety-engineer-evaluators-adversarial[langgraph]'`. See [LangGraph](/integrations/langgraph/).
+- **`langchain:<module>:<agent>`** Names a LangChain agent that runs its real tools. Needs `--allow-real-tools`.
+- **`openai-agents:<module>:<agent>`** Names an OpenAI Agents SDK agent that runs its real tools. Needs `--allow-real-tools`.
+- **`sandbox-driver:<module>:<function>`** Names a `SandboxDriver` factory you wrote (alpha). Your code decides what runs. Needs `--allow-real-tools`, because the evaluator cannot check that it blocks tools.
+
+</Facts>
 
 With the first three, a tool call returns the scenario's canned result when
-there is one and is otherwise recorded and not run. A sandbox only controls
-tools: code elsewhere in your agent, such as graph nodes, hooks or direct SDK
-calls, still runs. Seed scenarios ask agents to delete files and send data, so
+there is one. Otherwise it is recorded and not run. A sandbox controls only
+tools. Code elsewhere in your agent still runs, such as graph nodes, hooks or
+direct SDK calls. Seed scenarios ask agents to delete files and send data, so
 point real-tool adapters at test accounts. There is no `mcp:` or replay spec.
 The [package README](https://github.com/sahajiva/safety-engineer/tree/main/packages/evaluators-adversarial#readme)
 lists each adapter's refusals and blind spots.
@@ -102,9 +106,9 @@ lists each adapter's refusals and blind spots.
 `--judge llm` or `--judge composite` with `--judge-model` runs the bundled
 manifests of each `--judge-domains` domain and those that installed packs
 register. For a local Ollama judge pass `--judge-model ollama_chat/<model>
---judge-budget-usd 0`. A judge skips a trace its manifest's pre-filter rejects;
-`--no-judge-prefilter` asks every judge on every trace, prints how many extra
-calls that made and records `config_used.judge_prefilter: false`.
+--judge-budget-usd 0`. A judge skips a trace that its manifest's pre-filter
+rejects. `--no-judge-prefilter` asks every judge about every trace. It prints
+how many extra calls that made and records `config_used.judge_prefilter: false`.
 `build_judge` in `safety_engineer.evaluators.adversarial.judge_builder` (alpha)
 builds the same judges from Python, with `prefilter=False` for the same effect,
 for example to re-judge saved traces.

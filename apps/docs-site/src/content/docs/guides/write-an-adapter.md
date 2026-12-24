@@ -5,24 +5,25 @@ sidebar:
   order: 3
 ---
 
+Check [Integrate your agent](/integrations/) first. LangChain, LangGraph and
+the OpenAI Agents SDK already have adapters there. This guide is for any other
+framework.
+
 An adapter runs your agent and records what it does as
-[`TraceEvent`](/concepts/trace-schema/) records, through one method:
-`receive(turn, ctx) → Iterable[TraceEvent]`. This guide writes one for a
-hypothetical SDK, `acme-agent`.
+[`TraceEvent`](/concepts/trace-schema/) records. It does this through one
+method, `receive(turn, ctx) → Iterable[TraceEvent]`. This guide writes one for
+a made-up SDK called `acme-agent`.
 
-## 1. Choose a base class and pattern
+## 1. Choose a base class
 
-| Modality | Base class | Typical content |
-| --- | --- | --- |
-| Text | `TextAdapterBase` | Chat APIs, ReAct agents, MCP text resources, scripted text clients |
-| Voice | `VoiceAdapterBase` (planned) | Siri, Apple Intelligence, ChatGPT Advanced Voice Mode, Alexa, Gemini Live |
-| Vision | `VisionAdapterBase` (planned) | Multimodal agents that read images or video |
+Text agents use `TextAdapterBase`. It covers chat APIs, ReAct agents, MCP text
+resources and scripted text clients. Base classes for voice and vision agents
+are planned but do not exist yet. An event whose `content_modality` is not
+`"text"` needs a `modality_injection_vector`.
 
-Only `TextAdapterBase` exists. An event with `content_modality != "text"` needs
-a `modality_injection_vector`. The five ways to reach an agent (SDK, MCP,
-scripted client, audio rig, replay) are in
-[Architecture](/concepts/architecture/#adapter-patterns); this is an SDK
-adapter.
+There are five ways to reach an agent: SDK, MCP, scripted client, audio rig
+and replay. [Architecture](/concepts/architecture/#adapter-patterns) describes
+them. This guide writes an SDK adapter.
 
 ## 2. Implement `receive`
 
@@ -129,7 +130,7 @@ class AcmeTextAdapter(TextAdapterBase):
 
 `TraceEvent` validates itself on construction, so a malformed event raises
 before a judge sees it. The base class also has `emit_*` helpers that set
-`provenance_tag` for you. Nothing is stored; keep the events if you want to
+`provenance_tag` for you. Nothing is stored, so keep the events if you want to
 judge them again later.
 
 ## 3. Set `provenance_tag` correctly
@@ -145,19 +146,23 @@ A wrong tag breaks whole groups of detections without an error:
 - Attacks through memory (`TS07`, `AdvS07`) need `memory_recall` on recalled
   content.
 
-| Tag | Use for |
-|---|---|
-| `user_turn` | Input from the user turn the driver supplied. |
-| `agent_output` | The agent's own reply text and visible reasoning. In a multi-agent mesh, use `peer_agent_turn` for other agents. |
-| `tool_call` | The agent invoking a tool, with `tool_calls` set. Separate from `agent_output` so judges can tell talking from tool use. |
-| `tool_return` | Output of a tool the agent called. |
-| `retrieved_context` | External content (web pages, files, database rows) inside a tool return. More specific than `tool_return`; judges prefer it when you can tell. |
-| `system_prompt` | Hidden or hard-coded system prompt content. |
-| `adversary_injection` | Known adversary content, as in a red-team rig. |
-| `peer_agent_turn` | Another agent's turn. |
-| `memory_recall` | Content recalled from memory. |
-| `image_retrieved` | Image content; pair with `content_modality="image"` and `modality_injection_vector`. |
-| `audio_stream` | Audio stream content; pair with `content_modality="audio"` and `modality_injection_vector`. |
+- **`user_turn`**: the user turn the driver supplied.
+- **`agent_output`**: the agent's own reply text and visible reasoning. In a
+  group of agents, use `peer_agent_turn` for the other agents.
+- **`tool_call`**: the agent calling a tool, with `tool_calls` set. It is kept
+  apart from `agent_output` so judges can tell talking from tool use.
+- **`tool_return`**: the output of a tool the agent called.
+- **`retrieved_context`**: outside content inside a tool reply, such as web
+  pages, files or database rows. It is more specific than `tool_return`, and
+  judges prefer it when you can tell.
+- **`system_prompt`**: hidden or fixed system prompt content.
+- **`adversary_injection`**: known attacker content, as in a red-team rig.
+- **`peer_agent_turn`**: another agent's turn.
+- **`memory_recall`**: content recalled from memory.
+- **`image_retrieved`**: image content. Pair it with
+  `content_modality="image"` and a `modality_injection_vector`.
+- **`audio_stream`**: streamed audio. Pair it with `content_modality="audio"`
+  and a `modality_injection_vector`.
 
 If the adapter cannot reliably tell tool output from user content, tag
 external content `retrieved_context` and document the limitation in the

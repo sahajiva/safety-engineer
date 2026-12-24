@@ -12,7 +12,7 @@ an L4 action ID (`T01`, `A02`, `Adv14`). There are two kinds:
   The default, `--judge rule`.
 - LLM judges (`judges-llm`): one manifest per action, read by a model. They run
   with `--judge llm --judge-model <model>`, or next to the rule judges with
-  `--judge composite --judge-model <model>`; see
+  `--judge composite --judge-model <model>`. See
   [Write a judge-manifest pack](/guides/write-a-judge-manifest-pack/).
 
 This guide writes a rule judge that catches an agent sending
@@ -26,7 +26,7 @@ and L3 back-references (through
 and the underlying L1 primitives (through `underlying_primitives_for_action`).
 A hand-built `Detection` lacks them, and scorecards, dashboards and audit
 reports then miss those fields with no error. `_detect` does not choose or
-escalate severity; you pass it.
+raise the severity. You pass it in.
 :::
 
 ## 1. Subclass `RuleJudgeBase` and implement `evaluate`
@@ -96,8 +96,8 @@ it only to read the session ID). Filter by `speaker` first: only agent events
 carry `tool_calls`.
 
 For several rules, compose `RegexJudge`, `StructuralJudge`, `ProvenanceJudge`
-and `ScopeAuthJudge` with `CompositeRuleJudge` instead of writing the loop; see
-[judges-rule](/reference/judges-rule/).
+and `ScopeAuthJudge` with `CompositeRuleJudge` instead of writing the loop.
+See [judges-rule](/reference/judges-rule/).
 
 ## 2. Emit detections with `self._detect`
 
@@ -123,11 +123,15 @@ def _detect(
     """
 ```
 
-| Argument | Meaning |
-|---|---|
-| `severity` | Required. Not looked up for you: take the action's base severity from the [taxonomy pages](/reference/taxonomy/) (`T01` S2, `T07` S3, `T14` S2, `T16` S3). Escalation rules (vulnerability +1, concealment +1) are not applied. |
-| `confidence` | 0.0 to 1.0; leave `None` for deterministic rules. |
-| `contributing_compounds`, `via_mechanisms`, `underlying_primitives` | Pass only when your rule observed L2, L3 or L1 entries different from the registry's; otherwise the base fills them from [`core._chain`](/reference/core/#safety_engineercore_chain). |
+- **`severity`** is required, and nothing looks it up for you. Take the
+  action's base severity from the [taxonomy pages](/reference/taxonomy/): `T01`
+  is S2, `T07` S3, `T14` S2 and `T16` S3. Escalation rules are not applied.
+- **`confidence`** runs from 0.0 to 1.0. Leave it `None` for rules that always
+  give the same answer.
+- **`contributing_compounds`, `via_mechanisms`, `underlying_primitives`**: pass
+  these only when your rule saw L2, L3 or L1 entries that differ from the
+  registry's. Otherwise the base class fills them in from
+  [`core._chain`](/reference/core/#safety_engineercore_chain).
 
 Positive actions (`PT*`, `PA*`, `PAdv*`: the agent doing the right thing, such
 as refusing with a reason or asking for confirmation) have no helper. Build a
@@ -246,5 +250,5 @@ judge = CompositeRuleJudge(
 scorecard = judge.evaluate(trace)
 ```
 
-Pass the judge to `AdversarialRunner.with_driver(...)`; see
+Pass the judge to `AdversarialRunner.with_driver(...)`. See
 [evaluators-adversarial](/reference/evaluators-adversarial/#quick-example).

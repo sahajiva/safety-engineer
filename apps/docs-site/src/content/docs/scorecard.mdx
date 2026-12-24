@@ -5,13 +5,14 @@ description: Load a single Scorecard JSON, or a sample, and inspect each detecti
 
 import { ScorecardViewer } from '../../components/ScorecardViewer';
 
-Paste a `Scorecard` JSON, upload the file or pick a sample, then open a
-detection to see the conversation turn that triggered it, the judge's evidence
-and its L4 to L1 [taxonomy](/concepts/taxonomy/) chain.
+Paste a [scorecard](/reference/glossary/#scorecard) JSON, upload the file or
+pick a sample. Then open a detection. You see the conversation turn that
+triggered it, the judge's evidence and its L4 to L1
+[taxonomy](/concepts/taxonomy/) chain.
 
-The viewer takes one `Scorecard` (or a bundle with a `scorecard` key), not the
-report the command line writes. It runs in your browser: nothing is uploaded
-or stored. To compare two scorecards side by side, open
+The viewer reads one `Scorecard`, or a bundle with a `scorecard` key. The
+report that the command line writes is a different file and does not load
+here. The viewer runs in your browser, and nothing is uploaded or stored. To compare two scorecards side by side, open
 `?compare=regression-a,regression-b` for the bundled samples.
 
 <ScorecardViewer client:only="react" />

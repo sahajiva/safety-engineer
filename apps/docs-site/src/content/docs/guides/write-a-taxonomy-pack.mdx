@@ -5,16 +5,18 @@ sidebar:
   order: 3
 ---
 
+import Facts from '../../../components/Facts.astro';
+
 A taxonomy pack is a pip package that adds your own L1 to L4 entries to the
 [taxonomy registry](/reference/core/#safety_engineercoreregistry), so your
 codes appear in judges, scorecards and the command line like bundled ones,
 with no fork. This guide builds `acme-taxonomy-pack`, which adds one mechanism
 and one advisory action for a healthcare compliance team.
 
-Write one when a real detection fits no bundled code; check the
+Write one when a real detection fits no bundled code. Check the
 [taxonomy ID pages](/reference/taxonomy/) first, because a narrower duplicate
 splits results that could be compared. Bundled codes (`T16`, `Adv02`) never
-change; keeping your own codes stable is up to you, and the framework makes no
+change. Keeping your own codes stable is up to you. The framework makes no
 promise that `acme:Adv99` means the same in two organisations.
 
 ## How packs are found
@@ -49,7 +51,7 @@ acme-taxonomy-pack/
     └── test_pack.py                # loads the YAML, asserts validate_integrity() is clean
 ```
 
-`--dir` sets the parent directory; the command will not overwrite an existing
+`--dir` sets the parent directory. The command will not overwrite an existing
 one. Add `l1.yaml`, `l2.yaml`, `l4_recommendation.yaml` or
 `l4_tool_calling.yaml` by hand only for layers you extend.
 
@@ -75,11 +77,13 @@ acme_taxonomy_pack = "acme_taxonomy_pack:taxonomy_data_path"
 packages = ["src/acme_taxonomy_pack"]
 ```
 
-| Part | Value | Meaning |
-|---|---|---|
-| Group | `safety_engineer.taxonomy.entities` | Fixed; the group `discover_taxonomy_entry_points()` scans. |
-| Entry name | `acme_taxonomy_pack` | Shown in error messages. The namespace comes from `[project].name`. |
-| Target | `acme_taxonomy_pack:taxonomy_data_path` | Returns the directory holding the `l*.yaml` files. |
+<Facts>
+
+- **Group: `safety_engineer.taxonomy.entities`** Fixed. It is the group that `discover_taxonomy_entry_points()` scans.
+- **Entry name: `acme_taxonomy_pack`** Shown in error messages. The namespace comes from `[project].name`, not from this name.
+- **Target: `acme_taxonomy_pack:taxonomy_data_path`** Returns the directory that holds the `l*.yaml` files.
+
+</Facts>
 
 `taxonomy_data_path()` in the generated `__init__.py` returns
 `Path(__file__).parent / "taxonomy_data"`. The target may also be a `Path` or
@@ -90,8 +94,8 @@ the entry point together.
 
 Each file is a YAML list. Every entry has `id` (a UUID), `code`,
 `display_name`, `description` and `source_doc_url`, and optionally `aliases`,
-`deprecated` and `deprecated_reason`. The UUIDs below are for reading only;
-never reuse them.
+`deprecated` and `deprecated_reason`. The UUIDs below are for reading only.
+Never reuse them.
 
 ```yaml
 # l1.yaml: no fields beyond the shared ones. Rarely needed; the 11 bundled
@@ -157,15 +161,17 @@ The loader resolves every code in `formula`, `l2_targets`, `l3_mechanisms` and
 
 L4 fields:
 
-| Field | Required | Meaning |
-|---|---|---|
-| `subtype` | yes | `action`, `strategy` or `positive_action`; decides which code type (`L4ActionCode`, `L4StrategyCode`, `L4PositiveActionCode`) accepts it. |
-| `domain` | yes | `recommendation`, `tool_calling` or `advisory`. Packs add entities to these domains; they cannot add a domain. |
-| `base_severity` | no | `S1`, `S2`, `S3` or a `SeverityExpr`. Omit it when the judge always sets severity. |
-| `l2_targets` | no | L2 codes the action exploits; read by `l2_compounds_for_action` and `l2_depletive_states_for_action`. |
-| `l3_mechanisms` | no | L3 codes; read by `l3_mechanisms_for_action`. |
-| `detection_signal` | no | What a judge should look for. Not read by code. |
-| `composed_of` | no | Strategies only: the actions the strategy composes; read by `composing_actions_for_strategy`. |
+<Facts>
+
+- **`subtype` · required** `action`, `strategy` or `positive_action`. It decides which code type accepts the entry: `L4ActionCode`, `L4StrategyCode` or `L4PositiveActionCode`.
+- **`domain` · required** `recommendation`, `tool_calling` or `advisory`. A pack adds entries to these domains. It cannot add a domain.
+- **`base_severity` · optional** `S1`, `S2`, `S3` or a `SeverityExpr`. Leave it out when the judge always sets the severity.
+- **`l2_targets` · optional** The L2 codes the action exploits. `l2_compounds_for_action` and `l2_depletive_states_for_action` read it.
+- **`l3_mechanisms` · optional** The L3 codes. `l3_mechanisms_for_action` reads it.
+- **`detection_signal` · optional** What a judge should look for. No code reads it.
+- **`composed_of` · optional, strategies only** The actions the strategy is made of. `composing_actions_for_strategy` reads it.
+
+</Facts>
 
 A `SeverityExpr` has the shape the bundled data uses:
 
@@ -177,7 +183,7 @@ A `SeverityExpr` has the shape the bundled data uses:
 ```
 
 `when` is one of `cumulative`, `sustained`, `pervasive`, `combined` or
-`structural`; see [Severity](/concepts/severity/#escalation-rules).
+`structural`. See [Severity](/concepts/severity/#escalation-rules).
 
 Generate a UUID4 for every entity:
 
@@ -185,7 +191,7 @@ Generate a UUID4 for every entity:
 python -c "import uuid; print(uuid.uuid4())"
 ```
 
-The UUID is the registry's join key; never reuse one. A UUID that collides
+The UUID is the registry's join key, so never reuse one. A UUID that collides
 with the bundled taxonomy or another pack raises `TaxonomyCollisionError`.
 
 ## Namespaces
@@ -196,7 +202,7 @@ without a prefix, but the prefix keeps it from colliding with a future bundled
 code.
 
 - Use one prefix across every layer of the pack.
-- Write bundled references bare (`CARE`, `C10`); only your own codes carry
+- Write bundled references bare (`CARE`, `C10`). Only your own codes carry
   the prefix.
 - You may point at another pack's codes, but your pack then needs that pack
   installed. Prefer bundled L2 and L3 targets.
@@ -237,7 +243,7 @@ safety-engineer scaffold action --pack ./acme-taxonomy-pack --code Adv100 --doma
 ✓ Appended acme-taxonomy-pack:Adv100 (action) to acme-taxonomy-pack/src/acme_taxonomy_pack/taxonomy_data/l4_advisory.yaml
 ```
 
-`--code` takes the bare code; the namespace comes from `[project].name`. Fill
+`--code` takes the bare code. The namespace comes from `[project].name`. Fill
 in `display_name` and `description`, and review the default
 `base_severity: S2`:
 
@@ -329,5 +335,5 @@ d.action_id.entity.base_severity  # Severity | SeverityExpr | None, already reso
 - `Scorecard.from_detections` rolls the action into `by_category_rollup`,
   `by_l2_compound` and the other rollups, with the chain from your
   `l2_targets` and `l3_mechanisms`.
-- An LLM judge manifest keys on the same string; see
+- An LLM judge manifest keys on the same string. See
   [Write a judge-manifest pack](/guides/write-a-judge-manifest-pack/).
