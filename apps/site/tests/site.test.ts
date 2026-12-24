@@ -182,17 +182,49 @@ describe('landing site', () => {
     for (const file of pages()) {
       const html = readFileSync(file, 'utf8');
       const nav = html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? '';
-      const top = nav.replace(/<details[\s\S]*?<\/details>/, '');
+      const target = nav.match(/<button\b[^>]*\bpopovertarget="([^"]+)"/)?.[1];
+      expect(target, file).toBe('products-menu');
+      expect(
+        html.match(new RegExp(`<div\\b[^>]*\\bid="${target}"[^>]*\\bpopover>`, 'g')),
+        file,
+      ).toHaveLength(1);
+      expect(html.match(new RegExp(`\\bid="${target}"`, 'g')), file).toHaveLength(1);
+      expect(html, file).not.toMatch(/<details\b/);
+
+      const [top = '', panel = ''] = [
+        nav.replace(/<div\b[^>]*\bpopover>[\s\S]*<\/div>/, ''),
+        nav.match(/<div\b[^>]*\bpopover>([\s\S]*)<\/div>/)?.[1],
+      ];
+      // The first link is the fallback, hidden where popovers are supported.
       expect(
         [...top.matchAll(/<a\b[^>]*>([^<]*)<\/a>/g)].map((m) => m[1]),
         file,
-      ).toEqual(['Contact']);
-      expect(nav, file).toContain('<summary>Products</summary>');
-      expect(nav, file).toMatch(/<li class="menu-product">[\s\S]*Safety Toolkit/);
-      expect(nav, file).toMatch(/href="\/?#safety-toolkit">Overview<\/a>/);
-      expect(nav, file).toContain(`href="${DOCS_URL}/">Docs</a>`);
+      ).toEqual(['Products', 'Contact']);
+      expect(top, file).toMatch(/<a class="menu-fallback" href="\/?#safety-toolkit">/);
+
+      expect(panel.match(/<li class="menu-product">/g), file).toHaveLength(1);
+      expect(panel, file).toContain('Safety Toolkit');
+      expect(panel, file).toContain(`href="${DOCS_URL}/">Docs</a>`);
+      expect(panel, file).toMatch(/href="\/?#safety-toolkit">Overview<\/a>/);
       expect(nav, file).not.toContain(LAB_NAME);
     }
+    // "/#safety-toolkit" on the other pages has to exist on the home page.
+    expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('id="safety-toolkit"');
+  });
+
+  it('shows the same version in the menu of every page as on the product card', () => {
+    const badges = pages().flatMap((file) =>
+      [...readFileSync(file, 'utf8').matchAll(/class="badge">([^<]+)</g)].map((m) => m[1]),
+    );
+    expect(badges).toHaveLength(pages().length + 1);
+    expect(new Set(badges).size).toBe(1);
+  });
+
+  it('replaces the menu button with a plain link where popovers are not supported', () => {
+    const css = readFileSync(join(out, 'style.css'), 'utf8');
+    const block = css.match(/@supports not selector\(:popover-open\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
+    expect(block).toMatch(/\.menu-button,\s*\.menu-panel \{\s*display: none;/);
+    expect(block).toMatch(/\.menu-fallback \{\s*display: inline;/);
   });
 
   it('lists only the product that exists', () => {
