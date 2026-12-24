@@ -108,16 +108,50 @@ def _workflow() -> dict[Any, Any]:
 def test_publishing_waits_for_build_and_clean_install() -> None:
     publish = _workflow()["jobs"]["publish"]
     assert set(publish["needs"]) == {"build", "verify-install"}
+    uses = [str(step.get("uses", "")) for step in publish["steps"]]
+    action = next(u for u in uses if u.startswith("pypa/gh-action-pypi-publish@"))
+    # Pinned to a full commit, so a moved tag cannot change what publishes.
+    assert len(action.partition("@")[2].split()[0]) == 40
+    publish_step = next(s for s in publish["steps"] if s.get("uses") == action)
+    assert publish_step["with"]["attestations"] is True
+    assert not {"password", "user"} & set(publish_step["with"])
     steps = "\n".join(str(step.get("run", "")) for step in publish["steps"])
-    assert "--trusted-publishing always" in steps
     assert "--token" not in steps
 
 
-def test_only_the_publish_job_can_mint_an_oidc_token() -> None:
+def test_only_the_publish_and_attest_jobs_can_mint_an_oidc_token() -> None:
     workflow = _workflow()
     assert workflow["permissions"] == {"contents": "read"}
     for name, job in workflow["jobs"].items():
-        assert ("permissions" in job) == (name == "publish"), name
+        assert ("permissions" in job) == (name in {"publish", "attest"}), name
+
+
+def test_the_attest_job_only_signs_files_built_earlier() -> None:
+    attest = _workflow()["jobs"]["attest"]
+    assert attest["permissions"] == {
+        "contents": "read",
+        "id-token": "write",
+        "attestations": "write",
+    }
+    assert set(attest["needs"]) == {"build", "verify-install"}
+    assert "inputs.target != 'dry-run'" in attest["if"]
+    # No checkout and no shell: it runs no repository code.
+    assert all("run" not in step for step in attest["steps"])
+    assert not any(
+        str(step.get("uses", "")).startswith("actions/checkout")
+        for step in attest["steps"]
+    )
+    action = next(
+        s for s in attest["steps"] if "attest-build-provenance" in str(s.get("uses"))
+    )
+    assert len(action["uses"].partition("@")[2].split()[0]) == 40
+    assert "attest" in _workflow()["jobs"]["publish"]["needs"]
+
+
+def test_a_software_bill_of_materials_is_kept_with_the_run() -> None:
+    steps = _workflow()["jobs"]["build"]["steps"]
+    assert any("--format cyclonedx1.5" in str(s.get("run", "")) for s in steps)
+    assert any(s.get("with", {}).get("name") == "sbom" for s in steps)
 
 
 def test_metadata_problems_are_reported() -> None:

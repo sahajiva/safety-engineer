@@ -154,6 +154,23 @@ GitHub offers it once the file is on the default branch.
 
 A run that stops part way can be repeated; files already uploaded are skipped.
 
+## Provenance
+
+From the first release made by this workflow after the change, every uploaded
+file carries two signed statements of where it came from:
+
+- **PyPI attestation** (PEP 740, Sigstore), made by the publish step. PyPI shows
+  it beside the file. Check it with `pip install pypi-attestations` and
+  `pypi-attestations verify pypi --repository https://github.com/sahajiva/safety-engineer <file or pypi: URL>`.
+- **GitHub build provenance** (SLSA), made by the `attest` job from the files
+  built earlier in the same run. Check a downloaded file with
+  `gh attestation verify <file> -R sahajiva/safety-engineer`.
+
+Each run also keeps a CycloneDX bill of materials as the `sbom` artifact.
+Files uploaded before this change (`0.1.0a5`) carry no attestation, and PyPI
+cannot add one to an existing file; the first attested release is the next
+version. The signing steps run only on a real upload, not on a dry run.
+
 ## After publishing
 
 - In a new virtual environment, follow the quickstart's `pip install` command
