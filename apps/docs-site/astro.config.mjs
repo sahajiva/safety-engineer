@@ -96,6 +96,16 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Integrate your agent',
+          items: [
+            { label: 'Overview', link: '/integrations/' },
+            { label: 'LangChain', link: '/integrations/langchain/' },
+            { label: 'LangGraph', link: '/integrations/langgraph/' },
+            { label: 'OpenAI Agents SDK', link: '/integrations/openai-agents/' },
+            { label: 'Claude (Anthropic SDK)', link: '/integrations/anthropic/' },
+          ],
+        },
+        {
           label: 'Concepts',
           items: [
             { label: 'Taxonomy', link: '/concepts/taxonomy/' },

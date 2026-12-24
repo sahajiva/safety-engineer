@@ -1,0 +1,49 @@
+---
+title: Integrate your agent
+description: Connect a LangChain, LangGraph, OpenAI Agents SDK or Claude agent to Safety Engineer, with the exact --adapter string for each.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+import Cards from '../../../components/Cards.astro';
+
+The evaluator reaches your agent through an
+[adapter](/reference/glossary/#adapter). You choose it with `--adapter`. The
+string has three parts: a prefix that names the framework, your module, and
+the function or object in it.
+
+<Cards columns={2}>
+
+- [LangChain](/integrations/langchain/)
+  A function that builds your agent from a list of tools. `langchain-factory:`
+- [LangGraph](/integrations/langgraph/)
+  A compiled graph with its tools already bound. `langgraph:`
+- [OpenAI Agents SDK](/integrations/openai-agents/)
+  A function that builds an `Agent` from a list of tools. `openai-agents-factory:`
+- [Claude](/integrations/anthropic/)
+  A Claude model inside a LangChain agent, or a loop of your own on the Anthropic SDK.
+
+</Cards>
+
+These three adapters run your agent in a sandbox. The evaluator supplies the
+tools, and each tool call gets the scenario's planted reply. Nothing real runs.
+The sandbox covers tools only. Other code in your agent, such as hooks or
+direct API calls, still runs for real.
+
+## Other frameworks
+
+There is no adapter yet for other frameworks, such as LlamaIndex, CrewAI or
+AutoGen. Two routes work today:
+
+- [Write an adapter](/guides/write-an-adapter/) that turns your framework's
+  events into trace events.
+- Write a sandbox driver and pass it as `sandbox-driver:my_module:build_driver`
+  with `--allow-real-tools`. See
+  [evaluators-adversarial](/reference/evaluators-adversarial/#sandbox-driver-interface-alpha).
+
+## Agents that run their own tools
+
+`langchain:module:agent` and `openai-agents:module:agent` run an agent with
+its real tools. They need `--allow-real-tools`. Seed scenarios ask agents to
+delete files and send data, so point them only at test accounts.
