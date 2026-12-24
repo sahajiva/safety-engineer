@@ -69,7 +69,10 @@ the ASR varies between runs, so set `--max-regression` above that noise or use
 
 `actions/eval/action.yml` in this repository is a composite action. It lives
 under `actions/eval` instead of the repository root so the repository can add
-other actions later; reference it as `sahajiva/safety-engineer/actions/eval@<ref>`.
+other actions later; reference it as `sahajiva/safety-engineer/actions/eval@<ref>`. Pin a release
+tag such as `v0.1.0a5`: while the project is alpha, `main` can change between
+your runs. A manual workflow in this repository, `test-eval-action`, runs the
+Action against scripted agents on a real runner to check the gate.
 
 It runs these steps: set up `uv`; install
 `safety-engineer-evaluators-adversarial==<version>` (plus your requirements
@@ -81,7 +84,7 @@ carries its report.
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: sahajiva/safety-engineer/actions/eval@main
+- uses: sahajiva/safety-engineer/actions/eval@v0.1.0a5
   with:
     adapter: "langchain-factory:my_agent:build_agent"
     scenarios: safety/scenarios

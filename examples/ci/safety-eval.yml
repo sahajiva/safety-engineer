@@ -17,7 +17,7 @@ jobs:
 
       - name: Adversarial eval
         # Replace the ref with the release tag you tested against.
-        uses: sahajiva/safety-engineer/actions/eval@main
+        uses: sahajiva/safety-engineer/actions/eval@v0.1.0a5
         with:
           # Exact version of safety-engineer-evaluators-adversarial, installed from PyPI.
           version: "0.1.0a5"

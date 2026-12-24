@@ -1,5 +1,5 @@
 ---
-title: Safety Engineer
+title: Measure whether your AI agent behaves safely
 description: Open-source framework that measures whether an AI agent behaves safely, with a stable four-layer taxonomy, scripted scenarios and a CI gate.
 template: splash
 hero:
