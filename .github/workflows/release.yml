@@ -172,12 +172,24 @@ jobs:
         with:
           name: distributions
 
+      # The build makes every package; only the files in publish-order.txt (the
+      # packages the operator chose) are copied to upload/. The publish action
+      # sends a whole folder, so it must not see the others.
+      - name: Select the files to upload
+        run: |
+          set -euo pipefail
+          mkdir upload
+          while IFS= read -r file; do
+            cp "dist/$file" "upload/$file"
+          done < publish-order.txt
+          ls upload
+
       # Trusted publishing, plus a Sigstore attestation for every file (PEP 740)
       # that PyPI shows next to the release. skip-existing lets a re-run continue.
       - name: Publish to ${{ inputs.target }}
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
-          packages-dir: dist
+          packages-dir: upload
           repository-url: ${{ inputs.target == 'pypi' && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}
           skip-existing: true
           attestations: true

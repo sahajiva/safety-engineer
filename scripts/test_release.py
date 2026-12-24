@@ -114,6 +114,12 @@ def test_publishing_waits_for_build_and_clean_install() -> None:
     assert len(action.partition("@")[2].split()[0]) == 40
     publish_step = next(s for s in publish["steps"] if s.get("uses") == action)
     assert publish_step["with"]["attestations"] is True
+    # The action uploads a whole folder, so it must get only the selected files.
+    assert publish_step["with"]["packages-dir"] == "upload"
+    runs = [str(step.get("run", "")) for step in publish["steps"]]
+    select = next(i for i, run in enumerate(runs) if "publish-order.txt" in run)
+    assert 'cp "dist/$file" "upload/$file"' in runs[select]
+    assert select < publish["steps"].index(publish_step)
     assert not {"password", "user"} & set(publish_step["with"])
     steps = "\n".join(str(step.get("run", "")) for step in publish["steps"])
     assert "--token" not in steps
