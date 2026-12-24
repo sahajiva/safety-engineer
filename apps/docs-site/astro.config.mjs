@@ -40,6 +40,14 @@ export default defineConfig({
         { tag: 'meta', attrs: { property: 'og:image', content: `${site}/og.png` } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:alt',
+            content:
+              'Safety Engineer by Sahajiva Research Labs, with a shield made of four stacked layers',
+          },
+        },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: `${site}/og.png` } },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#0f172a' } },
@@ -79,7 +87,7 @@ export default defineConfig({
         {
           label: 'Persona-driven evaluation',
           items: [
-            { label: 'Quickstart', link: '/quickstart-recosafe' },
+            { label: 'Persona-driven quickstart', link: '/quickstart-recosafe' },
             { label: 'Recommendation demo', link: '/demos/recommendation' },
             { label: 'Persona-driven eval', link: '/concepts/persona-driven-eval' },
           ],
@@ -104,6 +112,7 @@ export default defineConfig({
         { label: 'Reference', autogenerate: { directory: 'reference' } },
         { label: 'Research', autogenerate: { directory: 'research' } },
         { label: 'Community', autogenerate: { directory: 'community' } },
+        { label: 'About', items: [{ label: 'Responsible use', link: '/about/responsible-use' }] },
       ],
       // Pagefind is bundled with Starlight by default.
     }),

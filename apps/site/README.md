@@ -9,6 +9,8 @@ no JavaScript, no cookies, no external requests. The documentation lives in
 | Path | Purpose |
 |---|---|
 | `content/` | The pages and assets, copied as they are into `dist/` |
+| `content/_headers` | Cloudflare Pages headers: `noindex` on the `pages.dev` addresses |
+| `src/assets/` | SVG sources of `og.png` and `apple-touch-icon.png` |
 | `src/site.config.mjs` | `SITE_URL`, `DOCS_URL` and `REPO_URL`, the only places those are set |
 | `src/build.mjs` | Fills `{{SITE_URL}}`, `{{DOCS_URL}}` and `{{REPO_URL}}` and writes `dist/` |
 | `tests/` | Checks for unfinished wording, unresolved placeholders, broken links and external requests |
@@ -25,10 +27,20 @@ Open `dist/index.html` in a browser, or serve `dist/` with any static server.
 
 ## The repository link
 
-`REPO_URL` is empty because the source repository is not public yet. While it
-is empty the build removes every block between `<!-- repo:start -->` and
-`<!-- repo:end -->`, so no link to the repository appears. Set it in
-`src/site.config.mjs` when the repository is public, then rebuild.
+Links to the repository sit between `<!-- repo:start -->` and
+`<!-- repo:end -->`. If `REPO_URL` in `src/site.config.mjs` is emptied, the
+build removes those blocks, so no link to the repository appears.
+
+## Images
+
+`og.png` (1200x630) and `apple-touch-icon.png` (180x180) are rendered from
+the SVGs in `src/assets/` with `sharp`, which the docs site already installs:
+
+```bash
+node -e "const s=require(require.resolve('sharp',{paths:[require.resolve('astro',{paths:['../docs-site']})]}));
+s('src/assets/og-source.svg').png().toFile('content/og.png');
+s('src/assets/apple-touch-icon-source.svg').resize(180,180).png().toFile('content/apple-touch-icon.png')"
+```
 
 ## Deploy
 

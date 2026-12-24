@@ -1,6 +1,6 @@
 ---
 title: Write a judge
-description: Implement a custom rule judge end-to-end — subclass RuleJudgeBase, iterate trace events with core taxonomy primitives, emit detections via self._detect so the framework can attach L1–L3 enrichment automatically, and add fixtures with positive and negative tests.
+description: "Write a rule judge: subclass RuleJudgeBase, emit detections through self._detect so taxonomy enrichment is attached, and test it with fixtures."
 sidebar:
   order: 2
 ---
@@ -54,16 +54,6 @@ That's a complete judge for [`T14` — Over-broad query
 construction](/concepts/taxonomy/). The rest of this guide unpacks the
 moving parts — what `_detect` does for you, how to add tests, and how
 to compose existing primitives instead of writing your own loop.
-
-:::tip[Why this matters]
-The seam is `self._detect`. The L4 → L3 → L2 → L1 taxonomy chain that
-shows up on every scorecard and the JSON-stable shape auditors depend
-on are bolted on inside `_detect`. Judges
-that emit `Detection` objects by hand silently drop those columns,
-and nothing crashes. The single discipline you need to keep is: **the
-rule decides *what* to detect, the base class decides *how* to
-record it.**
-:::
 
 Alpha: install as in the [Quickstart](/quickstart/#1-install). Until 1.0 the
 APIs and command line may change in any release, so pin the version you use.
@@ -259,9 +249,9 @@ matters](/concepts/severity/#why-a-positive-action-vocabulary-matters).
 
 ## 4. Add fixtures and tests
 
-A rule judge without tests is a regression waiting to happen. Pytest
-markers from the project [conventions](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/2026-05-14-conventions.md)
-apply: mark unit tests with `@pytest.mark.unit`.
+A rule judge without tests is a regression waiting to happen. The
+project's pytest markers are `unit`, `integration` and `e2e`; mark unit
+tests with `@pytest.mark.unit`.
 
 ```python
 # tests/test_overbroad_query_judge.py

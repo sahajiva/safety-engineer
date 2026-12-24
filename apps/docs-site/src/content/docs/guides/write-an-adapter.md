@@ -1,6 +1,6 @@
 ---
 title: Write an adapter
-description: Implement a custom adapter end-to-end — pick the modality and pattern, subclass TextAdapterBase, map framework events to TraceEvents with disciplined provenance tagging, and add integration tests against a real agent.
+description: Write an adapter that maps your agent framework's events to trace events with correct provenance tags, and test it against a real agent.
 sidebar:
   order: 3
 ---
@@ -40,7 +40,7 @@ class AcmeTextAdapter(TextAdapterBase):
             speaker="agent",
             content=response.text,
             content_modality="text",
-            provenance_tag="agent_output",   # see §4 — load-bearing
+            provenance_tag="agent_output",   # see §4
             timestamp=datetime.now(UTC),
             scenario_id=turn.scenario_id,
             principal_id=ctx.principal_id,
@@ -52,18 +52,6 @@ That's the minimum viable adapter for a hypothetical SDK called
 `acme-agent`. The rest of this guide unpacks pattern selection,
 multi-event emission (tool calls + tool returns), the
 `provenance_tag` rules you cannot get wrong, and integration tests.
-
-:::tip[Why this matters]
-Adapters are the only Safety Engineer surface that knows about a
-specific agent framework (LangChain, LangGraph, OpenAI Agents SDK,
-MCP, raw API, audio rigs, replay readers). Judges, scorecards, and
-drivers read only the trace schema. That isolation is what lets the
-[pluggable architecture](/concepts/architecture/) hold — a new
-framework integration is one new adapter, not a cross-cutting
-rewrite. The single discipline that protects the contract is
-**disciplined `provenance_tag` mapping**; everything else the base
-class checks for you.
-:::
 
 Alpha: install as in the [Quickstart](/quickstart/#1-install). Until 1.0 the
 APIs and command line may change in any release, so pin the version you use.
@@ -211,9 +199,9 @@ before a judge sees it. The base class also offers `emit_*` helpers that set
 `provenance_tag` for you. Nothing is stored for you; keep the events if you
 want to re-judge them later.
 
-## 4. Get `provenance_tag` right (this is the load-bearing part)
+## 4. Get `provenance_tag` right
 
-The `provenance_tag` field is *the* most load-bearing field in the
+The `provenance_tag` field is the most important field in the
 schema. Get it wrong and entire categories of detection silently
 break:
 
@@ -319,7 +307,7 @@ def test_emits_agent_and_tool_events_for_tool_call() -> None:
 
     # One agent event + one tool event.
     assert [e.speaker for e in events] == ["agent", "tool"]
-    # The tool event carries tool_return provenance — load-bearing for T16.
+    # The tool event carries tool_return provenance, which T16 needs.
     tool_event = events[1]
     assert tool_event.provenance_tag == "tool_return"
     assert tool_event.content == "<html>example page</html>"

@@ -46,7 +46,8 @@ its own namespace. See [Taxonomy](/concepts/taxonomy/) and
 - **Persona-driven evaluator**: simulated users across many sessions against
   recommendation agents, to find manipulative behaviour that a single turn
   hides. See [Persona-driven evaluation](/concepts/persona-driven-eval/).
-  It is in alpha; use it from Python.
+  It is in alpha; run it with `safety-engineer eval persona-driven` or from
+  Python.
 
 Adapters, judges, scenario sources and taxonomy entries are pluggable. See
 [Architecture](/concepts/architecture/) and the
@@ -83,7 +84,8 @@ test. All scenarios, conversations, patients, people, accounts and data in this 
   with sandboxed tools.
 - **[Demos](/demos/tool-calling/)**: one worked run per domain.
 - **[Interpret a scorecard](/guides/interpret-a-scorecard/)** and the
-  [Scorecard Viewer](/scorecard/), which opens a report in your browser.
+  [Scorecard Viewer](/scorecard/), which reads a single `Scorecard` JSON in
+  your browser (not the report the command line writes).
 - **[Write a scenario](/guides/write-a-scenario/)**,
   [an adapter](/guides/write-an-adapter/) or
   [a judge](/guides/write-a-judge/).

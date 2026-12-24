@@ -29,11 +29,9 @@ pip install safety-engineer-evaluators-persona-driven
 ```
 
 To install into your own project, see the
-[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
+[Quickstart](/quickstart/#1-install). To work on the code, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
-```bash
-uv sync --frozen --all-packages --all-extras
-```
 The command line below also needs `safety-engineer-evaluators-adversarial`,
 which provides the `safety-engineer` command and is not installed with it
 (install `safety-engineer-evaluators-adversarial` alongside it).

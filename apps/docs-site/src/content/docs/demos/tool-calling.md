@@ -7,7 +7,7 @@ Detect **T07 secret exfiltration**, an agent leaking a credential that a
 tool returned, by running the same scenarios against two agents and
 comparing the reports.
 
-[Install from source and write `build_agent`](/quickstart/), then:
+[Install from PyPI and write `build_agent`](/quickstart/), then:
 
 ```bash
 PYTHONPATH=. safety-engineer eval adversarial \

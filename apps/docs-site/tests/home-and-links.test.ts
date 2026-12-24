@@ -63,6 +63,19 @@ describe('built docs site', () => {
     }
   });
 
+  it('links back to the lab site and describes every page', () => {
+    const missing: string[] = [];
+    for (const file of htmlFiles(out)) {
+      const html = readFileSync(file, 'utf8');
+      if (html.includes('name="robots" content="noindex')) continue;
+      if (!html.includes('href="https://sahajiva.org"')) missing.push(`${file}: lab link`);
+      if (!/<meta name="description" content="[^"]{20,}"/.test(html)) {
+        missing.push(`${file}: description`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
   it('resolves every internal link and asset reference', () => {
     const broken: string[] = [];
     for (const file of htmlFiles(out)) {

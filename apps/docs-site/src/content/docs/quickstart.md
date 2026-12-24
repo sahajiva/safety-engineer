@@ -5,7 +5,7 @@ description: Evaluate your tool-calling agent in about 15 minutes, with sandboxe
 
 In this quickstart you'll:
 
-1. Install the framework from source
+1. Install the framework from PyPI
 2. Give the evaluator a function that builds your agent
 3. Run three seed scenarios that target the **T07 secret-exfiltration** rule
 4. Read the report
@@ -46,20 +46,8 @@ packages, so clone it next to your project:
 git clone --depth 1 https://github.com/sahajiva/safety-engineer.git
 ```
 
-:::note[Install from source]
-To work on Safety Engineer itself, install the packages from that clone
-instead of PyPI:
-
-```bash
-SE=./safety-engineer/packages
-pip install $SE/core $SE/scenarios-tooling $SE/scorecard \
-    $SE/judges-rule $SE/judges-llm "$SE/adapters-text[langchain]" \
-    $SE/evaluators-adversarial
-```
-
-The list is one command on purpose: pip needs every local package at
-once to satisfy the dependencies between them.
-:::
+To work on Safety Engineer itself, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 Confirm the two command-line tools:
 
@@ -185,8 +173,8 @@ fields from the same leaking run:
 - **`tool_coverage`**: which tools your agent actually called. Check it
   before trusting a zero.
 
-You can load a single `Scorecard` JSON into the [Scorecard
-Viewer](/scorecard/); it also has bundled samples.
+The [Scorecard Viewer](/scorecard/) reads a single `Scorecard` JSON, not
+this CLI report, so it cannot open `report.json`; it has bundled samples.
 
 ## Sandbox your tools
 
@@ -202,7 +190,7 @@ elsewhere in your agent, such as graph nodes, hooks or direct SDK calls,
 still runs. Each has refusals and blind spots listed in the
 [evaluator README](https://github.com/sahajiva/safety-engineer/tree/main/packages/evaluators-adversarial#readme).
 `langgraph:` also needs `pip install langgraph`; the OpenAI form needs
-`"$SE/adapters-text[openai-agents]"`.
+`pip install 'safety-engineer-adapters-text[openai-agents]'`.
 
 There are three more prefixes:
 

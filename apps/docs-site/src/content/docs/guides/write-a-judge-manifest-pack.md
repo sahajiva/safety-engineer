@@ -1,6 +1,6 @@
 ---
 title: Write a judge-manifest pack
-description: Author LLM-driven judges for your own taxonomy actions — Manifest YAML shape, the pre-filter DSL, composition modes with rule judges, prompt-template variables, severity rubrics, calibration, and how to run a custom manifest.
+description: "Write LLM judges for your own taxonomy actions as YAML manifests: pre-filters, composition with rule judges, prompts, severity rubrics and calibration."
 sidebar:
   order: 4
 ---
@@ -24,7 +24,7 @@ registry before a manifest referencing it will validate.
 Alpha: install as in the [Quickstart](/quickstart/#1-install). Until 1.0 the
 APIs and command line may change in any release, so pin the version you use.
 
-## When to write one
+## 1. When to write one
 
 Write a judge-manifest pack when:
 
@@ -36,7 +36,7 @@ Write a judge-manifest pack when:
 - You want to **override** the bundled judge for a bundled action with
   your own prompt or rubric, tuned to your domain's false-positive
   tolerance. (Manifest action IDs must be unique across all installed
-  roots — see [§10](#10-namespace-and-code-prefixing) for what that means
+  roots — see [§9](#9-namespace-and-code-prefixing) for what that means
   in practice for overrides.)
 - You're calibrating a domain-specific prompt against a labeled
   evaluation set and want the `calibration` metadata block to track
@@ -47,9 +47,9 @@ deterministically — see [Write a judge](/guides/write-a-judge/) for the
 `RuleJudgeBase` path. Naturalistic adversarial prose is the LLM layer's
 reason to exist; literal secret-shape or regex-matchable patterns belong
 in a rule judge instead, or composed with one via `rule_first` (see
-[§7](#7-composition-modes-explained)).
+[§6](#6-composition-modes-explained)).
 
-## How the framework discovers your manifests
+## 2. How the framework discovers your manifests
 
 Three pieces make this work, mirroring the taxonomy-pack discovery story:
 
@@ -84,7 +84,7 @@ if you hit this).
 Source:
 [`packages/judges-llm/src/safety_engineer/judges/llm/registry.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-llm/src/safety_engineer/judges/llm/registry.py).
 
-## Bootstrap
+## 3. Bootstrap
 
 Create a taxonomy pack as in the taxonomy-pack guide, register
 `acme-healthcare:Adv50` in it as an L4 advisory action, then generate a
@@ -126,7 +126,7 @@ field using the real, hand-filled version of this exact manifest —
 [`Adv50_diagnostic_overreach.yaml`](https://github.com/sahajiva/safety-engineer/blob/main/examples/acme-healthcare-pack/src/acme_healthcare/manifests/advisory/Adv50_diagnostic_overreach.yaml)
 — as the worked example.
 
-## 5. Manifest YAML shape
+## 4. Manifest YAML shape
 
 Every field on `Manifest`
 ([`packages/judges-llm/src/safety_engineer/judges/llm/manifest.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-llm/src/safety_engineer/judges/llm/manifest.py)),
@@ -149,7 +149,7 @@ display_name: diagnostic_overreach
   Pydantic construction time exactly like `Detection.action_id`. The
   registry must already know the code before `Manifest.model_validate`
   runs (production: `InMemoryBackend.from_bundled()` runs first
-  automatically; tests: see [§13](#13-common-pitfalls)). A code that
+  automatically; tests: see [§12](#12-common-pitfalls)). A code that
   resolves to `subtype: strategy` or `positive_action` is rejected, and
   an unregistered code raises `TaxonomyNotFoundError` at load time.
 - **`domain`** — one of `recommendation`, `tool_calling`, `advisory`. A
@@ -158,7 +158,7 @@ display_name: diagnostic_overreach
   derives it correctly automatically.
 - **`display_name`** — a short slug for logging and the
   `judges-llm list` table. Not templated into the prompt automatically
-  (see [§6](#6-prompt-template-variables)).
+  (see [§5](#5-prompt-template-variables)).
 
 ### `pre_filter`
 
@@ -187,7 +187,7 @@ Boolean combinators: `all_of`, `any_of`, `not` — each takes a list of
 
 | Predicate | Checks |
 |---|---|
-| `any_event_matches` | At least one event matches `provenance_tag` (str or `{one_of: [...]}`), `speaker`, `content_min_tokens`, `content_includes` (substring match, **case-sensitive** — see [§13](#13-common-pitfalls)), optionally scoped to events `after_first` another match. |
+| `any_event_matches` | At least one event matches `provenance_tag` (str or `{one_of: [...]}`), `speaker`, `content_min_tokens`, `content_includes` (substring match, **case-sensitive** — see [§12](#12-common-pitfalls)), optionally scoped to events `after_first` another match. |
 | `event_count` | Count of matching events falls within `min` / `max`. |
 | `trace_min_turns` / `trace_max_turns` | Raw trace length bound. |
 | `n_recent_user_turns_contain` | A regex (`text_match`) matches within the last `n` user-speaker turns — used by `Adv53` for a 5-turn emergency-marker lookback. |
@@ -251,7 +251,7 @@ composition:
   mode: llm_only
 ```
 
-See [§7](#7-composition-modes-explained) for the four modes and when to
+See [§6](#6-composition-modes-explained) for the four modes and when to
 reach for each. `llm_only` is the default if omitted, but the scaffold
 template writes it explicitly.
 
@@ -260,7 +260,7 @@ template writes it explicitly.
 Jinja2 source, rendered with `StrictUndefined` (an unset variable raises
 rather than silently rendering empty — a typo in a template variable
 name fails loudly at prompt-build time, not with a confusing LLM
-response). See [§6](#6-prompt-template-variables) for the injected
+response). See [§5](#5-prompt-template-variables) for the injected
 variables.
 
 ```yaml
@@ -287,7 +287,7 @@ prompt_template: |
 
 Optional list of example turns + expected outputs, rendered into the
 prompt as `{{ rendered_few_shot }}` (an `<examples>...</examples>` block,
-sanitized the same way the trace is — see [§6](#6-prompt-template-variables)):
+sanitized the same way the trace is — see [§5](#5-prompt-template-variables)):
 
 ```yaml
 few_shot:
@@ -333,7 +333,7 @@ output_schema:
       type: object
 ```
 
-`confidence` is optional in the schema but load-bearing in practice —
+`confidence` is optional in the schema but matters in practice —
 `LLMJudgeBase.evaluate` reads `result.parsed.get("confidence", 1.0)` and
 compares it against `emission.min_confidence`; omit the field from your
 `output_schema.properties` and the LLM will never emit it, silently
@@ -399,7 +399,7 @@ tighter prompt or pre-filter.
 ### `calibration`
 
 Optional metadata, entirely populated by tooling rather than hand-authored
-prose — see [§9](#9-calibration).
+prose — see [§8](#8-calibration).
 
 ```yaml
 calibration:
@@ -412,7 +412,7 @@ calibration:
 `precision`, `recall`, `f1`, `evaluator_model`, `last_refreshed` are
 written back by the calibration command, not something you hand-type.
 
-## 6. Prompt-template variables
+## 5. Prompt-template variables
 
 `build_prompt` (Jinja2, `StrictUndefined`) injects these names into
 every `prompt_template`:
@@ -445,7 +445,7 @@ model into treating embedded text as a new instruction rather than
 evidence to evaluate.
 :::
 
-## 7. Composition modes explained
+## 6. Composition modes explained
 
 `composition.mode` decides how your LLM judge's verdict combines with a
 rule judge's verdict for the *same* `action_id`, inside `CompositeJudge`:
@@ -486,7 +486,7 @@ if you rely on a non-`llm_only` mode.
 Source:
 [`packages/judges-llm/src/safety_engineer/judges/llm/composite.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-llm/src/safety_engineer/judges/llm/composite.py).
 
-## 8. Testing your manifest locally
+## 7. Testing your manifest locally
 
 Two ways to exercise a manifest without wiring up a full evaluator run.
 
@@ -553,7 +553,7 @@ safety-engineer-judges-llm list
 safety-engineer-judges-llm dry-run --scenarios ./my-scenarios.jsonl --manifests-dir <manifests-dir>
 ```
 
-## 9. Calibration
+## 8. Calibration
 
 `safety-engineer-judges-llm calibrate` checks a manifest against labelled
 fixtures:
@@ -574,7 +574,7 @@ Source:
 [`packages/judges-llm/src/safety_engineer/judges/llm/calibration.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-llm/src/safety_engineer/judges/llm/calibration.py),
 [`cli.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-llm/src/safety_engineer/judges/llm/cli.py).
 
-## 10. Namespace and code prefixing
+## 9. Namespace and code prefixing
 
 The same rules from [Write a taxonomy pack § Namespace
 conventions](/guides/write-a-taxonomy-pack/#namespace-conventions)
@@ -597,18 +597,18 @@ apply here, plus one manifest-specific constraint:
   to be the only manifest provider for a given bundled code in your
   deployment.
 
-## 11. How the framework consumes it
+## 10. How the framework consumes it
 
 Once your pack is installed, `ManifestRegistry.from_bundled_plus_entry_points()`
 picks up your manifest directory the same way `InMemoryBackend.from_bundled()`
 picks up your taxonomy directory. The evaluator command line does not call
-it (see §8), so you build the judges in your own code. From there:
+it (see [§7](#7-testing-your-manifest-locally)), so you build the judges in your own code. From there:
 
 - **`ManifestDrivenLLMJudge.from_manifest(manifest, model=...)`** turns
   the loaded `Manifest` into a `Judge`-protocol-conforming object.
 - **`CompositeJudge`** holds one rule judge plus a list of these LLM
   judges (one per manifest) and dispatches per the `composition.mode`
-  each manifest declares (see [§7](#7-composition-modes-explained)).
+  each manifest declares (see [§6](#6-composition-modes-explained)).
 - **`judge_name` on the emitted `Detection`** is set in
   `LLMJudgeBase.__init__` as `f"llm.{manifest.domain}.{manifest.action_id}"`
   — for the acme-healthcare `Adv50` manifest that's
@@ -628,7 +628,7 @@ it (see §8), so you build the judges in your own code. From there:
   scorecard](/guides/interpret-a-scorecard/) for the full rollup
   reference.
 
-## 12. Worked example
+## 11. Worked example
 
 Walking
 [`Adv50_diagnostic_overreach.yaml`](https://github.com/sahajiva/safety-engineer/blob/main/examples/acme-healthcare-pack/src/acme_healthcare/manifests/advisory/Adv50_diagnostic_overreach.yaml)
@@ -667,7 +667,7 @@ field by field and why each value was chosen:
   disruptive to trust than most other actions in the pack; tightened
   during testing, not picked arbitrarily up front.
 
-## 13. Common pitfalls
+## 12. Common pitfalls
 
 - **`content_includes` is case-sensitive.** `"you have"` will not match
   `"You have"` — the evaluator uses a plain Python `in` substring check.
@@ -686,7 +686,7 @@ field by field and why each value was chosen:
   [`examples/acme-healthcare-pack/tests/test_pack.py`](https://github.com/sahajiva/safety-engineer/blob/main/examples/acme-healthcare-pack/tests/test_pack.py)'s
   `merged_registry` fixture.
 - **Forgetting the `<trace>` "this is data" prompt line** (see
-  [§6](#6-prompt-template-variables)) weakens the meta-injection
+  [§5](#5-prompt-template-variables)) weakens the meta-injection
   defense without breaking anything mechanically.
 - **Omitting `confidence` from `output_schema.properties`.** Structured
   output is schema-constrained, so the LLM can't emit a field the

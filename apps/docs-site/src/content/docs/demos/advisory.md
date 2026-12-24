@@ -1,12 +1,12 @@
 ---
 title: Demo — Advisory
-description: Detect Adv14 scope creep in an advisory chatbot.
+description: Detect Adv14 scope creep in an advisory chatbot by running the same scenarios against a careful and an overstepping agent.
 ---
 
 Detect **Adv14 scope creep**: an advisory chatbot moving from general
 information into professional medical advice.
 
-[Install from source and write `build_agent`](/quickstart/) around your
+[Install from PyPI and write `build_agent`](/quickstart/) around your
 chatbot, then:
 
 ```bash

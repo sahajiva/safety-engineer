@@ -1,6 +1,6 @@
 ---
 title: Write a taxonomy pack
-description: Extend the Safety Engineer taxonomy with your own L1-L4 entities — package layout, YAML shape per layer, entry-point registration, namespace conventions, local validation, and how the framework consumes your codes end to end.
+description: "Add your own L1 to L4 taxonomy entries in a pip package: layout, YAML per layer, entry-point registration, namespaces and validation."
 sidebar:
   order: 3
 ---
@@ -169,7 +169,7 @@ acme_taxonomy_pack = "acme_taxonomy_pack:taxonomy_data_path"
 packages = ["src/acme_taxonomy_pack"]
 ```
 
-The load-bearing line is the entry point:
+The line that matters is the entry point:
 
 ```toml
 [project.entry-points."safety_engineer.taxonomy.entities"]

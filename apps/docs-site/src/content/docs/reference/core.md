@@ -25,11 +25,8 @@ pip install safety-engineer-core
 ```
 
 To install into your own project, see the
-[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
-
-```bash
-uv sync --frozen --all-packages --all-extras
-```
+[Quickstart](/quickstart/#1-install). To work on the code, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 Requires Python 3.12+. Runtime dependencies: `pydantic`, `pydantic-settings`,
 `typing-extensions`. The package depends on no other `safety_engineer.*`
@@ -350,8 +347,6 @@ for the full list.
 
 - [Package README on GitHub](https://github.com/sahajiva/safety-engineer/tree/main/packages/core) —
   canonical source.
-- [Component overview spec](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/components/core/overview.md) —
-  interface contract and phase timeline.
 - [Trace Schema concepts](/concepts/trace-schema/) — field-by-field reference.
 - [Taxonomy concepts](/concepts/taxonomy/) — what each ID means.
 - [Write a taxonomy pack](/guides/write-a-taxonomy-pack/) — extend the

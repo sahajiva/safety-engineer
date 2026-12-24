@@ -33,12 +33,8 @@ pip install 'safety-engineer-adapters-text[langchain]'
 ```
 
 To install into your own project, see the
-[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
-
-```bash
-uv sync --frozen --all-packages --all-extras
-```
-
+[Quickstart](/quickstart/#1-install). To work on the code, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 
@@ -100,7 +96,6 @@ For the end-to-end driver pattern (adapter + driver + runner) see the
 
 ## Full documentation
 
-- [Component overview spec](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/components/adapters-text/overview.md)
 - [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-text)
 - [`Adapter` Protocol](/reference/core/#safety_engineercoreprotocols) in `core`
 - [Architecture concepts](/concepts/architecture/) — where adapters sit in the pipeline

@@ -1,6 +1,6 @@
 ---
 title: Persona-driven evaluation
-description: Why the persona-driven evaluator simulates multi-turn user behavior across sessions, and how the BehavioralAggregator detects manipulation patterns that single-turn evals miss.
+description: How the persona-driven evaluator simulates users across sessions to find manipulation patterns that a single-turn eval misses.
 ---
 
 Single-turn adversarial evaluation catches

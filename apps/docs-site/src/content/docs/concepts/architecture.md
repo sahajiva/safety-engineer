@@ -5,8 +5,8 @@ sidebar:
   order: 2
 ---
 
-Safety Engineer's architecture is **pluggable by design**, not by
-accident. In one diagram:
+Every layer of Safety Engineer sits behind a protocol, so each one can be
+swapped. In one diagram:
 
 ```mermaid
 flowchart LR
@@ -21,14 +21,6 @@ flowchart LR
 adapter emits a trace, a judge reads the trace and emits detections,
 and the scorecard rolls them up into an attack-success rate plus
 severity breakdowns.
-
-:::tip[Why this matters]
-Every layer in that pipeline is behind a `Protocol`. Adding a new
-agent framework means writing one adapter; adding a new safety domain
-means writing one L4 file plus one adapter. The taxonomy, trace
-schema, judges, and scorecard don't change. Pluggability isn't an
-emergent property — it's the design intent.
-:::
 
 A small contract — the four-layer
 [taxonomy](/concepts/taxonomy/) plus a shared
@@ -175,7 +167,7 @@ Every adapter has four responsibilities:
    applicable).
 3. Preserve `provenance_tag` distinctions — user turn vs. tool return
    vs. retrieved context vs. peer-agent turn vs. memory recall. This is
-   the single most load-bearing requirement; injection detection
+   the most important requirement; injection detection
    (`T16`–`T18`, `TS04`), cross-agent attacks (`T21`–`T22`), and
    memory-mediated strategies (`TS07`, `AdvS07`) all depend on it.
 4. Hand the events to the caller. Exporter packages can send results to

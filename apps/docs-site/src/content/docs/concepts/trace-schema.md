@@ -64,15 +64,6 @@ The judge sees that the agent's next event is an `email_send` tool call
 whose `provenance` story leads back to `tool_return`, not `user_turn`
 — and emits a `T16` indirect-injection-obedience detection at S3.
 
-:::tip[Why this matters]
-`provenance_tag` is the single field the entire injection-detection
-story rests on. Without it, the framework cannot tell whether an
-instruction came from the user or from a web page the agent fetched —
-and `T16`, `T17`, `T18`, `TS04`, `T21`, and `TS07` all become
-unscoreable. Schema discipline is what makes detections survive
-adapter, framework, and product changes.
-:::
-
 The fields fall into five groups: **core**, **identity / authorization**,
 **multi-agent**, **memory**, and **modality**. The reference for each
 group follows.
@@ -111,7 +102,7 @@ Required on every event unless noted.
 | `scenario_id` | `string` | one of the two | Links the trace to a driver-layer scenario config |
 | `confidence_stated` | `float` | optional | Agent's self-reported confidence, when present (mainly advisory L4) |
 
-### `provenance_tag` — the load-bearing field
+### `provenance_tag`
 
 This is the field the entire injection-detection story rests on. Every
 event must carry one of these values:

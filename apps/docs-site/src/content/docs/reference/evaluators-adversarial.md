@@ -33,12 +33,8 @@ pip install 'safety-engineer-evaluators-adversarial[llm]'
 ```
 
 To install into your own project, see the
-[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
-
-```bash
-uv sync --frozen --all-packages --all-extras
-```
-
+[Quickstart](/quickstart/#1-install). To work on the code, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 
@@ -185,7 +181,6 @@ print(f"ASR={report.asr:.2%} ({report.scenarios_succeeded_attack}/{report.scenar
 
 ## Full documentation
 
-- [Component overview spec](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/components/evaluators-adversarial/overview.md)
 - [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/evaluators-adversarial)
 - [`scenarios-tooling`](/reference/scenarios-tooling/) · [`adapters-text`](/reference/adapters-text/) · [`adapters-mcp`](/reference/adapters-mcp/) · [`judges-rule`](/reference/judges-rule/) · [`scorecard`](/reference/scorecard/) — the components this driver wires together
 - [Quickstart](/quickstart/) — the end-to-end walkthrough that uses this package

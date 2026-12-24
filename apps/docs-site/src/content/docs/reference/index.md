@@ -1,6 +1,6 @@
 ---
 title: Reference
-description: Per-package API reference for the Safety Engineer framework.
+description: "API reference for each Safety Engineer package: what it installs, its public API and how it fits the pipeline."
 sidebar:
   order: 0
 ---

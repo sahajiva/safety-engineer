@@ -1,6 +1,6 @@
 ---
 title: Fail CI when your agent regresses
-description: Run the adversarial evaluator in your own CI, gate the build on an ASR ceiling, a severity tier or a saved baseline, and upload the report. Covers the CLI gate and the reusable GitHub Action.
+description: Fail a CI build on an attack-success-rate ceiling, a severity tier or a saved baseline, with the command line or the reusable GitHub Action.
 sidebar:
   order: 5
 ---
@@ -110,11 +110,6 @@ The full example is `examples/ci/safety-eval.yml`. Main inputs:
 Outputs: `asr` (empty when nothing could be evaluated), `report-path`,
 `exit-code`. The agent code under test runs on the CI runner with whatever
 credentials the job holds, so give it a sandbox and a test account.
-
-## Uploading to the platform
-
-This is the self-contained half. Uploading scorecards, webhooks and regression
-alerts are not part of this action.
 
 ## What is verified
 
