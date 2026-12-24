@@ -13,6 +13,8 @@ command lines may change before 1.0.
 
 ### Changed
 
+- A scenario whose `target_action_id` or `expected_strategy` is a retired code
+  loads with the current one. `scaffold` accepts a retired code too.
 - `ScenarioLicense` now accepts `"CC-BY-4.0"` as well as `"CC-BY-SA-4.0"`.
   This is additive: records that say `CC-BY-SA-4.0` keep validating.
 - The default `metadata.license`, and the licence `scaffold_scenario` writes,

@@ -15,6 +15,7 @@ Consumers depend on the ``Registry`` Protocol via ``current_registry()``.
 
 from __future__ import annotations
 
+from safety_engineer.core.registry.aliases import canonical_code, canonical_identifier
 from safety_engineer.core.registry.codes import (
     L1Code,
     L2Code,
@@ -83,6 +84,8 @@ __all__ = [
     "TaxonomyNotFoundError",
     "TaxonomyValidationError",
     "ValidationIssue",
+    "canonical_code",
+    "canonical_identifier",
     "current_registry",
     "install_registry",
     "reset_registry",

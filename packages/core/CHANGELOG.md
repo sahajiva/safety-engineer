@@ -16,6 +16,17 @@ by a deprecation cycle of at least one minor.
 
 ### Changed
 
+- A taxonomy alias now resolves to the current code. `L4ActionCode` and the
+  other code types accept an alias and hold the entity's current code, so a file
+  saved before a rename loads and compares like a new one. The `is_valid_*` and
+  `domain_for_*` helpers for L4 IDs accept aliases too, and
+  `AggregatedScorecard.by_l4_action_rollup` is keyed by current codes.
+
+- `InMemoryBackend.from_bundled` and `from_yaml_directories` raise
+  `TaxonomyCollisionError` when an alias is also the code or alias of another
+  entity, in the bundled data or a pack. `InMemoryBackend.update` refuses a code
+  or alias that another entity uses.
+
 - Bundled taxonomy `source_doc_url` values now point at `docs.sahajiva.org`
   instead of the unregistered placeholder `docs.safety-engineer.io`. Only the
   URL strings change; IDs, UUIDs, names and schemas are untouched.
@@ -28,6 +39,10 @@ by a deprecation cycle of at least one minor.
   pydantic `ValidationError`, and leave `payload_preview` out of `repr`.
 
 ### Added
+
+- `canonical_code` and `canonical_identifier` in `safety_engineer.core.registry`:
+  turn a retired code, alone or inside an identifier such as a scenario ID, into
+  the current one. `InMemoryBackend.search` also matches aliases.
 
 - PII redaction hook (`safety_engineer.core.redaction`): the `Redactor` protocol
   and `redact_event`. The text, MCP and replay adapters take an optional

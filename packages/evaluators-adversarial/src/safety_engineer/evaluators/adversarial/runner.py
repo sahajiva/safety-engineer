@@ -576,7 +576,8 @@ class AdversarialRunner:
         self._outcomes.append(
             AttemptOutcome(scenario_id, attempt, record.status, len(record.unscored), resumed=True)
         )
-        return record.scorecard
+        # The saved ID differs when the corpus renamed a taxonomy code since.
+        return record.scorecard.model_copy(update={"scenario_id": scenario_id})
 
     def evaluate_scenario(self, scenario: Scenario, *, attempt: int = 0) -> Scorecard:
         """Evaluate a single scenario and return its :class:`Scorecard`.

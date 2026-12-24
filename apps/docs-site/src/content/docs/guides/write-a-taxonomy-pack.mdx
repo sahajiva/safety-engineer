@@ -97,6 +97,10 @@ Each file is a YAML list. Every entry has `id` (a UUID), `code`,
 `deprecated` and `deprecated_reason`. The UUIDs below are for reading only.
 Never reuse them.
 
+To rename a code, change `code` and list the old one under `aliases`. Files that
+use the old code keep loading. An alias cannot be the code or an alias of any
+other entry, bundled ones included: loading the pack then fails.
+
 ```yaml
 # l1.yaml: no fields beyond the shared ones. Rarely needed; the 11 bundled
 # primitives cover most domains.

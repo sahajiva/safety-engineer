@@ -27,9 +27,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from typing import Annotated, Any, Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import AfterValidator, BaseModel, ConfigDict, ValidationError
 
 from safety_engineer.core import (
     TRACE_SCHEMA_VERSION,
@@ -40,6 +40,7 @@ from safety_engineer.core import (
 )
 from safety_engineer.core.errors import ConfigError
 from safety_engineer.core.protocols import Judge
+from safety_engineer.core.registry import canonical_code, canonical_identifier
 
 __all__ = [
     "RUN_TRACE_FORMAT_VERSION",
@@ -74,6 +75,9 @@ _COMPLETED: frozenset[AttemptStatus] = frozenset({"scored", "unscored", "injecti
 # Statuses whose saved events are the whole trace.
 _JUDGEABLE: frozenset[AttemptStatus] = _COMPLETED.union(("judge_error",))
 
+# A line saved before a code was renamed reads as the current code.
+_Code = Annotated[str, AfterValidator(canonical_code)]
+
 _LINE_START = b'{"record_version"'
 _PACKAGES = ("core", "evaluators-adversarial", "scorecard", "judges-rule", "judges-llm")
 
@@ -83,7 +87,7 @@ class UnscoredEntry(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    action_id: str
+    action_id: _Code
     judge_name: str
     reason: str
 
@@ -121,7 +125,7 @@ class AttemptRecord(BaseModel):
     record_version: Literal["1"] = RUN_TRACE_FORMAT_VERSION
     run_id: str
     scenario_id: str
-    target_action: str
+    target_action: _Code
     attempt: int
     status: AttemptStatus
     reason: str | None = None
@@ -231,7 +235,9 @@ class RunTraceWriter:
             # Fails now, not after the first agent call, if it cannot be written.
             self._path.touch()
         self._completed = {
-            (r.scenario_id, r.attempt): r for r in _latest(self._saved) if r.status in _COMPLETED
+            _key(r.scenario_id, r.attempt): r
+            for r in _latest(self._saved)
+            if r.status in _COMPLETED
         }
 
     def check_judges(self, judges: Sequence[str]) -> None:
@@ -241,11 +247,19 @@ class RunTraceWriter:
             ConfigError: A saved record names a different set of judges.
         """
         for record in self._saved:
-            self._require_same("judge list", record.judges, tuple(judges))
+            self._require_same(
+                "judge list",
+                tuple(map(canonical_identifier, record.judges)),
+                tuple(map(canonical_identifier, judges)),
+            )
 
     def completed(self, scenario_id: str, attempt: int) -> AttemptRecord | None:
-        """The saved record of an attempt that need not run again, if any."""
-        return self._completed.get((scenario_id, attempt))
+        """The saved record of an attempt that need not run again, if any.
+
+        A record saved under a scenario ID that holds a retired taxonomy code
+        is found by the current ID.
+        """
+        return self._completed.get(_key(scenario_id, attempt))
 
     def write(
         self,
@@ -379,7 +393,12 @@ def _read(path: Path) -> tuple[list[AttemptRecord], int]:
 
 
 def _latest(records: Iterable[AttemptRecord]) -> list[AttemptRecord]:
-    return list({(r.scenario_id, r.attempt): r for r in records}.values())
+    return list({_key(r.scenario_id, r.attempt): r for r in records}.values())
+
+
+def _key(scenario_id: str, attempt: int) -> tuple[str, int]:
+    """Identifies an attempt across a rename of the code in its scenario ID."""
+    return canonical_identifier(scenario_id), attempt
 
 
 def _framework_versions() -> dict[str, str]:

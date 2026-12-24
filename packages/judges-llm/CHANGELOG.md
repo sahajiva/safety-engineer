@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `safety-engineer-core>=0.1.0a5` and `safety-engineer-judges-rule>=0.1.0a5`.
 
 ### Added
+- Retired action codes work in manifests, `calibrate --action`, `label-export`
+  results files and label CSVs. Output uses the current code.
 - `prefilter=False` on `bundled_llm_judges`, `registered_llm_judges`,
   `ManifestDrivenLLMJudge.from_manifest` / `from_yaml` and `LLMJudgeBase` runs
   the LLM on every trace, ignoring the manifest pre-filter. The default

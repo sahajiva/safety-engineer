@@ -14,6 +14,10 @@ a taxonomy code:
     d.action_id.entity                # the L4Entity, already resolved
     d.action_id.entity.base_severity  # Severity | SeverityExpr | None
 
+A retired code is accepted and becomes the entity's current code: an alias
+listed in the registry YAML validates to ``.entity.code``, so files saved
+before a rename load and compare like new ones.
+
 JSON / YAML serialization preserves the bare string form via
 ``plain_serializer_function_ser_schema(str)``. Pickling round-trips
 through the string value; the entity is re-resolved on the receiving end.
@@ -81,7 +85,7 @@ class _RegistryCode(str):
                 actual = getattr(entity, "subtype", None)
                 if actual != cls._expected_subtype:
                     raise ValueError(f"{v!r} subtype={actual!r}; expected {cls._expected_subtype}")
-            return cls(v, entity)
+            return cls(entity.code, entity)
 
         return core_schema.no_info_after_validator_function(
             _validate,

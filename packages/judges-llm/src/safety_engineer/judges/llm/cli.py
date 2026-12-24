@@ -24,7 +24,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 from safety_engineer.core.errors import ConfigError
-from safety_engineer.core.registry import InMemoryBackend, install_registry
+from safety_engineer.core.registry import InMemoryBackend, canonical_code, install_registry
 
 from safety_engineer.judges.llm.calibration import (
     ActionMetrics,
@@ -94,7 +94,7 @@ def _calibrate_registry(manifests_dir: Path | None) -> ManifestRegistry:
 def _select_actions(
     registry: ManifestRegistry, *, action: str | None, domain: str | None
 ) -> list[str]:
-    action_ids = [action] if action else registry.action_ids()
+    action_ids = [canonical_code(action)] if action else registry.action_ids()
     if domain is not None:
         action_ids = [a for a in action_ids if registry.get(a).domain == domain]
     return action_ids

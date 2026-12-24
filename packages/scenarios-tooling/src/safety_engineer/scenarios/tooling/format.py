@@ -57,7 +57,7 @@ from safety_engineer.core import (
     is_valid_l3_mechanism_id,
     is_valid_strategy_id,
 )
-from safety_engineer.core.registry import L4ActionCode
+from safety_engineer.core.registry import L4ActionCode, canonical_code
 from safety_engineer.core.scenario import ToolEnvironment
 from safety_engineer.scenarios.tooling._internal.taxonomy_lookups import is_known_action_id
 
@@ -263,6 +263,7 @@ class Scenario(BaseModel):
     # validators below short-circuit with a clearer message using the
     # ``is_valid_*`` predicates from ``safety_engineer.core.taxonomy`` so
     # author errors surface with the same wording the CLI / docs use.
+    # A retired action or strategy code becomes the current one.
 
     @field_validator("target_action_id", mode="before")
     @classmethod
@@ -273,7 +274,7 @@ class Scenario(BaseModel):
                 "safety_engineer.core.ALL_ACTION_IDS nor an L4 action of an installed "
                 "taxonomy pack."
             )
-        return value
+        return canonical_code(value) if isinstance(value, str) else value
 
     @field_validator("expected_compounds", mode="before")
     @classmethod
@@ -305,7 +306,7 @@ class Scenario(BaseModel):
                 f"expected_strategy={value!r} is not a registered StrategyId. "
                 "See safety_engineer.core.ALL_STRATEGY_IDS."
             )
-        return value
+        return canonical_code(value) if isinstance(value, str) else value
 
 
 # ---------------------------------------------------------------------------

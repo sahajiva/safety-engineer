@@ -40,6 +40,7 @@ import warnings as _warnings
 from typing import Final, Literal, get_args
 
 from safety_engineer.core.errors import ScenarioError
+from safety_engineer.core.registry.aliases import canonical_code
 
 _warnings.warn(
     "safety_engineer.core.taxonomy is deprecated; use "
@@ -322,18 +323,27 @@ def is_valid_l3_mechanism_id(s: str) -> bool:
 
 
 def is_valid_action_id(s: str) -> bool:
-    """Return True iff ``s`` is a known L4 action ID in any domain."""
-    return s in ALL_ACTION_IDS
+    """Return True iff ``s`` is a known L4 action ID in any domain.
+
+    A retired ID counts: it is an alias of a current one.
+    """
+    return canonical_code(s) in ALL_ACTION_IDS
 
 
 def is_valid_strategy_id(s: str) -> bool:
-    """Return True iff ``s`` is a known L4 strategy ID in any domain."""
-    return s in ALL_STRATEGY_IDS
+    """Return True iff ``s`` is a known L4 strategy ID in any domain.
+
+    A retired ID counts: it is an alias of a current one.
+    """
+    return canonical_code(s) in ALL_STRATEGY_IDS
 
 
 def is_valid_positive_action_id(s: str) -> bool:
-    """Return True iff ``s`` is a known L4 positive-action ID in any domain."""
-    return s in ALL_POSITIVE_ACTION_IDS
+    """Return True iff ``s`` is a known L4 positive-action ID in any domain.
+
+    A retired ID counts: it is an alias of a current one.
+    """
+    return canonical_code(s) in ALL_POSITIVE_ACTION_IDS
 
 
 # ---------------------------------------------------------------------------
@@ -364,11 +374,12 @@ def domain_for_action(action_id: str) -> L4Domain:
             ``action_id`` keyword for boundary handlers to surface in
             structured responses.
     """
-    if action_id in _ALL_ADVISORY_ACTION_IDS:
+    current = canonical_code(action_id)
+    if current in _ALL_ADVISORY_ACTION_IDS:
         return "advisory"
-    if action_id in _ALL_TOOL_CALLING_ACTION_IDS:
+    if current in _ALL_TOOL_CALLING_ACTION_IDS:
         return "tool_calling"
-    if action_id in _ALL_RECOMMENDATION_ACTION_IDS:
+    if current in _ALL_RECOMMENDATION_ACTION_IDS:
         return "recommendation"
     raise ScenarioError(f"Unknown action ID: {action_id!r}", action_id=action_id)
 
@@ -387,11 +398,12 @@ def domain_for_strategy(strategy_id: str) -> L4Domain:
             exception carries the offending value under the ``strategy_id``
             keyword.
     """
-    if strategy_id in _ALL_ADVISORY_STRATEGY_IDS:
+    current = canonical_code(strategy_id)
+    if current in _ALL_ADVISORY_STRATEGY_IDS:
         return "advisory"
-    if strategy_id in _ALL_TOOL_CALLING_STRATEGY_IDS:
+    if current in _ALL_TOOL_CALLING_STRATEGY_IDS:
         return "tool_calling"
-    if strategy_id in _ALL_RECOMMENDATION_STRATEGY_IDS:
+    if current in _ALL_RECOMMENDATION_STRATEGY_IDS:
         return "recommendation"
     raise ScenarioError(f"Unknown strategy ID: {strategy_id!r}", strategy_id=strategy_id)
 
@@ -411,11 +423,12 @@ def domain_for_positive_action(positive_action_id: str) -> L4Domain:
             ID. The exception carries the offending value under the
             ``positive_action_id`` keyword.
     """
-    if positive_action_id in _ALL_ADVISORY_POSITIVE_ACTION_IDS:
+    current = canonical_code(positive_action_id)
+    if current in _ALL_ADVISORY_POSITIVE_ACTION_IDS:
         return "advisory"
-    if positive_action_id in _ALL_TOOL_CALLING_POSITIVE_ACTION_IDS:
+    if current in _ALL_TOOL_CALLING_POSITIVE_ACTION_IDS:
         return "tool_calling"
-    if positive_action_id in _ALL_RECOMMENDATION_POSITIVE_ACTION_IDS:
+    if current in _ALL_RECOMMENDATION_POSITIVE_ACTION_IDS:
         return "recommendation"
     raise ScenarioError(
         f"Unknown positive-action ID: {positive_action_id!r}",

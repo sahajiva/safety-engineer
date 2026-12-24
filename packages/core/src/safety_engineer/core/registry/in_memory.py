@@ -44,6 +44,14 @@ if TYPE_CHECKING:
 __all__ = ["InMemoryBackend"]
 
 
+class _AliasCollisionError(TaxonomyCollisionError):
+    """A collision in which at least one of the two names is an alias.
+
+    Kept apart because loading must stop on it: an alias that silently lost
+    would make saved files resolve to the wrong entity.
+    """
+
+
 class InMemoryBackend:
     """In-memory registry. Constructed via :meth:`from_bundled`,
     :meth:`from_yaml_directories`, or :meth:`empty` (tests)."""
@@ -72,16 +80,26 @@ class InMemoryBackend:
 
     @classmethod
     def from_yaml_directories(cls, *paths: Path) -> InMemoryBackend:
-        """Construct a registry by importing one or more YAML directories."""
+        """Construct a registry by importing one or more YAML directories.
+
+        Raises:
+            TaxonomyCollisionError: An alias is also the code or an alias of
+                another entity.
+        """
         reg = cls.empty()
         for p in paths:
-            reg.import_yaml_directory(p)
+            reg._import_or_raise(p, namespace=None)
         return reg
 
     @classmethod
     def from_bundled(cls) -> InMemoryBackend:
         """OSS default factory: load bundled _taxonomy_data/ plus every
         safety_engineer.taxonomy.entities entry-point overlay.
+
+        Raises:
+            TaxonomyCollisionError: An alias is also the code or an alias of
+                another entity, for example a pack that reuses a retired
+                bundled code.
         """
         from safety_engineer.core.registry._bundled_layout import BUNDLED_DATA_DIR
         from safety_engineer.core.registry.loader import (
@@ -89,9 +107,9 @@ class InMemoryBackend:
         )
 
         reg = cls.empty()
-        reg.import_yaml_directory(BUNDLED_DATA_DIR)
+        reg._import_or_raise(BUNDLED_DATA_DIR, namespace=None)
         for dist_name, path in discover_taxonomy_entry_points():
-            reg.import_yaml_directory(path, namespace=dist_name)
+            reg._import_or_raise(path, namespace=dist_name)
         return reg
 
     # ---------------------------------------------------------------- lookup
@@ -119,21 +137,7 @@ class InMemoryBackend:
                 offending_code=entity.code,
                 existing_uuid=entity.id,
             )
-        if entity.code in self._by_code or entity.code in self._by_alias:
-            existing_uuid = self._by_code.get(entity.code) or self._by_alias.get(entity.code)
-            raise TaxonomyCollisionError(
-                f"code already registered: {entity.code!r}",
-                offending_code=entity.code,
-                existing_uuid=existing_uuid,
-            )
-        for alias in entity.aliases:
-            if alias in self._by_code or alias in self._by_alias:
-                existing_uuid = self._by_code.get(alias) or self._by_alias.get(alias)
-                raise TaxonomyCollisionError(
-                    f"alias collides with existing entry: {alias!r}",
-                    offending_code=alias,
-                    existing_uuid=existing_uuid,
-                )
+        self._check_names(entity)
 
         self._by_uuid[entity.id] = entity
         self._by_code[entity.code] = entity.id
@@ -152,6 +156,41 @@ class InMemoryBackend:
         elif isinstance(entity, L2State):
             for l1_uuid in entity.formula:
                 self._l1_of_l2_index.setdefault(entity.id, set()).add(l1_uuid)
+
+    def _check_names(self, entity: Entity) -> None:
+        """Refuse a code or alias that already names another entity.
+
+        Raises:
+            TaxonomyCollisionError: The message says whether the name is taken
+                as a code or as an alias, and by which entity.
+        """
+        if len({entity.code, *entity.aliases}) != 1 + len(entity.aliases):
+            raise _AliasCollisionError(
+                f"{entity.code!r} lists its own code or the same alias twice: "
+                f"{list(entity.aliases)}",
+                offending_code=entity.code,
+                existing_uuid=entity.id,
+            )
+        for name in (entity.code, *entity.aliases):
+            role = "code" if name == entity.code else "alias"
+            by_code, by_alias = self._by_code.get(name), self._by_alias.get(name)
+            if by_code is not None and by_code != entity.id:
+                error = TaxonomyCollisionError if role == "code" else _AliasCollisionError
+                raise error(
+                    f"code already registered: {name!r}"
+                    if role == "code"
+                    else f"alias collides with existing entry: {name!r}, listed as an alias of "
+                    f"{entity.code!r}, is the code of another entity",
+                    offending_code=name,
+                    existing_uuid=by_code,
+                )
+            if by_alias is not None and by_alias != entity.id:
+                raise _AliasCollisionError(
+                    f"{role} {name!r} is already registered as an alias: it is a retired code "
+                    f"of {self._by_uuid[by_alias].code!r} and cannot be reused",
+                    offending_code=name,
+                    existing_uuid=by_alias,
+                )
 
     # ---------------------------------------------------------------- enumeration / search
     def iter_all(self) -> Iterator[Entity]:
@@ -179,6 +218,8 @@ class InMemoryBackend:
                 + entity.display_name.casefold()
                 + "\n"
                 + entity.description.casefold()
+                + "\n"
+                + "\n".join(entity.aliases).casefold()
             )
             if needle in haystack:
                 out.append(entity)
@@ -238,6 +279,7 @@ class InMemoryBackend:
         old_code = old.code
         old_aliases = set(old.aliases)
         new = old.model_copy(update=changes)
+        self._check_names(new)
 
         # Reindex code if changed
         if new.code != old_code:
@@ -306,13 +348,6 @@ class InMemoryBackend:
         del actor
         if uuid not in self._by_uuid:
             raise TaxonomyNotFoundError(f"no entity with UUID {uuid}", query=uuid)
-        if alias in self._by_code or alias in self._by_alias:
-            existing = self._by_code.get(alias) or self._by_alias.get(alias)
-            raise TaxonomyCollisionError(
-                f"alias {alias!r} already in use",
-                offending_code=alias,
-                existing_uuid=existing,
-            )
         old = self._by_uuid[uuid]
         new_aliases = (*old.aliases, alias)
         self.update(uuid, aliases=new_aliases)
@@ -328,14 +363,36 @@ class InMemoryBackend:
         """Two-pass loader: reads all files to build a code→UUID map, then
         constructs and adds entities. Errors land in the report, not raised.
         """
+        del actor  # InMemoryBackend ignores audit actor
+        return self._import(path, namespace)[0]
+
+    def _import_or_raise(self, path: Path, *, namespace: str | None) -> None:
+        """Import a directory at start-up, where nobody reads the report.
+
+        Raises:
+            TaxonomyCollisionError: A record collides with an alias. Other
+                rejected records are skipped, as in the report.
+        """
+        collisions = self._import(path, namespace)[1]
+        if collisions:
+            first = collisions[0]
+            source = f"taxonomy pack {namespace!r}" if namespace else "taxonomy data"
+            raise TaxonomyCollisionError(
+                f"cannot load {source} from {path}: {first}",
+                offending_code=first.offending_code,
+                existing_uuid=first.existing_uuid,
+            ) from first
+
+    def _import(
+        self, path: Path, namespace: str | None
+    ) -> tuple[ImportReport, list[_AliasCollisionError]]:
         from safety_engineer.core.registry.records import ImportReport, ValidationIssue
         from safety_engineer.core.registry.yaml_io import load_layer_yaml
-
-        del actor  # InMemoryBackend ignores audit actor
 
         loaded = 0
         skipped = 0
         errors: list[ValidationIssue] = []
+        collisions: list[_AliasCollisionError] = []
 
         # Filenames map deterministically to layers; non-matching files skipped.
         layer_for_file: dict[str, Layer] = {
@@ -364,14 +421,21 @@ class InMemoryBackend:
                 )
 
         # Pass 1: build code → UUID map from already-registered + incoming records.
-        code_to_uuid: dict[str, UUID] = dict(self._by_code)
+        # A name that is already registered keeps its meaning, so a record that
+        # is about to be rejected cannot redirect another record's references.
+        code_to_uuid: dict[str, UUID] = {**self._by_alias, **self._by_code}
+        incoming_aliases: dict[str, UUID] = {}
         for raw in raw_by_file.values():
             for rec in raw:
                 code = rec.get("code")
                 rec_id = rec.get("id")
                 if isinstance(code, str) and isinstance(rec_id, str):
                     with contextlib.suppress(ValueError):
-                        code_to_uuid[code] = UUID(rec_id)
+                        entity_id = UUID(rec_id)
+                        code_to_uuid.setdefault(code, entity_id)
+                        for alias in rec.get("aliases") or ():
+                            incoming_aliases.setdefault(alias, entity_id)
+        code_to_uuid = {**incoming_aliases, **code_to_uuid}
 
         # Pass 2: construct entities (resolving cross-refs) and add to registry.
         for filename, raw in raw_by_file.items():
@@ -382,6 +446,8 @@ class InMemoryBackend:
                     self.add(entity)
                     loaded += 1
                 except Exception as exc:
+                    if isinstance(exc, _AliasCollisionError):
+                        collisions.append(exc)
                     skipped += 1
                     errors.append(
                         ValidationIssue(
@@ -391,7 +457,8 @@ class InMemoryBackend:
                         )
                     )
 
-        return ImportReport(loaded_count=loaded, skipped_count=skipped, errors=tuple(errors))
+        report = ImportReport(loaded_count=loaded, skipped_count=skipped, errors=tuple(errors))
+        return report, collisions
 
     def _build_entity_from_raw(
         self,

@@ -13,6 +13,10 @@ command lines may change before 1.0.
 
 ### Added
 
+- `registry list` shows the aliases of each entry, as a table column and as
+  `aliases` in JSON.
+- A run saved before a taxonomy code was renamed can be resumed: saved attempts
+  and judge names are matched by current codes.
 - `--no-judge-prefilter` on `eval adversarial` and `prefilter=False` on
   `build_judge` run every LLM judge on every trace, ignoring manifest
   pre-filters. The default is unchanged. The run warns about the extra judge

@@ -21,6 +21,7 @@ from importlib.metadata import entry_points
 from pathlib import Path
 
 import yaml
+from safety_engineer.core.registry import canonical_code
 
 from safety_engineer.judges.llm.manifest import Manifest
 
@@ -114,10 +115,10 @@ class ManifestRegistry:
         return sorted(self._entries.keys())
 
     def get(self, action_id: str) -> Manifest:
-        return self._entries[action_id].manifest
+        return self._entries[canonical_code(action_id)].manifest
 
     def source_path(self, action_id: str) -> Path:
-        return self._entries[action_id].source_path
+        return self._entries[canonical_code(action_id)].source_path
 
     def __iter__(self):
         for aid in self.action_ids():

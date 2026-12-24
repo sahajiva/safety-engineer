@@ -66,6 +66,7 @@ class TestRegistryList:
         assert len(payload) == 11  # L1 primitives count
         seeking = next(p for p in payload if p["code"] == "SEEKING")
         assert seeking["layer"] == "L1"
+        assert seeking["aliases"] == []
         assert seeking["namespace"] is None
 
     def test_rejects_invalid_format(self, runner: CliRunner) -> None:

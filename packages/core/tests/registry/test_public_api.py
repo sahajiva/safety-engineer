@@ -34,6 +34,9 @@ EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
         "ImportReport",
         "RegistryStats",
         "ValidationIssue",
+        # renamed codes
+        "canonical_code",
+        "canonical_identifier",
         # errors
         "TaxonomyError",
         "TaxonomyCollisionError",

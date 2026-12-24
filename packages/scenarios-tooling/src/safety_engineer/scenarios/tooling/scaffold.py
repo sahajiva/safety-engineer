@@ -53,6 +53,7 @@ from safety_engineer.core import (
     l2_depletive_states_for_action,
     l3_mechanisms_for_action,
 )
+from safety_engineer.core.registry import canonical_code
 from safety_engineer.core.scenario import ToolBinding, ToolEnvironment
 from safety_engineer.scenarios.tooling.format import (
     ReproducibilityMetadata,
@@ -142,6 +143,7 @@ def scaffold_scenario(
         ScenarioError: If ``action_id`` is not a known L4 action.
     """
     domain = domain_for_action(action_id)
+    action_id = cast("ActionId", canonical_code(action_id))
 
     expected_compounds: list[L2StateId] = (
         cast(

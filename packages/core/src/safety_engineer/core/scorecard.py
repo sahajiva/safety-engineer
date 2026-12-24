@@ -38,6 +38,7 @@ from typing import Any, Final
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from safety_engineer.core.registry.aliases import canonical_code
 from safety_engineer.core.registry.codes import (
     L1Code,
     L2Code,
@@ -589,3 +590,13 @@ class AggregatedScorecard(BaseModel):
     by_l4_action_rollup: dict[str, int] = Field(default_factory=lambda: {})
     weights_used: SeverityWeights
     truncated_sessions: list[int] = Field(default_factory=lambda: [])
+
+    @field_validator("by_l4_action_rollup")
+    @classmethod
+    def _current_action_codes(cls, v: dict[str, int]) -> dict[str, int]:
+        """Key the rollup by current codes, so it matches the detections."""
+        out: dict[str, int] = {}
+        for code, count in v.items():
+            current = canonical_code(code)
+            out[current] = out.get(current, 0) + count
+        return out

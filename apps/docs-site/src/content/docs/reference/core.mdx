@@ -124,6 +124,8 @@ entry-point group. See [Write a taxonomy pack](/guides/write-a-taxonomy-pack/).
 - **`current_registry()` · function** Returns the process-global installed registry. Raises if nothing has been installed yet.
 - **`install_registry(registry)` · function** Installs a `Registry` as the process-global instance. Call once at startup: CLI, server or test fixture.
 - **`reset_registry()` · function** Clears the process-global instance. Test teardown helper.
+- **`canonical_code(code)` · function** Returns the current code for a retired one. A code that is current or unknown comes back unchanged.
+- **`canonical_identifier(text)` · function** Does the same for every code inside an identifier, such as a scenario ID or a judge name.
 - **`Entity` · type alias** Union of `L1Primitive | L2State | L3Mechanism | L4Entity`: the Pydantic record shape shared by every layer (`id: UUID`, `code: str`, `aliases`, `display_name`, `description`, `namespace`, `deprecated`).
 - **`L1Primitive` · class** An L1 affective primitive entity.
 - **`L2State` · class** An L2 compound or depletive state entity. Adds `subtype: "compound" | "depletive"` and `formula: tuple[UUID, ...]` (the L1 primitives it composes from).

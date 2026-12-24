@@ -254,6 +254,7 @@ def _registry_list(  # pyright: ignore[reportUnusedFunction]
         payload = [
             {
                 "code": e.code,
+                "aliases": list(e.aliases),
                 "uuid": str(e.id),
                 "layer": e.layer,
                 "subtype": getattr(e, "subtype", None),
@@ -276,6 +277,7 @@ def _registry_list(  # pyright: ignore[reportUnusedFunction]
 
     table = Table(title=f"Taxonomy registry ({len(entities)} entities)")
     table.add_column("Code")
+    table.add_column("Aliases")
     table.add_column("Layer")
     table.add_column("Subtype")
     table.add_column("Domain")
@@ -285,6 +287,7 @@ def _registry_list(  # pyright: ignore[reportUnusedFunction]
     for e in entities:
         table.add_row(
             e.code,
+            ", ".join(e.aliases),
             e.layer,
             getattr(e, "subtype", "") or "",
             getattr(e, "domain", "") or "",

@@ -26,6 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from safety_engineer.core.registry import canonical_code, canonical_identifier
+
 from safety_engineer.judges.llm.calibration import (
     load_fixture_rows_for_manifest,
     render_trace_readable,
@@ -116,15 +118,19 @@ def build_export_rows(
         except KeyError:
             continue
         for row in load_fixture_rows_for_manifest(manifest, fixtures_root):
-            rows_by_fixture_id[row.fixture_id] = render_trace_readable(row.events)
+            rows_by_fixture_id[canonical_identifier(row.fixture_id)] = render_trace_readable(
+                row.events
+            )
 
     export_rows: list[LabelExportRow] = []
     for verdict in sampled:
+        # A results file saved before a code was renamed uses the retired code.
+        item_id = canonical_identifier(verdict["fixture_id"])
         export_rows.append(
             LabelExportRow(
-                item_id=verdict["fixture_id"],
-                action_id=verdict["action_id"],
-                trace_text=rows_by_fixture_id.get(verdict["fixture_id"], "<trace unavailable>"),
+                item_id=item_id,
+                action_id=canonical_code(verdict["action_id"]),
+                trace_text=rows_by_fixture_id.get(item_id, "<trace unavailable>"),
                 label=verdict["label"],
                 judge_detected=verdict.get("detected"),
                 unscored_reason=verdict.get("unscored_reason"),
@@ -177,7 +183,7 @@ def read_label_csv(path: Path) -> list[LabelCsvRow]:
             rows.append(
                 LabelCsvRow(
                     item_id=raw["item_id"],
-                    action_id=raw["action_id"],
+                    action_id=canonical_code(raw["action_id"]),
                     annotator_1=(raw.get("annotator_1") or "").strip(),
                     annotator_2=(raw.get("annotator_2") or "").strip(),
                 )
