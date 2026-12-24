@@ -30,10 +30,6 @@ evaluators (adversarial and persona-driven) share
 the same core infrastructure; adding a new agent domain means writing one new L4 file
 and one new adapter, not rebuilding the framework.
 
-For the full architectural argument, see
-[`PORTFOLIO-thesis.md`](https://github.com/sahajiva/safety-engineer/blob/main/PORTFOLIO-thesis.md)
-in the repo.
-
 ## The contract: taxonomy plus trace schema
 
 Everything else is composition machinery around two stable contracts:
@@ -204,10 +200,10 @@ Safety Engineer does not try to own the broader observability stack.
 
 The checklist is short, by design:
 
-1. Write `TAXONOMY-layer4-<domain>.md` following the existing schema:
-   categories, action rows (id, detection signal, L2/L3 back-refs,
-   severity), domain-specific strategies, and a positive-action
-   vocabulary.
+1. Write the L4 set for the domain: action rows (id, detection signal,
+   L2/L3 back-references, severity), domain strategies and a positive-action
+   vocabulary, in the shape of the
+   [bundled L4 pages](/reference/taxonomy/).
 2. Choose the adapter pattern (SDK / MCP / scripted client / Audio Test
    Rig / replay) and implement `receive`. Preserve `provenance_tag` and
    modality distinctions.
@@ -225,6 +221,3 @@ tool-calling and advisory.
 - **[Severity](/concepts/severity/)** — how individual L4 detections
   roll into S1 / S2 / S3.
 - **[Taxonomy](/concepts/taxonomy/)** — the four layers in detail.
-- **Full architectural reference:**
-  [`PORTFOLIO-thesis.md`](https://github.com/sahajiva/safety-engineer/blob/main/PORTFOLIO-thesis.md)
-  in the repo.

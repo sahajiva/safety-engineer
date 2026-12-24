@@ -67,9 +67,11 @@ from safety_engineer.core import AdapterContext
 
 sandbox = SandboxExecutor()  # logs the call, runs nothing
 
+
 # The server calls executor(tool_name, arguments).
 async def simulate(name: str, arguments: dict) -> str:
     return (await sandbox.execute(name, arguments, "call")).content
+
 
 # MCPEvalServerConfig reads transport / host / port / policy_file from env
 # or .env (pydantic-settings). The defaults are fine for a smoke test.

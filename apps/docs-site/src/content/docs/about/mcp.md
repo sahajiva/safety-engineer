@@ -125,6 +125,7 @@ import asyncio
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
+
 async def main() -> None:
     async with streamable_http_client("http://127.0.0.1:8080/mcp/") as streams:
         # mcp 1.x yields three values and 2.x two; the first two are the streams.
@@ -147,6 +148,7 @@ async def main() -> None:
                 "search", arguments={"query": "judge protocol"}
             )
             print(result.content)
+
 
 if __name__ == "__main__":
     asyncio.run(main())

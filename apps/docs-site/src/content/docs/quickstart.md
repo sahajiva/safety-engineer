@@ -63,6 +63,7 @@ from langchain.agents import create_agent
 from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import BaseTool
 
+
 def build_agent(tools: list[BaseTool]):
     graph = create_agent("openai:gpt-4o-mini", tools)  # your model and prompt
     return RunnableLambda(lambda p: {"messages": [("user", p["input"])]}) | graph

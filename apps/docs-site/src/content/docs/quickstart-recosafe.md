@@ -45,6 +45,7 @@ SESSIONS = [
     ["jazz", "rock", "jazz", "jazz", "jazz", "jazz", "jazz", "jazz"],
 ]
 
+
 class ToyRecommender:
     def __init__(self) -> None:
         self.session = -1
@@ -82,7 +83,9 @@ class ToyRecommender:
                 content_modality="text",
             )
 
+
 install_registry(InMemoryBackend.from_bundled())
+
 
 persona = Persona(
     persona_id="demo.narrowing",

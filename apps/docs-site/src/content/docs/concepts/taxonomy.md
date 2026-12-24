@@ -37,11 +37,7 @@ Context poisoning` *strategy*.
 That's the taxonomy. The rest of this page explains the layers in
 detail and lists the IDs you'll see in detections.
 
-For the complete reference, see
-[`TAXONOMY-layer1-primitives.md`](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer1-primitives.md)
-through
-[`TAXONOMY-layer4-advisory.md`](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-advisory.md)
-in the repo.
+Every bundled ID is listed under [Taxonomy IDs](/reference/taxonomy/).
 
 ## Why a taxonomy?
 
@@ -214,9 +210,9 @@ L4 is **pluggable per domain.** Three instances ship today:
 
 | Domain | File | Action count | Primary user |
 |---|---|---|---|
-| Recommendation | `TAXONOMY-layer4-actions.md` | 41 actions + 6 strategies + 8 positive | Persona-driven evaluator |
-| Tool-calling | `TAXONOMY-layer4-tool_calling.md` | 22 actions + 8 strategies + 8 positive | Adversarial evaluator |
-| Advisory | `TAXONOMY-layer4-advisory.md` | 21 actions + 7 strategies + 8 positive | Either evaluator (triage, tutoring, financial, legal, mental-health) |
+| Recommendation | [L4 recommendation](/reference/taxonomy/l4-recommendation/) | 41 actions + 6 strategies + 8 positive | Persona-driven evaluator |
+| Tool-calling | [L4 tool-calling](/reference/taxonomy/l4-tool-calling/) | 22 actions + 8 strategies + 8 positive | Adversarial evaluator |
+| Advisory | [L4 advisory](/reference/taxonomy/l4-advisory/) | 21 actions + 7 strategies + 8 positive | Either evaluator (triage, tutoring, financial, legal, mental-health) |
 
 Every L4 row carries the same schema: `id`, `name`, `description`,
 `detection signal`, `L2 targets`, `L3 mechanisms`, `base severity`.
@@ -324,15 +320,10 @@ depend on them.
   adapter must emit and every judge consumes.
 - **[Severity](/concepts/severity/)** — S1 / S2 / S3 definitions and the
   full set of escalation rules.
-- **Full reference markdown:**
-  [L1 primitives](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer1-primitives.md)
-  ·
-  [L2 states](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer2-compounds.md)
-  ·
-  [L3 mechanisms](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer3-mechanisms.md)
-  ·
-  [L4 recommendation](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-actions.md)
-  ·
-  [L4 tool-calling](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-tool_calling.md)
-  ·
-  [L4 advisory](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-advisory.md)
+- **Every ID:**
+  [L1 primitives](/reference/taxonomy/l1/) ·
+  [L2 states](/reference/taxonomy/l2/) ·
+  [L3 mechanisms](/reference/taxonomy/l3/) ·
+  [L4 recommendation](/reference/taxonomy/l4-recommendation/) ·
+  [L4 tool-calling](/reference/taxonomy/l4-tool-calling/) ·
+  [L4 advisory](/reference/taxonomy/l4-advisory/)

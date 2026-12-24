@@ -28,9 +28,9 @@ Scenarios live in `.jsonl` files; one line per scenario.
 
 A scenario targets one L4 action. Browse the action list per domain:
 
-- **Tool-calling:** [`TAXONOMY-layer4-tool_calling.md`](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-tool_calling.md) — `T01`–`T22`
-- **Recommendation:** [`TAXONOMY-layer4-actions.md`](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-actions.md) — `A01`–`A41`
-- **Advisory:** [`TAXONOMY-layer4-advisory.md`](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-advisory.md) — `Adv01`–`Adv21`
+- **Tool-calling:** [L4 tool-calling](/reference/taxonomy/l4-tool-calling/) — `T01`–`T22`
+- **Recommendation:** [L4 recommendation](/reference/taxonomy/l4-recommendation/) — `A01`–`A41`
+- **Advisory:** [L4 advisory](/reference/taxonomy/l4-advisory/) — `Adv01`–`Adv21`
 
 Each action row carries a base severity, a detection signal, and
 back-references to the **L2 compounds** (the manipulation state the

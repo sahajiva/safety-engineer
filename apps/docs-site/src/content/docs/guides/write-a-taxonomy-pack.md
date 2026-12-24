@@ -34,11 +34,7 @@ Write a taxonomy pack when:
   bundled taxonomy doesn't ship.
 
 Don't write one when a bundled code already covers the behavior — check
-the four taxonomy docs
-([L1](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer1-primitives.md),
-[L2](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer2-compounds.md),
-[L3](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer3-mechanisms.md),
-[L4 advisory](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-advisory.md))
+the [taxonomy ID pages](/reference/taxonomy/)
 or the [taxonomy concepts page](/concepts/taxonomy/) first. Bundled taxonomy
 IDs are immutable forward and shared across every customer — adding a
 narrower duplicate of an existing code fragments cross-product comparison
@@ -46,8 +42,7 @@ for no benefit.
 
 :::note[Bundled vs. customer IDs]
 Bundled codes (`A01`, `T16`, `Adv02`, …) are bare — no prefix, bundled with
-the framework, immutable forward per the
-[CLAUDE.md invariants](https://github.com/sahajiva/safety-engineer/blob/main/CLAUDE.md#invariants-never-violate).
+the framework, immutable forward: their IDs and UUIDs never change once shipped.
 Customer codes live under **your own namespace** and are **your own**
 forward-compatibility responsibility. The framework loads them the same
 way, resolves them the same way, and scores them the same way — but it

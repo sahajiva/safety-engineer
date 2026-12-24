@@ -254,7 +254,5 @@ the configured threshold. See
 - **[Trace Schema](/concepts/trace-schema/)** — the schema fields the
   judge needs in order to evaluate severity (provenance, identity,
   memory, multi-agent).
-- **Full chain examples per domain:**
-  [recommendation](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-actions.md#full-manipulation-chain-examples),
-  [tool-calling](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-tool_calling.md#full-misuse-chain-examples),
-  [advisory](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer4-advisory.md#full-harm-chain-examples).
+- **[Taxonomy IDs](/reference/taxonomy/)**: the base severity of every
+  bundled action.

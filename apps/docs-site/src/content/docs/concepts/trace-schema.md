@@ -68,11 +68,6 @@ The fields fall into five groups: **core**, **identity / authorization**,
 **multi-agent**, **memory**, and **modality**. The reference for each
 group follows.
 
-For the canonical specification including extension namespacing rules,
-see
-[`PORTFOLIO-thesis.md`](https://github.com/sahajiva/safety-engineer/blob/main/PORTFOLIO-thesis.md)
-in the repo.
-
 ## Invariants
 
 Two rules that never bend:
@@ -262,6 +257,5 @@ sends results as spans.
   IDs that the trace schema is built to support.
 - **[Architecture](/concepts/architecture/)** — how adapters, judges,
   and the scorecard compose around this contract.
-- **Full schema reference:**
-  [`PORTFOLIO-thesis.md`](https://github.com/sahajiva/safety-engineer/blob/main/PORTFOLIO-thesis.md)
-  in the repo (Trace Schema Contract section).
+- **[`core` reference](/reference/core/#safety_engineercoreschema)**: the
+  Pydantic models behind these fields.

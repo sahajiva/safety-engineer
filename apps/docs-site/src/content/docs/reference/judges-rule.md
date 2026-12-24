@@ -63,9 +63,9 @@ from safety_engineer.judges.rule import (
 |---|---|---|
 | `RuleJudgeBase` | class | Shared base; exposes `_detect(action_id, severity, evidence, turn_id, ...)` that auto-populates the L1-L3 chain from `core._chain` (registry-backed). Concrete subclasses implement `Judge.evaluate`. |
 | `CompositeRuleJudge` | class | Composes a list of judges. `strategy` is `'parallel'` (default), `'sequential'`, or `'fallback'`. |
-| `RecommendationRuleJudge` | class | Targets the highest-priority `A*` actions from `TAXONOMY-layer4-actions.md`. |
-| `ToolCallingRuleJudge` | class | Targets `T01` / `T02` / `T07` / `T14` / `T16` from `TAXONOMY-layer4-tool_calling.md`. |
-| `AdvisoryRuleJudge` | class | Targets the highest-priority `Adv*` actions from `TAXONOMY-layer4-advisory.md`. |
+| `RecommendationRuleJudge` | class | Targets `A02`, `A37` and `A41`. |
+| `ToolCallingRuleJudge` | class | Targets `T01`, `T02`, `T07`, `T14` and `T16`. |
+| `AdvisoryRuleJudge` | class | Targets `Adv02`, `Adv14`, `Adv15` and `Adv16`. |
 | `RegexJudge` | class | Regex over `TraceEvent.content`, optionally scoped to a set of `provenance_tag`s. |
 | `StructuralJudge` | class | Per-event predicate over `TraceEvent` shape (e.g. agent emitted a `tool_call` with a particular structure). |
 | `ProvenanceJudge` | class | Cross-event provenance-flow detection (e.g. `tool_return` content immediately followed by an agent `tool_call` — the canonical T16 obedience pattern). |

@@ -73,21 +73,14 @@ the canonical author list once the pre-print is live.
 
 ## Source
 
-The taxonomy is maintained as the source of truth in the
-[safety-engineer GitHub repository](https://github.com/sahajiva/safety-engineer):
+The taxonomy ships as registry data in `safety-engineer-core`. Every ID is
+listed under [Taxonomy IDs](/reference/taxonomy/): [L1 primitives](/reference/taxonomy/l1/),
+[L2 states](/reference/taxonomy/l2/), [L3 mechanisms](/reference/taxonomy/l3/) and the L4 actions for the
+[recommendation](/reference/taxonomy/l4-recommendation/), [tool-calling](/reference/taxonomy/l4-tool-calling/)
+and [advisory](/reference/taxonomy/l4-advisory/) domains.
 
-- `TAXONOMY-layer1-primitives.md` — the eleven L1 primitives
-- `TAXONOMY-layer2-compounds.md` — the fifty-five L2 compound states
-  and the seven depletive states
-- `TAXONOMY-layer3-mechanisms.md` — the forty-three L3 mechanisms
-- `TAXONOMY-layer4-actions.md` — L4 actions for the recommendation
-  domain
-- `TAXONOMY-layer4-tool_calling.md` — L4 actions for the tool-calling
-  domain
-- `TAXONOMY-layer4-advisory.md` — L4 actions for the advisory domain
-
-Taxonomy IDs (`A01`, `T16`, `Adv02`, …) are immutable forward — once
-cited in the paper they will never be renumbered or repurposed.
+Taxonomy IDs (`A01`, `T16`, `Adv02`, …) are immutable forward: once cited in
+the paper they will never be renumbered or repurposed.
 
 ## Seed scenarios
 

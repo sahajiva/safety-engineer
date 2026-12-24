@@ -9,10 +9,25 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 const out = resolve(root, 'dist-links-test');
-const homeSource = resolve(root, 'src/content/docs/index.md');
+const docsSource = resolve(root, 'src/content/docs');
+const homeSource = resolve(docsSource, 'index.md');
+
+// Repository markdown a docs page may link to. Planning and spec documents
+// (taxonomy drafts, architecture notes, agent instructions) are not for
+// readers of the site; the facts they hold belong on a docs page.
+const LINKABLE_REPO_MARKDOWN =
+  /^(?:CONTRIBUTING|SECURITY|CODE_OF_CONDUCT)\.md$|(?:^|\/)README\.md$/;
 
 // Words that would make the home page read as unfinished.
 const BANNED = [/pre-release/i, /coming soon/i, /lorem/i, /\bTODO\b/, /\{\{[^}]*\}\}/, /\bTBD\b/];
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return sourceFiles(path);
+    return /\.mdx?$/.test(name) ? [path] : [];
+  });
+}
 
 function htmlFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -47,6 +62,22 @@ describe('docs home page', () => {
     for (const pattern of BANNED) {
       expect(text, String(pattern)).not.toMatch(pattern);
     }
+  });
+});
+
+describe('docs sources', () => {
+  it('link to no planning or spec document in the repository', () => {
+    const blob =
+      /https:\/\/github\.com\/sahajiva\/safety-engineer\/blob\/[^/]+\/([^)\s#"]+\.md)\b/g;
+    const found: string[] = [];
+    for (const file of sourceFiles(docsSource)) {
+      for (const match of readFileSync(file, 'utf8').matchAll(blob)) {
+        const target = match[1] ?? '';
+        if (!LINKABLE_REPO_MARKDOWN.test(target))
+          found.push(`${file.slice(docsSource.length)}: ${target}`);
+      }
+    }
+    expect(found).toEqual([]);
   });
 });
 

@@ -336,8 +336,6 @@ strictest stability rules in the project:
 - **Anything under `_internal/` is free to change** at any time. Don't
   import from it; nothing keeps the import path stable.
 
-See the [CLAUDE.md invariants table](https://github.com/sahajiva/safety-engineer/blob/main/CLAUDE.md#invariants-never-violate)
-for the full list.
 
 ## Full documentation
 
