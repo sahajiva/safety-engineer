@@ -925,11 +925,11 @@ wheels = [
 ]
 
 [[package]]
-name = "safety-engineer-adapters-mcp"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-adapters-mcp"
+version = "0.1.0a6"
 source = { editable = "../../packages/adapters-mcp" }
 dependencies = [
-    { name = "safety-engineer-core" },
+    { name = "sahajiva-safety-toolkit-core" },
 ]
 
 [package.metadata]
@@ -943,7 +943,7 @@ requires-dist = [
     { name = "pyyaml", marker = "extra == 'dev'", specifier = ">=6.0" },
     { name = "pyyaml", marker = "extra == 'server'", specifier = ">=6.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "safety-engineer-core", editable = "../../packages/core" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../../packages/core" },
     { name = "types-pyyaml", marker = "extra == 'dev'", specifier = ">=6.0" },
     { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.30" },
 ]
@@ -961,8 +961,8 @@ dev = [
 ]
 
 [[package]]
-name = "safety-engineer-core"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-core"
+version = "0.1.0a6"
 source = { editable = "../../packages/core" }
 dependencies = [
     { name = "pydantic" },
@@ -995,7 +995,7 @@ dev = [
 ]
 
 [[package]]
-name = "safety-engineer-docs-mcp"
+name = "sahajiva-safety-toolkit-docs-mcp"
 version = "0.0.0"
 source = { editable = "." }
 dependencies = [
@@ -1004,8 +1004,8 @@ dependencies = [
     { name = "mcp" },
     { name = "pyyaml" },
     { name = "rank-bm25" },
-    { name = "safety-engineer-adapters-mcp" },
-    { name = "safety-engineer-core" },
+    { name = "sahajiva-safety-toolkit-adapters-mcp" },
+    { name = "sahajiva-safety-toolkit-core" },
     { name = "uvicorn" },
 ]
 
@@ -1026,8 +1026,8 @@ requires-dist = [
     { name = "mcp", specifier = ">=1.0,<3" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "rank-bm25", specifier = ">=0.2.2" },
-    { name = "safety-engineer-adapters-mcp", editable = "../../packages/adapters-mcp" },
-    { name = "safety-engineer-core", editable = "../../packages/core" },
+    { name = "sahajiva-safety-toolkit-adapters-mcp", editable = "../../packages/adapters-mcp" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../../packages/core" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
 

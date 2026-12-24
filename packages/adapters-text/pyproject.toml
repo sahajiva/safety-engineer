@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-adapters-text"
-version = "0.1.0a5"
-description = "Text-based SDK adapters for Safety Engineer. Ships TextAdapterBase plus LangChain, OpenAI Agents SDK, and Anthropic Claude Agent SDK handlers that translate framework callbacks into provenance-tagged TraceEvents."
+name = "sahajiva-safety-toolkit-adapters-text"
+version = "0.1.0a6"
+description = "Text-based SDK adapters for Safety Toolkit. Ships TextAdapterBase plus LangChain, OpenAI Agents SDK, and Anthropic Claude Agent SDK handlers that translate framework callbacks into provenance-tagged TraceEvents."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -30,13 +30,13 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "safety-engineer-core>=0.1.0a5",
+    "sahajiva-safety-toolkit-core>=0.1.0a6",
 ]
 
 [project.optional-dependencies]
 # Framework-specific extras land with their concrete handlers in tasks 2-4.
 # They are declared here so the dependency surface is visible from the start
-# and so ``pip install safety-engineer-adapters-text[langchain]`` works once
+# and so ``pip install sahajiva-safety-toolkit-adapters-text[langchain]`` works once
 # the corresponding handler module ships. The base package itself has zero
 # framework dependencies.
 langchain = [
@@ -58,13 +58,13 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -77,18 +77,18 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 # PEP 420 namespace package: include only the leaf ``adapters/text`` tree so
-# the wheel does not claim ownership of the shared ``safety_engineer`` or
-# ``safety_engineer.adapters`` namespace roots.
-packages = ["src/safety_engineer/adapters/text"]
+# the wheel does not claim ownership of the shared ``sahajiva.safety_toolkit`` or
+# ``sahajiva.safety_toolkit.adapters`` namespace roots.
+packages = ["src/sahajiva/safety_toolkit/adapters/text"]
 # Sources mapping is required so hatchling preserves the
-# ``safety_engineer/adapters/text/...`` package path inside the wheel
+# ``sahajiva/safety_toolkit/adapters/text/...`` package path inside the wheel
 # instead of flattening to ``text/...`` (which breaks namespace-package
 # discovery during install).
 sources = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
 # Ship the PEP 561 marker so type checkers recognise the package as typed.
-"src/safety_engineer/adapters/text/py.typed" = "safety_engineer/adapters/text/py.typed"
+"src/sahajiva/safety_toolkit/adapters/text/py.typed" = "sahajiva/safety_toolkit/adapters/text/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -128,7 +128,7 @@ ignore = []
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer"]
+known-first-party = ["sahajiva"]
 known-local-folder = ["tests"]
 
 [tool.ruff.format]
@@ -169,7 +169,7 @@ markers = [
 # Tooling: coverage
 # ---------------------------------------------------------------------------
 [tool.coverage.run]
-source = ["safety_engineer.adapters.text"]
+source = ["sahajiva.safety_toolkit.adapters.text"]
 branch = true
 
 [tool.coverage.report]

@@ -6,12 +6,12 @@ build-backend = "hatchling.build"
 name = "acme-healthcare"
 version = "0.0.1"
 requires-python = ">=3.12"
-dependencies = ["safety-engineer-core>=0.1.0a5"]
+dependencies = ["sahajiva-safety-toolkit-core>=0.1.0a6"]
 
-[project.entry-points."safety_engineer.taxonomy.entities"]
+[project.entry-points."sahajiva.safety_toolkit.taxonomy.entities"]
 acme_healthcare = "acme_healthcare:taxonomy_data_path"
 
-[project.entry-points."safety_engineer.judges_llm.actions"]
+[project.entry-points."sahajiva.safety_toolkit.judges_llm.actions"]
 acme_healthcare_manifests = "acme_healthcare:manifests_path"
 [tool.hatch.build.targets.wheel]
 packages = ["src/acme_healthcare"]
@@ -20,9 +20,9 @@ packages = ["src/acme_healthcare"]
 dev = [
   "pytest>=9.0.3",
   "pytest-cov>=7.1.0",
-  "safety-engineer-judges-llm>=0.1.0a5",
+  "sahajiva-safety-toolkit-judges-llm>=0.1.0a6",
 ]
 
 [tool.uv.sources]
-safety-engineer-core = { path = "../../packages/core", editable = true }
-safety-engineer-judges-llm = { path = "../../packages/judges-llm", editable = true }
+sahajiva-safety-toolkit-core = { path = "../../packages/core", editable = true }
+sahajiva-safety-toolkit-judges-llm = { path = "../../packages/judges-llm", editable = true }

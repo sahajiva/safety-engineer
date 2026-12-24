@@ -1,7 +1,7 @@
 name: python-ci
 
 # Manual runs only until the project reaches a stable version. Restore the
-# automatic triggers then (tracked in beads in the safety-engineer repo).
+# automatic triggers then (tracked in beads in the safety-toolkit repo).
 on:
   workflow_dispatch:
 
@@ -134,6 +134,6 @@ jobs:
         working-directory: packages/core
         run: |
           uv run --no-sync pytest -q \
-            --cov=safety_engineer.core \
+            --cov=sahajiva.safety_toolkit.core \
             --cov-report=term-missing \
             --cov-fail-under=90

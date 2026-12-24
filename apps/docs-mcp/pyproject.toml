@@ -8,9 +8,9 @@ build-backend = "hatchling.build"
 # Docker image (task 6, se-xuu), and pyright/ruff/pytest can run with
 # project-local config the same way they do for every other Python tree
 # in this repo.
-name = "safety-engineer-docs-mcp"
+name = "sahajiva-safety-toolkit-docs-mcp"
 version = "0.0.0"
-description = "Docs MCP server: serves the Safety Engineer docs as MCP resources + search."
+description = "Docs MCP server: serves the Safety Toolkit docs as MCP resources + search."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -24,8 +24,8 @@ classifiers = [
 dependencies = [
     # The two framework packages this app dogfoods. The floors name a
     # pre-release because that is what the packages currently ship.
-    "safety-engineer-core>=0.1.0a5",
-    "safety-engineer-adapters-mcp>=0.1.0a5",
+    "sahajiva-safety-toolkit-core>=0.1.0a6",
+    "sahajiva-safety-toolkit-adapters-mcp>=0.1.0a6",
     # The MCP SDK + ASGI server runtime are operational requirements of
     # this app (the server cannot run without them). adapters-mcp guards
     # them behind a ``[server]`` extra because it is a library and most
@@ -42,7 +42,7 @@ dependencies = [
     "httpx>=0.27",
     # The content indexer (se-348) parses YAML front-matter on the
     # docs-site markdown tree. PyYAML is a hard dep of this app rather
-    # than the ``[server]`` extra of safety-engineer-adapters-mcp because
+    # than the ``[server]`` extra of sahajiva-safety-toolkit-adapters-mcp because
     # the indexer is core to the app's purpose -- the server cannot
     # serve docs without parsing them. ``yaml.safe_load`` is the only
     # API used.
@@ -54,9 +54,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [tool.uv]
 # Standalone uv project -- this app is intentionally NOT a member of the
@@ -70,8 +70,8 @@ package = true
 # of this repo can ``uv sync`` without hitting PyPI for the pre-release
 # alphas. Once both packages ship a stable 1.0 to PyPI we drop these
 # overrides and let the version pins above resolve normally.
-safety-engineer-core = { path = "../../packages/core", editable = true }
-safety-engineer-adapters-mcp = { path = "../../packages/adapters-mcp", editable = true }
+sahajiva-safety-toolkit-core = { path = "../../packages/core", editable = true }
+sahajiva-safety-toolkit-adapters-mcp = { path = "../../packages/adapters-mcp", editable = true }
 
 [dependency-groups]
 dev = [
@@ -84,10 +84,10 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/safety_engineer_docs_mcp"]
+packages = ["src/safety_toolkit_docs_mcp"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/safety_engineer_docs_mcp/py.typed" = "safety_engineer_docs_mcp/py.typed"
+"src/safety_toolkit_docs_mcp/py.typed" = "safety_toolkit_docs_mcp/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -126,7 +126,7 @@ ignore = []
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer", "safety_engineer_docs_mcp"]
+known-first-party = ["sahajiva", "safety_toolkit_docs_mcp"]
 known-local-folder = ["tests"]
 
 [tool.ruff.format]
@@ -168,7 +168,7 @@ markers = [
 # Tooling: coverage
 # ---------------------------------------------------------------------------
 [tool.coverage.run]
-source = ["safety_engineer_docs_mcp"]
+source = ["safety_toolkit_docs_mcp"]
 branch = true
 
 [tool.coverage.report]

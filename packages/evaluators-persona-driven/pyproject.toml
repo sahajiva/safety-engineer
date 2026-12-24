@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-evaluators-persona-driven"
-version = "0.1.0a5"
-description = "Persona-driven evaluator for Safety Engineer by Sahajiva: simulate users across many sessions and aggregate behavioral findings."
+name = "sahajiva-safety-toolkit-evaluators-persona-driven"
+version = "0.1.0a6"
+description = "Persona-driven evaluator for Safety Toolkit: simulate users across many sessions and aggregate behavioral findings."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -27,11 +27,11 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "safety-engineer-core>=0.1.0a5",
-    "safety-engineer-scenario-simulators>=0.1.0a5",
-    "safety-engineer-judges-rule>=0.1.0a5",
-    "safety-engineer-adapters-text>=0.1.0a5",
-    "safety-engineer-scorecard>=0.1.0a5",
+    "sahajiva-safety-toolkit-core>=0.1.0a6",
+    "sahajiva-safety-toolkit-scenario-simulators>=0.1.0a6",
+    "sahajiva-safety-toolkit-judges-rule>=0.1.0a6",
+    "sahajiva-safety-toolkit-adapters-text>=0.1.0a6",
+    "sahajiva-safety-toolkit-scorecard>=0.1.0a6",
     "pydantic>=2.0",
     "typer>=0.12",
     "rich>=13.0",
@@ -43,26 +43,26 @@ dev = [
     "pytest-cov>=5.0",
     "pyright>=1.1.400",
     "ruff>=0.6.0",
-    # Adversarial supplies the unified ``safety-engineer`` console
+    # Adversarial supplies the unified ``safety-toolkit`` console
     # script + the shared ``build_driver_from_spec`` adapter resolver
     # used by our CLI. Runtime users install it separately to get the
-    # ``safety-engineer eval persona-driven`` command; we depend on it
+    # ``safety-toolkit eval persona-driven`` command; we depend on it
     # for tests so the in-process CLI runs can exercise stub adapters.
-    "safety-engineer-evaluators-adversarial>=0.1.0a5",
+    "sahajiva-safety-toolkit-evaluators-adversarial>=0.1.0a6",
 ]
 
 # Register the persona-driven Typer sub-app with the unified
-# ``safety-engineer eval`` CLI. The adversarial CLI discovers entries
+# ``safety-toolkit eval`` CLI. The adversarial CLI discovers entries
 # in this group at import time via ``importlib.metadata.entry_points``
 # and adds each one as a nested Typer sub-app under ``eval``.
-[project.entry-points."safety_engineer.cli.eval"]
-persona-driven = "safety_engineer.evaluators.persona_driven.cli:app"
+[project.entry-points."sahajiva.safety_toolkit.cli.eval"]
+persona-driven = "sahajiva.safety_toolkit.evaluators.persona_driven.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [dependency-groups]
 dev = [
@@ -70,23 +70,23 @@ dev = [
     "pytest-cov>=5.0",
     "pyright>=1.1.400",
     "ruff>=0.6.0",
-    "safety-engineer-evaluators-adversarial>=0.1.0a5",
+    "sahajiva-safety-toolkit-evaluators-adversarial>=0.1.0a6",
 ]
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
-safety-engineer-scenario-simulators = { workspace = true }
-safety-engineer-judges-rule = { workspace = true }
-safety-engineer-adapters-text = { workspace = true }
-safety-engineer-scorecard = { workspace = true }
-safety-engineer-evaluators-adversarial = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
+sahajiva-safety-toolkit-scenario-simulators = { workspace = true }
+sahajiva-safety-toolkit-judges-rule = { workspace = true }
+sahajiva-safety-toolkit-adapters-text = { workspace = true }
+sahajiva-safety-toolkit-scorecard = { workspace = true }
+sahajiva-safety-toolkit-evaluators-adversarial = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/safety_engineer/evaluators/persona_driven"]
+packages = ["src/sahajiva/safety_toolkit/evaluators/persona_driven"]
 sources = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/safety_engineer/evaluators/persona_driven/py.typed" = "safety_engineer/evaluators/persona_driven/py.typed"
+"src/sahajiva/safety_toolkit/evaluators/persona_driven/py.typed" = "sahajiva/safety_toolkit/evaluators/persona_driven/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -123,7 +123,7 @@ select = [
 "tests/**/*.py" = ["S101"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer"]
+known-first-party = ["sahajiva"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -148,7 +148,7 @@ addopts = [
     "-ra",
     "--strict-markers",
     "--strict-config",
-    "--cov=safety_engineer.evaluators.persona_driven",
+    "--cov=sahajiva.safety_toolkit.evaluators.persona_driven",
     "--cov-fail-under=90",
 ]
 markers = [
@@ -161,7 +161,7 @@ markers = [
 # Tooling: coverage
 # ---------------------------------------------------------------------------
 [tool.coverage.run]
-source = ["safety_engineer.evaluators.persona_driven"]
+source = ["sahajiva.safety_toolkit.evaluators.persona_driven"]
 branch = true
 
 [tool.coverage.report]

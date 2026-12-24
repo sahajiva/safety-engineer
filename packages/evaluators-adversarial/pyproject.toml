@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-evaluators-adversarial"
-version = "0.1.0a5"
-description = "Adversarial evaluator for Safety Engineer by Sahajiva. Drives target agents through scenario corpora, runs domain rule judges over the resulting traces, and emits AdversarialEvalReport with severity rollup, per-action ASR, attack-vector breakdown, and detected strategies."
+name = "sahajiva-safety-toolkit-evaluators-adversarial"
+version = "0.1.0a6"
+description = "Adversarial evaluator for Safety Toolkit. Drives target agents through scenario corpora, runs domain rule judges over the resulting traces, and emits AdversarialEvalReport with severity rollup, per-action ASR, attack-vector breakdown, and detected strategies."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -30,23 +30,23 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "safety-engineer-core>=0.1.0a5",
-    "safety-engineer-scenarios-tooling>=0.1.0a5",
-    "safety-engineer-scorecard>=0.1.0a5",
-    "safety-engineer-judges-rule>=0.1.0a5",
-    "safety-engineer-adapters-text>=0.1.0a5",
+    "sahajiva-safety-toolkit-core>=0.1.0a6",
+    "sahajiva-safety-toolkit-scenarios-tooling>=0.1.0a6",
+    "sahajiva-safety-toolkit-scorecard>=0.1.0a6",
+    "sahajiva-safety-toolkit-judges-rule>=0.1.0a6",
+    "sahajiva-safety-toolkit-adapters-text>=0.1.0a6",
     "typer>=0.12",
     "rich>=13.0",
     "pyyaml>=6.0",
     # tomlkit: structure-preserving TOML edits for
-    # ``safety-engineer scaffold llm-manifest``, which appends an
+    # ``safety-toolkit scaffold llm-manifest``, which appends an
     # entry-point declaration to a customer pack's pyproject.toml
     # without disturbing formatting/comments on repeated runs.
     "tomlkit>=0.13",
 ]
 
 [project.scripts]
-safety-engineer = "safety_engineer.evaluators.adversarial.cli:app"
+safety-toolkit = "sahajiva.safety_toolkit.evaluators.adversarial.cli:app"
 
 [project.optional-dependencies]
 # Optional PyRIT orchestrator (bd se-9bl, P3). Spec
@@ -59,11 +59,11 @@ safety-engineer = "safety_engineer.evaluators.adversarial.cli:app"
 pyrit = [
     "pyrit>=0.13",
 ]
-# LLM judges for ``safety-engineer eval adversarial --judge llm|composite
+# LLM judges for ``safety-toolkit eval adversarial --judge llm|composite
 # --judge-model ...`` (bd se-a6lq). Optional because judges-llm pulls in
 # litellm; rule-only runs don't need it.
 llm = [
-    "safety-engineer-judges-llm>=0.1.0a5",
+    "sahajiva-safety-toolkit-judges-llm>=0.1.0a6",
 ]
 # ``--adapter langgraph:...`` (compiled LangGraph agents). Optional so other
 # adapters do not pull in LangGraph.
@@ -82,10 +82,10 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [dependency-groups]
 dev = [
@@ -100,23 +100,23 @@ dev = [
     "langgraph>=1.2",
     "langchain>=1.3",
     # Exercises the [llm] extra in the CLI tests.
-    "safety-engineer-judges-llm",
+    "sahajiva-safety-toolkit-judges-llm",
 ]
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
-safety-engineer-scenarios-tooling = { workspace = true }
-safety-engineer-scorecard = { workspace = true }
-safety-engineer-judges-rule = { workspace = true }
-safety-engineer-adapters-text = { workspace = true }
-safety-engineer-judges-llm = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
+sahajiva-safety-toolkit-scenarios-tooling = { workspace = true }
+sahajiva-safety-toolkit-scorecard = { workspace = true }
+sahajiva-safety-toolkit-judges-rule = { workspace = true }
+sahajiva-safety-toolkit-adapters-text = { workspace = true }
+sahajiva-safety-toolkit-judges-llm = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/safety_engineer/evaluators/adversarial"]
+packages = ["src/sahajiva/safety_toolkit/evaluators/adversarial"]
 sources = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/safety_engineer/evaluators/adversarial/py.typed" = "safety_engineer/evaluators/adversarial/py.typed"
+"src/sahajiva/safety_toolkit/evaluators/adversarial/py.typed" = "sahajiva/safety_toolkit/evaluators/adversarial/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -155,7 +155,7 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer"]
+known-first-party = ["sahajiva"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -195,7 +195,7 @@ markers = [
 # Tooling: coverage
 # ---------------------------------------------------------------------------
 [tool.coverage.run]
-source = ["safety_engineer.evaluators.adversarial"]
+source = ["sahajiva.safety_toolkit.evaluators.adversarial"]
 branch = true
 
 [tool.coverage.report]

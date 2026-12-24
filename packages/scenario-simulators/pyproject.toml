@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-scenario-simulators"
-version = "0.1.0a5"
-description = "Persona simulator implementations for the Safety Engineer persona-driven evaluator."
+name = "sahajiva-safety-toolkit-scenario-simulators"
+version = "0.1.0a6"
+description = "Persona simulator implementations for the Safety Toolkit persona-driven evaluator."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -28,7 +28,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-  "safety-engineer-core>=0.1.0a5",
+  "sahajiva-safety-toolkit-core>=0.1.0a6",
   "pydantic>=2.0",
   "pyyaml>=6.0",
 ]
@@ -39,20 +39,20 @@ live = ["litellm>=1.45"]
 local = ["llama-cpp-python>=0.3"]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/safety_engineer/scenario_simulators"]
+packages = ["src/sahajiva/safety_toolkit/scenario_simulators"]
 sources = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/safety_engineer/scenario_simulators/py.typed" = "safety_engineer/scenario_simulators/py.typed"
+"src/sahajiva/safety_toolkit/scenario_simulators/py.typed" = "sahajiva/safety_toolkit/scenario_simulators/py.typed"
 
 [tool.pyright]
 include = ["src", "tests"]
@@ -72,7 +72,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config -q --cov=safety_engineer.scenario_simulators --cov-fail-under=90"
+addopts = "--strict-markers --strict-config -q --cov=sahajiva.safety_toolkit.scenario_simulators --cov-fail-under=90"
 markers = [
   "unit: hermetic unit tests",
   "integration: opt-in tests requiring a real LLM provider",

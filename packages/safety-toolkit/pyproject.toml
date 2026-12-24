@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer"
-version = "0.1.0a5"
-description = "Safety Engineer by Sahajiva: open-source evaluation of LLM agents for safety failures. One install gives the adversarial and persona-driven evaluators, rule judges, scenario tooling and scorecard; extras add LLM judges, adapters and exporters."
+name = "sahajiva-safety-toolkit"
+version = "0.1.0a6"
+description = "Safety Toolkit: open-source evaluation of LLM agents for safety failures. One install gives the adversarial and persona-driven evaluators, rule judges, scenario tooling and scorecard; extras add LLM judges, adapters and exporters."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -32,32 +32,32 @@ classifiers = [
 # Each evaluator brings core, the scenario tooling, the scorecard, the rule
 # judges and the text adapters; neither needs a model provider or a network.
 dependencies = [
-    "safety-engineer-evaluators-adversarial>=0.1.0a5",
-    "safety-engineer-evaluators-persona-driven>=0.1.0a5",
+    "sahajiva-safety-toolkit-evaluators-adversarial>=0.1.0a6",
+    "sahajiva-safety-toolkit-evaluators-persona-driven>=0.1.0a6",
 ]
 
 [project.optional-dependencies]
 # LLM judges (pulls in litellm); needed for ``--judge llm`` and ``composite``.
 judges = [
-    "safety-engineer-judges-llm>=0.1.0a5",
+    "sahajiva-safety-toolkit-judges-llm>=0.1.0a6",
 ]
 # Ways to reach an agent: LangChain handlers, an MCP eval server, and
 # converters for traces from observability platforms. Vendor SDKs for the
-# replay converters are extras of ``safety-engineer-adapters-replay``.
+# replay converters are extras of ``sahajiva-safety-toolkit-adapters-replay``.
 adapters = [
-    "safety-engineer-adapters-text[langchain]>=0.1.0a5",
-    "safety-engineer-adapters-mcp[server]>=0.1.0a5",
-    "safety-engineer-adapters-replay>=0.1.0a5",
+    "sahajiva-safety-toolkit-adapters-text[langchain]>=0.1.0a6",
+    "sahajiva-safety-toolkit-adapters-mcp[server]>=0.1.0a6",
+    "sahajiva-safety-toolkit-adapters-replay>=0.1.0a6",
 ]
 # Send scorecards to deepeval, Langfuse or OpenTelemetry. The Phoenix
 # exporter is not part of the first release.
 exporters = [
-    "safety-engineer-exporters-deepeval>=0.1.0a5",
-    "safety-engineer-exporters-langfuse>=0.1.0a5",
-    "safety-engineer-exporters-otel>=0.1.0a5",
+    "sahajiva-safety-toolkit-exporters-deepeval>=0.1.0a6",
+    "sahajiva-safety-toolkit-exporters-langfuse>=0.1.0a6",
+    "sahajiva-safety-toolkit-exporters-otel>=0.1.0a6",
 ]
 all = [
-    "safety-engineer[judges,adapters,exporters]",
+    "sahajiva-safety-toolkit[judges,adapters,exporters]",
 ]
 dev = [
     "pytest>=8.0",
@@ -67,22 +67,22 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
-Changelog = "https://github.com/sahajiva/safety-engineer/blob/main/packages/safety-engineer/CHANGELOG.md"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
+Changelog = "https://github.com/sahajiva/safety-toolkit/blob/main/packages/safety-toolkit/CHANGELOG.md"
 
 [tool.uv.sources]
-safety-engineer-evaluators-adversarial = { workspace = true }
-safety-engineer-evaluators-persona-driven = { workspace = true }
-safety-engineer-judges-llm = { workspace = true }
-safety-engineer-adapters-text = { workspace = true }
-safety-engineer-adapters-mcp = { workspace = true }
-safety-engineer-adapters-replay = { workspace = true }
-safety-engineer-exporters-deepeval = { workspace = true }
-safety-engineer-exporters-langfuse = { workspace = true }
-safety-engineer-exporters-otel = { workspace = true }
+sahajiva-safety-toolkit-evaluators-adversarial = { workspace = true }
+sahajiva-safety-toolkit-evaluators-persona-driven = { workspace = true }
+sahajiva-safety-toolkit-judges-llm = { workspace = true }
+sahajiva-safety-toolkit-adapters-text = { workspace = true }
+sahajiva-safety-toolkit-adapters-mcp = { workspace = true }
+sahajiva-safety-toolkit-adapters-replay = { workspace = true }
+sahajiva-safety-toolkit-exporters-deepeval = { workspace = true }
+sahajiva-safety-toolkit-exporters-langfuse = { workspace = true }
+sahajiva-safety-toolkit-exporters-otel = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -94,13 +94,13 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 # Only the ``meta`` leaf, so this wheel does not claim the shared
-# ``safety_engineer`` namespace root that every sibling contributes to.
-packages = ["src/safety_engineer/meta"]
+# ``sahajiva.safety_toolkit`` namespace root that every sibling contributes to.
+packages = ["src/sahajiva/safety_toolkit/meta"]
 sources = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
 # An empty file would otherwise be treated as non-package data.
-"src/safety_engineer/meta/py.typed" = "safety_engineer/meta/py.typed"
+"src/sahajiva/safety_toolkit/meta/py.typed" = "sahajiva/safety_toolkit/meta/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -121,7 +121,7 @@ src = ["src", "tests"]
 select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer"]
+known-first-party = ["sahajiva"]
 known-local-folder = ["tests"]
 
 [tool.ruff.format]
@@ -139,5 +139,5 @@ testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 
 [tool.coverage.run]
-source = ["safety_engineer.meta"]
+source = ["sahajiva.safety_toolkit.meta"]
 branch = true

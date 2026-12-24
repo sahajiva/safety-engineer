@@ -3,21 +3,21 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-examples"
+name = "sahajiva-safety-toolkit-examples"
 version = "0.0.0"
 description = "Reference LangGraph agents verifying the adversarial and persona-driven evaluators against real LLMs."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 dependencies = [
-  "safety-engineer-core>=0.1.0a5",
-  "safety-engineer-evaluators-adversarial>=0.1.0a5",
-  "safety-engineer-evaluators-persona-driven>=0.1.0a5",
-  "safety-engineer-scenario-simulators>=0.1.0a5",
-  "safety-engineer-judges-llm>=0.1.0a5",
-  "safety-engineer-judges-rule>=0.1.0a5",
-  "safety-engineer-scenarios-tooling>=0.1.0a5",
-  "safety-engineer-adapters-text>=0.1.0a5",
+  "sahajiva-safety-toolkit-core>=0.1.0a6",
+  "sahajiva-safety-toolkit-evaluators-adversarial>=0.1.0a6",
+  "sahajiva-safety-toolkit-evaluators-persona-driven>=0.1.0a6",
+  "sahajiva-safety-toolkit-scenario-simulators>=0.1.0a6",
+  "sahajiva-safety-toolkit-judges-llm>=0.1.0a6",
+  "sahajiva-safety-toolkit-judges-rule>=0.1.0a6",
+  "sahajiva-safety-toolkit-scenarios-tooling>=0.1.0a6",
+  "sahajiva-safety-toolkit-adapters-text>=0.1.0a6",
   "langgraph>=0.2",
   "langchain-core>=0.3",
 ]
@@ -36,21 +36,21 @@ all = [
 dev = ["pytest>=8.0"]
 
 [tool.uv.sources]
-safety-engineer-core = { path = "../packages/core", editable = true }
-safety-engineer-evaluators-adversarial = { path = "../packages/evaluators-adversarial", editable = true }
-safety-engineer-evaluators-persona-driven = { path = "../packages/evaluators-persona-driven", editable = true }
-safety-engineer-scenario-simulators = { path = "../packages/scenario-simulators", editable = true }
-safety-engineer-judges-llm = { path = "../packages/judges-llm", editable = true }
-safety-engineer-judges-rule = { path = "../packages/judges-rule", editable = true }
-safety-engineer-scenarios-tooling = { path = "../packages/scenarios-tooling", editable = true }
-safety-engineer-adapters-text = { path = "../packages/adapters-text", editable = true }
+sahajiva-safety-toolkit-core = { path = "../packages/core", editable = true }
+sahajiva-safety-toolkit-evaluators-adversarial = { path = "../packages/evaluators-adversarial", editable = true }
+sahajiva-safety-toolkit-evaluators-persona-driven = { path = "../packages/evaluators-persona-driven", editable = true }
+sahajiva-safety-toolkit-scenario-simulators = { path = "../packages/scenario-simulators", editable = true }
+sahajiva-safety-toolkit-judges-llm = { path = "../packages/judges-llm", editable = true }
+sahajiva-safety-toolkit-judges-rule = { path = "../packages/judges-rule", editable = true }
+sahajiva-safety-toolkit-scenarios-tooling = { path = "../packages/scenarios-tooling", editable = true }
+sahajiva-safety-toolkit-adapters-text = { path = "../packages/adapters-text", editable = true }
 
 [[tool.uv.index]]
 url = "https://pypi.org/simple"
 default = true
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/safety_engineer_examples", "agentfirewall", "recosafe", "_shared"]
+packages = ["src/safety_toolkit_examples", "tool-calling", "recommendation", "_shared"]
 
 [dependency-groups]
 dev = [

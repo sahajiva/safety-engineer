@@ -3,8 +3,8 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-scorecard-exporters"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-scorecard-exporters"
+version = "0.1.0a6"
 description = "Shared ScorecardExporter contract used by the per-vendor scorecard-exporter packages."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -28,7 +28,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-  "safety-engineer-core>=0.1.0a5",
+  "sahajiva-safety-toolkit-core>=0.1.0a6",
   "pydantic>=2.0",
 ]
 
@@ -41,20 +41,20 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/safety_engineer/scorecard_exporters"]
+packages = ["src/sahajiva/safety_toolkit/scorecard_exporters"]
 sources = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/safety_engineer/scorecard_exporters/py.typed" = "safety_engineer/scorecard_exporters/py.typed"
+"src/sahajiva/safety_toolkit/scorecard_exporters/py.typed" = "sahajiva/safety_toolkit/scorecard_exporters/py.typed"
 
 [tool.pyright]
 include = ["src", "tests"]
@@ -75,7 +75,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config -q --cov=safety_engineer.scorecard_exporters --cov-fail-under=90"
+addopts = "--strict-markers --strict-config -q --cov=sahajiva.safety_toolkit.scorecard_exporters --cov-fail-under=90"
 markers = [
   "unit: hermetic unit tests",
 ]

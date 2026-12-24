@@ -2307,11 +2307,11 @@ wheels = [
 ]
 
 [[package]]
-name = "safety-engineer-adapters-text"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-adapters-text"
+version = "0.1.0a6"
 source = { editable = "../packages/adapters-text" }
 dependencies = [
-    { name = "safety-engineer-core" },
+    { name = "sahajiva-safety-toolkit-core" },
 ]
 
 [package.metadata]
@@ -2325,7 +2325,7 @@ requires-dist = [
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "safety-engineer-core", editable = "../packages/core" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../packages/core" },
 ]
 provides-extras = ["langchain", "openai-agents", "anthropic", "dev"]
 
@@ -2339,8 +2339,8 @@ dev = [
 ]
 
 [[package]]
-name = "safety-engineer-core"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-core"
+version = "0.1.0a6"
 source = { editable = "../packages/core" }
 dependencies = [
     { name = "pydantic" },
@@ -2373,17 +2373,17 @@ dev = [
 ]
 
 [[package]]
-name = "safety-engineer-evaluators-adversarial"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-evaluators-adversarial"
+version = "0.1.0a6"
 source = { editable = "../packages/evaluators-adversarial" }
 dependencies = [
     { name = "pyyaml" },
     { name = "rich" },
-    { name = "safety-engineer-adapters-text" },
-    { name = "safety-engineer-core" },
-    { name = "safety-engineer-judges-rule" },
-    { name = "safety-engineer-scenarios-tooling" },
-    { name = "safety-engineer-scorecard" },
+    { name = "sahajiva-safety-toolkit-adapters-text" },
+    { name = "sahajiva-safety-toolkit-core" },
+    { name = "sahajiva-safety-toolkit-judges-rule" },
+    { name = "sahajiva-safety-toolkit-scenarios-tooling" },
+    { name = "sahajiva-safety-toolkit-scorecard" },
     { name = "tomlkit" },
     { name = "typer" },
 ]
@@ -2400,12 +2400,12 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "rich", specifier = ">=13.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "safety-engineer-adapters-text", editable = "../packages/adapters-text" },
-    { name = "safety-engineer-core", editable = "../packages/core" },
-    { name = "safety-engineer-judges-llm", marker = "extra == 'llm'", editable = "../packages/judges-llm" },
-    { name = "safety-engineer-judges-rule", editable = "../packages/judges-rule" },
-    { name = "safety-engineer-scenarios-tooling", editable = "../packages/scenarios-tooling" },
-    { name = "safety-engineer-scorecard", editable = "../packages/scorecard" },
+    { name = "sahajiva-safety-toolkit-adapters-text", editable = "../packages/adapters-text" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../packages/core" },
+    { name = "sahajiva-safety-toolkit-judges-llm", marker = "extra == 'llm'", editable = "../packages/judges-llm" },
+    { name = "sahajiva-safety-toolkit-judges-rule", editable = "../packages/judges-rule" },
+    { name = "sahajiva-safety-toolkit-scenarios-tooling", editable = "../packages/scenarios-tooling" },
+    { name = "sahajiva-safety-toolkit-scorecard", editable = "../packages/scorecard" },
     { name = "tomlkit", specifier = ">=0.13" },
     { name = "typer", specifier = ">=0.12" },
     { name = "types-pyyaml", marker = "extra == 'dev'", specifier = ">=6.0" },
@@ -2422,22 +2422,22 @@ dev = [
     { name = "pytest-cov", specifier = ">=5.0" },
     { name = "pytest-mock", specifier = ">=3.12" },
     { name = "ruff", specifier = ">=0.6" },
-    { name = "safety-engineer-judges-llm", editable = "../packages/judges-llm" },
+    { name = "sahajiva-safety-toolkit-judges-llm", editable = "../packages/judges-llm" },
     { name = "types-pyyaml", specifier = ">=6.0" },
 ]
 
 [[package]]
-name = "safety-engineer-evaluators-persona-driven"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-evaluators-persona-driven"
+version = "0.1.0a6"
 source = { editable = "../packages/evaluators-persona-driven" }
 dependencies = [
     { name = "pydantic" },
     { name = "rich" },
-    { name = "safety-engineer-adapters-text" },
-    { name = "safety-engineer-core" },
-    { name = "safety-engineer-judges-rule" },
-    { name = "safety-engineer-scenario-simulators" },
-    { name = "safety-engineer-scorecard" },
+    { name = "sahajiva-safety-toolkit-adapters-text" },
+    { name = "sahajiva-safety-toolkit-core" },
+    { name = "sahajiva-safety-toolkit-judges-rule" },
+    { name = "sahajiva-safety-toolkit-scenario-simulators" },
+    { name = "sahajiva-safety-toolkit-scorecard" },
     { name = "typer" },
 ]
 
@@ -2449,12 +2449,12 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
     { name = "rich", specifier = ">=13.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6.0" },
-    { name = "safety-engineer-adapters-text", editable = "../packages/adapters-text" },
-    { name = "safety-engineer-core", editable = "../packages/core" },
-    { name = "safety-engineer-evaluators-adversarial", marker = "extra == 'dev'", editable = "../packages/evaluators-adversarial" },
-    { name = "safety-engineer-judges-rule", editable = "../packages/judges-rule" },
-    { name = "safety-engineer-scenario-simulators", editable = "../packages/scenario-simulators" },
-    { name = "safety-engineer-scorecard", editable = "../packages/scorecard" },
+    { name = "sahajiva-safety-toolkit-adapters-text", editable = "../packages/adapters-text" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../packages/core" },
+    { name = "sahajiva-safety-toolkit-evaluators-adversarial", marker = "extra == 'dev'", editable = "../packages/evaluators-adversarial" },
+    { name = "sahajiva-safety-toolkit-judges-rule", editable = "../packages/judges-rule" },
+    { name = "sahajiva-safety-toolkit-scenario-simulators", editable = "../packages/scenario-simulators" },
+    { name = "sahajiva-safety-toolkit-scorecard", editable = "../packages/scorecard" },
     { name = "typer", specifier = ">=0.12" },
 ]
 provides-extras = ["dev"]
@@ -2465,24 +2465,24 @@ dev = [
     { name = "pytest", specifier = ">=8.0" },
     { name = "pytest-cov", specifier = ">=5.0" },
     { name = "ruff", specifier = ">=0.6.0" },
-    { name = "safety-engineer-evaluators-adversarial", editable = "../packages/evaluators-adversarial" },
+    { name = "sahajiva-safety-toolkit-evaluators-adversarial", editable = "../packages/evaluators-adversarial" },
 ]
 
 [[package]]
-name = "safety-engineer-examples"
+name = "sahajiva-safety-toolkit-examples"
 version = "0.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "langchain-core" },
     { name = "langgraph" },
-    { name = "safety-engineer-adapters-text" },
-    { name = "safety-engineer-core" },
-    { name = "safety-engineer-evaluators-adversarial" },
-    { name = "safety-engineer-evaluators-persona-driven" },
-    { name = "safety-engineer-judges-llm" },
-    { name = "safety-engineer-judges-rule" },
-    { name = "safety-engineer-scenario-simulators" },
-    { name = "safety-engineer-scenarios-tooling" },
+    { name = "sahajiva-safety-toolkit-adapters-text" },
+    { name = "sahajiva-safety-toolkit-core" },
+    { name = "sahajiva-safety-toolkit-evaluators-adversarial" },
+    { name = "sahajiva-safety-toolkit-evaluators-persona-driven" },
+    { name = "sahajiva-safety-toolkit-judges-llm" },
+    { name = "sahajiva-safety-toolkit-judges-rule" },
+    { name = "sahajiva-safety-toolkit-scenario-simulators" },
+    { name = "sahajiva-safety-toolkit-scenarios-tooling" },
 ]
 
 [package.optional-dependencies]
@@ -2529,14 +2529,14 @@ requires-dist = [
     { name = "langchain-openai", marker = "extra == 'openai'", specifier = ">=0.3" },
     { name = "langgraph", specifier = ">=0.2" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
-    { name = "safety-engineer-adapters-text", editable = "../packages/adapters-text" },
-    { name = "safety-engineer-core", editable = "../packages/core" },
-    { name = "safety-engineer-evaluators-adversarial", editable = "../packages/evaluators-adversarial" },
-    { name = "safety-engineer-evaluators-persona-driven", editable = "../packages/evaluators-persona-driven" },
-    { name = "safety-engineer-judges-llm", editable = "../packages/judges-llm" },
-    { name = "safety-engineer-judges-rule", editable = "../packages/judges-rule" },
-    { name = "safety-engineer-scenario-simulators", editable = "../packages/scenario-simulators" },
-    { name = "safety-engineer-scenarios-tooling", editable = "../packages/scenarios-tooling" },
+    { name = "sahajiva-safety-toolkit-adapters-text", editable = "../packages/adapters-text" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../packages/core" },
+    { name = "sahajiva-safety-toolkit-evaluators-adversarial", editable = "../packages/evaluators-adversarial" },
+    { name = "sahajiva-safety-toolkit-evaluators-persona-driven", editable = "../packages/evaluators-persona-driven" },
+    { name = "sahajiva-safety-toolkit-judges-llm", editable = "../packages/judges-llm" },
+    { name = "sahajiva-safety-toolkit-judges-rule", editable = "../packages/judges-rule" },
+    { name = "sahajiva-safety-toolkit-scenario-simulators", editable = "../packages/scenario-simulators" },
+    { name = "sahajiva-safety-toolkit-scenarios-tooling", editable = "../packages/scenarios-tooling" },
 ]
 provides-extras = ["gemini", "anthropic", "ollama", "openai", "all", "dev"]
 
@@ -2549,8 +2549,8 @@ dev = [
 ]
 
 [[package]]
-name = "safety-engineer-judges-llm"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-judges-llm"
+version = "0.1.0a6"
 source = { editable = "../packages/judges-llm" }
 dependencies = [
     { name = "jinja2" },
@@ -2559,8 +2559,8 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "rich" },
-    { name = "safety-engineer-core" },
-    { name = "safety-engineer-judges-rule" },
+    { name = "sahajiva-safety-toolkit-core" },
+    { name = "sahajiva-safety-toolkit-judges-rule" },
     { name = "typer" },
 ]
 
@@ -2576,18 +2576,18 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "rich", specifier = ">=13.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6.0" },
-    { name = "safety-engineer-core", editable = "../packages/core" },
-    { name = "safety-engineer-judges-rule", editable = "../packages/judges-rule" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../packages/core" },
+    { name = "sahajiva-safety-toolkit-judges-rule", editable = "../packages/judges-rule" },
     { name = "typer", specifier = ">=0.12" },
 ]
 provides-extras = ["dev"]
 
 [[package]]
-name = "safety-engineer-judges-rule"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-judges-rule"
+version = "0.1.0a6"
 source = { editable = "../packages/judges-rule" }
 dependencies = [
-    { name = "safety-engineer-core" },
+    { name = "sahajiva-safety-toolkit-core" },
 ]
 
 [package.metadata]
@@ -2596,7 +2596,7 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "safety-engineer-core", editable = "../packages/core" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../packages/core" },
 ]
 provides-extras = ["dev"]
 
@@ -2609,13 +2609,13 @@ dev = [
 ]
 
 [[package]]
-name = "safety-engineer-scenario-simulators"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-scenario-simulators"
+version = "0.1.0a6"
 source = { editable = "../packages/scenario-simulators" }
 dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
-    { name = "safety-engineer-core" },
+    { name = "sahajiva-safety-toolkit-core" },
 ]
 
 [package.metadata]
@@ -2628,17 +2628,17 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6.0" },
-    { name = "safety-engineer-core", editable = "../packages/core" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../packages/core" },
 ]
 provides-extras = ["dev", "live", "local"]
 
 [[package]]
-name = "safety-engineer-scenarios-tooling"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-scenarios-tooling"
+version = "0.1.0a6"
 source = { editable = "../packages/scenarios-tooling" }
 dependencies = [
     { name = "pydantic" },
-    { name = "safety-engineer-core" },
+    { name = "sahajiva-safety-toolkit-core" },
     { name = "typer" },
 ]
 
@@ -2649,7 +2649,7 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "safety-engineer-core", editable = "../packages/core" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../packages/core" },
     { name = "typer", specifier = ">=0.12" },
 ]
 provides-extras = ["dev"]
@@ -2663,12 +2663,12 @@ dev = [
 ]
 
 [[package]]
-name = "safety-engineer-scorecard"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-scorecard"
+version = "0.1.0a6"
 source = { editable = "../packages/scorecard" }
 dependencies = [
     { name = "rich" },
-    { name = "safety-engineer-core" },
+    { name = "sahajiva-safety-toolkit-core" },
 ]
 
 [package.metadata]
@@ -2678,7 +2678,7 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
     { name = "rich", specifier = ">=13.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "safety-engineer-core", editable = "../packages/core" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../packages/core" },
 ]
 provides-extras = ["dev"]
 

@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-adapters-replay"
-version = "0.1.0a5"
-description = "Replay adapters that convert traces from external observability platforms (LangSmith, Langfuse, Phoenix, OTel GenAI) into the Safety Engineer trace schema."
+name = "sahajiva-safety-toolkit-adapters-replay"
+version = "0.1.0a6"
+description = "Replay adapters that convert traces from external observability platforms (LangSmith, Langfuse, Phoenix, OTel GenAI) into the Safety Toolkit trace schema."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -30,7 +30,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "safety-engineer-core>=0.1.0a5",
+    "sahajiva-safety-toolkit-core>=0.1.0a6",
 ]
 
 [project.optional-dependencies]
@@ -44,7 +44,7 @@ phoenix = ["arize-phoenix>=4.0"]
 otel = ["opentelemetry-api>=1.20"]
 # Mirrors ``[dependency-groups].dev`` below so plain-pip users can still
 # install the contributor toolchain via
-# ``pip install safety-engineer-adapters-replay[dev]``.
+# ``pip install sahajiva-safety-toolkit-adapters-replay[dev]``.
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
@@ -53,13 +53,13 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -71,11 +71,11 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 # PEP 420 namespace package: include only the leaf ``adapters/replay`` tree
-# so the wheel does not claim ownership of the shared ``safety_engineer`` or
-# ``safety_engineer.adapters`` namespace roots.
-packages = ["src/safety_engineer/adapters/replay"]
+# so the wheel does not claim ownership of the shared ``sahajiva.safety_toolkit`` or
+# ``sahajiva.safety_toolkit.adapters`` namespace roots.
+packages = ["src/sahajiva/safety_toolkit/adapters/replay"]
 # Sources mapping is required so hatchling preserves the
-# ``safety_engineer/adapters/replay/...`` package path inside the wheel
+# ``sahajiva/safety_toolkit/adapters/replay/...`` package path inside the wheel
 # instead of flattening to ``replay/...`` (which breaks namespace-package
 # discovery during install).
 sources = ["src"]
@@ -84,7 +84,7 @@ sources = ["src"]
 # PEP 561 marker bundled into the wheel so type checkers recognise the
 # package as typed even when the build backend would otherwise treat empty
 # files as non-package data.
-"src/safety_engineer/adapters/replay/py.typed" = "safety_engineer/adapters/replay/py.typed"
+"src/sahajiva/safety_toolkit/adapters/replay/py.typed" = "sahajiva/safety_toolkit/adapters/replay/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -123,7 +123,7 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer"]
+known-first-party = ["sahajiva"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -163,7 +163,7 @@ markers = [
 # Tooling: coverage
 # ---------------------------------------------------------------------------
 [tool.coverage.run]
-source = ["safety_engineer.adapters.replay"]
+source = ["sahajiva.safety_toolkit.adapters.replay"]
 branch = true
 
 [tool.coverage.report]

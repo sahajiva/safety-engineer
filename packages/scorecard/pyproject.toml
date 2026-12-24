@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-scorecard"
-version = "0.1.0a5"
-description = "Runtime scorecard aggregator for the Safety Engineer framework. Ships SessionScorecardBuilder, single-session StrategyDetector, L1/L2/L3 rollups, cross-session aggregate_scorecards, and JSON / markdown / Rich-table renderers."
+name = "sahajiva-safety-toolkit-scorecard"
+version = "0.1.0a6"
+description = "Runtime scorecard aggregator for the Safety Toolkit framework. Ships SessionScorecardBuilder, single-session StrategyDetector, L1/L2/L3 rollups, cross-session aggregate_scorecards, and JSON / markdown / Rich-table renderers."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -30,7 +30,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "safety-engineer-core>=0.1.0a5",
+    "sahajiva-safety-toolkit-core>=0.1.0a6",
     # rich is used by the Rich-table renderer that lands in task 7; declared
     # here so the dependency surface is visible from task 1 and the version
     # is locked across the package's release line.
@@ -39,7 +39,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Mirrors ``[dependency-groups].dev`` below so plain-pip users can still
-# install the contributor toolchain via ``pip install safety-engineer-scorecard[dev]``.
+# install the contributor toolchain via ``pip install sahajiva-safety-toolkit-scorecard[dev]``.
 # Kept in sync with ``[dependency-groups].dev``; if you add a tool to one,
 # add it to the other.
 dev = [
@@ -50,13 +50,13 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -68,11 +68,11 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 # PEP 420 namespace package: include only the ``scorecard/`` leaf so this
-# wheel does not claim ownership of the shared ``safety_engineer`` namespace
+# wheel does not claim ownership of the shared ``sahajiva.safety_toolkit`` namespace
 # root (which every sibling package contributes to).
-packages = ["src/safety_engineer/scorecard"]
+packages = ["src/sahajiva/safety_toolkit/scorecard"]
 # Sources mapping is required so hatchling preserves the
-# ``safety_engineer/scorecard/...`` package path inside the wheel instead of
+# ``sahajiva/safety_toolkit/scorecard/...`` package path inside the wheel instead of
 # flattening to ``scorecard/...`` (which breaks namespace-package discovery
 # during install). Same shape as ``packages/adapters-text``.
 sources = ["src"]
@@ -81,7 +81,7 @@ sources = ["src"]
 # Ensure the PEP 561 marker is bundled into the wheel so type checkers
 # recognise the package as typed even when the build backend would otherwise
 # treat empty files as non-package data.
-"src/safety_engineer/scorecard/py.typed" = "safety_engineer/scorecard/py.typed"
+"src/sahajiva/safety_toolkit/scorecard/py.typed" = "sahajiva/safety_toolkit/scorecard/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -121,7 +121,7 @@ ignore = []
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer"]
+known-first-party = ["sahajiva"]
 known-local-folder = ["tests"]
 
 [tool.ruff.format]
@@ -162,7 +162,7 @@ markers = [
 # Tooling: coverage
 # ---------------------------------------------------------------------------
 [tool.coverage.run]
-source = ["safety_engineer.scorecard"]
+source = ["sahajiva.safety_toolkit.scorecard"]
 branch = true
 
 [tool.coverage.report]

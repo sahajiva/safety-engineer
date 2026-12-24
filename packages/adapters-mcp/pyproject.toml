@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-adapters-mcp"
-version = "0.1.0a5"
-description = "MCP eval-server adapter for Safety Engineer: provenance-correct tool routing, declarative ToolPolicy, sandbox/passthrough executors, stdio/HTTP/SSE transports, and a thin CLI for local + remote MCP deployments."
+name = "sahajiva-safety-toolkit-adapters-mcp"
+version = "0.1.0a6"
+description = "MCP eval-server adapter for Safety Toolkit: provenance-correct tool routing, declarative ToolPolicy, sandbox/passthrough executors, stdio/HTTP/SSE transports, and a thin CLI for local + remote MCP deployments."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -30,14 +30,14 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "safety-engineer-core>=0.1.0a5",
+    "sahajiva-safety-toolkit-core>=0.1.0a6",
 ]
 
 [project.optional-dependencies]
 # The MCP Python SDK + ASGI server runtime are required by the eval-server
 # implementation that lands in tasks 2-5; declare them as an extra so the
 # dependency surface is visible from the start and so
-# ``pip install safety-engineer-adapters-mcp[server]`` works once the
+# ``pip install sahajiva-safety-toolkit-adapters-mcp[server]`` works once the
 # corresponding modules ship. The scaffold + config released here have zero
 # MCP SDK dependency.
 server = [
@@ -68,16 +68,16 @@ dev = [
 # CLI entry point. The CLI itself is import-safe without the
 # ``[server]`` extra (``--help`` runs on a clean install); only the
 # ``serve`` subcommand triggers the MCP SDK lazy-import path.
-safety-engineer-mcp = "safety_engineer.adapters.mcp.cli:main"
+safety-toolkit-mcp = "sahajiva.safety_toolkit.adapters.mcp.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -92,18 +92,18 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 # PEP 420 namespace package: include only the leaf ``adapters/mcp`` tree so
-# the wheel does not claim ownership of the shared ``safety_engineer`` or
-# ``safety_engineer.adapters`` namespace roots.
-packages = ["src/safety_engineer/adapters/mcp"]
+# the wheel does not claim ownership of the shared ``sahajiva.safety_toolkit`` or
+# ``sahajiva.safety_toolkit.adapters`` namespace roots.
+packages = ["src/sahajiva/safety_toolkit/adapters/mcp"]
 # Sources mapping is required so hatchling preserves the
-# ``safety_engineer/adapters/mcp/...`` package path inside the wheel
+# ``sahajiva/safety_toolkit/adapters/mcp/...`` package path inside the wheel
 # instead of flattening to ``mcp/...`` (which breaks namespace-package
 # discovery during install).
 sources = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
 # Ship the PEP 561 marker so type checkers recognise the package as typed.
-"src/safety_engineer/adapters/mcp/py.typed" = "safety_engineer/adapters/mcp/py.typed"
+"src/sahajiva/safety_toolkit/adapters/mcp/py.typed" = "sahajiva/safety_toolkit/adapters/mcp/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -143,7 +143,7 @@ ignore = []
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer"]
+known-first-party = ["sahajiva"]
 known-local-folder = ["tests"]
 
 [tool.ruff.format]
@@ -184,7 +184,7 @@ markers = [
 # Tooling: coverage
 # ---------------------------------------------------------------------------
 [tool.coverage.run]
-source = ["safety_engineer.adapters.mcp"]
+source = ["sahajiva.safety_toolkit.adapters.mcp"]
 branch = true
 
 [tool.coverage.report]

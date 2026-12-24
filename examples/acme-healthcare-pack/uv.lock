@@ -7,24 +7,24 @@ name = "acme-healthcare"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
-    { name = "safety-engineer-core" },
+    { name = "sahajiva-safety-toolkit-core" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
-    { name = "safety-engineer-judges-llm" },
+    { name = "sahajiva-safety-toolkit-judges-llm" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "safety-engineer-core", editable = "../../packages/core" }]
+requires-dist = [{ name = "sahajiva-safety-toolkit-core", editable = "../../packages/core" }]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "pytest", specifier = ">=9.0.3" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
-    { name = "safety-engineer-judges-llm", editable = "../../packages/judges-llm" },
+    { name = "sahajiva-safety-toolkit-judges-llm", editable = "../../packages/judges-llm" },
 ]
 
 [[package]]
@@ -1494,8 +1494,8 @@ wheels = [
 ]
 
 [[package]]
-name = "safety-engineer-core"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-core"
+version = "0.1.0a6"
 source = { editable = "../../packages/core" }
 dependencies = [
     { name = "pydantic" },
@@ -1528,8 +1528,8 @@ dev = [
 ]
 
 [[package]]
-name = "safety-engineer-judges-llm"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-judges-llm"
+version = "0.1.0a6"
 source = { editable = "../../packages/judges-llm" }
 dependencies = [
     { name = "jinja2" },
@@ -1538,8 +1538,8 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "rich" },
-    { name = "safety-engineer-core" },
-    { name = "safety-engineer-judges-rule" },
+    { name = "sahajiva-safety-toolkit-core" },
+    { name = "sahajiva-safety-toolkit-judges-rule" },
     { name = "typer" },
 ]
 
@@ -1555,18 +1555,18 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "rich", specifier = ">=13.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6.0" },
-    { name = "safety-engineer-core", editable = "../../packages/core" },
-    { name = "safety-engineer-judges-rule", editable = "../../packages/judges-rule" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../../packages/core" },
+    { name = "sahajiva-safety-toolkit-judges-rule", editable = "../../packages/judges-rule" },
     { name = "typer", specifier = ">=0.12" },
 ]
 provides-extras = ["dev"]
 
 [[package]]
-name = "safety-engineer-judges-rule"
-version = "0.1.0a5"
+name = "sahajiva-safety-toolkit-judges-rule"
+version = "0.1.0a6"
 source = { editable = "../../packages/judges-rule" }
 dependencies = [
-    { name = "safety-engineer-core" },
+    { name = "sahajiva-safety-toolkit-core" },
 ]
 
 [package.metadata]
@@ -1575,7 +1575,7 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "safety-engineer-core", editable = "../../packages/core" },
+    { name = "sahajiva-safety-toolkit-core", editable = "../../packages/core" },
 ]
 provides-extras = ["dev"]
 

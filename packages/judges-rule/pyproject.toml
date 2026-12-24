@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-judges-rule"
-version = "0.1.0a5"
-description = "Rule-based judge implementations for the Safety Engineer framework. Ships RuleJudgeBase + composable detection primitives + per-domain rule judges that emit Detections with auto-populated L1-L3 enrichment from core.taxonomy mappings."
+name = "sahajiva-safety-toolkit-judges-rule"
+version = "0.1.0a6"
+description = "Rule-based judge implementations for the Safety Toolkit framework. Ships RuleJudgeBase + composable detection primitives + per-domain rule judges that emit Detections with auto-populated L1-L3 enrichment from core.taxonomy mappings."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -30,13 +30,13 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "safety-engineer-core>=0.1.0a5",
+    "sahajiva-safety-toolkit-core>=0.1.0a6",
 ]
 
 [project.optional-dependencies]
 # Mirrors ``[dependency-groups].dev`` below so plain-pip users can still
 # install the contributor toolchain via
-# ``pip install safety-engineer-judges-rule[dev]``. Kept in sync with
+# ``pip install sahajiva-safety-toolkit-judges-rule[dev]``. Kept in sync with
 # ``[dependency-groups].dev``; if you add a tool to one, add it to the other.
 dev = [
     "pytest>=8.0",
@@ -46,10 +46,10 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [dependency-groups]
 dev = [
@@ -62,15 +62,15 @@ dev = [
 # Resolve the workspace sibling rather than the PyPI release during local
 # development. Downstream consumers installing from PyPI ignore this section.
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
 # PEP 420 namespace package: include only the leaf ``judges/rule`` tree so
-# the wheel does not claim ownership of the shared ``safety_engineer`` or
-# ``safety_engineer.judges`` namespace roots.
-packages = ["src/safety_engineer/judges/rule"]
+# the wheel does not claim ownership of the shared ``sahajiva.safety_toolkit`` or
+# ``sahajiva.safety_toolkit.judges`` namespace roots.
+packages = ["src/sahajiva/safety_toolkit/judges/rule"]
 # Sources mapping is required so hatchling preserves the
-# ``safety_engineer/judges/rule/...`` package path inside the wheel instead
+# ``sahajiva/safety_toolkit/judges/rule/...`` package path inside the wheel instead
 # of flattening to ``rule/...`` (which breaks namespace-package discovery
 # during install).
 sources = ["src"]
@@ -79,7 +79,7 @@ sources = ["src"]
 # Ensure the PEP 561 marker is bundled into the wheel so type checkers
 # recognise the package as typed even when the build backend would otherwise
 # treat empty files as non-package data.
-"src/safety_engineer/judges/rule/py.typed" = "safety_engineer/judges/rule/py.typed"
+"src/sahajiva/safety_toolkit/judges/rule/py.typed" = "sahajiva/safety_toolkit/judges/rule/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -118,7 +118,7 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer"]
+known-first-party = ["sahajiva"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -158,7 +158,7 @@ markers = [
 # Tooling: coverage
 # ---------------------------------------------------------------------------
 [tool.coverage.run]
-source = ["safety_engineer.judges.rule"]
+source = ["sahajiva.safety_toolkit.judges.rule"]
 branch = true
 
 [tool.coverage.report]

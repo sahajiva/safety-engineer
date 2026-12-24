@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-core"
-version = "0.1.0a5"
-description = "Contract types, taxonomy registry, protocols, scorecard primitives, configuration base, and error hierarchy for the Safety Engineer framework."
+name = "sahajiva-safety-toolkit-core"
+version = "0.1.0a6"
+description = "Contract types, taxonomy registry, protocols, scorecard primitives, configuration base, and error hierarchy for the Safety Toolkit framework."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -38,7 +38,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Mirrors ``[dependency-groups].dev`` below so plain-pip users can still
-# install the contributor toolchain via ``pip install safety-engineer-core[dev]``.
+# install the contributor toolchain via ``pip install sahajiva-safety-toolkit-core[dev]``.
 # Kept in sync with ``[dependency-groups].dev``; if you add a tool to one,
 # add it to the other.
 dev = [
@@ -50,11 +50,11 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
-Changelog = "https://github.com/sahajiva/safety-engineer/blob/main/packages/core/CHANGELOG.md"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
+Changelog = "https://github.com/sahajiva/safety-toolkit/blob/main/packages/core/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
@@ -66,13 +66,16 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/safety_engineer"]
+# PEP 420 namespace: ``sahajiva`` and ``sahajiva.safety_toolkit`` belong to no
+# distribution, so the wheel holds only the ``core`` tree.
+packages = ["src/sahajiva/safety_toolkit/core"]
+sources = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
 # Ensure the PEP 561 marker is bundled into the wheel so type checkers
 # recognise the package as typed even when the build backend would otherwise
 # treat empty files as non-package data.
-"src/safety_engineer/core/py.typed" = "safety_engineer/core/py.typed"
+"src/sahajiva/safety_toolkit/core/py.typed" = "sahajiva/safety_toolkit/core/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -117,7 +120,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer"]
+known-first-party = ["sahajiva"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -153,14 +156,14 @@ markers = [
     "e2e: end-to-end tests touching external services (opt-in)",
 ]
 filterwarnings = [
-    "ignore:safety_engineer.core.taxonomy is deprecated:DeprecationWarning",
+    "ignore:sahajiva.safety_toolkit.core.taxonomy is deprecated:DeprecationWarning",
 ]
 
 # ---------------------------------------------------------------------------
 # Tooling: coverage
 # ---------------------------------------------------------------------------
 [tool.coverage.run]
-source = ["safety_engineer.core"]
+source = ["sahajiva.safety_toolkit.core"]
 branch = true
 
 [tool.coverage.report]

@@ -1,5 +1,5 @@
 {
-  "name": "safety-engineer-workspace",
+  "name": "safety-toolkit-workspace",
   "version": "0.0.0",
   "private": true,
   "engines": { "node": ">=26" },

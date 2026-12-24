@@ -1,12 +1,12 @@
 [project]
-name = "safety-engineer-workspace"
+name = "safety-toolkit-workspace"
 version = "0.0.0"
-description = "uv workspace root for the Safety Engineer monorepo (not published)."
+description = "uv workspace root for the Safety Toolkit monorepo (not published)."
 requires-python = ">=3.12"
 dependencies = [
-    "safety-engineer-adapters-text",
-    "safety-engineer-core",
-    "safety-engineer-scenarios-tooling",
+    "sahajiva-safety-toolkit-adapters-text",
+    "sahajiva-safety-toolkit-core",
+    "sahajiva-safety-toolkit-scenarios-tooling",
 ]
 
 [tool.uv]
@@ -29,23 +29,23 @@ dev = [
     "ipykernel>=6.29",
     "nbclient>=0.10",
     "nbformat>=5.10",
-    "safety-engineer-evaluators-adversarial",
+    "sahajiva-safety-toolkit-evaluators-adversarial",
     # The rest of packages/* -- added so a root ``pytest --co`` / ``pytest``
     # run exercises every package's tests, not just the ones the root
     # project happens to depend on at runtime (se-cw32).
-    "safety-engineer",
-    "safety-engineer-adapters-mcp",
-    "safety-engineer-adapters-replay",
-    "safety-engineer-evaluators-persona-driven",
-    "safety-engineer-exporters-deepeval",
-    "safety-engineer-exporters-langfuse",
-    "safety-engineer-exporters-otel",
-    "safety-engineer-exporters-phoenix",
-    "safety-engineer-judges-llm",
-    "safety-engineer-judges-rule",
-    "safety-engineer-scenario-simulators",
-    "safety-engineer-scorecard",
-    "safety-engineer-scorecard-exporters",
+    "sahajiva-safety-toolkit",
+    "sahajiva-safety-toolkit-adapters-mcp",
+    "sahajiva-safety-toolkit-adapters-replay",
+    "sahajiva-safety-toolkit-evaluators-persona-driven",
+    "sahajiva-safety-toolkit-exporters-deepeval",
+    "sahajiva-safety-toolkit-exporters-langfuse",
+    "sahajiva-safety-toolkit-exporters-otel",
+    "sahajiva-safety-toolkit-exporters-phoenix",
+    "sahajiva-safety-toolkit-judges-llm",
+    "sahajiva-safety-toolkit-judges-rule",
+    "sahajiva-safety-toolkit-scenario-simulators",
+    "sahajiva-safety-toolkit-scorecard",
+    "sahajiva-safety-toolkit-scorecard-exporters",
     # Non-workspace-member trees that still have a tests/ dir under the
     # root: pulled in as local path deps (not workspace members) so their
     # own standalone lockfile/dependency surface stays decoupled (see the
@@ -53,8 +53,8 @@ dev = [
     # collection can still import and run their tests.
     #
     # examples/acme-healthcare-pack is deliberately NOT added here: it
-    # registers real ``safety_engineer.taxonomy.entities`` /
-    # ``safety_engineer.judges_llm.actions`` entry points, and
+    # registers real ``sahajiva.safety_toolkit.taxonomy.entities`` /
+    # ``sahajiva.safety_toolkit.judges_llm.actions`` entry points, and
     # ``InMemoryBackend.from_bundled()`` scans every installed
     # distribution's entry points. Because this workspace shares one
     # venv across all members, installing acme-healthcare here would
@@ -66,30 +66,30 @@ dev = [
     # separate lockfile/venv (examples/acme-healthcare-pack/uv.lock) and
     # is excluded from root collection below for the same reason
     # (se-cw32).
-    "safety-engineer-docs-mcp",
-    "safety-engineer-examples",
+    "sahajiva-safety-toolkit-docs-mcp",
+    "sahajiva-safety-toolkit-examples",
 ]
 
 [tool.uv.sources]
-safety-engineer = { workspace = true }
-safety-engineer-adapters-text = { workspace = true }
-safety-engineer-core = { workspace = true }
-safety-engineer-scenarios-tooling = { workspace = true }
-safety-engineer-evaluators-adversarial = { workspace = true }
-safety-engineer-adapters-mcp = { workspace = true }
-safety-engineer-adapters-replay = { workspace = true }
-safety-engineer-evaluators-persona-driven = { workspace = true }
-safety-engineer-exporters-deepeval = { workspace = true }
-safety-engineer-exporters-langfuse = { workspace = true }
-safety-engineer-exporters-otel = { workspace = true }
-safety-engineer-exporters-phoenix = { workspace = true }
-safety-engineer-judges-llm = { workspace = true }
-safety-engineer-judges-rule = { workspace = true }
-safety-engineer-scenario-simulators = { workspace = true }
-safety-engineer-scorecard = { workspace = true }
-safety-engineer-scorecard-exporters = { workspace = true }
-safety-engineer-docs-mcp = { path = "apps/docs-mcp", editable = true }
-safety-engineer-examples = { path = "examples", editable = true }
+sahajiva-safety-toolkit = { workspace = true }
+sahajiva-safety-toolkit-adapters-text = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
+sahajiva-safety-toolkit-scenarios-tooling = { workspace = true }
+sahajiva-safety-toolkit-evaluators-adversarial = { workspace = true }
+sahajiva-safety-toolkit-adapters-mcp = { workspace = true }
+sahajiva-safety-toolkit-adapters-replay = { workspace = true }
+sahajiva-safety-toolkit-evaluators-persona-driven = { workspace = true }
+sahajiva-safety-toolkit-exporters-deepeval = { workspace = true }
+sahajiva-safety-toolkit-exporters-langfuse = { workspace = true }
+sahajiva-safety-toolkit-exporters-otel = { workspace = true }
+sahajiva-safety-toolkit-exporters-phoenix = { workspace = true }
+sahajiva-safety-toolkit-judges-llm = { workspace = true }
+sahajiva-safety-toolkit-judges-rule = { workspace = true }
+sahajiva-safety-toolkit-scenario-simulators = { workspace = true }
+sahajiva-safety-toolkit-scorecard = { workspace = true }
+sahajiva-safety-toolkit-scorecard-exporters = { workspace = true }
+sahajiva-safety-toolkit-docs-mcp = { path = "apps/docs-mcp", editable = true }
+sahajiva-safety-toolkit-examples = { path = "examples", editable = true }
 
 [tool.pytest.ini_options]
 # importlib avoids the "tests" package name clash: several packages use

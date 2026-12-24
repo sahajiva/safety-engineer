@@ -1,7 +1,7 @@
 name: ts-ci
 
 # Manual runs only until the project reaches a stable version. Restore the
-# automatic triggers then (tracked in beads in the safety-engineer repo).
+# automatic triggers then (tracked in beads in the safety-toolkit repo).
 on:
   workflow_dispatch:
 
@@ -38,7 +38,7 @@ jobs:
       - name: Generate Astro types
         # tsc needs .astro/types.d.ts and astro:content, which only exist
         # after a sync or build; a fresh checkout has neither.
-        run: pnpm --filter @safety-engineer/docs-site exec astro sync
+        run: pnpm --filter @sahajiva/safety-toolkit-docs-site exec astro sync
 
       - name: TypeScript (tsc --noEmit)
         run: pnpm -r exec tsc --noEmit

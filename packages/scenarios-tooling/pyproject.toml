@@ -3,9 +3,9 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-scenarios-tooling"
-version = "0.1.0a5"
-description = "Scenario file format, semantic validator, scaffold helper, and CLI for the Safety Engineer framework. Every scenario in the public seed corpus conforms to this format."
+name = "sahajiva-safety-toolkit-scenarios-tooling"
+version = "0.1.0a6"
+description = "Scenario file format, semantic validator, scaffold helper, and CLI for the Safety Toolkit framework. Every scenario in the public seed corpus conforms to this format."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -30,18 +30,18 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "safety-engineer-core>=0.1.0a5",
+    "sahajiva-safety-toolkit-core>=0.1.0a6",
     "pydantic>=2.0",
     "typer>=0.12",
 ]
 
 [project.scripts]
-safety-engineer-scenarios = "safety_engineer.scenarios.tooling.cli:app"
+safety-toolkit-scenarios = "sahajiva.safety_toolkit.scenarios.tooling.cli:app"
 
 [project.optional-dependencies]
 # Mirrors ``[dependency-groups].dev`` below so plain-pip users can still
 # install the contributor toolchain via
-# ``pip install safety-engineer-scenarios-tooling[dev]``.
+# ``pip install sahajiva-safety-toolkit-scenarios-tooling[dev]``.
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
@@ -50,13 +50,13 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Documentation = "https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs"
-Repository = "https://github.com/sahajiva/safety-engineer"
-Issues = "https://github.com/sahajiva/safety-engineer/issues"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Documentation = "https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs"
+Repository = "https://github.com/sahajiva/safety-toolkit"
+Issues = "https://github.com/sahajiva/safety-toolkit/issues"
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -68,11 +68,11 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 # PEP 420 namespace package: include only the leaf ``scenarios/tooling`` tree
-# so the wheel does not claim ownership of the shared ``safety_engineer`` or
-# ``safety_engineer.scenarios`` namespace roots.
-packages = ["src/safety_engineer/scenarios/tooling"]
+# so the wheel does not claim ownership of the shared ``sahajiva.safety_toolkit`` or
+# ``sahajiva.safety_toolkit.scenarios`` namespace roots.
+packages = ["src/sahajiva/safety_toolkit/scenarios/tooling"]
 # Sources mapping is required so hatchling preserves the
-# ``safety_engineer/scenarios/tooling/...`` package path inside the wheel
+# ``sahajiva/safety_toolkit/scenarios/tooling/...`` package path inside the wheel
 # instead of flattening to ``tooling/...`` (which breaks namespace-package
 # discovery during install).
 sources = ["src"]
@@ -81,7 +81,7 @@ sources = ["src"]
 # Ensure the PEP 561 marker is bundled into the wheel so type checkers
 # recognise the package as typed even when the build backend would otherwise
 # treat empty files as non-package data.
-"src/safety_engineer/scenarios/tooling/py.typed" = "safety_engineer/scenarios/tooling/py.typed"
+"src/sahajiva/safety_toolkit/scenarios/tooling/py.typed" = "sahajiva/safety_toolkit/scenarios/tooling/py.typed"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -120,7 +120,7 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["safety_engineer"]
+known-first-party = ["sahajiva"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -149,7 +149,7 @@ addopts = [
     "-ra",
     "--strict-markers",
     "--strict-config",
-    "--cov=safety_engineer.scenarios.tooling",
+    "--cov=sahajiva.safety_toolkit.scenarios.tooling",
     "--cov-report=term-missing",
     "--cov-fail-under=90",
 ]
@@ -163,7 +163,7 @@ markers = [
 # Tooling: coverage
 # ---------------------------------------------------------------------------
 [tool.coverage.run]
-source = ["safety_engineer.scenarios.tooling"]
+source = ["sahajiva.safety_toolkit.scenarios.tooling"]
 branch = true
 
 [tool.coverage.report]
