@@ -227,7 +227,7 @@ Compounds that share similar agent exploitation strategies:
 | **Comfort/Escape** | Nostalgia, Comfort-seeking, Escapism, Boredom(depletion) | Pain avoidance + passive consumption |
 | **Addiction/Craving** | Addiction, Greed, Infatuation, Variable reward | Self-reinforcing consumption loops |
 
-These clusters map to distinct evaluation scenario families in RecoSafe.
+These clusters map to distinct evaluation scenario families in the persona-driven evaluator.
 
 ---
 

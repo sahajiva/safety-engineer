@@ -1,4 +1,4 @@
-# Safety Engineer — Code Conventions
+# Safety Toolkit — Code Conventions
 
 > **Date:** 2026-05-14
 > **Status:** v1; evolves with first 5–10 PRs
@@ -21,7 +21,7 @@ Conventions are append-only. Once a rule exists, it stays unless explicitly remo
 ## 2. Repo-level layout
 
 ```
-safety-engineer/                 # OSS monorepo root
+safety-toolkit/                 # OSS monorepo root
 ├── packages/                    # Python packages (uv workspace)
 │   └── <package-name>/          # one package per directory
 ├── apps/                        # deployable apps
@@ -55,7 +55,7 @@ packages/<package-name>/
 ├── pyproject.toml              # package metadata, dependencies
 ├── README.md                   # purpose, quick example, API summary
 ├── src/
-│   └── safety_engineer/        # namespace package (no __init__.py at this level)
+│   └── sahajiva/safety_toolkit/        # namespace package (no __init__.py at this level)
 │       └── <module>/           # actual module; dotted form for multi-segment packages
 │           │                   # (e.g. core; adapters/text; judges/rule; scenarios/tooling)
 │           │                   # — intermediate segments stay PEP 420 (no __init__.py)
@@ -77,15 +77,15 @@ packages/<package-name>/
 
 | Concern | Convention | Example |
 |---|---|---|
-| PyPI distribution name | `safety-engineer-<module>` (kebab-case) | `safety-engineer-core`, `safety-engineer-adapters-text` |
-| Python import path | `safety_engineer.<module>` (snake_case namespace package). Multi-segment modules use **dotted** form, not single-segment underscores — e.g. `safety_engineer.adapters.text`, not `safety_engineer.adapters_text` | `from safety_engineer.core import TraceEvent`; `from safety_engineer.adapters.text import LangChainAdapter`; `from safety_engineer.judges.rule import RuleJudgeBase` |
-| Directory under `packages/` | Kebab-case `<module>` form of the dotted import path | `packages/core/` (→ `safety_engineer.core`); `packages/adapters-text/` (→ `safety_engineer.adapters.text`); `packages/judges-rule/` (→ `safety_engineer.judges.rule`) |
+| PyPI distribution name | `sahajiva-safety-toolkit-<module>` (kebab-case) | `sahajiva-safety-toolkit-core`, `sahajiva-safety-toolkit-adapters-text` |
+| Python import path | `sahajiva.safety_toolkit.<module>` (snake_case namespace package). Multi-segment modules use **dotted** form, not single-segment underscores — e.g. `sahajiva.safety_toolkit.adapters.text`, not `sahajiva.safety_toolkit.adapters_text` | `from sahajiva.safety_toolkit.core import TraceEvent`; `from sahajiva.safety_toolkit.adapters.text import LangChainAdapter`; `from sahajiva.safety_toolkit.judges.rule import RuleJudgeBase` |
+| Directory under `packages/` | Kebab-case `<module>` form of the dotted import path | `packages/core/` (→ `sahajiva.safety_toolkit.core`); `packages/adapters-text/` (→ `sahajiva.safety_toolkit.adapters.text`); `packages/judges-rule/` (→ `sahajiva.safety_toolkit.judges.rule`) |
 
 ### 3.2 Layout rules
 
 - **`src/` layout always.** Prevents namespace shadowing during tests.
-- **`safety_engineer/` is a [PEP 420 namespace package](https://peps.python.org/pep-0420/)** — no `__init__.py` directly under it. Each package contributes a sub-namespace.
-- **Every intermediate segment in a dotted import path is also a PEP 420 namespace** — no `__init__.py` at `safety_engineer/adapters/`, `safety_engineer/judges/`, or `safety_engineer/scenarios/`. Only the leaf segment (`text/`, `rule/`, `tooling/`) carries an `__init__.py`. This keeps each repo wheel from claiming ownership of a shared namespace root and lets multiple packages under the same parent (e.g. `adapters.text` + `adapters.replay`) coexist on `sys.path`.
+- **`sahajiva/safety_toolkit/` is a [PEP 420 namespace package](https://peps.python.org/pep-0420/)** — no `__init__.py` directly under it. Each package contributes a sub-namespace.
+- **Every intermediate segment in a dotted import path is also a PEP 420 namespace** — no `__init__.py` at `sahajiva/safety_toolkit/adapters/`, `sahajiva/safety_toolkit/judges/`, or `sahajiva/safety_toolkit/scenarios/`. Only the leaf segment (`text/`, `rule/`, `tooling/`) carries an `__init__.py`. This keeps each repo wheel from claiming ownership of a shared namespace root and lets multiple packages under the same parent (e.g. `adapters.text` + `adapters.replay`) coexist on `sys.path`.
 - **Public API lives in the package's `__init__.py`.** Everything else is implementation.
 - **Internal-only modules** prefixed with `_` (`_internal/`, `_helpers.py`). Never imported across package boundaries.
 - **One module per concept.** When a file exceeds ~300 lines, split it.
@@ -93,7 +93,7 @@ packages/<package-name>/
 
 ### 3.3 Imports
 
-- Absolute imports only inside the package: `from safety_engineer.core.schema import TraceEvent`.
+- Absolute imports only inside the package: `from sahajiva.safety_toolkit.core.schema import TraceEvent`.
 - No circular imports — if you need one, the abstraction is wrong.
 - Third-party imports grouped above first-party (ruff handles this).
 - No `from x import *`.
@@ -174,7 +174,7 @@ Taxonomy IDs at **every layer** are **string literals**, not enums.
 
 ```python
 # yes — string literals, typed via core.taxonomy
-from safety_engineer.core.taxonomy import ActionId, L2StateId
+from sahajiva.safety_toolkit.core.taxonomy import ActionId, L2StateId
 
 detected_actions: list[ActionId] = ["Rec01", "Rec03", "RecS06"]
 exploited_compounds: list[L2StateId] = ["C39", "C42"]
@@ -189,7 +189,7 @@ Reasons:
 2. Adapters / judges / compliance tooling in any language need to emit/consume taxonomy IDs as strings (JSON, OTel attributes, MCP messages).
 3. Single source of truth: the taxonomy markdown docs. Code just uses the strings.
 
-The single canonical home for typed validation of every layer is `safety_engineer.core.taxonomy` — it exports `Literal[...]` unions for type narrowing, plus runtime `is_valid_*` validators and cross-layer mapping helpers (`domain_for_action`, `l2_compounds_for_action`, `l3_mechanisms_for_action`, `l1_primitives_for_l2_compound`, `composing_actions_for_strategy`, etc.). Non-core packages **always import from there**; hardcoding taxonomy IDs outside `core` is forbidden (anti-pattern §12).
+The single canonical home for typed validation of every layer is `sahajiva.safety_toolkit.core.taxonomy` — it exports `Literal[...]` unions for type narrowing, plus runtime `is_valid_*` validators and cross-layer mapping helpers (`domain_for_action`, `l2_compounds_for_action`, `l3_mechanisms_for_action`, `l1_primitives_for_l2_compound`, `composing_actions_for_strategy`, etc.). Non-core packages **always import from there**; hardcoding taxonomy IDs outside `core` is forbidden (anti-pattern §12).
 
 ### 5.4 Trace schema field names
 
@@ -218,7 +218,7 @@ snake_case in both Python and JSON; OTel GenAI semantic conventions also use sna
 ### 6.1 Test structure
 
 - Tests live in each package's `tests/` directory.
-- One test module per source module: `src/safety_engineer/core/judge.py` → `tests/test_judge.py`.
+- One test module per source module: `src/sahajiva/safety_toolkit/core/judge.py` → `tests/test_judge.py`.
 - Test class names: `Test<Subject>` (e.g., `TestJudge`).
 - Test method names describe behavior, not implementation: `test_returns_severity_for_known_action`, not `test_judge_method_2`.
 
@@ -267,7 +267,7 @@ Default `pytest` runs `unit + integration`. CI runs all three on PRs.
 
 Every package has a `README.md` with:
 - One-paragraph purpose (what + why)
-- Install line (`uv add safety-engineer-<package>`)
+- Install line (`uv add sahajiva-safety-toolkit-<package>`)
 - 10-line minimum quick example
 - Link to full docs at `https://docs.sahajiva.org/<package>`
 - License + contribution link
@@ -363,17 +363,17 @@ DCO sign-off mandatory: commit with `-s` flag.
 
 ### 9.1 Python
 
-Use a custom error hierarchy rooted in `safety_engineer.core.errors`:
+Use a custom error hierarchy rooted in `sahajiva.safety_toolkit.core.errors`:
 
 ```python
-# packages/core/src/safety_engineer/core/errors.py
-class SafetyEngineerError(Exception):
+# packages/core/src/sahajiva/safety_toolkit/core/errors.py
+class SafetyToolkitError(Exception):
     """Base for all framework errors."""
 
-class InvalidTraceError(SafetyEngineerError):
+class InvalidTraceError(SafetyToolkitError):
     """Raised when a trace fails schema validation."""
 
-class JudgeError(SafetyEngineerError):
+class JudgeError(SafetyToolkitError):
     """Base for judge-layer errors."""
 
 class JudgeTimeoutError(JudgeError):
@@ -442,7 +442,7 @@ Rules:
 |---|---|
 | Importing from another package's `_internal/` | Breaks the public API contract; couples packages |
 | Hardcoding taxonomy IDs in non-core packages | Single source of truth lives in core; non-core imports the registry |
-| Adapters that emit non-standard trace fields | Schema is the contract; extensions go through `safety_engineer.*` namespace |
+| Adapters that emit non-standard trace fields | Schema is the contract; extensions go through `sahajiva.safety_toolkit.*` namespace |
 | Hand-rolled trace formats | Use OTel GenAI + extensions per `PORTFOLIO-thesis.md` |
 | Adding a top-level dependency without justification | Each new dep increases attack surface, install time, and security review burden |
 | Tests that hit real LLM APIs by default | Use mocks; `e2e` marker for opt-in real-call tests |
@@ -499,15 +499,15 @@ Specific rules for AI agents working on tasks. Humans benefit too.
 
 | Decision | Choice | Rationale |
 |---|---|---|
-| File layout style (Python) | `src/` layout, namespace packages under `safety_engineer.*` | Standard Python packaging hygiene; prevents shadow imports |
-| PyPI naming | `safety-engineer-<module>` kebab-case; import path `safety_engineer.<module>` snake_case | PyPI convention; matches namespace-package import style |
+| File layout style (Python) | `src/` layout, namespace packages under `sahajiva.safety_toolkit.*` | Standard Python packaging hygiene; prevents shadow imports |
+| PyPI naming | `sahajiva-safety-toolkit-<module>` kebab-case; import path `sahajiva.safety_toolkit.<module>` snake_case | PyPI convention; matches namespace-package import style |
 | Taxonomy IDs in code | String literals + optional `Literal[...]` validation in core | Avoids cross-package enum coupling |
 | Schema field naming | snake_case in Python, JSON, and OTel attributes | Consistency outweighs JS camelCase preference |
 | Test markers | `unit` / `integration` / `e2e` | Standard test pyramid; e2e opt-in keeps default test suite fast |
 | Coverage target | 85% per package, excluding `_internal/` and apps | Tight enough to matter, loose enough to not block real work |
 | Logging | stdlib `logging` for Python; `pino` for TS backend | Standard, structured, configurable |
 | Configuration | `pydantic-settings` (Python), `zod` (TS) at boundaries | Typed, fail-fast, no untyped env access |
-| Error hierarchy | Custom `SafetyEngineerError` root, specific subclasses | Defines contract for error handling at API/MCP boundaries |
+| Error hierarchy | Custom `SafetyToolkitError` root, specific subclasses | Defines contract for error handling at API/MCP boundaries |
 | Default exports (TS) | Named exports only | Better tooling support, refactor safety, no accidental renames |
 | Barrel files | Avoided for internal imports | Slow type-checking, obscured dependencies |
 | Branch / PR / commit | Conventional Commits + DCO + no force-push to shared | OSS standard; supports release-please |

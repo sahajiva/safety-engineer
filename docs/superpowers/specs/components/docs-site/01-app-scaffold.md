@@ -50,7 +50,7 @@ apps/docs-site/
 
 ```json
 {
-  "name": "@safety-engineer/docs-site",
+  "name": "@sahajiva/safety-toolkit-docs-site",
   "private": true,
   "type": "module",
   "scripts": {
@@ -84,10 +84,10 @@ export default defineConfig({
   site: 'https://docs.sahajiva.org',
   integrations: [
     starlight({
-      title: 'Safety Engineer',
+      title: 'Safety Toolkit',
       description: 'Open-source AI safety evaluation framework.',
       logo: { src: './src/assets/logo.svg' },
-      social: { github: 'https://github.com/sahajiva/safety-engineer' },
+      social: { github: 'https://github.com/sahajiva/safety-toolkit' },
       sidebar: [
         { label: 'Quickstart', link: '/quickstart' },
         { label: 'Concepts', autogenerate: { directory: 'concepts' } },

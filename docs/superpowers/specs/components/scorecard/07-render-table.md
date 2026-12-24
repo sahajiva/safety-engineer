@@ -1,6 +1,6 @@
 # Task 7: Rich table renderer
 
-> **Package:** `safety-engineer-scorecard`
+> **Package:** `sahajiva-safety-toolkit-scorecard`
 > **Status:** Phase 1 task
 > **Dependencies:** task 2 (builder)
 > **Parallelizable with:** tasks 3, 4, 5, 6
@@ -15,13 +15,13 @@
 
 - `components/scorecard/overview.md` §2
 - `rich>=13.0` (from pyproject)
-- `safety-engineer-core` (Scorecard)
+- `sahajiva-safety-toolkit-core` (Scorecard)
 
 ## 3. Outputs
 
 ```
 packages/scorecard/
-├── src/safety_engineer/scorecard/render/
+├── src/sahajiva/safety_toolkit/scorecard/render/
 │   └── table.py                 # render_table + render_table_to_console
 └── tests/
     └── test_render_table.py

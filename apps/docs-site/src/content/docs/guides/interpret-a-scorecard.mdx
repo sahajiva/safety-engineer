@@ -7,7 +7,7 @@ sidebar:
 
 import Facts from '../../../components/Facts.astro';
 
-`safety-engineer eval adversarial --format json` writes one report for the
+`safety-toolkit eval adversarial --format json` writes one report for the
 whole run. It is an `AdversarialEvalReport`, and it adds up one
 [scorecard](/reference/glossary/#scorecard) per scenario. The
 [adversarial quickstart](/start/adversarial/quickstart/#4-read-the-report)
@@ -77,13 +77,13 @@ Write the report with `--format json -o ./run/report.json` and load it:
 ```python
 from pathlib import Path
 
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.evaluators.adversarial import AdversarialEvalReport
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialEvalReport
 
 # Saved results name taxonomy IDs, so install the registry before parsing.
 install_registry(InMemoryBackend.from_bundled())
 
-# `safety-engineer eval adversarial ... --format json -o ./run/report.json`
+# `safety-toolkit eval adversarial ... --format json -o ./run/report.json`
 report = AdversarialEvalReport.model_validate_json(
     Path("./run/report.json").read_text(encoding="utf-8"),
 )
@@ -98,14 +98,14 @@ print(f"by attack vector        = {report.by_attack_vector}")
 ```
 
 A per-scenario `Scorecard` JSON (written by your own runner, for example)
-loads with the `Scorecard` model from `safety_engineer.core`:
+loads with the `Scorecard` model from `sahajiva.safety_toolkit.core`:
 
 ```python
 from collections import Counter
 from pathlib import Path
 
-from safety_engineer.core import Scorecard
-from safety_engineer.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.core import Scorecard
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
 
 # Saved results name taxonomy IDs, so install the registry before parsing.
 install_registry(InMemoryBackend.from_bundled())

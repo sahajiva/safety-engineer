@@ -1,4 +1,4 @@
-# Safety Engineer — Tech Stack
+# Safety Toolkit — Tech Stack
 
 > **Licence update (2026-12-23):** the seed scenarios are CC-BY-4.0 from the first release (CC-BY-SA-4.0 until 0.1.0a5). Where this spec says CC-BY-SA-4.0, read CC-BY-4.0; `LICENSE-DATA` is current.
 
@@ -39,9 +39,9 @@ Cross-repo dependencies go through published packages (PyPI, npm).
 ### 3.1 Public OSS monorepo skeleton
 
 ```
-safety-engineer/
+safety-toolkit/
 ├── packages/                        # Python packages (uv workspaces)
-│   ├── core/                        # safety-engineer-core (taxonomy types, schemas, judge interface)
+│   ├── core/                        # sahajiva-safety-toolkit-core (taxonomy types, schemas, judge interface)
 │   ├── adapters-text/               # text SDK adapters (LangChain, OpenAI Agents, Anthropic SDK)
 │   ├── adapters-mcp/                # MCP eval server (for tool-calling agent eval)
 │   ├── adapters-replay/             # replay adapters (LangSmith, Langfuse, Phoenix, OTel)
@@ -101,7 +101,7 @@ Everything below is locked for Phase 1.
 | `llms.txt` + `llms-full.txt` | Auto-generated at build via `astro-llms-txt` plugin or custom integration; emitted at `/llms.txt` and `/llms-full.txt` |
 | Docs MCP server | **Separate Python service** in `apps/docs-mcp/`; uses official `mcp` Python SDK; exposes docs content as MCP resources + a search tool |
 | Docs MCP endpoint | `mcp.sahajiva.org` (HTTP/SSE transport for remote MCP clients) |
-| Footer credibility link | "Powered by safety-engineer — try it via MCP" → instructions to connect Claude Desktop / Cursor / Continue |
+| Footer credibility link | "Powered by safety-toolkit — try it via MCP" → instructions to connect Claude Desktop / Cursor / Continue |
 
 The docs MCP server is itself open-source code in the public repo and demonstrates the patterns we recommend for any MCP server author. **It's both useful and a credibility signal that we ship the patterns we evangelize.**
 
@@ -130,10 +130,10 @@ Content sync between docs site and docs MCP server: docs MCP reads markdown from
 
 | Concern | Choice |
 |---|---|
-| Python | **PyPI** for all `safety-engineer-*` packages; trusted publisher (no API tokens) via PyPI's GitHub Actions OIDC integration |
+| Python | **PyPI** for all `sahajiva-safety-toolkit-*` packages; trusted publisher (no API tokens) via PyPI's GitHub Actions OIDC integration |
 | TypeScript | **npm** (no Phase 1 TS packages to publish; reserved for Phase 2 if we publish a JS adapter) |
 | Datasets | **Hugging Face Datasets Hub** for seed scenarios |
-| Naming convention | PyPI: `safety-engineer-core`, `safety-engineer-adapters-text`, etc. (kebab-case with `safety-engineer-` prefix). Python imports: `safety_engineer.core`, `safety_engineer.adapters.text` (snake_case namespace package). |
+| Naming convention | PyPI: `sahajiva-safety-toolkit-core`, `sahajiva-safety-toolkit-adapters-text`, etc. (kebab-case with `sahajiva-safety-toolkit-` prefix). Python imports: `sahajiva.safety_toolkit.core`, `sahajiva.safety_toolkit.adapters.text` (snake_case namespace package). |
 
 ### 4.7 Versioning + commits
 
@@ -142,7 +142,7 @@ Content sync between docs site and docs MCP server: docs MCP reads markdown from
 | Commit format | **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, etc.) |
 | Versioning | **semver** for all packages |
 | Changelog automation | **release-please** (Google-stewarded; reads Conventional Commits, auto-generates CHANGELOG.md, opens release PRs) |
-| Independent vs. fixed versioning | **Independent versions per package** (each `safety-engineer-*` package versions on its own) |
+| Independent vs. fixed versioning | **Independent versions per package** (each `sahajiva-safety-toolkit-*` package versions on its own) |
 
 ### 4.8 License hygiene
 
@@ -189,7 +189,7 @@ These don't change between phases:
 
 | Invariant | Where defined |
 |---|---|
-| Trace schema (`safety_engineer.*` extensions over OTel GenAI) | `PORTFOLIO-thesis.md` §3.X (Trace Schema Contract) |
+| Trace schema (`sahajiva.safety_toolkit.*` extensions over OTel GenAI) | `PORTFOLIO-thesis.md` §3.X (Trace Schema Contract) |
 | Taxonomy contract (L1–L4) | `TAXONOMY-layer1-4*.md` |
 | Apache 2.0 license | this doc §4.8 |
 | Python 3.12+ minimum | this doc §4.1 |

@@ -1,6 +1,6 @@
 # Task 6: Markdown renderer
 
-> **Package:** `safety-engineer-scorecard`
+> **Package:** `sahajiva-safety-toolkit-scorecard`
 > **Status:** Phase 1 task
 > **Dependencies:** task 2 (builder) + task 3 (rollups for the L1-L3 sections)
 > **Parallelizable with:** tasks 4, 5, 7
@@ -15,13 +15,13 @@
 
 - `components/scorecard/overview.md` §2
 - Task 3's L1-L3 rollups
-- `safety-engineer-core` (Scorecard model)
+- `sahajiva-safety-toolkit-core` (Scorecard model)
 
 ## 3. Outputs
 
 ```
 packages/scorecard/
-├── src/safety_engineer/scorecard/render/
+├── src/sahajiva/safety_toolkit/scorecard/render/
 │   └── markdown.py              # render_markdown
 └── tests/
     └── test_render_markdown.py

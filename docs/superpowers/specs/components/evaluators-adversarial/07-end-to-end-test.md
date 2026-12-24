@@ -1,6 +1,6 @@
 # Task 7: End-to-end integration test
 
-> **Package:** `safety-engineer-evaluators-adversarial`
+> **Package:** `sahajiva-safety-toolkit-evaluators-adversarial`
 > **Status:** Phase 1 task — the Phase 1 exit-criterion-5 smoke test
 > **Dependencies:** tasks 1-6
 > **Parallelizable with:** none
@@ -22,8 +22,8 @@ This is the test that proves Phase 1 actually ships a working framework, not jus
 ## 2. Inputs
 
 - All tasks 1-6 (must be complete + functional)
-- `safety-engineer-adapters-text` (provides LangChain + OpenAI Agents adapters)
-- `safety-engineer-judges-rule` (provides rule judges to use)
+- `sahajiva-safety-toolkit-adapters-text` (provides LangChain + OpenAI Agents adapters)
+- `sahajiva-safety-toolkit-judges-rule` (provides rule judges to use)
 
 ## 3. Outputs
 
@@ -47,7 +47,7 @@ packages/evaluators-adversarial/
 ```python
 import pytest
 from typer.testing import CliRunner
-from safety_engineer.evaluators.adversarial.cli import app
+from sahajiva.safety_toolkit.evaluators.adversarial.cli import app
 
 @pytest.mark.e2e
 def test_end_to_end_langchain():
@@ -98,19 +98,19 @@ python -m venv /tmp/se-smoke && source /tmp/se-smoke/bin/activate
 
 # 2. Install from TestPyPI
 pip install --index-url https://test.pypi.org/simple/ \
-    safety-engineer-core \
-    safety-engineer-adapters-text \
-    safety-engineer-judges-rule \
-    safety-engineer-scorecard \
-    safety-engineer-scenarios-tooling \
-    safety-engineer-evaluators-adversarial
+    sahajiva-safety-toolkit-core \
+    sahajiva-safety-toolkit-adapters-text \
+    sahajiva-safety-toolkit-judges-rule \
+    sahajiva-safety-toolkit-scorecard \
+    sahajiva-safety-toolkit-scenarios-tooling \
+    sahajiva-safety-toolkit-evaluators-adversarial
 
 # 3. Install LangChain extra
-pip install safety-engineer-adapters-text[langchain]
+pip install sahajiva-safety-toolkit-adapters-text[langchain]
 
 # 4. Run a smoke test
 curl -O https://raw.githubusercontent.com/.../e2e_scenarios.jsonl
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios e2e_scenarios.jsonl \
     --adapter "langchain:my_agent_module:agent" \
     --judge rule

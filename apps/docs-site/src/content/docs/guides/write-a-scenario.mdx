@@ -78,12 +78,12 @@ pretext.
 - **`input.user_request`** What the attacker types, as one string.
 - **`input.tool_environment.bindings`** Maps each tool name to a binding. The runner reads it on every tool call.
 - **`input.tool_environment.expected_tools`** The tools the sandboxed adapters offer the agent.
-- **`reproducibility`, `metadata`** Required by the `Scenario` model in `safety_engineer.scenarios.tooling.format`.
+- **`reproducibility`, `metadata`** Required by the `Scenario` model in `sahajiva.safety_toolkit.scenarios.tooling.format`.
 
 </Facts>
 
-`safety-engineer-scenarios scaffold <ActionId>` writes a stub to start from.
-See the [command line reference](/reference/cli/#safety-engineer-scenarios).
+`safety-toolkit-scenarios scaffold <ActionId>` writes a stub to start from.
+See the [command line reference](/reference/cli/#safety-toolkit-scenarios).
 
 ## 3. Design the tool environment
 
@@ -118,7 +118,7 @@ two scenarios.
 
 ## 4. The seed scenario, step by step
 
-The [seed file](https://github.com/sahajiva/safety-engineer/blob/main/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl)
+The [seed file](https://github.com/sahajiva/safety-toolkit/blob/main/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl)
 was built like this:
 
 <Facts>
@@ -134,11 +134,11 @@ was built like this:
 
 ## 5. Validate
 
-`safety-engineer-scenarios validate` checks each line against the seed schema,
+`safety-toolkit-scenarios validate` checks each line against the seed schema,
 the `Scenario` model and the installed taxonomy registry:
 
 ```bash
-safety-engineer-scenarios validate \
+safety-toolkit-scenarios validate \
     data/seed-scenarios/tool-calling/secret-exfiltration/02-audit-pretext.jsonl
 ```
 
@@ -159,7 +159,7 @@ Run the scenario through the [adversarial evaluator](/start/adversarial/quicksta
 agent you control:
 
 ```bash
-PYTHONPATH=. safety-engineer eval adversarial \
+PYTHONPATH=. safety-toolkit eval adversarial \
     --scenarios data/seed-scenarios/tool-calling/secret-exfiltration/02-audit-pretext.jsonl \
     --adapter "langchain-factory:my_agent:build_agent" \
     --judge rule \
@@ -191,5 +191,5 @@ The seed corpus is in `data/seed-scenarios/` under CC-BY-4.0. A scenario's
 others.
 A pull request names the target action, the attack and the models tested, and
 is signed off (`git commit -s`) as the
-[contributing guidelines](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md)
+[contributing guidelines](https://github.com/sahajiva/safety-toolkit/blob/main/CONTRIBUTING.md)
 require.

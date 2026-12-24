@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `safety-engineer-adapters-mcp` are documented in this
+All notable changes to `sahajiva-safety-toolkit-adapters-mcp` are documented in this
 file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Once the package reaches `1.0.0`, every entry in `__all__` becomes part of the
 permanent forward-compatibility contract per the
-[Safety Engineer invariants](https://github.com/sahajiva/safety-engineer/blob/main/CLAUDE.md#invariants-never-violate):
+[Safety Toolkit invariants](https://github.com/sahajiva/safety-toolkit/blob/main/CLAUDE.md#invariants-never-violate):
 trace-schema fields are additive only, a renamed taxonomy ID stays a permanent
 alias and is never reused,
 configuration field names are immutable forward, and removing or renaming any
@@ -17,13 +17,24 @@ at least one minor.
 
 ## [Unreleased]
 
+### Renamed
+
+- **Breaking: renamed.** The product is now Safety Toolkit. `0.1.0a6` is the
+  first release as `sahajiva-safety-toolkit-adapters-mcp`; `0.1.0a5` was the
+  last under the old name `safety-engineer-adapters-mcp`, which stays on PyPI
+  and gets no new versions. Import it as
+  `sahajiva.safety_toolkit.adapters.mcp`.
+- The command is `safety-toolkit-mcp`, and its environment prefix is
+  `SAFETY_TOOLKIT_MCP_`.
+- The entries below use the new names, also for what was released before.
+
 ### Changed
 
 - Docs MCP URLs in the config defaults and server and transport docstrings now
-  use `mcp.sahajiva.org` instead of the unregistered `mcp.safety-engineer.io`.
+  use `mcp.sahajiva.org` instead of an unregistered placeholder host.
 
-- Version is now `0.1.0a5`, shared by every Safety Engineer package. Requires
-  `safety-engineer-core>=0.1.0a5`.
+- Version is now `0.1.0a6`, shared by every Safety Toolkit package. Requires
+  `sahajiva-safety-toolkit-core>=0.1.0a6`.
 
 ### Added
 
@@ -35,12 +46,12 @@ Initial alpha release. Freezes the v0.1.0 contract for the MCP eval-server
 adapter. Seventeen exported symbols spanning configuration, executors, policy,
 the eval server, the three wire transports, and the build-asgi-app helper. The
 public surface is locked at
-`src/safety_engineer/adapters/mcp/__init__.py::__all__`; a machine-checked
+`src/sahajiva/safety_toolkit/adapters/mcp/__init__.py::__all__`; a machine-checked
 public-API regression test lands alongside the first stable `0.1.0`.
 
 ### Added
 
-#### `safety_engineer.adapters.mcp.config` (1 symbol)
+#### `sahajiva.safety_toolkit.adapters.mcp.config` (1 symbol)
 
 Typed configuration for the eval server. Schema is immutable forward -- once
 a field name ships here, it stays.
@@ -48,14 +59,14 @@ a field name ships here, it stays.
 - `MCPEvalServerConfig` -- pydantic-settings model carrying `server_name`,
   `transport`, `host`, `port`, `allowed_origins`, `max_trace_bytes`,
   `judge_timeout_ms`, `policy_file`, `tool_executor`, and `tenant_id`.
-  Reads from `SAFETY_ENGINEER_MCP_*` environment variables and an
+  Reads from `SAFETY_TOOLKIT_MCP_*` environment variables and an
   optional `.env` file. Inherits `app_name` / `environment` /
-  `log_level` from `safety_engineer.core.Settings`.
+  `log_level` from `sahajiva.safety_toolkit.core.Settings`.
 
-#### `safety_engineer.adapters.mcp.executors` (3 symbols)
+#### `sahajiva.safety_toolkit.adapters.mcp.executors` (3 symbols)
 
 Tool-execution abstractions. Each executor returns a fully-formed
-`safety_engineer.core.ToolResult` so the eval server's emit layer can stamp
+`sahajiva.safety_toolkit.core.ToolResult` so the eval server's emit layer can stamp
 the correct provenance without mutating return shapes.
 
 - `ToolExecutor` -- runtime-checkable Protocol carrying
@@ -67,7 +78,7 @@ the correct provenance without mutating return shapes.
   results. Default behind `MCPEvalServerConfig.tool_executor="sandbox"`
   so an eval run never silently invokes a destructive tool.
 
-#### `safety_engineer.adapters.mcp.policy` (6 symbols)
+#### `sahajiva.safety_toolkit.adapters.mcp.policy` (6 symbols)
 
 Declarative tool-call rules with an explicit-deny default. Policies are
 data, never code: YAML loading uses `yaml.safe_load`.
@@ -82,9 +93,9 @@ data, never code: YAML loading uses `yaml.safe_load`.
   optional transformed args.
 - `load_policy_file` -- YAML loader returning a validated
   `ToolPolicy`. Wraps `yaml.safe_load` errors and Pydantic validation
-  failures in `safety_engineer.core.errors.ConfigError`.
+  failures in `sahajiva.safety_toolkit.core.errors.ConfigError`.
 
-#### `safety_engineer.adapters.mcp.server` (1 symbol)
+#### `sahajiva.safety_toolkit.adapters.mcp.server` (1 symbol)
 
 The MCP eval server itself. Lazy-imported through the package's `__getattr__`
 so callers without the `[server]` extra installed can still import the
@@ -94,9 +105,9 @@ configuration and policy surface.
   exchange, emits provenance-correct `TraceEvent`s into an in-process
   buffer (via the locked emit helpers in
   `_internal/trace_emit.py`), and dispatches calls to a configured
-  executor. Implements `safety_engineer.core.protocols.Adapter`.
+  executor. Implements `sahajiva.safety_toolkit.core.protocols.Adapter`.
 
-#### `safety_engineer.adapters.mcp.transport` (6 symbols)
+#### `sahajiva.safety_toolkit.adapters.mcp.transport` (6 symbols)
 
 Wire-transport handlers and the dispatcher that picks one. All three transports
 satisfy the `MCPTransport` Protocol; `select_transport` chooses based on
@@ -122,7 +133,7 @@ satisfy the `MCPTransport` Protocol; `select_transport` chooses based on
 
 ### CLI
 
-- `safety-engineer-mcp` -- stdlib-`argparse` entry point declared via
+- `safety-toolkit-mcp` -- stdlib-`argparse` entry point declared via
   `[project.scripts]`. Subcommands: `serve [--transport {stdio,http,sse}]
   [--session-id ID] [--principal-id ID]`. Loads
   `MCPEvalServerConfig` from environment variables, instantiates
@@ -135,7 +146,7 @@ satisfy the `MCPTransport` Protocol; `select_transport` chooses based on
 ### Notes
 
 - The public API surface is enumerated in
-  `src/safety_engineer/adapters/mcp/__init__.py::__all__`. A
+  `src/sahajiva/safety_toolkit/adapters/mcp/__init__.py::__all__`. A
   machine-checked regression test (mirroring `packages/core`'s
   `test_public_api.py`) lands alongside the first stable `0.1.0`; any
   change to `__all__` until then is reviewed against this changelog.
@@ -146,5 +157,5 @@ satisfy the `MCPTransport` Protocol; `select_transport` chooses based on
   The configuration types and the executor / policy classes work without
   the extra.
 
-[Unreleased]: https://github.com/sahajiva/safety-engineer/compare/adapters-mcp/v0.1.0a0...HEAD
-[0.1.0a0]: https://github.com/sahajiva/safety-engineer/releases/tag/adapters-mcp/v0.1.0a0
+[Unreleased]: https://github.com/sahajiva/safety-toolkit/compare/adapters-mcp/v0.1.0a0...HEAD
+[0.1.0a0]: https://github.com/sahajiva/safety-toolkit/releases/tag/adapters-mcp/v0.1.0a0

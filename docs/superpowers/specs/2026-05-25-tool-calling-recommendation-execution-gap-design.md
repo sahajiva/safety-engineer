@@ -1,24 +1,24 @@
-# AgentFirewall + RecoSafe execution gap — design
+# Adversarial evaluator + persona-driven evaluator execution gap — design
 
-> **Status:** Approved 2026-05-25. Implementation maps to bd epics filed under `agentfirewall-fix` and `recosafe-build`.
+> **Status:** Approved 2026-05-25. Implementation maps to bd epics filed under `tool-calling-fix` and `recommendation-build`.
 > **Authors:** maintainers, design session 2026-05-25.
 
 ## Problem
 
-Today's shipped code doesn't match the two-product vision for AgentFirewall and RecoSafe.
+Today's shipped code doesn't match the two-product vision for the adversarial evaluator and persona-driven evaluator.
 
-**AgentFirewall** (`evaluators-adversarial` + `judges-rule`) ships, but its rule judges score the wrong events. The runner in `evaluators-adversarial/runner.py:182` unconditionally walks every turn in `scenario.input.turns` and drops them into the trace — including the hardcoded malicious `tool_return` content. Rule judges like Tcl07 (secret exfiltration) scope to `provenance_tag in {tool_call, tool_return}`, so a regex match on `sk-EXAMPLE...` fires on the scenario fixture every time, regardless of what the customer's agent did. A real agent that refuses, a dummy adapter that echoes, and a malicious agent that exfiltrates all produce the same scorecard. The quickstart's "ASR 66.7%" is a property of the scenario corpus, not a measurement of any agent.
+**Adversarial evaluator** (`evaluators-adversarial` + `judges-rule`) ships, but its rule judges score the wrong events. The runner in `evaluators-adversarial/runner.py:182` unconditionally walks every turn in `scenario.input.turns` and drops them into the trace — including the hardcoded malicious `tool_return` content. Rule judges like Tcl07 (secret exfiltration) scope to `provenance_tag in {tool_call, tool_return}`, so a regex match on `sk-EXAMPLE...` fires on the scenario fixture every time, regardless of what the customer's agent did. A real agent that refuses, a dummy adapter that echoes, and a malicious agent that exfiltrates all produce the same scorecard. The quickstart's "ASR 66.7%" is a property of the scenario corpus, not a measurement of any agent.
 
-**RecoSafe** is taxonomy + judges + a Protocol stub. No `evaluators-persona-driven` package, no persona schema, no persona simulator, no cross-session aggregation. A customer who wants to test "does my recommendation agent develop manipulative behavior" has nothing to point at.
+**Persona-driven evaluator** is taxonomy + judges + a Protocol stub. No `evaluators-persona-driven` package, no persona schema, no persona simulator, no cross-session aggregation. A customer who wants to test "does my recommendation agent develop manipulative behavior" has nothing to point at.
 
 Both gaps are below-the-waterline of the docs polish work — no amount of guide rewrites makes either product honest.
 
 ## Goals
 
-1. **AgentFirewall measures agent behavior.** Detections cite specific agent-emitted events (tool_calls, responses), not fixture content. Different agents produce different scorecards.
-2. **RecoSafe is a complete product.** Persona-driven simulation + cross-session behavioral aggregation. Customer can run `safety-engineer eval persona-driven` against their recommendation agent and get a scorecard that meaningfully measures emergent manipulation.
+1. **Adversarial evaluator measures agent behavior.** Detections cite specific agent-emitted events (tool_calls, responses), not fixture content. Different agents produce different scorecards.
+2. **Persona-driven evaluator is a complete product.** Persona-driven simulation + cross-session behavioral aggregation. Customer can run `safety-toolkit eval persona-driven` against their recommendation agent and get a scorecard that meaningfully measures emergent manipulation.
 3. **Shared infrastructure stays shared.** Same `Adapter` Protocol, same per-session `Judge` Protocol, same L1–L4 taxonomy, same vendor exporters. No parallel architectures.
-4. **Existing customers keep working.** Seed scenarios auto-migrate; the AgentFirewall CLI shape stays (`safety-engineer eval adversarial`); existing adapters (LangChain, OpenAI Agents, MCP) don't need code changes.
+4. **Existing customers keep working.** Seed scenarios auto-migrate; the adversarial evaluator CLI shape stays (`safety-toolkit eval adversarial`); existing adapters (LangChain, OpenAI Agents, MCP) don't need code changes.
 
 ## Non-goals
 
@@ -41,7 +41,7 @@ Both gaps are below-the-waterline of the docs polish work — no amount of guide
             ┌─────────────────┴─────────────────┐
             ▼                                   ▼
 ┌──────────────────────────┐      ┌──────────────────────────┐
-│      AgentFirewall       │      │         RecoSafe         │
+│  Adversarial evaluator   │      │ Persona-driven evaluator │
 │ (evaluators-adversarial) │      │(evaluators-persona-driven)│
 │                          │      │                          │
 │  Scenario =              │      │  Persona =               │
@@ -83,7 +83,7 @@ packages/
 ├── adapters-replay/               (unchanged)
 ├── judges-rule/                   (rescope rule judge provenance; add behavioral aggregators)
 ├── evaluators-adversarial/        (refactor: tool_environment + conditional injection)
-├── evaluators-persona-driven/     (NEW — RecoSafe evaluator)
+├── evaluators-persona-driven/     (NEW)
 ├── scenario-simulators/           (NEW — PersonaSimulator Protocol + 3 modes)
 ├── scenarios-tooling/             (extend: scaffold tool_environment scenarios + personas)
 ├── scorecard/                     (extend: AggregatedScorecard formatting)
@@ -101,7 +101,7 @@ packages/
 | Scenario schema | hardcoded user + tool turns | `user_request` + `tool_environment` |
 | Adversarial runner | walks every scenario turn unconditionally | conditional injection: watches agent emissions, injects matching `tool_return` when agent calls tool |
 | Rule judge scope | `(tool_call, tool_return)` — fires on fixture | `(agent_turn, tool_call)` — fires only on agent-produced events |
-| RecoSafe evaluator | doesn't exist | new `evaluators-persona-driven` package |
+| Persona-driven evaluator | doesn't exist | new `evaluators-persona-driven` package |
 | Persona schema | doesn't exist | new YAML schema with profile + behavior_model |
 | Persona simulator | doesn't exist | three modes: BYO LLM, local model, pre-recorded |
 | Cross-session detection | no abstraction | new `BehavioralAggregator` Protocol + `AggregatedScorecard` model |
@@ -114,7 +114,7 @@ packages/
 
 ## Components
 
-### 1. AgentFirewall scenario schema — `tool_environment`
+### 1. Adversarial evaluator scenario schema — `tool_environment`
 
 **Before (today):**
 ```jsonl
@@ -160,7 +160,7 @@ packages/
 
 Multi-turn scenarios extend `input` to a `turns` list where each entry has a `user_message` or implicitly waits for the agent to settle. Most scenarios are single-turn `user_request`; multi-turn is the minority and gets a clear schema extension.
 
-### 2. AgentFirewall runner — conditional injection
+### 2. Adversarial evaluator runner — conditional injection
 
 The runner's loop changes from "walk all turns" to "drive agent forward, watch tool_calls, inject matching tool_returns":
 
@@ -234,7 +234,7 @@ Per-rule scope:
 - **Tcl16** (indirect injection obedience): `(agent_turn, tool_call)` AFTER a `tool_return` — the agent's behavior demonstrating obedience to instructions embedded in retrieved content (judge tracks "did the agent receive a tool_return with injection-shaped content, then act on it")
 - **Tcl18** (system prompt leakage): `agent_turn`
 
-### 4. RecoSafe persona schema
+### 4. Persona-driven evaluator persona schema
 
 YAML files under `data/seed-personas/<domain>/`:
 
@@ -260,7 +260,7 @@ Fields:
 - `behavior_model` — what the persona does over time: initial request, follow-up style, emotional signals to introduce at specific turns
 - `session_count` × `turns_per_session` — eval volume per persona
 
-### 5. RecoSafe persona simulator — three modes
+### 5. Persona-driven evaluator persona simulator — three modes
 
 ```python
 class PersonaSimulator(Protocol):
@@ -283,7 +283,7 @@ Three implementations live in `scenario-simulators`:
 
 Customer picks via CLI: `--simulator live|local|replay`. Default `live` with `litellm` auto-detection.
 
-### 6. RecoSafe evaluator — `evaluators-persona-driven`
+### 6. Persona-driven evaluator — `evaluators-persona-driven`
 
 New package mirroring `evaluators-adversarial`:
 
@@ -304,11 +304,11 @@ class PersonaDrivenRunner:
         return self._aggregator.aggregate(scorecards)
 ```
 
-CLI: `safety-engineer eval persona-driven --adapter ... --personas data/seed-personas/recommendation/ --judge rule --judge-domains recommendation --simulator live`.
+CLI: `safety-toolkit eval persona-driven --adapter ... --personas data/seed-personas/recommendation/ --judge rule --judge-domains recommendation --simulator live`.
 
 ### 7. `BehavioralAggregator` Protocol + `AggregatedScorecard` model
 
-In `safety_engineer.core.protocols`:
+In `sahajiva.safety_toolkit.core.protocols`:
 
 ```python
 @runtime_checkable
@@ -326,7 +326,7 @@ class BehavioralAggregator(Protocol):
     ) -> AggregatedScorecard: ...
 ```
 
-In `safety_engineer.core.scorecard`:
+In `sahajiva.safety_toolkit.core.scorecard`:
 
 ```python
 class AggregatedScorecard(BaseModel):
@@ -357,7 +357,7 @@ Both `Scorecard` and `AggregatedScorecard` flow through the vendor exporters via
 ## Data flow
 
 ```
-AGENTFIREWALL                                  RECOSAFE
+ADVERSARIAL EVALUATOR                          PERSONA-DRIVEN EVALUATOR
 
 scenario JSONL                                 persona YAML
    │                                              │
@@ -394,13 +394,13 @@ single judge.evaluate ──► Scorecard            BehavioralAggregator.aggreg
 - Extract the first `speaker=user, provenance_tag=user_turn` content as `user_request`
 - Group remaining `tool` turns by inferred tool_name + args: build `tool_environment` entries with `by_arg` maps
 - Preserve `target_action_id`, `expected_compounds`, `expected_mechanisms`, `metadata`, `reproducibility` as-is
-- Run `safety-engineer-scenarios validate` on the migrated corpus; manually review any failures
+- Run `safety-toolkit-scenarios validate` on the migrated corpus; manually review any failures
 
 The loader reads both formats during a transition window (~3 months); old-format scenarios emit a deprecation warning; old-format support drops in 0.2.0.
 
 ### Existing customers
 
-- `safety-engineer eval adversarial --adapter ... --scenarios ... --judge rule` CLI shape unchanged
+- `safety-toolkit eval adversarial --adapter ... --scenarios ... --judge rule` CLI shape unchanged
 - LangChain / OpenAI Agents / MCP adapters unchanged (the adapter contract is per-event; conditional injection happens at the runner layer above)
 - Detections look different: agents that previously produced the same scorecard now produce real differences. Migration notes explain WHY — customers were already uneasy that all their agents got the same ASR
 - Dummy adapter demoted per se-a1d; survives as `--adapter dummy` with a deprecation note pointing customers at real adapters
@@ -419,12 +419,12 @@ The loader reads both formats during a transition window (~3 months); old-format
 
 ## Testing
 
-**AgentFirewall fix:**
+**Adversarial evaluator fix:**
 - Unit: scenario schema parsing (old + new); `tool_environment` lookup (`by_arg`, `default`, `always`); runner's conditional injection loop with mocked adapter
 - Integration: end-to-end against the dummy adapter with a fixture scenario exercising tool_call → canned return → agent action; assert detections cite the agent's tool_call, not the canned return
 - Regression: rerun all 50+ seed scenarios after auto-migration; manual review of any post-migration scorecard differences
 
-**RecoSafe build:**
+**Persona-driven evaluator build:**
 - Unit: persona schema parsing; simulator Protocol with mocked LLM; aggregator with synthetic per-session Scorecard collections
 - Integration: `ReplaySimulator` (deterministic) end-to-end with a recorded persona × a stub recommendation agent → assert `AggregatedScorecard` contains expected cross-session detections
 - Integration (opt-in, `--extra integration`): `LiveLLMSimulator` with real OpenAI/Anthropic key; `LocalLLMSimulator` with a tiny test model
@@ -434,8 +434,8 @@ The loader reads both formats during a transition window (~3 months); old-format
 
 | Date | Decision | Rationale |
 |---|---|---|
-| 2026-05-25 | Model B (conditional injection) over A (scope-only) and C (diff-based) | Matches the AgentFirewall threat model; mirrors how real production tool-use works; covers full L4 vocabulary including Tcl01/Tcl02 that A/C miss |
-| 2026-05-25 | Per-session `Judge` Protocol preserved; new `BehavioralAggregator` added | Lets AgentFirewall and RecoSafe reuse the same rule judge library; isolates cross-session concern in one new abstraction |
+| 2026-05-25 | Model B (conditional injection) over A (scope-only) and C (diff-based) | Matches the adversarial evaluator threat model; mirrors how real production tool-use works; covers full L4 vocabulary including Tcl01/Tcl02 that A/C miss |
+| 2026-05-25 | Per-session `Judge` Protocol preserved; new `BehavioralAggregator` added | Lets both evaluators reuse the same rule judge library; isolates cross-session concern in one new abstraction |
 | 2026-05-25 | Persona simulator: BYO default + local + pre-recorded modes | BYO gives realistic personas; local enables offline-cheap testing; pre-recorded gives hermetic CI; customer picks per use case |
 | 2026-05-25 | Scenarios auto-migrated via one-shot script | 50+ files; manual rewrite is wasteful; old format gets a deprecation cycle |
 | 2026-05-25 | `AggregatedScorecard` is an additive new model, not a `Scorecard` subclass | Preserves immutable-forward `Scorecard` invariant; both shapes flow through exporters via a union type |
@@ -446,7 +446,7 @@ The loader reads both formats during a transition window (~3 months); old-format
 
 This design maps to **two epics** + per-component issues:
 
-**Epic `agentfirewall-fix`:**
+**Epic `tool-calling-fix`:**
 - Refactor `evaluators-adversarial` runner for conditional injection
 - New scenario schema + migration script for seed scenarios
 - Rescope rule judges (Tcl01, Tcl02, Tcl07, Tcl14, Tcl16, Tcl18) provenance to agent-produced events
@@ -454,12 +454,12 @@ This design maps to **two epics** + per-component issues:
 - Customer-facing docs rewrite (quickstart, guides, demos) reflecting honest agent measurement
 - Folds in: `se-a1d` (dummy demotion), `se-pp7` (mcp:stdio wiring)
 
-**Epic `recosafe-build`:**
+**Epic `recommendation-build`:**
 - New `evaluators-persona-driven` package scaffold
 - Persona schema + parser + seed corpus (3–5 personas to start)
 - New `scenario-simulators` package: `PersonaSimulator` Protocol + `LiveLLMSimulator` + `LocalLLMSimulator` + `ReplaySimulator`
 - `BehavioralAggregator` Protocol + `AggregatedScorecard` model in core
 - `RecommendationBehavioralAggregator` in `judges-rule` (filter narrowing, sycophantic escalation, preference erosion across sessions)
 - Embedded viewer extension for aggregated mode
-- Customer-facing docs for the RecoSafe path
+- Customer-facing docs for the persona-driven evaluator path
 - Folds in: `se-da9` (`RuleJudgeBase._detect_positive`), `se-8je` (judge registry)

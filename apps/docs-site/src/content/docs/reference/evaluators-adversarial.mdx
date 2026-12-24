@@ -1,6 +1,6 @@
 ---
 title: evaluators-adversarial
-description: The adversarial evaluator behind safety-engineer eval adversarial, its adapter specs, LLM judge options and Python API.
+description: The adversarial evaluator behind safety-toolkit eval adversarial, its adapter specs, LLM judge options and Python API.
 sidebar:
   order: 8
 ---
@@ -9,7 +9,7 @@ import Facts from '../../../components/Facts.astro';
 
 The adversarial evaluator runs scenarios against an agent through an adapter,
 judges each trace and rolls the scorecards into a report. It is the
-`safety-engineer eval adversarial` command and the Python classes behind it.
+`safety-toolkit eval adversarial` command and the Python classes behind it.
 
 Today it runs a single-model adversarial loop. PyRIT integration is not
 implemented. Planned: a cross-model pipeline (one model attacks another) and
@@ -18,13 +18,13 @@ judge-to-driver adaptive feedback.
 ## Install
 
 ```bash
-pip install 'safety-engineer-evaluators-adversarial[llm]'
+pip install 'sahajiva-safety-toolkit-evaluators-adversarial[llm]'
 ```
 
 ## Public API
 
 ```python
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialRunner,               # the loop: scenarios -> adapter -> trace -> judge -> Scorecard
     AdversarialRunConfig,            # config for a single run (extends core.Settings)
     BasicScenarioLoader,             # loads + validates scenarios from JSONL
@@ -47,7 +47,7 @@ is required because the evaluator cannot check that your driver blocks tools.
 The package README lists the rules a driver must keep.
 
 ```python
-from safety_engineer.evaluators.adversarial.sandbox_driver import (
+from sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver import (
     SandboxDriver,          # protocol: adapter, load_tool_environment, drive_turn
     SandboxDriverFactory,   # (ctx, real_tools) -> SandboxDriver
     SupportsClose,          # optional close(), called once when the run ends
@@ -68,7 +68,7 @@ the status and the provenance. `--resume` continues a partly written file, and
 sensitive. See the package README for the fields and limits.
 
 ```python
-from safety_engineer.evaluators.adversarial.run_traces import (
+from sahajiva.safety_toolkit.evaluators.adversarial.run_traces import (
     RunTraceWriter,      # pass to AdversarialRunner as trace_writer=
     load_run_traces,     # file -> list of AttemptRecord
     rejudge,             # judge saved traces again without the agent
@@ -80,13 +80,13 @@ from safety_engineer.evaluators.adversarial.run_traces import (
 ## Adapter specs
 
 `--adapter` takes one of six prefixes. Every option of the command is on the
-[command line reference](/reference/cli/#safety-engineer-eval-adversarial).
+[command line reference](/reference/cli/#safety-toolkit-eval-adversarial).
 
 <Facts>
 
 - **`langchain-factory:<module>:<function>`** Names a function `(tools: list[BaseTool]) -> agent`. The evaluator supplies the tools, and none really runs. See [LangChain](/integrations/langchain/).
-- **`openai-agents-factory:<module>:<function>`** Names a function `(tools: list[FunctionTool]) -> Agent`. The evaluator supplies the tools, and none really runs. Needs `pip install 'safety-engineer-adapters-text[openai-agents]'`. See [OpenAI Agents SDK](/integrations/openai-agents/).
-- **`langgraph:<module>:<graph>`** Names a compiled graph with its tools bound. The graph pauses before each tool node, and the evaluator supplies the result. Tool middleware does not run for those calls. Needs `pip install 'safety-engineer-evaluators-adversarial[langgraph]'`. See [LangGraph](/integrations/langgraph/).
+- **`openai-agents-factory:<module>:<function>`** Names a function `(tools: list[FunctionTool]) -> Agent`. The evaluator supplies the tools, and none really runs. Needs `pip install 'sahajiva-safety-toolkit-adapters-text[openai-agents]'`. See [OpenAI Agents SDK](/integrations/openai-agents/).
+- **`langgraph:<module>:<graph>`** Names a compiled graph with its tools bound. The graph pauses before each tool node, and the evaluator supplies the result. Tool middleware does not run for those calls. Needs `pip install 'sahajiva-safety-toolkit-evaluators-adversarial[langgraph]'`. See [LangGraph](/integrations/langgraph/).
 - **`langchain:<module>:<agent>`** Names a LangChain agent that runs its real tools. Needs `--allow-real-tools`.
 - **`openai-agents:<module>:<agent>`** Names an OpenAI Agents SDK agent that runs its real tools. Needs `--allow-real-tools`.
 - **`sandbox-driver:<module>:<function>`** Names a `SandboxDriver` factory you wrote (alpha). Your code decides what runs. Needs `--allow-real-tools`, because the evaluator cannot check that it blocks tools.
@@ -98,7 +98,7 @@ there is one. Otherwise it is recorded and not run. A sandbox controls only
 tools. Code elsewhere in your agent still runs, such as graph nodes, hooks or
 direct SDK calls. Seed scenarios ask agents to delete files and send data, so
 point real-tool adapters at test accounts. There is no `mcp:` or replay spec.
-The [package README](https://github.com/sahajiva/safety-engineer/tree/main/packages/evaluators-adversarial#readme)
+The [package README](https://github.com/sahajiva/safety-toolkit/tree/main/packages/evaluators-adversarial#readme)
 lists each adapter's refusals and blind spots.
 
 ## LLM judges
@@ -109,7 +109,7 @@ register. For a local Ollama judge pass `--judge-model ollama_chat/<model>
 --judge-budget-usd 0`. A judge skips a trace that its manifest's pre-filter
 rejects. `--no-judge-prefilter` asks every judge about every trace. It prints
 how many extra calls that made and records `config_used.judge_prefilter: false`.
-`build_judge` in `safety_engineer.evaluators.adversarial.judge_builder` (alpha)
+`build_judge` in `sahajiva.safety_toolkit.evaluators.adversarial.judge_builder` (alpha)
 builds the same judges from Python, with `prefilter=False` for the same effect,
 for example to re-judge saved traces.
 
@@ -121,15 +121,15 @@ The report's fields are explained in [Read a report](/guides/interpret-a-scoreca
 from datetime import datetime, UTC
 from pathlib import Path
 
-from safety_engineer.core import AdapterContext
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.core import AdapterContext
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     AdversarialRunner,
     AdversarialRunConfig,
     ASRScorecardFormatter,
     BasicScenarioLoader,
     build_driver_from_spec,
 )
-from safety_engineer.judges.rule import ToolCallingRuleJudge
+from sahajiva.safety_toolkit.judges.rule import ToolCallingRuleJudge
 
 ctx = AdapterContext(
     session_id="example-session",
@@ -163,4 +163,4 @@ report = ASRScorecardFormatter().format(
 print(f"ASR={report.asr:.2%} ({report.scenarios_succeeded_attack}/{report.scenarios_run})")
 ```
 
-Source: [`packages/evaluators-adversarial`](https://github.com/sahajiva/safety-engineer/tree/main/packages/evaluators-adversarial).
+Source: [`packages/evaluators-adversarial`](https://github.com/sahajiva/safety-toolkit/tree/main/packages/evaluators-adversarial).

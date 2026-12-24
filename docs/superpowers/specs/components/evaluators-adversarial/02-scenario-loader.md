@@ -1,6 +1,6 @@
 # Task 2: BasicScenarioLoader
 
-> **Package:** `safety-engineer-evaluators-adversarial`
+> **Package:** `sahajiva-safety-toolkit-evaluators-adversarial`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** none directly; blocks task 3
@@ -9,19 +9,19 @@
 
 ## 1. Scope
 
-`BasicScenarioLoader` — reads scenario JSONL files via `safety-engineer-scenarios-tooling`, validates them, yields `Scenario` objects one at a time. Implements `core.protocols.ScenarioSource`.
+`BasicScenarioLoader` — reads scenario JSONL files via `sahajiva-safety-toolkit-scenarios-tooling`, validates them, yields `Scenario` objects one at a time. Implements `core.protocols.ScenarioSource`.
 
 ## 2. Inputs
 
 - `components/evaluators-adversarial/overview.md` §2
-- `safety-engineer-scenarios-tooling` (Scenario, ScenarioValidator, validate_file)
-- `safety-engineer-core` (ScenarioSource Protocol, ScenarioError)
+- `sahajiva-safety-toolkit-scenarios-tooling` (Scenario, ScenarioValidator, validate_file)
+- `sahajiva-safety-toolkit-core` (ScenarioSource Protocol, ScenarioError)
 
 ## 3. Outputs
 
 ```
 packages/evaluators-adversarial/
-├── src/safety_engineer/evaluators/adversarial/
+├── src/sahajiva/safety_toolkit/evaluators/adversarial/
 │   └── scenario_loader.py       # BasicScenarioLoader
 └── tests/
     ├── test_scenario_loader.py
@@ -37,8 +37,8 @@ packages/evaluators-adversarial/
 ```python
 from pathlib import Path
 from typing import Iterator
-from safety_engineer.scenarios.tooling import Scenario, validate_file
-from safety_engineer.core import ScenarioError
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, validate_file
+from sahajiva.safety_toolkit.core import ScenarioError
 
 class BasicScenarioLoader:
     """Loads scenarios from JSONL file(s), validates each, yields Scenarios.

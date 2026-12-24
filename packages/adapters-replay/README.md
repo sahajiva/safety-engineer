@@ -1,9 +1,9 @@
-# safety-engineer-adapters-replay
+# sahajiva-safety-toolkit-adapters-replay
 
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/sahajiva/safety-engineer/blob/main/packages/adapters-replay/LICENSE)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/sahajiva/safety-toolkit/blob/main/packages/adapters-replay/LICENSE)
 
-Replay adapters for the [Safety Engineer](https://github.com/sahajiva/safety-engineer)
+Replay adapters for the [Safety Toolkit](https://github.com/sahajiva/safety-toolkit)
 framework. Converts traces captured by external observability platforms
 (LangSmith, Langfuse, Arize Phoenix, OpenTelemetry GenAI) into the
 framework's standard `TraceEvent` shape so existing scenario libraries
@@ -12,9 +12,9 @@ re-running the agent.
 
 ## What this is
 
-`safety-engineer-adapters-replay` lets you point Safety Engineer judges
+`sahajiva-safety-toolkit-adapters-replay` lets you point Safety Toolkit judges
 at an existing corpus of production traces — traces you captured with an
-observability vendor before adopting Safety Engineer, or traces that
+observability vendor before adopting Safety Toolkit, or traces that
 live in a vendor system you do not control. v0.1.0 ships four
 replayers covering ~90% of the observability-platform install base, plus
 `OTelGenAIReplayer` as a vendor-neutral fallback for any backend that
@@ -33,16 +33,16 @@ the extras for sources you actually live-resolve from.
 ## Install
 
 ```bash
-pip install safety-engineer-adapters-replay
+pip install sahajiva-safety-toolkit-adapters-replay
 ```
 
 Selective vendor extras (install only what you need):
 
 ```bash
-pip install 'safety-engineer-adapters-replay[langsmith]'
-pip install 'safety-engineer-adapters-replay[langfuse]'
-pip install 'safety-engineer-adapters-replay[phoenix]'
-pip install 'safety-engineer-adapters-replay[otel]'
+pip install 'sahajiva-safety-toolkit-adapters-replay[langsmith]'
+pip install 'sahajiva-safety-toolkit-adapters-replay[langfuse]'
+pip install 'sahajiva-safety-toolkit-adapters-replay[phoenix]'
+pip install 'sahajiva-safety-toolkit-adapters-replay[otel]'
 ```
 
 Requires Python 3.12+.
@@ -52,8 +52,8 @@ Requires Python 3.12+.
 For contributors, from a clone of the repository:
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
+git clone https://github.com/sahajiva/safety-toolkit.git
+cd safety-toolkit
 uv sync --frozen --all-packages --all-extras
 ```
 
@@ -76,9 +76,9 @@ events: list[TraceEvent] = list(replayer.replay(source))
 * a vendor SDK object with `.model_dump()` / `.dict()` — duck-typed
 
 Emitted `TraceEvent`s validate cleanly against
-`safety_engineer.core.schema.TraceEvent` and feed straight into
-`safety-engineer-judges-rule`,
-`safety-engineer-evaluators-adversarial`, or any judge / scorecard that
+`sahajiva.safety_toolkit.core.schema.TraceEvent` and feed straight into
+`sahajiva-safety-toolkit-judges-rule`,
+`sahajiva-safety-toolkit-evaluators-adversarial`, or any judge / scorecard that
 consumes the standard schema.
 
 ## Per-source examples
@@ -86,7 +86,7 @@ consumes the standard schema.
 ### LangSmith
 
 ```python
-from safety_engineer.adapters.replay import LangSmithReplayer
+from sahajiva.safety_toolkit.adapters.replay import LangSmithReplayer
 
 replayer = LangSmithReplayer()
 with open("langsmith_runs.jsonl") as f:
@@ -106,12 +106,12 @@ events = list(replayer.replay("a4f1...run-id"))
 schema slot. Each dropped field fires one
 `SchemaDowngradeWarning(field=..., reason=...)` per Run. Run identity
 fields (`run_id`, `run_type`, `parent_run_id`) are preserved as
-`safety_engineer.langsmith.*` extensions.
+`sahajiva.safety_toolkit.langsmith.*` extensions.
 
 ### Langfuse
 
 ```python
-from safety_engineer.adapters.replay import LangfuseReplayer
+from sahajiva.safety_toolkit.adapters.replay import LangfuseReplayer
 
 replayer = LangfuseReplayer()
 events = list(replayer.replay("langfuse_export.jsonl"))
@@ -136,7 +136,7 @@ fires one `SchemaDowngradeWarning`.
 ### Arize Phoenix
 
 ```python
-from safety_engineer.adapters.replay import PhoenixReplayer
+from sahajiva.safety_toolkit.adapters.replay import PhoenixReplayer
 
 replayer = PhoenixReplayer()
 events = list(replayer.replay("phoenix_spans.jsonl"))
@@ -157,7 +157,7 @@ replayed corpora.
 ### OpenTelemetry GenAI (vendor-neutral fallback)
 
 ```python
-from safety_engineer.adapters.replay import OTelGenAIReplayer
+from sahajiva.safety_toolkit.adapters.replay import OTelGenAIReplayer
 
 replayer = OTelGenAIReplayer()
 events = list(replayer.replay("otel_spans.jsonl"))
@@ -175,13 +175,13 @@ attribute pair for OTel GenAI < v1.20.
 `gen_ai.request.{temperature,top_p,top_k,max_tokens,frequency_penalty,presence_penalty,stop_sequences}`,
 `gen_ai.response.{finish_reasons,id}` — token / sampling / decoding
 metadata. Embedding spans (`gen_ai.operation.name == "embeddings"`) are
-silently skipped. `safety_engineer.*` attributes already on the source
+silently skipped. `sahajiva.safety_toolkit.*` attributes already on the source
 span pass through unchanged so callers can pre-stamp identity columns.
 
 ## Lossy conversions and `SchemaDowngradeWarning`
 
-The Safety Engineer trace schema is **additive only** (see
-[CLAUDE.md](https://github.com/sahajiva/safety-engineer/blob/main/CLAUDE.md#invariants-never-violate)).
+The Safety Toolkit trace schema is **additive only** (see
+[CLAUDE.md](https://github.com/sahajiva/safety-toolkit/blob/main/CLAUDE.md#invariants-never-violate)).
 The only legitimate "lossy" direction is replay: when a vendor record
 carries information the standard schema cannot represent, the helper
 emits a `SchemaDowngradeWarning` rather than silently dropping the
@@ -192,7 +192,7 @@ module:
 
 ```python
 import warnings
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     LangSmithReplayer,
     SchemaDowngradeWarning,
 )
@@ -218,8 +218,8 @@ formats), subclass `ReplayAdapterBase`:
 from collections.abc import Iterable, Mapping
 from typing import Any, ClassVar
 
-from safety_engineer.adapters.replay import ReplayAdapterBase
-from safety_engineer.core import TraceEvent
+from sahajiva.safety_toolkit.adapters.replay import ReplayAdapterBase
+from sahajiva.safety_toolkit.core import TraceEvent
 
 
 class MyVendorReplayer(ReplayAdapterBase):
@@ -238,7 +238,7 @@ class MyVendorReplayer(ReplayAdapterBase):
 ```
 
 The base helper handles vendor-key → standard-key mapping, extension-
-namespace placement (`safety_engineer.<vendor_namespace>.<key>`),
+namespace placement (`sahajiva.safety_toolkit.<vendor_namespace>.<key>`),
 lossy-field detection, and best-effort defaults for required-but-missing
 schema fields (`principal_id`, `auth_scope`, `content_modality`,
 `provenance_tag`).
@@ -246,7 +246,7 @@ schema fields (`principal_id`, `auth_scope`, `content_modality`,
 ## Public API
 
 ```python
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     ReplayAdapterBase,
     SchemaDowngradeWarning,
     LangSmithReplayer,
@@ -271,17 +271,17 @@ allowed in 0.x.y minors; removals require a major bump.
 ## Optional dependency licences
 
 The `[phoenix]` extra installs `arize-phoenix` (Elastic License 2.0) and
-`ldap3` (LGPL-3.0). The other extras and the default install do not. See [Optional dependencies and their licences](https://github.com/sahajiva/safety-engineer#optional-dependencies-and-their-licences).
+`ldap3` (LGPL-3.0). The other extras and the default install do not. See [Optional dependencies and their licences](https://github.com/sahajiva/safety-toolkit#optional-dependencies-and-their-licences).
 
 ## License
 
-Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-engineer/blob/main/packages/adapters-replay/LICENSE).
+Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-toolkit/blob/main/packages/adapters-replay/LICENSE).
 
 Contributions require [DCO](https://developercertificate.org) sign-off:
 commit with `git commit -s`.
 
 ## Links
 
-- Documentation: <https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs>
-- Source code: <https://github.com/sahajiva/safety-engineer>
-- Issue tracker: <https://github.com/sahajiva/safety-engineer/issues>
+- Documentation: <https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs>
+- Source code: <https://github.com/sahajiva/safety-toolkit>
+- Issue tracker: <https://github.com/sahajiva/safety-toolkit/issues>

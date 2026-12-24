@@ -1,6 +1,6 @@
 # Task 3: CompositeRuleJudge
 
-> **Package:** `safety-engineer-judges-rule`
+> **Package:** `sahajiva-safety-toolkit-judges-rule`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** task 2 (primitives); blocking for tasks 4, 5, 6 via composition
@@ -15,13 +15,13 @@
 
 - `components/judges-rule/overview.md` §2
 - Task 1's `RuleJudgeBase`
-- `safety-engineer-core` (Judge Protocol, Scorecard, Detection, CompositeJudge example from design-principles.md §9.4)
+- `sahajiva-safety-toolkit-core` (Judge Protocol, Scorecard, Detection, CompositeJudge example from design-principles.md §9.4)
 
 ## 3. Outputs
 
 ```
 packages/judges-rule/
-├── src/safety_engineer/judges/rule/
+├── src/sahajiva/safety_toolkit/judges/rule/
 │   └── composite.py             # CompositeRuleJudge + strategies
 └── tests/
     └── test_composite.py

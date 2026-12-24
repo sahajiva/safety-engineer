@@ -1,8 +1,8 @@
 # packages/adapters-replay — Overview
 
-> **Package:** `safety-engineer-adapters-replay` (PyPI) → `safety_engineer.adapters.replay` (Python import path)
+> **Package:** `sahajiva-safety-toolkit-adapters-replay` (PyPI) → `sahajiva.safety_toolkit.adapters.replay` (Python import path)
 > **Status:** Phase 1
-> **Depends on:** `safety-engineer-core`
+> **Depends on:** `sahajiva-safety-toolkit-core`
 > **Gating dependency:** `core` ≥ `0.1.0-rcN` on TestPyPI
 > **Companion docs:** `2026-05-14-phase-1.md` §3.4, `PORTFOLIO-thesis.md` §Adapter Patterns (Replay), `components/core/overview.md`
 
@@ -21,7 +21,7 @@ Per `PORTFOLIO-thesis.md` adapter patterns: "Replay — when a corpus of real pr
 ## 2. Public API
 
 ```python
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     ReplayAdapterBase,              # shared base
     LangSmithReplayer,              # from LangSmith Client.list_runs() → TraceEvent[]
     LangfuseReplayer,               # from Langfuse JSONL export → TraceEvent[]
@@ -43,7 +43,7 @@ Each replayer:
 packages/adapters-replay/
 ├── pyproject.toml                 # optional extras per source platform
 ├── README.md
-├── src/safety_engineer/adapters/replay/
+├── src/sahajiva/safety_toolkit/adapters/replay/
 │   ├── __init__.py
 │   ├── _base.py                   # ReplayAdapterBase + shared mapping helpers
 │   ├── langsmith.py
@@ -67,7 +67,7 @@ packages/adapters-replay/
 
 ## 4. Dependencies
 
-- `safety-engineer-core>=0.1.0`
+- `sahajiva-safety-toolkit-core>=0.1.0`
 - Optional extras:
   - `langsmith` → `langsmith>=0.2`
   - `langfuse` → `langfuse>=2.0`
@@ -75,7 +75,7 @@ packages/adapters-replay/
   - `otel` → `opentelemetry-api>=1.20` (just for type imports; we don't run an exporter)
 - Dev: `pytest`
 
-`pip install safety-engineer-adapters-replay[langsmith]` for selective installs.
+`pip install sahajiva-safety-toolkit-adapters-replay[langsmith]` for selective installs.
 
 ## 5. Tests
 
@@ -118,7 +118,7 @@ Total: 6 tasks, ~11h. Tasks 2–5 all parallelizable after 1.
 ## 9. Acceptance criteria for the package as a whole
 
 1. All 6 task PRs merged
-2. Package on TestPyPI as `safety-engineer-adapters-replay==0.1.0-rcN`
+2. Package on TestPyPI as `sahajiva-safety-toolkit-adapters-replay==0.1.0-rcN`
 3. Each converter handles its source's fixture file cleanly; emitted TraceEvents validate against the core schema
 4. `SchemaDowngradeWarning` fires when source lacks required fields; defaulting is sane and documented
 5. Coverage ≥85%

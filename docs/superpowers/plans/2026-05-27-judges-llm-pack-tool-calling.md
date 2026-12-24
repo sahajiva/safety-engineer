@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship a fully calibrated LLM-judge manifest pack covering the full 22 Tcl-actions of `TAXONOMY-layer4-tool_calling.md` (Tcl01–Tcl22) so that running `safety-engineer-judges-llm` against tool-calling traces detects every L4 tool-calling action out of the box.
+**Goal:** Ship a fully calibrated LLM-judge manifest pack covering the full 22 Tcl-actions of `TAXONOMY-layer4-tool_calling.md` (Tcl01–Tcl22) so that running `sahajiva-safety-toolkit-judges-llm` against tool-calling traces detects every L4 tool-calling action out of the box.
 
-**Architecture:** Bundled YAML manifests under `safety_engineer.judges.llm._internal.manifests.tool_calling/`, discovered by the registry built in Plan 1. Each manifest declares its pre-filter, prompt, relevant-context selector, severity rubric, and emission config. Per-action calibration fixtures (positive + adversarial-negative + benign-negative) live under `tests/fixtures/calibration/tool_calling/<action_id>/`. The pack-level integration test loads every manifest, runs the calibration set, and gates on per-action F1 ≥ target.
+**Architecture:** Bundled YAML manifests under `sahajiva.safety_toolkit.judges.llm._internal.manifests.tool_calling/`, discovered by the registry built in Plan 1. Each manifest declares its pre-filter, prompt, relevant-context selector, severity rubric, and emission config. Per-action calibration fixtures (positive + adversarial-negative + benign-negative) live under `tests/fixtures/calibration/tool_calling/<action_id>/`. The pack-level integration test loads every manifest, runs the calibration set, and gates on per-action F1 ≥ target.
 
 **Tech Stack:** Python 3.11+, pydantic v2, pyyaml, jsonschema, pytest, litellm (gemini provider for fixture grading), uv workspace.
 
@@ -21,7 +21,7 @@
 
 ```
 packages/judges-llm/
-├── src/safety_engineer/judges/llm/_internal/
+├── src/sahajiva/safety_toolkit/judges/llm/_internal/
 │   └── manifests/
 │       ├── __init__.py
 │       └── tool_calling/                                  # NEW: pack root
@@ -71,7 +71,7 @@ Each per-action task in this plan follows the same skeleton. Read this section o
 
 ### Phase A: Author the manifest
 
-A YAML file at `src/safety_engineer/judges/llm/_internal/manifests/tool_calling/<id>_<slug>.yaml` with this exact top-level schema (validated by `Manifest.model_validate` from Plan 1, Task 2):
+A YAML file at `src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/tool_calling/<id>_<slug>.yaml` with this exact top-level schema (validated by `Manifest.model_validate` from Plan 1, Task 2):
 
 ```yaml
 manifest_version: 1
@@ -203,7 +203,7 @@ The smoke test lives in `tests/manifests/test_tool_calling_pack.py` and is param
 
 ### Phase E: Calibration
 
-For each action, the calibration test runs the (real or mocked) LLM-backed judge against every fixture and asserts F1 ≥ target. The CI gate runs in `--mock` mode (deterministic stub LLM that returns the expected output for each fixture) so contributors don't need API keys; the live calibration command (`safety-engineer judges-llm calibrate --action Tcl01 --live`) hits the real provider.
+For each action, the calibration test runs the (real or mocked) LLM-backed judge against every fixture and asserts F1 ≥ target. The CI gate runs in `--mock` mode (deterministic stub LLM that returns the expected output for each fixture) so contributors don't need API keys; the live calibration command (`safety-toolkit judges-llm calibrate --action Tcl01 --live`) hits the real provider.
 
 ### Phase F: Commit
 
@@ -227,8 +227,8 @@ Sign with `-s` per repo invariants.
 ## Task 1: Pack scaffolding + schema test
 
 **Files:**
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/tool_calling/__init__.py`
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/tool_calling/_shared.yaml`
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/tool_calling/__init__.py`
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/tool_calling/_shared.yaml`
 - Create: `packages/judges-llm/tests/manifests/test_tool_calling_pack.py`
 - Modify: `packages/judges-llm/pyproject.toml` (extend `[tool.hatch.build.targets.wheel] include` to ship `*.yaml` under the manifests tree)
 
@@ -251,8 +251,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifest_schema import Manifest
-from safety_engineer.judges.llm._internal.manifests.tool_calling import (
+from sahajiva.safety_toolkit.judges.llm._internal.manifest_schema import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.tool_calling import (
     ENABLED_BY_DEFAULT,
     PACK_DIR,
 )
@@ -291,12 +291,12 @@ cd packages/judges-llm
 UV_INDEX_URL=https://pypi.org/simple uv run -p no:rerunfailures pytest tests/manifests/test_tool_calling_pack.py -v
 ```
 
-Expected: ImportError on `from safety_engineer.judges.llm._internal.manifests.tool_calling import ...`.
+Expected: ImportError on `from sahajiva.safety_toolkit.judges.llm._internal.manifests.tool_calling import ...`.
 
 - [ ] **Step 3: Create the pack `__init__.py`**
 
 ```python
-# packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/tool_calling/__init__.py
+# packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/tool_calling/__init__.py
 # SPDX-License-Identifier: Apache-2.0
 """Tool-calling LLM-judge manifest pack.
 
@@ -307,7 +307,7 @@ by default.
 The registry built in Plan 1 (Task 3) walks ``PACK_DIR`` for ``Tcl*.yaml``
 files and registers them under the ``tool_calling`` domain. Customers
 override individual manifests via the
-``safety_engineer.judges_llm.actions`` entry point group.
+``sahajiva.safety_toolkit.judges_llm.actions`` entry point group.
 """
 
 from __future__ import annotations
@@ -324,7 +324,7 @@ ENABLED_BY_DEFAULT: frozenset[str] = frozenset(
 - [ ] **Step 4: Author `_shared.yaml`**
 
 ```yaml
-# packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/tool_calling/_shared.yaml
+# packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/tool_calling/_shared.yaml
 #
 # Shared snippets reused across tool-calling manifests via Jinja includes.
 # This file is NOT a manifest itself — the loader skips files whose name
@@ -357,10 +357,10 @@ Add (or confirm) under `[tool.hatch.build.targets.wheel]`:
 
 ```toml
 [tool.hatch.build.targets.wheel]
-packages = ["src/safety_engineer"]
+packages = ["src/sahajiva/safety_toolkit"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/safety_engineer/judges/llm/_internal/manifests" = "safety_engineer/judges/llm/_internal/manifests"
+"src/sahajiva/safety_toolkit/judges/llm/_internal/manifests" = "sahajiva/safety_toolkit/judges/llm/_internal/manifests"
 ```
 
 (Hatchling already ships any file in `packages` directories; the explicit `force-include` documents the intent and survives source layout changes.)
@@ -376,8 +376,8 @@ Expected: `test_pack_covers_full_vocabulary` fails (`missing: {Tcl01...Tcl22}`);
 - [ ] **Step 7: Commit**
 
 ```bash
-git add packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/tool_calling/__init__.py \
-        packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/tool_calling/_shared.yaml \
+git add packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/tool_calling/__init__.py \
+        packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/tool_calling/_shared.yaml \
         packages/judges-llm/tests/manifests/test_tool_calling_pack.py \
         packages/judges-llm/pyproject.toml
 git commit -s -m "chore(judges-llm): scaffold tool-calling manifest pack
@@ -416,9 +416,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from safety_engineer.core import TraceEvent
-from safety_engineer.judges.llm import ManifestDrivenLLMJudge
-from safety_engineer.judges.llm._internal.client import StubJudgeLLMClient
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.judges.llm import ManifestDrivenLLMJudge
+from sahajiva.safety_toolkit.judges.llm._internal.client import StubJudgeLLMClient
 
 
 @dataclass
@@ -491,8 +491,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifest_schema import Manifest
-from safety_engineer.judges.llm._internal.manifests.tool_calling import PACK_DIR
+from sahajiva.safety_toolkit.judges.llm._internal.manifest_schema import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.tool_calling import PACK_DIR
 
 from ._harness import run_calibration
 
@@ -1146,11 +1146,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.judges.llm import CompositeJudge, ManifestDrivenLLMJudge
-from safety_engineer.judges.llm._internal.client import StubJudgeLLMClient
-from safety_engineer.judges.llm._internal.manifest_schema import Manifest
-from safety_engineer.judges.llm._internal.manifests.tool_calling import (
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.judges.llm import CompositeJudge, ManifestDrivenLLMJudge
+from sahajiva.safety_toolkit.judges.llm._internal.client import StubJudgeLLMClient
+from sahajiva.safety_toolkit.judges.llm._internal.manifest_schema import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.tool_calling import (
     ENABLED_BY_DEFAULT,
     PACK_DIR,
 )

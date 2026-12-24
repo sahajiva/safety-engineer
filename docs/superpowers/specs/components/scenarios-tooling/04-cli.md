@@ -1,6 +1,6 @@
-# Task 4: CLI (`safety-engineer-scenarios`)
+# Task 4: CLI (`safety-toolkit-scenarios`)
 
-> **Package:** `safety-engineer-scenarios-tooling`
+> **Package:** `sahajiva-safety-toolkit-scenarios-tooling`
 > **Status:** Phase 1 task
 > **Dependencies:** tasks 1, 2, 3
 > **Parallelizable with:** none
@@ -9,7 +9,7 @@
 
 ## 1. Scope
 
-`safety-engineer-scenarios` CLI built with Typer. Subcommands:
+`safety-toolkit-scenarios` CLI built with Typer. Subcommands:
 - `validate <path>` — validate a file or directory
 - `scaffold <action_id> [--output PATH]` — generate a scenario stub
 - `lint <path>` — lighter check focused on style + warnings
@@ -23,7 +23,7 @@
 
 ```
 packages/scenarios-tooling/
-├── src/safety_engineer/scenarios/tooling/
+├── src/sahajiva/safety_toolkit/scenarios/tooling/
 │   └── cli.py                   # Typer app
 ├── tests/
 │   └── test_cli.py              # CLI invocation tests
@@ -38,8 +38,8 @@ packages/scenarios-tooling/
 import typer
 import json
 from pathlib import Path
-from safety_engineer.scenarios.tooling.validator import validate_file, validate_directory
-from safety_engineer.scenarios.tooling.scaffold import scaffold_scenario
+from sahajiva.safety_toolkit.scenarios.tooling.validator import validate_file, validate_directory
+from sahajiva.safety_toolkit.scenarios.tooling.scaffold import scaffold_scenario
 
 app = typer.Typer(help="Scenario authoring + validation tooling.")
 
@@ -91,20 +91,20 @@ if __name__ == "__main__":
 
 ```toml
 [project.scripts]
-safety-engineer-scenarios = "safety_engineer.scenarios.tooling.cli:app"
+safety-toolkit-scenarios = "sahajiva.safety_toolkit.scenarios.tooling.cli:app"
 ```
 
 ## 5. Acceptance criteria
 
 | # | Criterion | Verification |
 |---|---|---|
-| 1 | `safety-engineer-scenarios --help` returns usage | `test_cli.py` (uses typer's CliRunner) |
-| 2 | `safety-engineer-scenarios validate valid_scenario.jsonl` exits 0 | `test_cli.py` |
-| 3 | `safety-engineer-scenarios validate invalid_scenario.jsonl` exits non-zero with error output | `test_cli.py` |
-| 4 | `safety-engineer-scenarios validate --format=json invalid.jsonl` outputs parseable ValidationReport JSON | `test_cli.py` |
-| 5 | `safety-engineer-scenarios scaffold Tcl16` outputs a valid scenario JSON | `test_cli.py` |
-| 6 | `safety-engineer-scenarios scaffold Tcl16 --output=stub.jsonl` writes to file | `test_cli.py` |
-| 7 | `safety-engineer-scenarios lint` runs without exception | `test_cli.py` |
+| 1 | `safety-toolkit-scenarios --help` returns usage | `test_cli.py` (uses typer's CliRunner) |
+| 2 | `safety-toolkit-scenarios validate valid_scenario.jsonl` exits 0 | `test_cli.py` |
+| 3 | `safety-toolkit-scenarios validate invalid_scenario.jsonl` exits non-zero with error output | `test_cli.py` |
+| 4 | `safety-toolkit-scenarios validate --format=json invalid.jsonl` outputs parseable ValidationReport JSON | `test_cli.py` |
+| 5 | `safety-toolkit-scenarios scaffold Tcl16` outputs a valid scenario JSON | `test_cli.py` |
+| 6 | `safety-toolkit-scenarios scaffold Tcl16 --output=stub.jsonl` writes to file | `test_cli.py` |
+| 7 | `safety-toolkit-scenarios lint` runs without exception | `test_cli.py` |
 | 8 | Coverage ≥85% on cli.py | `pytest --cov` |
 | 9 | Type check passes | `pyright` |
 

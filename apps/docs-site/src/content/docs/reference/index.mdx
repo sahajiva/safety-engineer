@@ -1,6 +1,6 @@
 ---
 title: Packages
-description: "The Safety Engineer Python packages: what each one installs, which page documents its API, and what the meta-package brings."
+description: "The Safety Toolkit Python packages: what each one installs, which page documents its API, and what the meta-package brings."
 ---
 
 import Facts from '../../../components/Facts.astro';
@@ -13,16 +13,16 @@ from its README, the README is right, and an issue is welcome.
 
 ## Start here
 
-`pip install safety-engineer` installs the two evaluators below and what they
+`pip install sahajiva-safety-toolkit` installs the two evaluators below and what they
 need: core, scenario tooling, scorecard, rule judges and text adapters. The
 extras `judges`, `adapters`, `exporters` and `all` add the LLM judges, the
 other adapters and the exporters. See the [Quickstart](/start/adversarial/quickstart/#1-install).
 
 <Facts>
 
-- **[`core`](/reference/core/)** `safety-engineer-core`. Taxonomy IDs, trace-schema models, error hierarchy. Imported by every other package.
-- **[`evaluators-adversarial`](/reference/evaluators-adversarial/)** `safety-engineer-evaluators-adversarial`. `safety-engineer eval adversarial` and the loader/runner/formatter pipeline.
-- **[`evaluators-persona-driven`](/start/persona-driven/)** `safety-engineer-evaluators-persona-driven`. Persona-driven runs, from Python or `safety-engineer eval persona-driven`.
+- **[`core`](/reference/core/)** `sahajiva-safety-toolkit-core`. Taxonomy IDs, trace-schema models, error hierarchy. Imported by every other package.
+- **[`evaluators-adversarial`](/reference/evaluators-adversarial/)** `sahajiva-safety-toolkit-evaluators-adversarial`. `safety-toolkit eval adversarial` and the loader/runner/formatter pipeline.
+- **[`evaluators-persona-driven`](/start/persona-driven/)** `sahajiva-safety-toolkit-evaluators-persona-driven`. Persona-driven runs, from Python or `safety-toolkit eval persona-driven`.
 
 </Facts>
 
@@ -32,9 +32,9 @@ Adapters turn framework calls into the standard trace schema.
 
 <Facts>
 
-- **[`adapters-text`](/reference/adapters-text/)** `safety-engineer-adapters-text`. LangChain, OpenAI Agents SDK and Claude Agent SDK.
-- **[`adapters-mcp`](/reference/adapters-mcp/)** `safety-engineer-adapters-mcp`. An MCP server that records tool calls.
-- **[`adapters-replay`](/reference/adapters-replay/)** `safety-engineer-adapters-replay`. Pre-recorded LangSmith, Langfuse, Phoenix and OTel traces.
+- **[`adapters-text`](/reference/adapters-text/)** `sahajiva-safety-toolkit-adapters-text`. LangChain, OpenAI Agents SDK and Claude Agent SDK.
+- **[`adapters-mcp`](/reference/adapters-mcp/)** `sahajiva-safety-toolkit-adapters-mcp`. An MCP server that records tool calls.
+- **[`adapters-replay`](/reference/adapters-replay/)** `sahajiva-safety-toolkit-adapters-replay`. Pre-recorded LangSmith, Langfuse, Phoenix and OTel traces.
 
 </Facts>
 
@@ -42,8 +42,8 @@ Adapters turn framework calls into the standard trace schema.
 
 <Facts>
 
-- **[`judges-rule`](/reference/judges-rule/)** `safety-engineer-judges-rule`. Pattern judges that always give the same answer. No LLM cost. The default.
-- **[`judges-llm`](/guides/write-a-judge-manifest-pack/)** `safety-engineer-judges-llm`. Manifest-driven LLM judges.
+- **[`judges-rule`](/reference/judges-rule/)** `sahajiva-safety-toolkit-judges-rule`. Pattern judges that always give the same answer. No LLM cost. The default.
+- **[`judges-llm`](/guides/write-a-judge-manifest-pack/)** `sahajiva-safety-toolkit-judges-llm`. Manifest-driven LLM judges.
 
 </Facts>
 
@@ -51,13 +51,13 @@ Adapters turn framework calls into the standard trace schema.
 
 <Facts>
 
-- **[`scenarios-tooling`](/reference/scenarios-tooling/)** `safety-engineer-scenarios-tooling`. `safety-engineer-scenarios`: validate, scaffold and lint scenario JSONL.
-- **[`scorecard`](/reference/scorecard/)** `safety-engineer-scorecard`. Severity rollups, per-action and per-layer breakdowns, renderers.
+- **[`scenarios-tooling`](/reference/scenarios-tooling/)** `sahajiva-safety-toolkit-scenarios-tooling`. `safety-toolkit-scenarios`: validate, scaffold and lint scenario JSONL.
+- **[`scorecard`](/reference/scorecard/)** `sahajiva-safety-toolkit-scorecard`. Severity rollups, per-action and per-layer breakdowns, renderers.
 
 </Facts>
 
 ## Status
 
-Every package is at `0.1.0a5`. The exporter and scenario-simulator packages
+Every package is at `0.1.0a6`. The exporter and scenario-simulator packages
 have READMEs in the repository but no page here. The docs MCP server is an app,
 not a package: see [Docs over MCP](/about/mcp/).

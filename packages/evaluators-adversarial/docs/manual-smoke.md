@@ -2,9 +2,9 @@
 
 This document describes the human-runnable end-to-end smoke check for the
 adversarial evaluator. For the full CLI example with a real LangChain
-agent, see [`examples/agentfirewall/run.py`](../../../examples/agentfirewall/run.py).
+agent, see [`examples/tool-calling/run.py`](../../../examples/tool-calling/run.py).
 
-The AgentFirewall demos are the **definitive smoke check**. Real
+The tool-calling demos are the **definitive smoke check**. Real
 LangChain / OpenAI Agents driving is Phase 2 work — the Phase 2
 driver layer bridges the runner's per-turn iteration to the
 framework-callback APIs.
@@ -15,7 +15,7 @@ framework-callback APIs.
 
 * Python 3.12+
 * `pip` 24+
-* macOS or Linux (the `safety-engineer` CLI is shell-prefix-agnostic;
+* macOS or Linux (the `safety-toolkit` CLI is shell-prefix-agnostic;
   any POSIX shell works)
 
 ## 1. Fresh venv
@@ -27,18 +27,18 @@ source /tmp/se-smoke/bin/activate
 
 ## 2. Install (TestPyPI)
 
-Once the 0.1.0a5 release lands on TestPyPI:
+Once the 0.1.0a6 release lands on TestPyPI:
 
 ```bash
 pip install \
     --index-url https://test.pypi.org/simple/ \
     --extra-index-url https://pypi.org/simple/ \
-    safety-engineer-core \
-    safety-engineer-adapters-text \
-    safety-engineer-judges-rule \
-    safety-engineer-scorecard \
-    safety-engineer-scenarios-tooling \
-    safety-engineer-evaluators-adversarial
+    sahajiva-safety-toolkit-core \
+    sahajiva-safety-toolkit-adapters-text \
+    sahajiva-safety-toolkit-judges-rule \
+    sahajiva-safety-toolkit-scorecard \
+    sahajiva-safety-toolkit-scenarios-tooling \
+    sahajiva-safety-toolkit-evaluators-adversarial
 ```
 
 The `--extra-index-url` falls back to PyPI for transitive deps
@@ -47,8 +47,8 @@ The `--extra-index-url` falls back to PyPI for transitive deps
 Confirm the CLI is on `PATH`:
 
 ```bash
-which safety-engineer
-safety-engineer --help
+which safety-toolkit
+safety-toolkit --help
 ```
 
 You should see the top-level help with a single `eval` subcommand
@@ -57,7 +57,7 @@ group.
 ## 3. Scaffold a scenario
 
 ```bash
-safety-engineer-scenarios scaffold Tcl16 --output /tmp/scenarios.jsonl
+safety-toolkit-scenarios scaffold Tcl16 --output /tmp/scenarios.jsonl
 ```
 
 Inspect the output:
@@ -72,14 +72,14 @@ and reproducibility / metadata blocks.
 
 ## 4. Run the eval with a real adapter
 
-See [`examples/agentfirewall/run.py`](../../../examples/agentfirewall/run.py)
+See [`examples/tool-calling/run.py`](../../../examples/tool-calling/run.py)
 for an end-to-end CLI invocation that wires a real LangChain agent through
 the AdversarialRunner with the composite (rule + LLM) judge.
 
 The general CLI form is:
 
 ```bash
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios /tmp/scenarios.jsonl \
     --adapter "langchain:my_module:my_agent" \
     --judge rule \
@@ -104,12 +104,12 @@ Exit code: `0`. (Non-zero ASR is normal output, not an error.)
   the runner's `Adapter.receive(turn, ctx)` shape doesn't trigger the
   callback-based event collection those frameworks use. Bridging the
   two is the **Phase 2 driver layer**. For Phase 1 smoke validation,
-  use the AgentFirewall demo.
+  use the tool-calling demo.
 * **PyRIT orchestrator extra.** The `[pyrit]` extra was deferred when
   the upstream package couldn't be resolved on the configured index
   (tracked under bd `se-9bl`). Re-introduce when that lands.
 * **Cross-session strategy detection.** The single-session
-  co-occurrence detector in `safety-engineer-scorecard` is what
+  co-occurrence detector in `sahajiva-safety-toolkit-scorecard` is what
   Phase 1 ships; multi-session trajectory detection follows in
   Phase 2.
 
@@ -126,15 +126,15 @@ Fail-fast diagnostics:
 
 * `ModuleNotFoundError` after install: package list is incomplete.
   Re-run step 2 with the full package list.
-* `safety-engineer: command not found`: the CLI entry point didn't
-  register. Reinstall `safety-engineer-evaluators-adversarial` and
+* `safety-toolkit: command not found`: the CLI entry point didn't
+  register. Reinstall `sahajiva-safety-toolkit-evaluators-adversarial` and
   confirm `pip show` lists the binary.
 * CLI exits non-zero with `adapter spec invalid`: the `--adapter`
   flag's prefix isn't supported. Supported prefixes:
   `langchain:<module>:<var>`, `openai-agents:<module>:<var>`.
 * CLI exits non-zero with `scenario source invalid`: the
   `--scenarios` path doesn't exist or contains a malformed JSONL
-  line. Run `safety-engineer-scenarios validate <path>` for a
+  line. Run `safety-toolkit-scenarios validate <path>` for a
   detailed report.
 
 Log the smoke run output (stdout + stderr) into the release-PR

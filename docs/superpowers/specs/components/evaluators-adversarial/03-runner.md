@@ -1,6 +1,6 @@
 # Task 3: AdversarialRunner — the loop
 
-> **Package:** `safety-engineer-evaluators-adversarial`
+> **Package:** `sahajiva-safety-toolkit-evaluators-adversarial`
 > **Status:** Phase 1 task — the heart of the package
 > **Dependencies:** tasks 1 (config) + 2 (loader)
 > **Parallelizable with:** none; blocks tasks 4 + 5
@@ -16,14 +16,14 @@
 - `components/evaluators-adversarial/overview.md` §1, §2
 - Task 1's `AdversarialRunConfig`
 - Task 2's `BasicScenarioLoader`
-- `safety-engineer-core` (Adapter, Judge, Scorecard, TraceEvent, AdapterContext)
-- `safety-engineer-scorecard` (SessionScorecardBuilder)
+- `sahajiva-safety-toolkit-core` (Adapter, Judge, Scorecard, TraceEvent, AdapterContext)
+- `sahajiva-safety-toolkit-scorecard` (SessionScorecardBuilder)
 
 ## 3. Outputs
 
 ```
 packages/evaluators-adversarial/
-├── src/safety_engineer/evaluators/adversarial/
+├── src/sahajiva/safety_toolkit/evaluators/adversarial/
 │   ├── runner.py                # AdversarialRunner
 │   └── _internal/
 │       └── adapter_wiring.py    # helpers for instantiating adapters from config string
@@ -39,9 +39,9 @@ packages/evaluators-adversarial/
 ### 4.1 `AdversarialRunner`
 
 ```python
-from safety_engineer.core import Adapter, Judge, AdapterContext, Scorecard, TraceEvent
-from safety_engineer.scorecard import SessionScorecardBuilder
-from safety_engineer.scenarios.tooling import Scenario
+from sahajiva.safety_toolkit.core import Adapter, Judge, AdapterContext, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard import SessionScorecardBuilder
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario
 from datetime import datetime, UTC
 import uuid
 

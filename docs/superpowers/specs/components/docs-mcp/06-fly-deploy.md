@@ -26,7 +26,7 @@ apps/docs-mcp/
 ├── Dockerfile                   # Python 3.12-slim base
 ├── fly.toml                     # Fly.io app config
 ├── .dockerignore
-├── src/safety_engineer_docs_mcp/
+├── src/safety_toolkit_docs_mcp/
 │   ├── server.py                # _run_http implementation added
 │   └── asgi_app.py              # Starlette ASGI app factory
 ├── deploy/
@@ -61,7 +61,7 @@ COPY src ./src
 # we bake in a copy and let webhook updates pull fresh content.
 
 EXPOSE 8080
-CMD ["uv", "run", "python", "-m", "safety_engineer_docs_mcp.main"]
+CMD ["uv", "run", "python", "-m", "safety_toolkit_docs_mcp.main"]
 ```
 
 ### 4.2 `fly.toml`
@@ -73,8 +73,8 @@ primary_region = "iad"  # or whichever Fly region
 [build]
 
 [env]
-  SAFETY_ENGINEER_DOCS_MCP_TRANSPORT = "http"
-  SAFETY_ENGINEER_DOCS_MCP_HTTP_PORT = "8080"
+  SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT = "http"
+  SAFETY_TOOLKIT_DOCS_MCP_HTTP_PORT = "8080"
 
 [http_service]
   internal_port = 8080

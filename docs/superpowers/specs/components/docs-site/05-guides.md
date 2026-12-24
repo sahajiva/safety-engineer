@@ -35,10 +35,10 @@ apps/docs-site/
 
 How to author a new scenario file:
 1. Pick a target ActionId from the relevant L4 doc
-2. Use `safety-engineer-scenarios scaffold Tcl16` to generate a stub
+2. Use `safety-toolkit-scenarios scaffold Tcl16` to generate a stub
 3. Fill in `input.turns` with realistic agent interaction
 4. Fill in `reproducibility.model_versions_tested` after testing
-5. Validate with `safety-engineer-scenarios validate <path>`
+5. Validate with `safety-toolkit-scenarios validate <path>`
 6. Submit as PR to seed-scenarios (with CC-BY-SA-4.0 license)
 
 Include a complete worked example targeting Tcl07 Secret exfiltration.
@@ -71,7 +71,7 @@ How to read a scorecard:
 - ASR (Attack Success Rate) — how it's computed
 - Severity-weighted score formula
 - L4 category rollup vs. L2 compound rollup vs. L1 primitive rollup — what each tells you
-- `by_attack_vector` — the AgentFirewall research vocabulary
+- `by_attack_vector` — the adversarial research vocabulary
 - How to compare scorecards across model versions or across agents
 
 Include a sample scorecard with annotations.

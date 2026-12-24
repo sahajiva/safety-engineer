@@ -1,6 +1,6 @@
 # Task 3: LangfuseReplayer
 
-> **Package:** `safety-engineer-adapters-replay`
+> **Package:** `sahajiva-safety-toolkit-adapters-replay`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** tasks 2, 4, 5
@@ -16,18 +16,18 @@ Convert Langfuse JSONL exports to our `TraceEvent` schema. Mirrors task 2's stru
 - `components/adapters-replay/overview.md`
 - Langfuse API + JSONL export format (`langfuse>=2.0`)
 - `ReplayAdapterBase` from task 1
-- `safety-engineer-core`
+- `sahajiva-safety-toolkit-core`
 
 ## 3. Outputs
 
 ```
 packages/adapters-replay/
-├── src/safety_engineer/adapters/replay/
+├── src/sahajiva/safety_toolkit/adapters/replay/
 │   └── langfuse.py
 ├── tests/
 │   ├── test_langfuse.py
 │   └── fixtures/langfuse_sample.jsonl
-└── src/safety_engineer/adapters/replay/__init__.py  # extended
+└── src/sahajiva/safety_toolkit/adapters/replay/__init__.py  # extended
 ```
 
 ## 4. Implementation notes

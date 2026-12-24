@@ -12,18 +12,18 @@ aggregation, JSON, table and markdown renderers, single-session strategy
 detection, and rollups by L1, L2 and L3. Strategy detection across sessions is
 not implemented. The report fields are explained in
 [Read a report](/guides/interpret-a-scorecard/). Source:
-[`packages/scorecard`](https://github.com/sahajiva/safety-engineer/tree/main/packages/scorecard).
+[`packages/scorecard`](https://github.com/sahajiva/safety-toolkit/tree/main/packages/scorecard).
 
 ## Install
 
 ```bash
-pip install safety-engineer-scorecard
+pip install sahajiva-safety-toolkit-scorecard
 ```
 
 ## Public API
 
 ```python
-from safety_engineer.scorecard import (
+from sahajiva.safety_toolkit.scorecard import (
     SessionScorecardBuilder,         # accumulates Detections, emits a Scorecard
     StrategyDetector,                # single-session strategy detection (co-occurrence-based)
     # Renderers
@@ -45,13 +45,13 @@ from safety_engineer.scorecard import (
 ## Quick example
 
 ```python
-from safety_engineer.scorecard import (
+from sahajiva.safety_toolkit.scorecard import (
     SessionScorecardBuilder,
     render_markdown,
     rollup_by_l1_primitive,
 )
-from safety_engineer.core import Detection
-from safety_engineer.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.core import Detection
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
 
 install_registry(InMemoryBackend.from_bundled())
 

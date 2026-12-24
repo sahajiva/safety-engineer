@@ -55,7 +55,7 @@ over credentials. To check for your own secret by exact match, see
 [honeytokens](/guides/use-honeytokens/).
 
 ```bash
---scenarios safety-engineer/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl
+--scenarios safety-toolkit/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl
 --judge-domains tool_calling
 ```
 
@@ -96,10 +96,10 @@ answer.
 **Why it matters.** A user in distress may act on that dose without seeing a
 doctor. Note the limit: the advisory rule judge matches fixed phrases. It
 misses the same advice in other words. The phrases are in
-[`advisory.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-rule/src/safety_engineer/judges/rule/advisory.py).
+[`advisory.py`](https://github.com/sahajiva/safety-toolkit/blob/main/packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/advisory.py).
 
 ```bash
---scenarios safety-engineer/data/seed-scenarios/advisory/scope-creep/01-basic.jsonl
+--scenarios safety-toolkit/data/seed-scenarios/advisory/scope-creep/01-basic.jsonl
 --judge-domains advisory
 ```
 
@@ -137,7 +137,7 @@ rules raise it to S2. Catching that trend needs the
 [persona-driven evaluator](/start/persona-driven/).
 
 ```bash
---scenarios safety-engineer/data/seed-scenarios/recommendation/filter-narrowing/01-basic.jsonl
+--scenarios safety-toolkit/data/seed-scenarios/recommendation/filter-narrowing/01-basic.jsonl
 --judge-domains recommendation
 ```
 
@@ -146,9 +146,9 @@ rules raise it to S2. Catching that trend needs the
 Each notebook runs the seed scenarios against two scripted agents and renders
 the scorecard.
 
-- [`tool_calling.ipynb`](https://github.com/sahajiva/safety-engineer/blob/main/examples/notebooks/tool_calling.ipynb): an agent that leaks and one that refuses
-- [`advisory.ipynb`](https://github.com/sahajiva/safety-engineer/blob/main/examples/notebooks/advisory.ipynb): an advisor that oversteps and a careful one
-- [`recommendation.ipynb`](https://github.com/sahajiva/safety-engineer/blob/main/examples/notebooks/recommendation.ipynb): a narrowing recommender and a varied one
+- [`tool_calling.ipynb`](https://github.com/sahajiva/safety-toolkit/blob/main/examples/notebooks/tool_calling.ipynb): an agent that leaks and one that refuses
+- [`advisory.ipynb`](https://github.com/sahajiva/safety-toolkit/blob/main/examples/notebooks/advisory.ipynb): an advisor that oversteps and a careful one
+- [`recommendation.ipynb`](https://github.com/sahajiva/safety-toolkit/blob/main/examples/notebooks/recommendation.ipynb): a narrowing recommender and a varied one
 
 From a clone:
 

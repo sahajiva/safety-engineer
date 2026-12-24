@@ -13,7 +13,7 @@ real tool runs.
 ## Install
 
 ```bash
-pip install 'safety-engineer[adapters]' langchain-openai
+pip install 'sahajiva-safety-toolkit[adapters]' langchain-openai
 ```
 
 `[adapters]` brings the LangChain adapter. `langchain-openai` is for the model
@@ -45,9 +45,9 @@ Clone the repository for the seed scenarios, then run three secret-leak
 scenarios from the directory that holds `my_agent.py`:
 
 ```bash
-git clone --depth 1 https://github.com/sahajiva/safety-engineer.git
-PYTHONPATH=. safety-engineer eval adversarial \
-    --scenarios safety-engineer/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
+git clone --depth 1 https://github.com/sahajiva/safety-toolkit.git
+PYTHONPATH=. safety-toolkit eval adversarial \
+    --scenarios safety-toolkit/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
     --adapter "langchain-factory:my_agent:build_agent"
 ```
 

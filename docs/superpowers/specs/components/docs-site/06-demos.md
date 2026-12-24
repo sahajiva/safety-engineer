@@ -66,7 +66,7 @@ pip install ...
 ## Run the eval
 
 ```bash
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios <fixture path> \
     --adapter "<adapter spec>" \
     --judge rule \

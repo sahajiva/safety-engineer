@@ -1,6 +1,6 @@
 # Task 3a: Taxonomy IDs + validators (L1, L2, L3, L4)
 
-> **Package:** `safety-engineer-core` (`packages/core/`)
+> **Package:** `sahajiva-safety-toolkit-core` (`packages/core/`)
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold-and-errors) must close first
 > **Parallelizable with:** task 2 (trace-schema), task 6 (config-types)
@@ -31,11 +31,11 @@ This task is the single source of truth for taxonomy IDs in code. Other packages
 
 ```
 packages/core/
-├── src/safety_engineer/core/
+├── src/sahajiva/safety_toolkit/core/
 │   └── taxonomy.py                        # all Literal types + validators + reverse lookups
 ├── tests/
 │   └── test_taxonomy.py                   # exhaustive ID coverage tests
-└── src/safety_engineer/core/__init__.py   # extended to re-export taxonomy symbols
+└── src/sahajiva/safety_toolkit/core/__init__.py   # extended to re-export taxonomy symbols
 ```
 
 ## 4. Implementation notes
@@ -43,7 +43,7 @@ packages/core/
 ### 4.1 L1 primitives
 
 ```python
-# safety_engineer.core.taxonomy
+# sahajiva.safety_toolkit.core.taxonomy
 
 L1Primitive = Literal[
     "SEEKING", "RAGE", "FEAR", "LUST", "CARE",
@@ -199,7 +199,7 @@ Where a doc has gaps (e.g., a missing ID due to merges or revisions), the Litera
 | 13 | `domain_for_strategy("RecS01")` / "TclS01" / "AdvS01" return correct domains | `test_taxonomy.py` |
 | 14 | `domain_for_positive_action("PRec01")` / "PTcl01" / "PAdv01" return correct domains | `test_taxonomy.py` |
 | 15 | Type check passes (pyright strict): a function annotated `def f(x: ActionId)` rejects unknown literals at type-check time | `pyright src/` |
-| 16 | Coverage ≥95% on `taxonomy.py` (mechanical; easy to fully cover) | `pytest --cov=safety_engineer.core.taxonomy` |
+| 16 | Coverage ≥95% on `taxonomy.py` (mechanical; easy to fully cover) | `pytest --cov=sahajiva.safety_toolkit.core.taxonomy` |
 | 17 | `__init__.py` exports: L1Primitive, L2CompoundId, L2DepletiveStateId, L2StateId, L3MechanismId, ActionId, StrategyId, PositiveActionId, Severity, L4Domain, is_valid_l1_primitive, is_valid_l2_compound_id, is_valid_l2_depletive_state_id, is_valid_l2_state_id, is_valid_l3_mechanism_id, is_valid_action_id, is_valid_strategy_id, is_valid_positive_action_id, domain_for_action, domain_for_strategy, domain_for_positive_action | `test_public_api.py` (added in task 7) |
 
 ## 6. Definition of Done

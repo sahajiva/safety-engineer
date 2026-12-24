@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Cut consumer code over to the registry shipped in Plan A (`se-qet`). Relax `Detection.action_id` and other taxonomy-typed Pydantic fields from closed `Literal[...]` unions to `str` validated by `current_registry().lookup_or_raise(code)`. Delete `packages/core/src/safety_engineer/core/mappings.py` (replaced by registry queries). Update `safety-engineer-judges-llm` `Manifest.action_id` validators. Update `safety-engineer-judges-rule` consumers that import the old `Literal` aliases. Wire `install_registry(InMemoryBackend.from_bundled())` at CLI / server / test entry points. Update the CLAUDE.md "L1-L3 stable across products" invariant text. Deprecate the old `taxonomy.py` `Literal` aliases for one minor version (keep with deprecation warnings, then remove in a follow-up).
+**Goal:** Cut consumer code over to the registry shipped in Plan A (`se-qet`). Relax `Detection.action_id` and other taxonomy-typed Pydantic fields from closed `Literal[...]` unions to `str` validated by `current_registry().lookup_or_raise(code)`. Delete `packages/core/src/sahajiva/safety_toolkit/core/mappings.py` (replaced by registry queries). Update `sahajiva-safety-toolkit-judges-llm` `Manifest.action_id` validators. Update `sahajiva-safety-toolkit-judges-rule` consumers that import the old `Literal` aliases. Wire `install_registry(InMemoryBackend.from_bundled())` at CLI / server / test entry points. Update the CLAUDE.md "L1-L3 stable across products" invariant text. Deprecate the old `taxonomy.py` `Literal` aliases for one minor version (keep with deprecation warnings, then remove in a follow-up).
 
 **Architecture:** Per `docs/superpowers/specs/2026-06-03-taxonomy-extensibility-design.md` §8 (migration). The registry from Plan A becomes the single source of truth at runtime; the old `taxonomy.py` module survives as a deprecation shim that re-exports a small set of legacy symbols and emits warnings. `mappings.py` is deleted outright (no shim — its consumers migrate to registry queries directly). All app entry points wire `install_registry(InMemoryBackend.from_bundled())` once at startup.
 
-**Tech Stack:** Python 3.11+, Pydantic v2, pytest, ruff, pyright strict, uv workspace. Cross-package: `safety-engineer-core`, `safety-engineer-judges-rule`, `safety-engineer-judges-llm`, `safety-engineer-evaluators-adversarial`, `safety-engineer-examples`.
+**Tech Stack:** Python 3.11+, Pydantic v2, pytest, ruff, pyright strict, uv workspace. Cross-package: `sahajiva-safety-toolkit-core`, `sahajiva-safety-toolkit-judges-rule`, `sahajiva-safety-toolkit-judges-llm`, `sahajiva-safety-toolkit-evaluators-adversarial`, `sahajiva-safety-toolkit-examples`.
 
 **bd issue:** `se-llr` (parent: `se-j0i`).
 
@@ -28,7 +28,7 @@ This plan modifies files across multiple packages. New files are minimal:
 ```
 packages/
 ├── core/
-│   ├── src/safety_engineer/core/
+│   ├── src/sahajiva/safety_toolkit/core/
 │   │   ├── taxonomy.py                          # DEPRECATED — kept as shim with DeprecationWarning
 │   │   ├── mappings.py                          # DELETED
 │   │   ├── scorecard.py                         # MODIFIED — Detection fields use per-layer code subtypes
@@ -38,23 +38,23 @@ packages/
 │   │   └── test_scorecard_action_id_validation.py    # NEW — registry-backed validation
 │   └── conftest.py                              # NEW — installs registry in pytest fixture
 ├── judges-rule/
-│   ├── src/safety_engineer/judges/rule/
+│   ├── src/sahajiva/safety_toolkit/judges/rule/
 │   │   └── (multiple files)                     # MODIFIED — replace `from ...taxonomy import ActionId` etc.
 │   └── tests/
 │       └── conftest.py                          # NEW — installs registry in pytest fixture
 ├── judges-llm/
-│   ├── src/safety_engineer/judges/llm/
+│   ├── src/sahajiva/safety_toolkit/judges/llm/
 │   │   └── manifest.py                          # MODIFIED — Manifest.action_id field validator
 │   └── tests/
 │       └── conftest.py                          # NEW — installs registry in pytest fixture
 ├── evaluators-adversarial/
-│   ├── src/safety_engineer/evaluators/adversarial/
+│   ├── src/sahajiva/safety_toolkit/evaluators/adversarial/
 │   │   └── cli.py                               # MODIFIED — install_registry at CLI entry point
 │   └── tests/
 │       └── conftest.py                          # NEW — installs registry in pytest fixture
 └── examples/
-    ├── agentfirewall/run.py                     # MODIFIED — install_registry at script entry point
-    ├── recosafe/run.py                          # MODIFIED — install_registry at script entry point
+    ├── tool-calling/run.py                     # MODIFIED — install_registry at script entry point
+    ├── recommendation/run.py                          # MODIFIED — install_registry at script entry point
     └── conftest.py                              # NEW — installs registry in pytest fixture
 
 CLAUDE.md                                         # MODIFIED — invariant text
@@ -76,7 +76,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     install_registry,
     reset_registry,
@@ -101,7 +101,7 @@ def _install_taxonomy_registry() -> None:
 ```bash
 cd packages/core
 UV_INDEX_URL=https://pypi.org/simple uv run --active python -c "
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend, current_registry, install_registry,
     Registry, MutableRegistry, Entity,
 )
@@ -114,7 +114,7 @@ Expected: prints `OK`.
 
 ```bash
 UV_INDEX_URL=https://pypi.org/simple uv run --active python -c "
-from safety_engineer.core.registry import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend
 reg = InMemoryBackend.from_bundled()
 issues = reg.validate_integrity()
 assert issues == [], issues
@@ -138,9 +138,9 @@ No commit for this task — it's verification only.
 ## Task 2: Per-layer code subtypes + Detection field migration
 
 **Files:**
-- Create: `packages/core/src/safety_engineer/core/registry/codes.py` (NEW — per-layer `str` subtypes with Pydantic schema + registry-aware validation)
-- Modify: `packages/core/src/safety_engineer/core/registry/__init__.py` (export the 6 new code classes; lock in `test_public_api.py`)
-- Modify: `packages/core/src/safety_engineer/core/scorecard.py` (Detection / PositiveActionDetection / StrategyDetection fields adopt the code subtypes)
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/codes.py` (NEW — per-layer `str` subtypes with Pydantic schema + registry-aware validation)
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/registry/__init__.py` (export the 6 new code classes; lock in `test_public_api.py`)
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/scorecard.py` (Detection / PositiveActionDetection / StrategyDetection fields adopt the code subtypes)
 - Modify: `packages/core/tests/registry/test_public_api.py` (extend `EXPECTED_PUBLIC_API`)
 - Create: `packages/core/tests/registry/test_codes.py` (validation + entity attachment + serialization tests for the code classes)
 - Create: `packages/core/tests/test_scorecard_action_id_validation.py` (Detection-level integration tests)
@@ -169,13 +169,13 @@ No commit for this task — it's verification only.
 ```python
 # packages/core/tests/conftest.py  (extend the existing placeholder)
 # SPDX-License-Identifier: Apache-2.0
-"""Shared pytest fixtures for ``safety_engineer.core`` tests."""
+"""Shared pytest fixtures for ``sahajiva.safety_toolkit.core`` tests."""
 
 from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     install_registry,
     reset_registry,
@@ -194,7 +194,7 @@ The fixture lives at `tests/conftest.py` (NOT a new top-level `packages/core/con
 - [ ] **Step 2: Implement the per-layer code classes**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/codes.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry/codes.py
 # SPDX-License-Identifier: Apache-2.0
 """Per-layer registry-aware string subtypes.
 
@@ -223,7 +223,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import CoreSchema, core_schema
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Entity,
     L1Primitive,
     L2State,
@@ -233,7 +233,7 @@ from safety_engineer.core.registry.entities import (
 )
 
 if TYPE_CHECKING:
-    from safety_engineer.core.registry.singleton import current_registry as _
+    from sahajiva.safety_toolkit.core.registry.singleton import current_registry as _
 
 
 class _RegistryCode(str):
@@ -261,8 +261,8 @@ class _RegistryCode(str):
     def __get_pydantic_core_schema__(
         cls, source_type: Any, handler: GetCoreSchemaHandler
     ) -> CoreSchema:
-        from safety_engineer.core.registry.errors import TaxonomyNotFoundError
-        from safety_engineer.core.registry.singleton import current_registry
+        from sahajiva.safety_toolkit.core.registry.errors import TaxonomyNotFoundError
+        from sahajiva.safety_toolkit.core.registry.singleton import current_registry
 
         def _validate(v: str) -> "_RegistryCode":
             if isinstance(v, cls):
@@ -382,7 +382,7 @@ import pickle
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from safety_engineer.core.registry.codes import (
+from sahajiva.safety_toolkit.core.registry.codes import (
     L1Code,
     L2Code,
     L3Code,
@@ -390,7 +390,7 @@ from safety_engineer.core.registry.codes import (
     L4PositiveActionCode,
     L4StrategyCode,
 )
-from safety_engineer.core.registry.entities import L1Primitive, L2State, L4Entity
+from sahajiva.safety_toolkit.core.registry.entities import L1Primitive, L2State, L4Entity
 
 
 class _Holder(BaseModel):
@@ -483,12 +483,12 @@ Expected: ImportError on `codes` module until Step 2's file lands. Once the file
 
 - [ ] **Step 5: Migrate Detection / PositiveActionDetection / StrategyDetection fields**
 
-In `packages/core/src/safety_engineer/core/scorecard.py`:
+In `packages/core/src/sahajiva/safety_toolkit/core/scorecard.py`:
 
 1. Drop the `ActionId` / `L1Primitive` / `L2StateId` / `L3MechanismId` / `PositiveActionId` / `StrategyId` imports from `taxonomy.py`. Keep `domain_for_action` if it's imported from there.
 2. Add:
    ```python
-   from safety_engineer.core.registry.codes import (
+   from sahajiva.safety_toolkit.core.registry.codes import (
        L1Code,
        L2Code,
        L3Code,
@@ -523,8 +523,8 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.core.registry.codes import L4ActionCode
-from safety_engineer.core.scorecard import (
+from sahajiva.safety_toolkit.core.registry.codes import L4ActionCode
+from sahajiva.safety_toolkit.core.scorecard import (
     Detection,
     PositiveActionDetection,
     StrategyDetection,
@@ -639,8 +639,8 @@ The integration tests construct concrete subclasses with the actual fields they 
 - [ ] **Step 7: Export the code classes via the registry public API**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/__init__.py — append imports
-from safety_engineer.core.registry.codes import (
+# packages/core/src/sahajiva/safety_toolkit/core/registry/__init__.py — append imports
+from sahajiva.safety_toolkit.core.registry.codes import (
     L1Code,
     L2Code,
     L3Code,
@@ -677,21 +677,21 @@ If pre-existing tests fail because they construct a Detection with a made-up cod
 
 ```bash
 UV_INDEX_URL=https://pypi.org/simple uv run --active pyright \
-    src/safety_engineer/core/registry/codes.py \
-    src/safety_engineer/core/registry/__init__.py \
-    src/safety_engineer/core/scorecard.py \
+    src/sahajiva/safety_toolkit/core/registry/codes.py \
+    src/sahajiva/safety_toolkit/core/registry/__init__.py \
+    src/sahajiva/safety_toolkit/core/scorecard.py \
     tests/registry/test_codes.py \
     tests/registry/test_public_api.py \
     tests/test_scorecard_action_id_validation.py \
     tests/conftest.py 2>&1 | tail -10
 UV_INDEX_URL=https://pypi.org/simple uv run --active ruff check \
-    src/safety_engineer/core/registry/codes.py \
-    src/safety_engineer/core/scorecard.py \
+    src/sahajiva/safety_toolkit/core/registry/codes.py \
+    src/sahajiva/safety_toolkit/core/scorecard.py \
     tests/registry/test_codes.py \
     tests/test_scorecard_action_id_validation.py 2>&1 | tail -5
 UV_INDEX_URL=https://pypi.org/simple uv run --active ruff format --check \
-    src/safety_engineer/core/registry/codes.py \
-    src/safety_engineer/core/scorecard.py \
+    src/sahajiva/safety_toolkit/core/registry/codes.py \
+    src/sahajiva/safety_toolkit/core/scorecard.py \
     tests/registry/test_codes.py \
     tests/test_scorecard_action_id_validation.py 2>&1 | tail -3
 ```
@@ -700,16 +700,16 @@ Expected: 0 errors.
 - [ ] **Step 10: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/codes.py \
-        packages/core/src/safety_engineer/core/registry/__init__.py \
-        packages/core/src/safety_engineer/core/scorecard.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/codes.py \
+        packages/core/src/sahajiva/safety_toolkit/core/registry/__init__.py \
+        packages/core/src/sahajiva/safety_toolkit/core/scorecard.py \
         packages/core/tests/registry/test_codes.py \
         packages/core/tests/registry/test_public_api.py \
         packages/core/tests/test_scorecard_action_id_validation.py \
         packages/core/tests/conftest.py
 git commit -s -m "feat(core): per-layer registry-aware code subtypes [se-llr task 2]
 
-New module safety_engineer.core.registry.codes exposes six str subtypes
+New module sahajiva.safety_toolkit.core.registry.codes exposes six str subtypes
 (L1Code, L2Code, L3Code, L4ActionCode, L4StrategyCode,
 L4PositiveActionCode) whose Pydantic schema resolves the value via
 current_registry() and attaches the resolved entity as .entity.
@@ -738,11 +738,11 @@ bd is SSOT — ignoring TaskCreate.
 This task ships the **`from_codes` classmethod factory** on each Detection model — the call-site convenience that absorbs the type erosion in one place — and migrates the existing write sites to use it.
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/scorecard.py` (add `Detection.from_codes`, `PositiveActionDetection.from_codes`, `StrategyDetection.from_codes`)
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/scorecard.py` (add `Detection.from_codes`, `PositiveActionDetection.from_codes`, `StrategyDetection.from_codes`)
 - Modify: `packages/core/tests/test_scorecard.py` (drop `# type: ignore[arg-type]` annotations Task 2 added; switch direct construction → factory)
 - Modify: `packages/core/tests/test_scorecard_action_id_validation.py` (use the factory where idiomatic)
-- Modify: `packages/judges-rule/src/safety_engineer/judges/rule/base.py` (rewrite `_detect` to use `Detection.from_codes(...)`; restore typed annotations on the internal helper)
-- Modify: `packages/judges-rule/src/safety_engineer/judges/rule/recommendation_aggregator.py` (line 97 currently constructs Detection directly with a string literal — pyright error)
+- Modify: `packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/base.py` (rewrite `_detect` to use `Detection.from_codes(...)`; restore typed annotations on the internal helper)
+- Modify: `packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/recommendation_aggregator.py` (line 97 currently constructs Detection directly with a string literal — pyright error)
 - Add: contract test that the factory's signature stays in sync with the model's fields
 
 - [ ] **Step 1: Add the factory methods to the three Detection models**
@@ -824,7 +824,7 @@ from __future__ import annotations
 
 import inspect
 
-from safety_engineer.core.scorecard import (
+from sahajiva.safety_toolkit.core.scorecard import (
     Detection,
     PositiveActionDetection,
     StrategyDetection,
@@ -890,8 +890,8 @@ For each hit:
 - Drop any `# type: ignore[arg-type]` annotations Task 2 added to `tests/test_scorecard.py` once the call site moves to the factory.
 
 Key sites confirmed by the orchestrator:
-- `packages/judges-rule/src/safety_engineer/judges/rule/recommendation_aggregator.py:97` — currently the only pyright error in the workspace; the migration to `Detection.from_codes(...)` is exactly the fix.
-- `packages/judges-rule/src/safety_engineer/judges/rule/base.py:_detect` — the rule-judge orchestration boundary. Rewrite to use `Detection.from_codes(...)` and restore typed annotations on its own params (no need for `str` widening anymore — the factory handles the coercion). Also drop the `# pyright: ignore` annotations Task 3 added on the legacy mappings-dict lookups; with the factory absorbing the coercion, the chain-list args can be `list[str] | None`.
+- `packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/recommendation_aggregator.py:97` — currently the only pyright error in the workspace; the migration to `Detection.from_codes(...)` is exactly the fix.
+- `packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/base.py:_detect` — the rule-judge orchestration boundary. Rewrite to use `Detection.from_codes(...)` and restore typed annotations on its own params (no need for `str` widening anymore — the factory handles the coercion). Also drop the `# pyright: ignore` annotations Task 3 added on the legacy mappings-dict lookups; with the factory absorbing the coercion, the chain-list args can be `list[str] | None`.
 - `packages/core/tests/test_scorecard.py` — drop the Task-2 `# type: ignore[arg-type]` annotations.
 
 - [ ] **Step 4: Verify**
@@ -909,12 +909,12 @@ Expected: core stays at 644 + 4 (new factory contract tests) = 648; judges-rule 
 
 ```bash
 UV_INDEX_URL=https://pypi.org/simple uv run --active pyright \
-    packages/core/src/safety_engineer/core/scorecard.py \
+    packages/core/src/sahajiva/safety_toolkit/core/scorecard.py \
     packages/core/tests/test_scorecard.py \
     packages/core/tests/test_scorecard_factories.py \
     packages/core/tests/test_scorecard_action_id_validation.py \
-    packages/judges-rule/src/safety_engineer/judges/rule/base.py \
-    packages/judges-rule/src/safety_engineer/judges/rule/recommendation_aggregator.py \
+    packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/base.py \
+    packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/recommendation_aggregator.py \
     2>&1 | tail -10
 ```
 Expected: 0 errors, INCLUDING `recommendation_aggregator.py:97` (the pre-existing error from Task 2 must be gone).
@@ -922,12 +922,12 @@ Expected: 0 errors, INCLUDING `recommendation_aggregator.py:97` (the pre-existin
 - [ ] **Step 6: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/scorecard.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/scorecard.py \
         packages/core/tests/test_scorecard.py \
         packages/core/tests/test_scorecard_action_id_validation.py \
         packages/core/tests/test_scorecard_factories.py \
-        packages/judges-rule/src/safety_engineer/judges/rule/base.py \
-        packages/judges-rule/src/safety_engineer/judges/rule/recommendation_aggregator.py
+        packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/base.py \
+        packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/recommendation_aggregator.py
 git commit -s -m "feat(core): Detection.from_codes factory + write-site cleanup [se-llr task 2.5]
 
 Adds a from_codes classmethod to Detection / PositiveActionDetection /
@@ -950,17 +950,17 @@ the coercion in one blessed place so write sites stay clean.
 ---
 
 
-## Task 3: Update `safety-engineer-judges-rule` taxonomy imports
+## Task 3: Update `sahajiva-safety-toolkit-judges-rule` taxonomy imports
 
 **Files:**
-- Modify: any file under `packages/judges-rule/src/safety_engineer/judges/rule/` that imports `ActionId`, `L1Primitive`, `L2StateId`, `L3MechanismId`, `StrategyId`, or `PositiveActionId` from `safety_engineer.core.taxonomy`
+- Modify: any file under `packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/` that imports `ActionId`, `L1Primitive`, `L2StateId`, `L3MechanismId`, `StrategyId`, or `PositiveActionId` from `sahajiva.safety_toolkit.core.taxonomy`
 - Create: `packages/judges-rule/conftest.py` (autouse fixture)
 
 - [ ] **Step 1: Inventory the imports**
 
 ```bash
-grep -rn "from safety_engineer.core.taxonomy import" packages/judges-rule/src/ 2>&1 | head -20
-grep -rn "from safety_engineer.core import.*ActionId\|from safety_engineer.core import.*L1Primitive\|from safety_engineer.core import.*StrategyId" packages/judges-rule/src/ 2>&1 | head -20
+grep -rn "from sahajiva.safety_toolkit.core.taxonomy import" packages/judges-rule/src/ 2>&1 | head -20
+grep -rn "from sahajiva.safety_toolkit.core import.*ActionId\|from sahajiva.safety_toolkit.core import.*L1Primitive\|from sahajiva.safety_toolkit.core import.*StrategyId" packages/judges-rule/src/ 2>&1 | head -20
 ```
 
 Capture the file list. Each file gets a small modification.
@@ -973,13 +973,13 @@ Three patterns:
 
 ```python
 # Before
-from safety_engineer.core.taxonomy import ActionId
+from sahajiva.safety_toolkit.core.taxonomy import ActionId
 
 def emit_detection(action_id: ActionId, ...): ...
 
 # After
 def emit_detection(action_id: str, ...):
-    from safety_engineer.core.registry import current_registry
+    from sahajiva.safety_toolkit.core.registry import current_registry
     current_registry().lookup_or_raise(action_id)  # raises if unknown
     ...
 ```
@@ -988,11 +988,11 @@ def emit_detection(action_id: str, ...):
 
 ```python
 # Before
-from safety_engineer.core.taxonomy import is_valid_action_id, ActionId
+from sahajiva.safety_toolkit.core.taxonomy import is_valid_action_id, ActionId
 if is_valid_action_id(code): ...
 
 # After
-from safety_engineer.core.registry import current_registry
+from sahajiva.safety_toolkit.core.registry import current_registry
 if current_registry().lookup(code) is not None: ...
 ```
 
@@ -1000,11 +1000,11 @@ if current_registry().lookup(code) is not None: ...
 
 ```python
 # Before
-from safety_engineer.core.taxonomy import domain_for_action
+from sahajiva.safety_toolkit.core.taxonomy import domain_for_action
 domain = domain_for_action(code)
 
 # After
-from safety_engineer.core.registry import current_registry
+from sahajiva.safety_toolkit.core.registry import current_registry
 entity = current_registry().lookup_or_raise(code)
 assert entity.layer == "L4"
 domain = entity.domain  # type: ignore[union-attr]
@@ -1022,7 +1022,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     install_registry,
     reset_registry,
@@ -1058,10 +1058,10 @@ regression."
 
 ---
 
-## Task 4: Update `safety-engineer-judges-llm` Manifest validator
+## Task 4: Update `sahajiva-safety-toolkit-judges-llm` Manifest validator
 
 **Files:**
-- Modify: `packages/judges-llm/src/safety_engineer/judges/llm/manifest.py` (Manifest.action_id field validator)
+- Modify: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/manifest.py` (Manifest.action_id field validator)
 - Create: `packages/judges-llm/conftest.py` (autouse fixture)
 
 - [ ] **Step 1: Author the conftest fixture**
@@ -1074,7 +1074,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     install_registry,
     reset_registry,
@@ -1090,7 +1090,7 @@ def _install_taxonomy_registry():
 
 - [ ] **Step 2: Modify `Manifest.action_id` to validate against the registry**
 
-Locate the `Manifest` Pydantic model in `packages/judges-llm/src/safety_engineer/judges/llm/manifest.py`. The current field is:
+Locate the `Manifest` Pydantic model in `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/manifest.py`. The current field is:
 
 ```python
 class Manifest(BaseModel):
@@ -1112,8 +1112,8 @@ class Manifest(BaseModel):
     @field_validator("action_id", mode="after")
     @classmethod
     def _validate_action_id_in_registry(cls, v: str) -> str:
-        from safety_engineer.core.registry import current_registry
-        from safety_engineer.core.registry.errors import TaxonomyNotFoundError
+        from sahajiva.safety_toolkit.core.registry import current_registry
+        from sahajiva.safety_toolkit.core.registry.errors import TaxonomyNotFoundError
 
         try:
             entity = current_registry().lookup_or_raise(v)
@@ -1141,7 +1141,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from safety_engineer.judges.llm.manifest import Manifest
+from sahajiva.safety_toolkit.judges.llm.manifest import Manifest
 
 
 _GOOD_RAW = {
@@ -1191,7 +1191,7 @@ If the manifest pack tests fail because some test manifest uses `action_id: T_TE
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/judges-llm/src/safety_engineer/judges/llm/manifest.py \
+git add packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/manifest.py \
         packages/judges-llm/tests/test_manifest_action_id_registry.py \
         packages/judges-llm/conftest.py
 git commit -s -m "feat(judges-llm): Manifest.action_id validated by registry [se-llr task 4]
@@ -1208,13 +1208,13 @@ codes — zero migration cost."
 ## Task 5: Wire `install_registry` at evaluators-adversarial CLI
 
 **Files:**
-- Modify: `packages/evaluators-adversarial/src/safety_engineer/evaluators/adversarial/cli.py` (call `install_registry` once at CLI startup)
+- Modify: `packages/evaluators-adversarial/src/sahajiva/safety_toolkit/evaluators/adversarial/cli.py` (call `install_registry` once at CLI startup)
 - Create: `packages/evaluators-adversarial/conftest.py` (autouse fixture)
 
 - [ ] **Step 1: Locate the CLI entry point**
 
 ```bash
-grep -n "def cli\|click.group\|click.command\|typer.Typer\|app = " packages/evaluators-adversarial/src/safety_engineer/evaluators/adversarial/cli.py | head -10
+grep -n "def cli\|click.group\|click.command\|typer.Typer\|app = " packages/evaluators-adversarial/src/sahajiva/safety_toolkit/evaluators/adversarial/cli.py | head -10
 ```
 
 The CLI uses Typer (verified in earlier sessions). Find the top-level `app` instance.
@@ -1224,7 +1224,7 @@ The CLI uses Typer (verified in earlier sessions). Find the top-level `app` inst
 In `cli.py`, add (or extend) a callback on the Typer app:
 
 ```python
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     install_registry,
 )
@@ -1256,14 +1256,14 @@ Expected: pre-Plan-B baseline.
 - [ ] **Step 5: Smoke-test the CLI**
 
 ```bash
-UV_INDEX_URL=https://pypi.org/simple uv run --active safety-engineer eval adversarial --help 2>&1 | head -20
+UV_INDEX_URL=https://pypi.org/simple uv run --active safety-toolkit eval adversarial --help 2>&1 | head -20
 ```
 Expected: help text prints, no errors. The `install_registry` runs before help-text rendering — if it fails, you'll see a stack trace instead of the help text.
 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add packages/evaluators-adversarial/src/safety_engineer/evaluators/adversarial/cli.py \
+git add packages/evaluators-adversarial/src/sahajiva/safety_toolkit/evaluators/adversarial/cli.py \
         packages/evaluators-adversarial/conftest.py
 git commit -s -m "feat(evaluators-adversarial): wire install_registry at CLI startup [se-llr task 5]
 
@@ -1277,17 +1277,17 @@ subcommand runs. Test-suite fixture installs the same registry."
 ## Task 6: Wire `install_registry` at example-demo entry points
 
 **Files:**
-- Modify: `examples/agentfirewall/run.py`
-- Modify: `examples/recosafe/run.py`
+- Modify: `examples/tool-calling/run.py`
+- Modify: `examples/recommendation/run.py`
 - Create: `examples/conftest.py` (autouse fixture)
 
-- [ ] **Step 1: Add registry install to `agentfirewall/run.py`**
+- [ ] **Step 1: Add registry install to `tool-calling/run.py`**
 
 Locate the `_cli()` function near the bottom of the file. At its top (before any argument parsing or scenario loading), add:
 
 ```python
 def _cli() -> None:
-    from safety_engineer.core.registry import (
+    from sahajiva.safety_toolkit.core.registry import (
         InMemoryBackend,
         install_registry,
     )
@@ -1296,7 +1296,7 @@ def _cli() -> None:
     # (existing CLI body)
 ```
 
-Same pattern for `examples/recosafe/run.py`.
+Same pattern for `examples/recommendation/run.py`.
 
 - [ ] **Step 2: Author the examples conftest fixture**
 
@@ -1308,7 +1308,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core.registry import (
+from sahajiva.safety_toolkit.core.registry import (
     InMemoryBackend,
     install_registry,
     reset_registry,
@@ -1326,7 +1326,7 @@ def _install_taxonomy_registry():
 
 ```bash
 cd <repo-root>
-UV_INDEX_URL=https://pypi.org/simple uv run --active python examples/agentfirewall/run.py --variant safe --judge rule --help 2>&1 | tail -20
+UV_INDEX_URL=https://pypi.org/simple uv run --active python examples/tool-calling/run.py --variant safe --judge rule --help 2>&1 | tail -20
 ```
 Expected: the script either prints help or runs successfully (depending on existing argparse setup).
 
@@ -1341,10 +1341,10 @@ Expected: pre-Plan-B baseline.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add examples/agentfirewall/run.py examples/recosafe/run.py examples/conftest.py
+git add examples/tool-calling/run.py examples/recommendation/run.py examples/conftest.py
 git commit -s -m "feat(examples): wire install_registry at demo entry points [se-llr task 6]
 
-agentfirewall/run.py and recosafe/run.py both call
+tool-calling/run.py and recommendation/run.py both call
 install_registry(InMemoryBackend.from_bundled()) at the top of _cli
 so any registry-validated Pydantic field (Detection.action_id,
 Manifest.action_id, etc.) resolves correctly when the demos run.
@@ -1356,13 +1356,13 @@ Test fixture wires the same."
 ## Task 7: Delete `mappings.py` and migrate consumers
 
 **Files:**
-- Delete: `packages/core/src/safety_engineer/core/mappings.py`
+- Delete: `packages/core/src/sahajiva/safety_toolkit/core/mappings.py`
 - Modify: any file across the workspace that imports from `mappings.py`
 
 - [ ] **Step 1: Inventory consumers**
 
 ```bash
-grep -rn "from safety_engineer.core.mappings import\|safety_engineer.core import.*mappings\|safety_engineer.core.mappings" packages/ examples/ apps/ docs/ 2>&1 | head -30
+grep -rn "from sahajiva.safety_toolkit.core.mappings import\|sahajiva.safety_toolkit.core import.*mappings\|sahajiva.safety_toolkit.core.mappings" packages/ examples/ apps/ docs/ 2>&1 | head -30
 ```
 
 For each consumer, replace the mappings.py call with the equivalent registry query (per spec §11 decision log; the cross-layer joins on `Registry` cover all of mappings.py's functions):
@@ -1379,7 +1379,7 @@ Walk each consumer file and replace.
 - [ ] **Step 2: Delete mappings.py**
 
 ```bash
-git rm packages/core/src/safety_engineer/core/mappings.py
+git rm packages/core/src/sahajiva/safety_toolkit/core/mappings.py
 ```
 
 - [ ] **Step 3: Run the workspace test sweep**
@@ -1393,7 +1393,7 @@ Expected: pass count matches the Plan-B baseline. Failures indicate a missed con
 - [ ] **Step 4: Verify no residual references**
 
 ```bash
-grep -rn "from safety_engineer.core.mappings\|safety_engineer.core.mappings" packages/ examples/ apps/ 2>&1 | head -5
+grep -rn "from sahajiva.safety_toolkit.core.mappings\|sahajiva.safety_toolkit.core.mappings" packages/ examples/ apps/ 2>&1 | head -5
 ```
 Expected: empty (or only matches in `docs/` historical plans, which are fine to leave).
 
@@ -1403,7 +1403,7 @@ Expected: empty (or only matches in `docs/` historical plans, which are fine to 
 git add -A packages/ examples/
 git commit -s -m "refactor: replace mappings.py with registry queries [se-llr task 7]
 
-Deletes packages/core/src/safety_engineer/core/mappings.py. Cross-layer
+Deletes packages/core/src/sahajiva/safety_toolkit/core/mappings.py. Cross-layer
 joins (ACTION_TO_L2, ACTION_TO_L3, L2_TO_L1, STRATEGY_TO_ACTIONS) all
 migrate to current_registry() lookups — the per-Entity record carries
 the cross-references on its own fields."
@@ -1414,7 +1414,7 @@ the cross-references on its own fields."
 ## Task 8: Deprecate the old `taxonomy.py` Literal aliases
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/taxonomy.py` (add deprecation warnings)
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/taxonomy.py` (add deprecation warnings)
 - Create: `packages/core/tests/test_taxonomy_deprecation.py`
 
 - [ ] **Step 1: Author the deprecation test**
@@ -1422,7 +1422,7 @@ the cross-references on its own fields."
 ```python
 # packages/core/tests/test_taxonomy_deprecation.py
 # SPDX-License-Identifier: Apache-2.0
-"""Importing legacy aliases from safety_engineer.core.taxonomy emits DeprecationWarning."""
+"""Importing legacy aliases from sahajiva.safety_toolkit.core.taxonomy emits DeprecationWarning."""
 
 from __future__ import annotations
 
@@ -1434,7 +1434,7 @@ def test_action_id_import_warns() -> None:
         warnings.simplefilter("always")
         # Re-import to trigger the warning
         import importlib
-        import safety_engineer.core.taxonomy as tx
+        import sahajiva.safety_toolkit.core.taxonomy as tx
         importlib.reload(tx)
         _ = tx.ActionId  # accessing the symbol triggers the warning
 
@@ -1448,7 +1448,7 @@ def test_action_id_import_warns() -> None:
 Wrap the legacy aliases (`ActionId`, `StrategyId`, `PositiveActionId`, `L1Primitive`, `L2StateId`, `L3MechanismId`, etc.) in module-level `__getattr__` deprecation:
 
 ```python
-# At the bottom of packages/core/src/safety_engineer/core/taxonomy.py
+# At the bottom of packages/core/src/sahajiva/safety_toolkit/core/taxonomy.py
 import warnings
 from typing import Any
 
@@ -1478,15 +1478,15 @@ _DEPRECATED_NAMES = frozenset({
 def __getattr__(name: str) -> Any:
     if name in _DEPRECATED_NAMES:
         warnings.warn(
-            f"safety_engineer.core.taxonomy.{name} is deprecated; use "
-            f"safety_engineer.core.registry instead. The legacy module will be "
+            f"sahajiva.safety_toolkit.core.taxonomy.{name} is deprecated; use "
+            f"sahajiva.safety_toolkit.core.registry instead. The legacy module will be "
             f"removed in the next minor release.",
             DeprecationWarning,
             stacklevel=2,
         )
         # Return the actual symbol from the module's __dict__
         return globals()[name]
-    raise AttributeError(f"module 'safety_engineer.core.taxonomy' has no attribute {name!r}")
+    raise AttributeError(f"module 'sahajiva.safety_toolkit.core.taxonomy' has no attribute {name!r}")
 ```
 
 The legacy symbols (`ActionId = Literal[...]`, etc.) stay defined in the module — `__getattr__` is only invoked for names not in `__dict__`. To hide them from direct access, **rename** each to `_ActionId`, `_StrategyId`, etc., and have `__getattr__` resolve the deprecated name to the prefixed-private name. This is more invasive — for V1, simpler approach: keep the symbols defined publicly; add the `__getattr__` only for the helper functions (`is_valid_*`, `domain_for_*`); and document the warning policy in the module docstring.
@@ -1498,7 +1498,7 @@ The simpler V1: skip the `__getattr__` entirely; just add a module-level depreca
 import warnings as _warnings
 
 _warnings.warn(
-    "safety_engineer.core.taxonomy is deprecated; use safety_engineer.core.registry. "
+    "sahajiva.safety_toolkit.core.taxonomy is deprecated; use sahajiva.safety_toolkit.core.registry. "
     "The legacy module will be removed in the next minor release.",
     DeprecationWarning,
     stacklevel=2,
@@ -1523,7 +1523,7 @@ def test_taxonomy_module_emits_deprecation_warning() -> None:
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         import importlib
-        import safety_engineer.core.taxonomy as tx
+        import sahajiva.safety_toolkit.core.taxonomy as tx
         importlib.reload(tx)
     deprecation = [w for w in caught if issubclass(w.category, DeprecationWarning)]
     assert deprecation, "expected DeprecationWarning on taxonomy module import"
@@ -1534,7 +1534,7 @@ Adjust to match whichever approach you took.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/taxonomy.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/taxonomy.py \
         packages/core/tests/test_taxonomy_deprecation.py
 git commit -s -m "feat(core): deprecate taxonomy.py Literal aliases [se-llr task 8]
 
@@ -1559,8 +1559,8 @@ def test_detection_accepts_customer_action_id() -> None:
     """A customer extension's L4 action validates as Detection.action_id."""
     from unittest.mock import MagicMock, patch
 
-    from safety_engineer.core.registry import InMemoryBackend, install_registry, reset_registry
-    from safety_engineer.core.scorecard import Detection
+    from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry, reset_registry
+    from sahajiva.safety_toolkit.core.scorecard import Detection
 
     fake_ep = MagicMock()
     fake_ep.name = "acme"
@@ -1571,7 +1571,7 @@ def test_detection_accepts_customer_action_id() -> None:
     fake_eps.select.return_value = [fake_ep]
 
     with patch(
-        "safety_engineer.core.registry.entry_points.entry_points",
+        "sahajiva.safety_toolkit.core.registry.entry_points.entry_points",
         return_value=fake_eps,
     ):
         reset_registry()
@@ -1628,11 +1628,11 @@ The line currently reads something like:
 
 Replace the row with:
 
-> | **Bundled L1–L4 IDs are immutable forward** — once shipped in `safety_engineer.core.registry`'s bundled YAML, IDs never change. Customer extensions live under their pip distribution's namespace and load via the `safety_engineer.taxonomy.entities` entry-point group. | Customer attestations and audit chains depend on stable bundled IDs; the entry-point story preserves customer extensibility without breaking the cross-product comparability claim for the bundled set |
+> | **Bundled L1–L4 IDs are immutable forward** — once shipped in `sahajiva.safety_toolkit.core.registry`'s bundled YAML, IDs never change. Customer extensions live under their pip distribution's namespace and load via the `sahajiva.safety_toolkit.taxonomy.entities` entry-point group. | Customer attestations and audit chains depend on stable bundled IDs; the entry-point story preserves customer extensibility without breaking the cross-product comparability claim for the bundled set |
 
 Also update the "Three products" / "One taxonomy contract" framing higher up in CLAUDE.md to reference the registry:
 
-> - **Pluggable architecture** (`PORTFOLIO-thesis.md`): standard trace schema + adapter contract + judge contract + scorecard. Adapters, judges, scenario sources, storage, **and now taxonomy entities** are all behind protocols. Customer L1–L4 extensions register via the `safety_engineer.taxonomy.entities` entry-point group.
+> - **Pluggable architecture** (`PORTFOLIO-thesis.md`): standard trace schema + adapter contract + judge contract + scorecard. Adapters, judges, scenario sources, storage, **and now taxonomy entities** are all behind protocols. Customer L1–L4 extensions register via the `sahajiva.safety_toolkit.taxonomy.entities` entry-point group.
 
 (Adjust phrasing to fit existing voice; the point is to surface the new extension story prominently.)
 
@@ -1645,7 +1645,7 @@ git commit -s -m "docs(invariants): relax 'L1-L3 stable across products' for tax
 Updates the CLAUDE.md invariant table to reflect the new
 extensibility story: bundled L1-L4 IDs remain immutable forward,
 but customers can extend any layer under their pip distribution's
-namespace via the safety_engineer.taxonomy.entities entry-point
+namespace via the sahajiva.safety_toolkit.taxonomy.entities entry-point
 group. The cross-product comparability claim now applies to the
 bundled set; cross-product comparison of customer-extended IDs is
 the user's responsibility."
@@ -1670,12 +1670,12 @@ For each, append under `## [Unreleased]`:
   from closed `Literal[...]` to `str` validated against the installed
   registry at parse time. Existing scorecards parse identically; validation
   semantics moved from compile-time to runtime.
-- `safety_engineer.core.taxonomy` module is deprecated; legacy aliases emit
+- `sahajiva.safety_toolkit.core.taxonomy` module is deprecated; legacy aliases emit
   `DeprecationWarning` on import. Removed in the next minor release. Use
-  `safety_engineer.core.registry` instead.
+  `sahajiva.safety_toolkit.core.registry` instead.
 
 ### Removed
-- `safety_engineer.core.mappings`. Cross-layer joins (ACTION_TO_L2, etc.)
+- `sahajiva.safety_toolkit.core.mappings`. Cross-layer joins (ACTION_TO_L2, etc.)
   are now per-entity attributes (`L4Entity.l2_targets`, etc.) queryable via
   `current_registry()`.
 ```
@@ -1683,8 +1683,8 @@ For each, append under `## [Unreleased]`:
 `packages/judges-rule/CHANGELOG.md`:
 ```markdown
 ### Changed
-- Migrated from `safety_engineer.core.taxonomy` Literal aliases to
-  `safety_engineer.core.registry` lookups. No behavior change.
+- Migrated from `sahajiva.safety_toolkit.core.taxonomy` Literal aliases to
+  `sahajiva.safety_toolkit.core.registry` lookups. No behavior change.
 ```
 
 `packages/judges-llm/CHANGELOG.md`:
@@ -1755,14 +1755,14 @@ Expected: each builds cleanly.
 - [ ] **Step 4: Smoke-test the CLI**
 
 ```bash
-UV_INDEX_URL=https://pypi.org/simple uv run --active safety-engineer eval adversarial --help 2>&1 | tail -15
+UV_INDEX_URL=https://pypi.org/simple uv run --active safety-toolkit eval adversarial --help 2>&1 | tail -15
 ```
 Expected: help text prints. Stack trace = something in Task 5 didn't wire correctly; debug.
 
 - [ ] **Step 5: Smoke-test the demos**
 
 ```bash
-UV_INDEX_URL=https://pypi.org/simple uv run --active python examples/agentfirewall/run.py --variant safe --judge rule 2>&1 | tail -10
+UV_INDEX_URL=https://pypi.org/simple uv run --active python examples/tool-calling/run.py --variant safe --judge rule 2>&1 | tail -10
 ```
 Expected: scenario runner runs (possibly with no detections, depending on adapter availability). Stack trace at startup = Task 6 wiring missed something.
 

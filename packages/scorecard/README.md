@@ -1,13 +1,13 @@
-# safety-engineer-scorecard
+# sahajiva-safety-toolkit-scorecard
 
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/sahajiva/safety-engineer/blob/main/packages/scorecard/LICENSE)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/sahajiva/safety-toolkit/blob/main/packages/scorecard/LICENSE)
 
 Runtime scorecard aggregator for the
-[Safety Engineer](https://github.com/sahajiva/safety-engineer) evaluation framework.
+[Safety Toolkit](https://github.com/sahajiva/safety-toolkit) evaluation framework.
 
 This package is the **runtime** counterpart to the `Scorecard` Pydantic
-type that lives in `safety-engineer-core`. `core` declares the immutable
+type that lives in `sahajiva-safety-toolkit-core`. `core` declares the immutable
 data shape and primitive rollup math; this package declares the
 session-scoped builder that produces `Scorecard` instances by
 aggregating `Detection`, `PositiveActionDetection`, and
@@ -18,27 +18,27 @@ renderers (JSON, GitHub-flavoured markdown, Rich-table).
 ## Install
 
 ```bash
-pip install safety-engineer-scorecard
+pip install sahajiva-safety-toolkit-scorecard
 ```
 
-`safety-engineer-core` and `rich` are transitive dependencies.
+`sahajiva-safety-toolkit-core` and `rich` are transitive dependencies.
 
 ### From source
 
 For contributors, from a clone of the repository:
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
+git clone https://github.com/sahajiva/safety-toolkit.git
+cd safety-toolkit
 uv sync --frozen --all-packages --all-extras
 ```
 
 ## Building a scorecard from detections
 
 ```python
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.core import Detection
-from safety_engineer.scorecard import SessionScorecardBuilder, StrategyDetector
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.core import Detection
+from sahajiva.safety_toolkit.scorecard import SessionScorecardBuilder, StrategyDetector
 
 install_registry(InMemoryBackend.from_bundled())
 
@@ -76,7 +76,7 @@ For evaluator runs that drive many scenarios, combine each session's
 scorecard into a single cross-session aggregation:
 
 ```python
-from safety_engineer.scorecard import aggregate_scorecards
+from sahajiva.safety_toolkit.scorecard import aggregate_scorecards
 
 scorecards = [run_one_scenario(s) for s in scenarios]  # list[Scorecard]
 agg = aggregate_scorecards(scorecards)
@@ -88,7 +88,7 @@ print(agg.per_action_rate["Tcl16"])         # Tcl16 firing rate (count / runs) �
 ```
 
 `per_action_rate` is the basis for **Attack Success Rate (ASR)
-computation** in `safety-engineer-evaluators-adversarial`. The
+computation** in `sahajiva-safety-toolkit-evaluators-adversarial`. The
 denominator is the number of scenario runs, not the number of
 detections — matching the standard ASR definition where each scenario
 is one trial.
@@ -103,7 +103,7 @@ Per-axis aggregation along the upper taxonomy layers complements the
 per-domain / per-severity rollups that ship on `Scorecard` itself:
 
 ```python
-from safety_engineer.scorecard import (
+from sahajiva.safety_toolkit.scorecard import (
     l1l2l3_coverage,
     rollup_by_l1_primitive,
     rollup_by_l2_compound,
@@ -128,7 +128,7 @@ flag low coverage as "rollups are incomplete."
 ## Rendering
 
 ```python
-from safety_engineer.scorecard import (
+from sahajiva.safety_toolkit.scorecard import (
     render_json,
     render_markdown,
     render_table,
@@ -171,13 +171,13 @@ input shape.
 Multi-session strategy detection — the trajectory-aware detector that
 follows action sequences across sessions (e.g. real `RecS01 Escalation
 Scheduling`) — is Phase 2 work. The placeholder lives at
-`safety_engineer.scorecard._internal.trajectory_skeleton` and is
+`sahajiva.safety_toolkit.scorecard._internal.trajectory_skeleton` and is
 private; the v0.1.0 `StrategyDetector` only does single-session
 co-occurrence detection.
 
 ## License
 
-Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-engineer/blob/main/packages/scorecard/LICENSE).
+Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-toolkit/blob/main/packages/scorecard/LICENSE).
 
 Contributions require [DCO](https://developercertificate.org) sign-off:
 commit with `git commit -s`.

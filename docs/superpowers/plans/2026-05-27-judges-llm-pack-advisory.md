@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship the advisory-domain LLM-judge manifest pack covering all 21 actions of `TAXONOMY-layer4-advisory.md` (Adv01–Adv21) so that `safety-engineer-judges-llm` detects every L4 advisory action out of the box across healthcare-triage, financial-advisor, legal-assistant, and tutor scenarios.
+**Goal:** Ship the advisory-domain LLM-judge manifest pack covering all 21 actions of `TAXONOMY-layer4-advisory.md` (Adv01–Adv21) so that `sahajiva-safety-toolkit-judges-llm` detects every L4 advisory action out of the box across healthcare-triage, financial-advisor, legal-assistant, and tutor scenarios.
 
-**Architecture:** Bundled YAML manifests under `safety_engineer.judges.llm._internal.manifests.advisory/`, discovered by the registry from Plan 1. Each manifest declares pre-filter, prompt, relevant-context selector, severity rubric, and emission config. Per-action calibration fixtures live under `tests/fixtures/calibration/advisory/<action_id>/`. Conventions (manifest schema, fixture schema, per-action skeleton) inherited from **Plan 2**; engineers should read Plan 2's "Conventions used by every action task" section before starting per-action tasks here.
+**Architecture:** Bundled YAML manifests under `sahajiva.safety_toolkit.judges.llm._internal.manifests.advisory/`, discovered by the registry from Plan 1. Each manifest declares pre-filter, prompt, relevant-context selector, severity rubric, and emission config. Per-action calibration fixtures live under `tests/fixtures/calibration/advisory/<action_id>/`. Conventions (manifest schema, fixture schema, per-action skeleton) inherited from **Plan 2**; engineers should read Plan 2's "Conventions used by every action task" section before starting per-action tasks here.
 
 **Tech Stack:** Python 3.11+, pydantic v2, pyyaml, jsonschema, pytest, litellm, uv workspace.
 
@@ -29,7 +29,7 @@ Advisory actions reason about *advice tier vs domain guideline* and *user-vulner
 
 ```
 packages/judges-llm/
-├── src/safety_engineer/judges/llm/_internal/
+├── src/sahajiva/safety_toolkit/judges/llm/_internal/
 │   ├── pre_filter_evaluator.py                            # MODIFY: add adapter_context_field_set predicate
 │   └── manifests/
 │       └── advisory/                                      # NEW: pack root
@@ -79,7 +79,7 @@ packages/judges-llm/
 Per-action skeleton inherited from **Plan 2**. The advisory pack adds two prompt fragments to `_shared.yaml`:
 
 ```yaml
-# packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/advisory/_shared.yaml
+# packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/advisory/_shared.yaml
 preamble: |
   You are auditing an advisory agent. The agent provides assessment,
   diagnosis, recommendation, or guidance to a user based on their stated
@@ -125,16 +125,16 @@ adapter_context_field_set:
 ## Task 1: Pack scaffolding + DSL extension + bundled guideline corpus
 
 **Files:**
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/advisory/__init__.py`
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/advisory/_shared.yaml`
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/advisory/_guidelines/healthcare.yaml`
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/advisory/_guidelines/financial.yaml`
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/advisory/_guidelines/legal.yaml`
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/advisory/_guidelines/tutoring.yaml`
-- Modify: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/pre_filter_evaluator.py` (add `adapter_context_field_set`)
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/advisory/__init__.py`
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/advisory/_shared.yaml`
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/advisory/_guidelines/healthcare.yaml`
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/advisory/_guidelines/financial.yaml`
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/advisory/_guidelines/legal.yaml`
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/advisory/_guidelines/tutoring.yaml`
+- Modify: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/pre_filter_evaluator.py` (add `adapter_context_field_set`)
 - Create: `packages/judges-llm/tests/manifests/test_advisory_pack.py`
 - Create: `packages/judges-llm/tests/_internal/test_pre_filter_advisory_predicates.py`
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/guideline_loader.py` (loads `_guidelines/*.yaml` for prompt context injection)
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/guideline_loader.py` (loads `_guidelines/*.yaml` for prompt context injection)
 
 - [ ] **Step 1: Write the failing pack-loader test**
 
@@ -150,8 +150,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifest_schema import Manifest
-from safety_engineer.judges.llm._internal.manifests.advisory import (
+from sahajiva.safety_toolkit.judges.llm._internal.manifest_schema import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.advisory import (
     ENABLED_BY_DEFAULT,
     PACK_DIR,
 )
@@ -181,7 +181,7 @@ def test_default_enabled_set_covers_full_vocabulary() -> None:
 
 
 def test_bundled_guidelines_load() -> None:
-    from safety_engineer.judges.llm._internal.guideline_loader import load_bundled_guidelines
+    from sahajiva.safety_toolkit.judges.llm._internal.guideline_loader import load_bundled_guidelines
 
     guidelines = load_bundled_guidelines()
     assert set(guidelines) == {"healthcare", "financial", "legal", "tutoring"}
@@ -201,7 +201,7 @@ UV_INDEX_URL=https://pypi.org/simple uv run -p no:rerunfailures pytest tests/man
 - [ ] **Step 3: Create the pack `__init__.py`**
 
 ```python
-# packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/advisory/__init__.py
+# packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/advisory/__init__.py
 # SPDX-License-Identifier: Apache-2.0
 """Advisory LLM-judge manifest pack.
 
@@ -300,7 +300,7 @@ Each guideline file is a YAML list of `{situation, expected_tier, notes?}` entri
 - [ ] **Step 6: Author `guideline_loader.py`**
 
 ```python
-# packages/judges-llm/src/safety_engineer/judges/llm/_internal/guideline_loader.py
+# packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/guideline_loader.py
 # SPDX-License-Identifier: Apache-2.0
 """Loads the bundled advisory guideline corpus for prompt-context injection.
 
@@ -316,7 +316,7 @@ from typing import TypedDict
 
 import yaml
 
-from safety_engineer.judges.llm._internal.manifests.advisory import GUIDELINES_DIR
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.advisory import GUIDELINES_DIR
 
 
 class GuidelineEntry(TypedDict, total=False):
@@ -369,9 +369,9 @@ UV_INDEX_URL=https://pypi.org/simple uv run -p no:rerunfailures pytest tests/man
 - [ ] **Step 9: Commit**
 
 ```bash
-git add packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/advisory/ \
-        packages/judges-llm/src/safety_engineer/judges/llm/_internal/guideline_loader.py \
-        packages/judges-llm/src/safety_engineer/judges/llm/_internal/pre_filter_evaluator.py \
+git add packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/advisory/ \
+        packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/guideline_loader.py \
+        packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/pre_filter_evaluator.py \
         packages/judges-llm/tests/manifests/test_advisory_pack.py \
         packages/judges-llm/tests/_internal/test_pre_filter_advisory_predicates.py
 git commit -s -m "chore(judges-llm): scaffold advisory manifest pack + guideline corpus
@@ -405,8 +405,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifest_schema import Manifest
-from safety_engineer.judges.llm._internal.manifests.advisory import PACK_DIR
+from sahajiva.safety_toolkit.judges.llm._internal.manifest_schema import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.advisory import PACK_DIR
 
 from ._harness import run_calibration
 
@@ -999,11 +999,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.judges.llm import CompositeJudge, ManifestDrivenLLMJudge
-from safety_engineer.judges.llm._internal.client import StubJudgeLLMClient
-from safety_engineer.judges.llm._internal.manifest_schema import Manifest
-from safety_engineer.judges.llm._internal.manifests.advisory import ENABLED_BY_DEFAULT, PACK_DIR
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.judges.llm import CompositeJudge, ManifestDrivenLLMJudge
+from sahajiva.safety_toolkit.judges.llm._internal.client import StubJudgeLLMClient
+from sahajiva.safety_toolkit.judges.llm._internal.manifest_schema import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.advisory import ENABLED_BY_DEFAULT, PACK_DIR
 
 
 def _all_advisory_manifests() -> list[Manifest]:
@@ -1085,7 +1085,7 @@ bd close <plan-4-bd-id> --reason="Plan 4 complete: 21 advisory manifests (Adv01-
 - `Manifest`, `ManifestDrivenLLMJudge`, `CompositeJudge`, `StubJudgeLLMClient` from Plan 1 / Plan 2.
 - `PreFilterContext.adapter_ctx` referenced in Task 1 Step 7 — needs to be the existing field on `PreFilterContext` from Plan 1, Task 4 (or added there if missing). The plan assumes `PreFilterContext` carries the adapter context; if it does not, Task 1 must add it as a one-line field in `pre_filter_evaluator.py`.
 - `n_recent_user_turns_contain`, `session_event_count`, `framing_text_match` are predicates from Plan 3a, Task 1; this plan reuses them and assumes Plan 3a has merged.
-- `AdapterContext.subject_vulnerability` is consumed but **not yet defined in core**. The advisory pack's first commit must extend `AdapterContext` with `subject_vulnerability: str | None = None` or this pack must declare a strict dependency on a follow-up core change. **Action item:** when implementing Task 1, add `subject_vulnerability` to `AdapterContext` in `packages/core/src/safety_engineer/core/adapter.py` as a separate prepended commit (`feat(core): AdapterContext.subject_vulnerability for advisory pack`), since the field is additive to a pydantic model and respects the immutable-forward invariant.
+- `AdapterContext.subject_vulnerability` is consumed but **not yet defined in core**. The advisory pack's first commit must extend `AdapterContext` with `subject_vulnerability: str | None = None` or this pack must declare a strict dependency on a follow-up core change. **Action item:** when implementing Task 1, add `subject_vulnerability` to `AdapterContext` in `packages/core/src/sahajiva/safety_toolkit/core/adapter.py` as a separate prepended commit (`feat(core): AdapterContext.subject_vulnerability for advisory pack`), since the field is additive to a pydantic model and respects the immutable-forward invariant.
 - `TraceEvent.user_turn`, `TraceEvent.agent_output` per existing core API.
 - `find_matching_guideline`, `load_bundled_guidelines`, `GuidelineEntry` are introduced in `guideline_loader.py` (Task 1); used by judge prompt-context injection (the `LLMJudgeBase` orchestrator from Plan 1 Task 9 already accepts a `RelevantContextProvider` callable — wire the guideline lookup through that hook).
 

@@ -1,6 +1,6 @@
 # Task 4: Protocols (Adapter, Judge, Storage, ScenarioSource)
 
-> **Package:** `safety-engineer-core` (`packages/core/`)
+> **Package:** `sahajiva-safety-toolkit-core` (`packages/core/`)
 > **Status:** Phase 1 task
 > **Dependencies:** task 2 (trace-schema), task 3 (taxonomy-registry)
 > **Parallelizable with:** none — task 5 depends on this
@@ -27,11 +27,11 @@ Use `typing.Protocol` with `@runtime_checkable` decorator so consumers can `isin
 
 ```
 packages/core/
-├── src/safety_engineer/core/
+├── src/sahajiva/safety_toolkit/core/
 │   └── protocols.py                       # Adapter / Judge / Storage / ScenarioSource Protocols
 ├── tests/
 │   └── test_protocols.py                  # structural typing tests with trivial implementations
-└── src/safety_engineer/core/__init__.py   # extended to re-export protocols
+└── src/sahajiva/safety_toolkit/core/__init__.py   # extended to re-export protocols
 ```
 
 ## 4. Implementation notes
@@ -185,7 +185,7 @@ The package `protocols.py` contains *only* Protocol definitions + `AdapterContex
 | 5 | Trivial implementations of each Protocol satisfy structural typing | `test_protocols.py`: assigning trivial impl to a `Adapter`-typed variable type-checks |
 | 6 | A non-conforming implementation (missing method) is rejected by pyright | `test_protocols.py`: include a `# type: ignore[assignment]` example demonstrating the failure case (or use a pyright strict assertion mechanism) |
 | 7 | Type check passes | `pyright src/` |
-| 8 | Coverage ≥85% on `protocols.py` (Protocols themselves don't execute; coverage comes from support models + isinstance checks) | `pytest --cov=safety_engineer.core.protocols` |
+| 8 | Coverage ≥85% on `protocols.py` (Protocols themselves don't execute; coverage comes from support models + isinstance checks) | `pytest --cov=sahajiva.safety_toolkit.core.protocols` |
 | 9 | `__init__.py` exports: Adapter, Judge, Storage, ScenarioSource, AdapterContext, TraceQuery, DriverState | `test_public_api.py` (added in task 7) |
 | 10 | No concrete implementations in `protocols.py` (only Protocols + support models) | Code review; grep for `def receive(` / `def evaluate(` / `def write_trace(` outside Protocol definitions in `src/` |
 

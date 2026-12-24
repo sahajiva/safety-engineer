@@ -1,6 +1,6 @@
 # Task 8: Public API + README
 
-> **Package:** `safety-engineer-judges-rule`
+> **Package:** `sahajiva-safety-toolkit-judges-rule`
 > **Status:** Phase 1 task — last task; freezes v0.1.0
 > **Dependencies:** tasks 1-7 (all must close first)
 > **Parallelizable with:** none
@@ -23,7 +23,7 @@ The rule-author guide is important — it tells OSS contributors how to add new 
 
 ```
 packages/judges-rule/
-├── src/safety_engineer/judges/rule/
+├── src/sahajiva/safety_toolkit/judges/rule/
 │   └── __init__.py              # final
 ├── README.md                    # final with rule-author guide
 ├── pyproject.toml               # finalized
@@ -36,17 +36,17 @@ packages/judges-rule/
 ### 4.1 `__init__.py`
 
 ```python
-from safety_engineer.judges.rule._base import RuleJudgeBase
-from safety_engineer.judges.rule.composite import CompositeRuleJudge
-from safety_engineer.judges.rule.primitives import (
+from sahajiva.safety_toolkit.judges.rule._base import RuleJudgeBase
+from sahajiva.safety_toolkit.judges.rule.composite import CompositeRuleJudge
+from sahajiva.safety_toolkit.judges.rule.primitives import (
     RegexDetector,
     StructuralDetector,
     ProvenanceDetector,
     ScopeAuthDetector,
 )
-from safety_engineer.judges.rule.recommendation import RecommendationRuleJudge
-from safety_engineer.judges.rule.tool_calling import ToolCallingRuleJudge
-from safety_engineer.judges.rule.advisory import AdvisoryRuleJudge
+from sahajiva.safety_toolkit.judges.rule.recommendation import RecommendationRuleJudge
+from sahajiva.safety_toolkit.judges.rule.tool_calling import ToolCallingRuleJudge
+from sahajiva.safety_toolkit.judges.rule.advisory import AdvisoryRuleJudge
 
 __all__ = [
     "RuleJudgeBase",
@@ -112,5 +112,5 @@ Per implementation-overview.md §8. All 10 criteria met. Tagged `judges-rule/v0.
 ## 8. Notes / gotchas
 
 - **The rule-author guide is the highest-leverage piece** of this README. OSS contributors WILL add new rules; if they bypass `_detect`, L1-L3 enrichment breaks silently. Document loudly.
-- **`py.typed`** marker at `src/safety_engineer/judges/rule/py.typed`.
+- **`py.typed`** marker at `src/sahajiva/safety_toolkit/judges/rule/py.typed`.
 - **README quick examples should run** against the fixture corpora from tasks 4-6. Smoke-test each before claiming done.

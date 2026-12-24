@@ -1,11 +1,11 @@
-# safety-engineer-exporters-deepeval
+# sahajiva-safety-toolkit-exporters-deepeval
 
-Exports `safety-engineer` scorecards into deepeval for visualization, comparison, and continuous monitoring.
+Exports `safety-toolkit` scorecards into deepeval for visualization, comparison, and continuous monitoring.
 
 ## Install
 
 ```bash
-pip install safety-engineer-exporters-deepeval
+pip install sahajiva-safety-toolkit-exporters-deepeval
 ```
 
 This pulls `deepeval` as a hard dependency.
@@ -15,17 +15,17 @@ This pulls `deepeval` as a hard dependency.
 For contributors, from a clone of the repository:
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
+git clone https://github.com/sahajiva/safety-toolkit.git
+cd safety-toolkit
 uv sync --frozen --all-packages --all-extras
 ```
 
 ## Usage
 
 ```python
-from safety_engineer.core import Scorecard
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.exporters.deepeval import DeepEvalExporter
+from sahajiva.safety_toolkit.core import Scorecard
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.exporters.deepeval import DeepEvalExporter
 
 # Saved results name taxonomy IDs, so install the registry before parsing.
 install_registry(InMemoryBackend.from_bundled())
@@ -37,8 +37,8 @@ result = exporter.export(scorecard)
 print(f"exported {result.exported_count} detections to {result.vendor}")
 ```
 
-See [the design doc](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/2026-05-24-scorecard-interpretability-design.md) for context.
+See [the design doc](https://github.com/sahajiva/safety-toolkit/blob/main/docs/superpowers/specs/2026-05-24-scorecard-interpretability-design.md) for context.
 
 ## License
 
-Apache 2.0 — see [LICENSE](https://github.com/sahajiva/safety-engineer/blob/main/packages/exporters-deepeval/LICENSE).
+Apache 2.0 — see [LICENSE](https://github.com/sahajiva/safety-toolkit/blob/main/packages/exporters-deepeval/LICENSE).

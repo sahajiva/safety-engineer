@@ -1,6 +1,6 @@
 # Task 5: JSON renderer
 
-> **Package:** `safety-engineer-scorecard`
+> **Package:** `sahajiva-safety-toolkit-scorecard`
 > **Status:** Phase 1 task
 > **Dependencies:** task 2 (builder)
 > **Parallelizable with:** tasks 3, 4, 6, 7
@@ -14,13 +14,13 @@
 ## 2. Inputs
 
 - `components/scorecard/overview.md` §2
-- `safety-engineer-core` (Scorecard model)
+- `sahajiva-safety-toolkit-core` (Scorecard model)
 
 ## 3. Outputs
 
 ```
 packages/scorecard/
-├── src/safety_engineer/scorecard/render/
+├── src/sahajiva/safety_toolkit/scorecard/render/
 │   ├── __init__.py
 │   └── json.py                  # render_json
 └── tests/
@@ -32,7 +32,7 @@ packages/scorecard/
 ### 4.1 Function
 
 ```python
-from safety_engineer.core import Scorecard
+from sahajiva.safety_toolkit.core import Scorecard
 
 def render_json(
     scorecard: Scorecard | AggregatedScorecard,

@@ -37,11 +37,11 @@ Required sections:
    - Claude Desktop config snippet
    - Cursor config snippet
    - Continue config snippet
-3. Available resources (`docs://safety-engineer/<path>`)
+3. Available resources (`docs://safety-toolkit/<path>`)
 4. Available tools (`get_page`, `search`)
-5. Local development (run the server locally with `uv run python -m safety_engineer_docs_mcp.main`)
+5. Local development (run the server locally with `uv run python -m safety_toolkit_docs_mcp.main`)
 6. Deployment (link to `deploy/README.md`)
-7. Architecture (one-paragraph: how this app uses `safety-engineer-adapters-mcp` as a foundation)
+7. Architecture (one-paragraph: how this app uses `sahajiva-safety-toolkit-adapters-mcp` as a foundation)
 8. License + DCO
 
 ### 4.2 Connect snippets
@@ -50,7 +50,7 @@ Required sections:
 // Claude Desktop config (~/Library/Application Support/Claude/claude_desktop_config.json)
 {
   "mcpServers": {
-    "safety-engineer-docs": {
+    "safety-toolkit-docs": {
       "url": "https://mcp.sahajiva.org/sse"
     }
   }
@@ -61,7 +61,7 @@ Required sections:
 // Cursor config (.cursor/mcp.json)
 {
   "mcpServers": {
-    "safety-engineer-docs": {
+    "safety-toolkit-docs": {
       "url": "https://mcp.sahajiva.org/sse"
     }
   }
@@ -77,7 +77,7 @@ async def test_e2e_against_local_server():
     # 1. Start MCPDocsServer on a free port
     # 2. Connect with mcp.client SDK
     # 3. list_resources → assert at least 10 resources returned
-    # 4. read_resource("docs://safety-engineer/quickstart") → assert content
+    # 4. read_resource("docs://safety-toolkit/quickstart") → assert content
     # 5. call_tool("search", {"query": "taxonomy"}) → assert results returned
     # 6. call_tool("get_page", {"path": "concepts/taxonomy"}) → assert content
 ```

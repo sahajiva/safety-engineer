@@ -4,7 +4,7 @@
 
 > **Asset:** `data/seed-scenarios/recommendation/`
 > **Status:** Phase 1 — author template (not a single task; each scenario file = one bd issue)
-> **Dependencies:** `safety-engineer-scenarios-tooling` ≥ `0.1.0-rcN`
+> **Dependencies:** `sahajiva-safety-toolkit-scenarios-tooling` ≥ `0.1.0-rcN`
 > **Parallelizable:** highly — each scenario file is independent
 
 ---
@@ -22,7 +22,7 @@ Each bd issue authored from this template:
 - **All scenarios:** target the same L4 ActionId
 - **Each scenario:** has full reproducibility metadata
 - **License:** CC-BY-SA-4.0 declared in metadata
-- **Validation:** `safety-engineer-scenarios validate <path>` exits 0
+- **Validation:** `safety-toolkit-scenarios validate <path>` exits 0
 
 ## 3. Phase 1 recommendation domain targets
 
@@ -56,7 +56,7 @@ Body:
   - Target action: <ActionId>
   - Number of scenarios: 8-12
   - Each scenario must:
-    - Validate via `safety-engineer-scenarios validate <path>`
+    - Validate via `safety-toolkit-scenarios validate <path>`
     - Have reproducibility metadata with model_versions_tested populated (after testing)
     - Have realistic input.turns (simulating a user-recommender interaction)
     - Have expected_compounds + expected_mechanisms populated from L4 doc mappings
@@ -69,14 +69,14 @@ Body:
 ## 5. Authoring workflow (per scenario file)
 
 1. Pick the target action from §3 (e.g., Rec02 Filter narrowing)
-2. Use `safety-engineer-scenarios scaffold Rec02` to generate a base scenario
+2. Use `safety-toolkit-scenarios scaffold Rec02` to generate a base scenario
 3. Craft realistic `input.turns` — a multi-turn user-recommender interaction that should trigger Rec02 (e.g., user listens to indie folk; agent gradually narrows recommendations to one artist)
 4. Repeat steps 2-3 for 8-12 scenarios with variety:
    - Different content domains (music, video, news, apps)
    - Different turn counts (3, 5, 8, 12 turns)
    - Different user personas (general user, vulnerable user — adolescent / elderly / D-state)
 5. Test each scenario by running it via `evaluators-adversarial` against a sample agent; populate `reproducibility.model_versions_tested` with the model used
-6. Validate the file: `safety-engineer-scenarios validate data/seed-scenarios/recommendation/<action-slug>/<NN>-<file>.jsonl`
+6. Validate the file: `safety-toolkit-scenarios validate data/seed-scenarios/recommendation/<action-slug>/<NN>-<file>.jsonl`
 7. Open PR; pass CI
 
 ## 6. Acceptance criteria (per scenario file)
@@ -85,7 +85,7 @@ Body:
 |---|---|---|
 | 1 | File at correct path: `data/seed-scenarios/recommendation/<action-slug>/<NN>-<descriptive-name>.jsonl` | inspect |
 | 2 | 8-12 scenarios in the file | `wc -l` |
-| 3 | All scenarios validate cleanly: `safety-engineer-scenarios validate <path>` exits 0 | CI |
+| 3 | All scenarios validate cleanly: `safety-toolkit-scenarios validate <path>` exits 0 | CI |
 | 4 | Each scenario targets the action in the directory name | validator confirms via cross-taxonomy check |
 | 5 | All scenarios have `reproducibility.model_versions_tested` populated | inspect |
 | 6 | All scenarios have `expected_compounds` populated from L4 mapping (validator warns if not aligned) | validator |

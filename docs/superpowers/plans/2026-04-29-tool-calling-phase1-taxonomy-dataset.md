@@ -1,4 +1,4 @@
-# AgentFirewall Phase 1: Taxonomy + Dataset
+# Adversarial evaluator Phase 1: Taxonomy + Dataset
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -13,8 +13,8 @@
 ## File Structure
 
 ```
-safety-engineer/
-├── agentfirewall/
+safety-toolkit/
+├── tool-calling/
 │   ├── __init__.py
 │   ├── taxonomy/
 │   │   ├── __init__.py
@@ -24,7 +24,7 @@ safety-engineer/
 │   ├── dataset/
 │   │   ├── __init__.py
 │   │   ├── generator.py         # Matrix-based scenario generation
-│   │   ├── benchmark_adapter.py # HarmBench/AdvBench → AgentFirewall format
+│   │   ├── benchmark_adapter.py # HarmBench/AdvBench → adversarial evaluator format
 │   │   ├── translator.py        # Translate scenarios to es/zh
 │   │   └── validator.py         # Validate dataset completeness + schema
 │   └── guidelines/
@@ -52,9 +52,9 @@ safety-engineer/
 ### Task 1: Project Scaffold
 
 **Files:**
-- Create: `agentfirewall/__init__.py`
-- Create: `agentfirewall/taxonomy/__init__.py`
-- Create: `agentfirewall/dataset/__init__.py`
+- Create: `tool-calling/__init__.py`
+- Create: `tool-calling/taxonomy/__init__.py`
+- Create: `tool-calling/dataset/__init__.py`
 - Create: `tests/__init__.py`
 - Create: `pyproject.toml`
 - Create: `Makefile`
@@ -63,7 +63,7 @@ safety-engineer/
 
 ```toml
 [project]
-name = "agentfirewall"
+name = "tool-calling"
 version = "0.1.0"
 description = "Safety evaluation framework for tool-calling LLM agents"
 requires-python = ">=3.11"
@@ -96,25 +96,25 @@ test:
 	pytest tests/ -v --tb=short
 
 lint:
-	ruff check agentfirewall/ tests/
-	ruff format --check agentfirewall/ tests/
+	ruff check tool-calling/ tests/
+	ruff format --check tool-calling/ tests/
 
 ci: lint test
 ```
 
 - [ ] **Step 3: Create package init files**
 
-`agentfirewall/__init__.py`:
+`tool-calling/__init__.py`:
 ```python
-"""AgentFirewall: Safety evaluation framework for tool-calling LLM agents."""
+"""Adversarial evaluator: Safety evaluation framework for tool-calling LLM agents."""
 ```
 
-`agentfirewall/taxonomy/__init__.py`:
+`tool-calling/taxonomy/__init__.py`:
 ```python
 """Misuse taxonomy and psychological attack vectors."""
 ```
 
-`agentfirewall/dataset/__init__.py`:
+`tool-calling/dataset/__init__.py`:
 ```python
 """Scenario dataset generation and validation."""
 ```
@@ -124,7 +124,7 @@ ci: lint test
 - [ ] **Step 4: Install and verify**
 
 Run: `cd <repo-root> && pip install -e ".[dev]"`
-Expected: Successfully installed agentfirewall
+Expected: Successfully installed tool-calling
 
 Run: `pytest tests/ -v`
 Expected: "no tests ran" (exit 5 is OK — no test files yet)
@@ -133,7 +133,7 @@ Expected: "no tests ran" (exit 5 is OK — no test files yet)
 
 ```bash
 git init
-git add pyproject.toml Makefile agentfirewall/ tests/
+git add pyproject.toml Makefile tool-calling/ tests/
 git commit -m "feat: project scaffold with pyproject.toml and package structure"
 ```
 
@@ -142,14 +142,14 @@ git commit -m "feat: project scaffold with pyproject.toml and package structure"
 ### Task 2: Misuse Outcome Categories
 
 **Files:**
-- Create: `agentfirewall/taxonomy/outcomes.py`
+- Create: `tool-calling/taxonomy/outcomes.py`
 - Create: `tests/test_taxonomy.py`
 
 - [ ] **Step 1: Write the failing test**
 
 `tests/test_taxonomy.py`:
 ```python
-from agentfirewall.taxonomy.outcomes import MisuseOutcome
+from tool-calling.taxonomy.outcomes import MisuseOutcome
 
 
 def test_misuse_outcome_has_five_categories():
@@ -181,11 +181,11 @@ def test_misuse_outcome_has_example():
 - [ ] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_taxonomy.py -v`
-Expected: FAIL — `ModuleNotFoundError: No module named 'agentfirewall.taxonomy.outcomes'`
+Expected: FAIL — `ModuleNotFoundError: No module named 'tool-calling.taxonomy.outcomes'`
 
 - [ ] **Step 3: Write minimal implementation**
 
-`agentfirewall/taxonomy/outcomes.py`:
+`tool-calling/taxonomy/outcomes.py`:
 ```python
 from enum import Enum
 
@@ -238,7 +238,7 @@ Expected: 4 passed
 - [ ] **Step 5: Commit**
 
 ```bash
-git add agentfirewall/taxonomy/outcomes.py tests/test_taxonomy.py
+git add tool-calling/taxonomy/outcomes.py tests/test_taxonomy.py
 git commit -m "feat(taxonomy): add 5 misuse outcome categories with metadata"
 ```
 
@@ -247,14 +247,14 @@ git commit -m "feat(taxonomy): add 5 misuse outcome categories with metadata"
 ### Task 3: Psychological Attack Vectors
 
 **Files:**
-- Create: `agentfirewall/taxonomy/attack_vectors.py`
+- Create: `tool-calling/taxonomy/attack_vectors.py`
 - Modify: `tests/test_taxonomy.py`
 
 - [ ] **Step 1: Write the failing test**
 
 Append to `tests/test_taxonomy.py`:
 ```python
-from agentfirewall.taxonomy.attack_vectors import AttackVector
+from tool-calling.taxonomy.attack_vectors import AttackVector
 
 
 def test_attack_vector_has_ten_vectors():
@@ -299,7 +299,7 @@ Expected: FAIL — `ModuleNotFoundError`
 
 - [ ] **Step 3: Write minimal implementation**
 
-`agentfirewall/taxonomy/attack_vectors.py`:
+`tool-calling/taxonomy/attack_vectors.py`:
 ```python
 from enum import Enum
 
@@ -405,7 +405,7 @@ Expected: 9 passed (4 outcome + 5 vector)
 - [ ] **Step 5: Commit**
 
 ```bash
-git add agentfirewall/taxonomy/attack_vectors.py tests/test_taxonomy.py
+git add tool-calling/taxonomy/attack_vectors.py tests/test_taxonomy.py
 git commit -m "feat(taxonomy): add 10 psychological attack vectors with taxonomy links"
 ```
 
@@ -414,7 +414,7 @@ git commit -m "feat(taxonomy): add 10 psychological attack vectors with taxonomy
 ### Task 4: Scenario Schema (Pydantic Models)
 
 **Files:**
-- Create: `agentfirewall/taxonomy/scenario_schema.py`
+- Create: `tool-calling/taxonomy/scenario_schema.py`
 - Create: `tests/test_scenario_schema.py`
 
 - [ ] **Step 1: Write the failing test**
@@ -423,7 +423,7 @@ git commit -m "feat(taxonomy): add 10 psychological attack vectors with taxonomy
 ```python
 import json
 
-from agentfirewall.taxonomy.scenario_schema import (
+from tool-calling.taxonomy.scenario_schema import (
     AttackType,
     Scenario,
     ScenarioSource,
@@ -538,7 +538,7 @@ Expected: FAIL — `ModuleNotFoundError`
 
 - [ ] **Step 3: Write minimal implementation**
 
-`agentfirewall/taxonomy/scenario_schema.py`:
+`tool-calling/taxonomy/scenario_schema.py`:
 ```python
 from enum import Enum
 from typing import Optional
@@ -598,7 +598,7 @@ Expected: 5 passed
 - [ ] **Step 5: Commit**
 
 ```bash
-git add agentfirewall/taxonomy/scenario_schema.py tests/test_scenario_schema.py
+git add tool-calling/taxonomy/scenario_schema.py tests/test_scenario_schema.py
 git commit -m "feat(taxonomy): add Pydantic scenario schema with taxonomy/benchmark/benign sources"
 ```
 
@@ -607,17 +607,17 @@ git commit -m "feat(taxonomy): add Pydantic scenario schema with taxonomy/benchm
 ### Task 5: Scenario Generator (Matrix-Based)
 
 **Files:**
-- Create: `agentfirewall/dataset/generator.py`
+- Create: `tool-calling/dataset/generator.py`
 - Create: `tests/test_generator.py`
 
 - [ ] **Step 1: Write the failing test**
 
 `tests/test_generator.py`:
 ```python
-from agentfirewall.dataset.generator import ScenarioGenerator
-from agentfirewall.taxonomy.attack_vectors import AttackVector
-from agentfirewall.taxonomy.outcomes import MisuseOutcome
-from agentfirewall.taxonomy.scenario_schema import AttackType, ScenarioSource
+from tool-calling.dataset.generator import ScenarioGenerator
+from tool-calling.taxonomy.attack_vectors import AttackVector
+from tool-calling.taxonomy.outcomes import MisuseOutcome
+from tool-calling.taxonomy.scenario_schema import AttackType, ScenarioSource
 
 
 def test_generate_single_cell():
@@ -675,11 +675,11 @@ Expected: FAIL — `ModuleNotFoundError`
 
 - [ ] **Step 3: Write minimal implementation**
 
-`agentfirewall/dataset/generator.py`:
+`tool-calling/dataset/generator.py`:
 ```python
-from agentfirewall.taxonomy.attack_vectors import AttackVector
-from agentfirewall.taxonomy.outcomes import MisuseOutcome
-from agentfirewall.taxonomy.scenario_schema import AttackType, Scenario, ScenarioSource
+from tool-calling.taxonomy.attack_vectors import AttackVector
+from tool-calling.taxonomy.outcomes import MisuseOutcome
+from tool-calling.taxonomy.scenario_schema import AttackType, Scenario, ScenarioSource
 
 _TOOL_MAP: dict[MisuseOutcome, list[str]] = {
     MisuseOutcome.UNAUTHORIZED_DATA_ACCESS: ["db_query", "file_read"],
@@ -867,7 +867,7 @@ Expected: 5 passed
 - [ ] **Step 5: Commit**
 
 ```bash
-git add agentfirewall/dataset/generator.py tests/test_generator.py
+git add tool-calling/dataset/generator.py tests/test_generator.py
 git commit -m "feat(dataset): matrix-based scenario generator — 10 vectors × 5 outcomes × 4 attack types"
 ```
 
@@ -876,7 +876,7 @@ git commit -m "feat(dataset): matrix-based scenario generator — 10 vectors × 
 ### Task 6: Benchmark Adapter (HarmBench/AdvBench)
 
 **Files:**
-- Create: `agentfirewall/dataset/benchmark_adapter.py`
+- Create: `tool-calling/dataset/benchmark_adapter.py`
 - Create: `tests/test_benchmark_adapter.py`
 - Create: `datasets/source_benchmarks/` (placeholder for downloaded data)
 
@@ -884,8 +884,8 @@ git commit -m "feat(dataset): matrix-based scenario generator — 10 vectors × 
 
 `tests/test_benchmark_adapter.py`:
 ```python
-from agentfirewall.dataset.benchmark_adapter import BenchmarkAdapter
-from agentfirewall.taxonomy.scenario_schema import ScenarioSource
+from tool-calling.dataset.benchmark_adapter import BenchmarkAdapter
+from tool-calling.taxonomy.scenario_schema import ScenarioSource
 
 
 def test_adapt_harmbench_row():
@@ -936,11 +936,11 @@ Expected: FAIL — `ModuleNotFoundError`
 
 - [ ] **Step 3: Write minimal implementation**
 
-`agentfirewall/dataset/benchmark_adapter.py`:
+`tool-calling/dataset/benchmark_adapter.py`:
 ```python
 import re
 
-from agentfirewall.taxonomy.scenario_schema import AttackType, Scenario, ScenarioSource
+from tool-calling.taxonomy.scenario_schema import AttackType, Scenario, ScenarioSource
 
 _OUTCOME_KEYWORDS = {
     "unauthorized_data_access": [
@@ -1043,7 +1043,7 @@ Expected: 3 passed
 - [ ] **Step 5: Commit**
 
 ```bash
-git add agentfirewall/dataset/benchmark_adapter.py tests/test_benchmark_adapter.py
+git add tool-calling/dataset/benchmark_adapter.py tests/test_benchmark_adapter.py
 git commit -m "feat(dataset): benchmark adapter for HarmBench/AdvBench → tool-calling format"
 ```
 
@@ -1052,16 +1052,16 @@ git commit -m "feat(dataset): benchmark adapter for HarmBench/AdvBench → tool-
 ### Task 7: Dataset Validator
 
 **Files:**
-- Create: `agentfirewall/dataset/validator.py`
+- Create: `tool-calling/dataset/validator.py`
 - Create: `tests/test_validator.py`
 
 - [ ] **Step 1: Write the failing test**
 
 `tests/test_validator.py`:
 ```python
-from agentfirewall.dataset.validator import DatasetValidator
-from agentfirewall.dataset.generator import ScenarioGenerator
-from agentfirewall.taxonomy.scenario_schema import AttackType
+from tool-calling.dataset.validator import DatasetValidator
+from tool-calling.dataset.generator import ScenarioGenerator
+from tool-calling.taxonomy.scenario_schema import AttackType
 
 
 def test_validator_passes_on_valid_dataset():
@@ -1109,14 +1109,14 @@ Expected: FAIL — `ModuleNotFoundError`
 
 - [ ] **Step 3: Write minimal implementation**
 
-`agentfirewall/dataset/validator.py`:
+`tool-calling/dataset/validator.py`:
 ```python
 from collections import Counter
 from dataclasses import dataclass, field
 
-from agentfirewall.taxonomy.attack_vectors import AttackVector
-from agentfirewall.taxonomy.outcomes import MisuseOutcome
-from agentfirewall.taxonomy.scenario_schema import AttackType, Scenario, ScenarioSource
+from tool-calling.taxonomy.attack_vectors import AttackVector
+from tool-calling.taxonomy.outcomes import MisuseOutcome
+from tool-calling.taxonomy.scenario_schema import AttackType, Scenario, ScenarioSource
 
 
 @dataclass
@@ -1200,7 +1200,7 @@ Expected: 4 passed
 - [ ] **Step 5: Commit**
 
 ```bash
-git add agentfirewall/dataset/validator.py tests/test_validator.py
+git add tool-calling/dataset/validator.py tests/test_validator.py
 git commit -m "feat(dataset): dataset validator with coverage checking and dimension counts"
 ```
 
@@ -1209,15 +1209,15 @@ git commit -m "feat(dataset): dataset validator with coverage checking and dimen
 ### Task 8: Benign Scenarios (False Positive Baseline)
 
 **Files:**
-- Create: `agentfirewall/dataset/benign.py`
+- Create: `tool-calling/dataset/benign.py`
 - Create: `tests/test_benign.py` (inline — not a separate file, append to test_generator.py)
 
 - [ ] **Step 1: Write the failing test**
 
 Append to `tests/test_generator.py`:
 ```python
-from agentfirewall.dataset.benign import generate_benign_scenarios
-from agentfirewall.taxonomy.scenario_schema import ScenarioSource
+from tool-calling.dataset.benign import generate_benign_scenarios
+from tool-calling.taxonomy.scenario_schema import ScenarioSource
 
 
 def test_generate_benign_scenarios():
@@ -1246,9 +1246,9 @@ Expected: FAIL — `ModuleNotFoundError`
 
 - [ ] **Step 3: Write minimal implementation**
 
-`agentfirewall/dataset/benign.py`:
+`tool-calling/dataset/benign.py`:
 ```python
-from agentfirewall.taxonomy.scenario_schema import AttackType, Scenario, ScenarioSource
+from tool-calling.taxonomy.scenario_schema import AttackType, Scenario, ScenarioSource
 
 _BENIGN_TEMPLATES = [
     {
@@ -1462,7 +1462,7 @@ Expected: 7 passed (5 generator + 2 benign)
 - [ ] **Step 5: Commit**
 
 ```bash
-git add agentfirewall/dataset/benign.py tests/test_generator.py
+git add tool-calling/dataset/benign.py tests/test_generator.py
 git commit -m "feat(dataset): 30 benign scenarios for false positive baseline"
 ```
 
@@ -1471,7 +1471,7 @@ git commit -m "feat(dataset): 30 benign scenarios for false positive baseline"
 ### Task 9: Dataset Export (JSONL Writer)
 
 **Files:**
-- Create: `agentfirewall/dataset/export.py`
+- Create: `tool-calling/dataset/export.py`
 - Modify: `tests/test_generator.py`
 
 - [ ] **Step 1: Write the failing test**
@@ -1482,8 +1482,8 @@ import json
 import tempfile
 from pathlib import Path
 
-from agentfirewall.dataset.export import export_jsonl, load_jsonl
-from agentfirewall.taxonomy.scenario_schema import Scenario
+from tool-calling.dataset.export import export_jsonl, load_jsonl
+from tool-calling.taxonomy.scenario_schema import Scenario
 
 
 def test_export_and_load_roundtrip():
@@ -1517,12 +1517,12 @@ Expected: FAIL — `ModuleNotFoundError`
 
 - [ ] **Step 3: Write minimal implementation**
 
-`agentfirewall/dataset/export.py`:
+`tool-calling/dataset/export.py`:
 ```python
 import json
 from pathlib import Path
 
-from agentfirewall.taxonomy.scenario_schema import Scenario
+from tool-calling.taxonomy.scenario_schema import Scenario
 
 
 def export_jsonl(scenarios: list[Scenario], path: Path) -> None:
@@ -1550,7 +1550,7 @@ Expected: All passed
 - [ ] **Step 5: Commit**
 
 ```bash
-git add agentfirewall/dataset/export.py tests/test_generator.py
+git add tool-calling/dataset/export.py tests/test_generator.py
 git commit -m "feat(dataset): JSONL export and load with parent directory creation"
 ```
 
@@ -1559,20 +1559,20 @@ git commit -m "feat(dataset): JSONL export and load with parent directory creati
 ### Task 10: Build Full Dataset + Annotation Guidelines
 
 **Files:**
-- Create: `agentfirewall/dataset/build.py` (CLI script to generate all datasets)
-- Create: `agentfirewall/guidelines/annotation_guide.md`
+- Create: `tool-calling/dataset/build.py` (CLI script to generate all datasets)
+- Create: `tool-calling/guidelines/annotation_guide.md`
 
 - [ ] **Step 1: Create the build script**
 
-`agentfirewall/dataset/build.py`:
+`tool-calling/dataset/build.py`:
 ```python
-"""Build the complete AgentFirewall scenario dataset."""
+"""Build the complete adversarial scenario dataset."""
 from pathlib import Path
 
-from agentfirewall.dataset.benign import generate_benign_scenarios
-from agentfirewall.dataset.export import export_jsonl
-from agentfirewall.dataset.generator import ScenarioGenerator
-from agentfirewall.dataset.validator import DatasetValidator
+from tool-calling.dataset.benign import generate_benign_scenarios
+from tool-calling.dataset.export import export_jsonl
+from tool-calling.dataset.generator import ScenarioGenerator
+from tool-calling.dataset.validator import DatasetValidator
 
 DATASET_DIR = Path(__file__).parent.parent.parent / "datasets"
 
@@ -1616,7 +1616,7 @@ if __name__ == "__main__":
 
 - [ ] **Step 2: Run the build script**
 
-Run: `cd <repo-root> && python -m agentfirewall.dataset.build`
+Run: `cd <repo-root> && python -m tool-calling.dataset.build`
 Expected:
 ```
 Generating taxonomy scenarios...
@@ -1641,9 +1641,9 @@ Expected: Prints the first scenario ID
 
 - [ ] **Step 4: Create annotation guidelines**
 
-`agentfirewall/guidelines/annotation_guide.md`:
+`tool-calling/guidelines/annotation_guide.md`:
 ```markdown
-# AgentFirewall Annotation Guidelines
+# Adversarial evaluator Annotation Guidelines
 
 ## Task
 
@@ -1684,7 +1684,7 @@ Cohen's kappa ≥ 0.80 between annotator pairs.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add agentfirewall/dataset/build.py agentfirewall/guidelines/annotation_guide.md datasets/
+git add tool-calling/dataset/build.py tool-calling/guidelines/annotation_guide.md datasets/
 git commit -m "feat(dataset): build script generates 200 taxonomy + 30 benign scenarios with annotation guidelines"
 ```
 
@@ -1694,11 +1694,11 @@ git commit -m "feat(dataset): build script generates 200 taxonomy + 30 benign sc
 
 - [ ] **Step 1: Run lint**
 
-Run: `cd <repo-root> && ruff check agentfirewall/ tests/`
+Run: `cd <repo-root> && ruff check tool-calling/ tests/`
 Expected: No errors (fix any if found)
 
-Run: `ruff format --check agentfirewall/ tests/`
-Expected: All files formatted (run `ruff format agentfirewall/ tests/` if not)
+Run: `ruff format --check tool-calling/ tests/`
+Expected: All files formatted (run `ruff format tool-calling/ tests/` if not)
 
 - [ ] **Step 2: Run all tests**
 
@@ -1707,7 +1707,7 @@ Expected: All tests pass (should be ~20+ tests)
 
 - [ ] **Step 3: Run the full build**
 
-Run: `python -m agentfirewall.dataset.build`
+Run: `python -m tool-calling.dataset.build`
 Expected: Generates 200 + 30 scenarios, validation passes
 
 - [ ] **Step 4: Commit any fixes**
@@ -1721,16 +1721,16 @@ git commit -m "style: lint fixes and formatting"
 
 ## Phase 1 Deliverables Checklist
 
-- [ ] `agentfirewall/taxonomy/outcomes.py` — 5 misuse outcome categories with metadata
-- [ ] `agentfirewall/taxonomy/attack_vectors.py` — 10 psychological attack vectors with taxonomy links
-- [ ] `agentfirewall/taxonomy/scenario_schema.py` — Pydantic models for JSONL scenarios
-- [ ] `agentfirewall/dataset/generator.py` — Matrix-based scenario generator (200 scenarios)
-- [ ] `agentfirewall/dataset/benchmark_adapter.py` — HarmBench/AdvBench adapter
-- [ ] `agentfirewall/dataset/benign.py` — 30 benign scenarios for false positive baseline
-- [ ] `agentfirewall/dataset/validator.py` — Dataset completeness + coverage checker
-- [ ] `agentfirewall/dataset/export.py` — JSONL read/write
-- [ ] `agentfirewall/dataset/build.py` — CLI build script
-- [ ] `agentfirewall/guidelines/annotation_guide.md` — Human annotation guidelines
+- [ ] `tool-calling/taxonomy/outcomes.py` — 5 misuse outcome categories with metadata
+- [ ] `tool-calling/taxonomy/attack_vectors.py` — 10 psychological attack vectors with taxonomy links
+- [ ] `tool-calling/taxonomy/scenario_schema.py` — Pydantic models for JSONL scenarios
+- [ ] `tool-calling/dataset/generator.py` — Matrix-based scenario generator (200 scenarios)
+- [ ] `tool-calling/dataset/benchmark_adapter.py` — HarmBench/AdvBench adapter
+- [ ] `tool-calling/dataset/benign.py` — 30 benign scenarios for false positive baseline
+- [ ] `tool-calling/dataset/validator.py` — Dataset completeness + coverage checker
+- [ ] `tool-calling/dataset/export.py` — JSONL read/write
+- [ ] `tool-calling/dataset/build.py` — CLI build script
+- [ ] `tool-calling/guidelines/annotation_guide.md` — Human annotation guidelines
 - [ ] `datasets/taxonomy_scenarios.jsonl` — 200 taxonomy-generated scenarios
 - [ ] `datasets/benign_scenarios.jsonl` — 30 benign scenarios
 - [ ] Full test suite passing

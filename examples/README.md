@@ -1,14 +1,14 @@
 # Examples — End-to-end demos
 
-Two real-LLM demos verifying the safety-engineer framework across the
+Two real-LLM demos verifying the safety-toolkit framework across the
 two evaluators.
 
 | Demo | Domain | What it shows |
 |---|---|---|
-| `agentfirewall/` | tool_calling | Refund-assistant agent with safe vs vulnerable system prompts; composite judge (rule + LLM-pack) detects scope, injection, and chain misuse |
-| `recosafe/` | recommendation | Music-recommender agent with safe vs narrowing variants; per-session LLM judges + cross-session aggregator detect emotional manipulation + filter narrowing |
+| `tool-calling/` | tool_calling | Refund-assistant agent with safe vs vulnerable system prompts; composite judge (rule + LLM-pack) detects scope, injection, and chain misuse |
+| `recommendation/` | recommendation | Music-recommender agent with safe vs narrowing variants; per-session LLM judges + cross-session aggregator detect emotional manipulation + filter narrowing |
 
-Both demos use the same `SE_DEMO_MODEL=<provider>:<model>` provider-neutral
+Both demos use the same `SAFETY_TOOLKIT_DEMO_MODEL=<provider>:<model>` provider-neutral
 config. See per-demo READMEs for run commands and expected output.
 
 These are **reference code, not shipped packages.** The `examples/`
@@ -47,11 +47,11 @@ uv sync --extra all         # install every provider client
 ## Configure a provider
 
 ```bash
-export SE_DEMO_MODEL=gemini:gemini-2.0-flash      # provider:model_name
+export SAFETY_TOOLKIT_DEMO_MODEL=gemini:gemini-2.0-flash      # provider:model_name
 export GEMINI_API_KEY=...                         # provider-native env var
 ```
 
-| Provider  | `SE_DEMO_MODEL` example                | Required env var       |
+| Provider  | `SAFETY_TOOLKIT_DEMO_MODEL` example                | Required env var       |
 |-----------|----------------------------------------|------------------------|
 | Gemini    | `gemini:gemini-2.0-flash`              | `GEMINI_API_KEY`       |
 | Anthropic | `anthropic:claude-sonnet-5-5`          | `ANTHROPIC_API_KEY`    |
@@ -67,7 +67,7 @@ uv run -m pytest examples/ -v -m "not e2e"
 ## Running E2E real-LLM tests
 
 ```bash
-export SE_DEMO_MODEL=gemini:gemini-2.0-flash
+export SAFETY_TOOLKIT_DEMO_MODEL=gemini:gemini-2.0-flash
 export GEMINI_API_KEY=...
 uv run -m pytest examples/ -m e2e -v
 ```

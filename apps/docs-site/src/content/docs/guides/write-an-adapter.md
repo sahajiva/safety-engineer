@@ -28,7 +28,7 @@ them. This guide writes an SDK adapter.
 ## 2. Implement `receive`
 
 Subclass `TextAdapterBase` (it implements the
-[`Adapter`](/reference/core/#safety_engineercoreprotocols) protocol) and map the
+[`Adapter`](/reference/core/#sahajivasafety_toolkitcoreprotocols) protocol) and map the
 SDK's response to events:
 
 ```python
@@ -37,8 +37,8 @@ from datetime import UTC, datetime
 
 from acme_agent import AcmeClient, AcmeMessage
 
-from safety_engineer.core import AdapterContext, ToolCall, ToolResult, TraceEvent
-from safety_engineer.adapters.text import TextAdapterBase
+from sahajiva.safety_toolkit.core import AdapterContext, ToolCall, ToolResult, TraceEvent
+from sahajiva.safety_toolkit.adapters.text import TextAdapterBase
 
 
 class AcmeTextAdapter(TextAdapterBase):
@@ -181,7 +181,7 @@ from datetime import UTC, datetime
 
 from acme_agent import AcmeClient
 
-from safety_engineer.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
 from my_org.adapters import AcmeTextAdapter
 
 

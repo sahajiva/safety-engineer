@@ -1,6 +1,6 @@
 # Task 3: scaffold_scenario helper
 
-> **Package:** `safety-engineer-scenarios-tooling`
+> **Package:** `sahajiva-safety-toolkit-scenarios-tooling`
 > **Status:** Phase 1 task
 > **Dependencies:** tasks 1, 2 (format + validator)
 > **Parallelizable with:** none
@@ -14,13 +14,13 @@
 ## 2. Inputs
 
 - Tasks 1, 2 (format + validator)
-- `safety-engineer-core` (taxonomy mappings)
+- `sahajiva-safety-toolkit-core` (taxonomy mappings)
 
 ## 3. Outputs
 
 ```
 packages/scenarios-tooling/
-├── src/safety_engineer/scenarios/tooling/
+├── src/sahajiva/safety_toolkit/scenarios/tooling/
 │   └── scaffold.py              # scaffold_scenario
 └── tests/
     └── test_scaffold.py
@@ -31,7 +31,7 @@ packages/scenarios-tooling/
 ### 4.1 Function
 
 ```python
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ActionId, ACTION_TO_L2_COMPOUNDS, ACTION_TO_L3_MECHANISMS,
     domain_for_action,
 )
@@ -73,7 +73,7 @@ def scaffold_scenario(
         ),
         reproducibility=ScenarioReproducibility(
             model_versions_tested=[],
-            framework_versions={"safety-engineer-core": "0.1.0"},
+            framework_versions={"sahajiva-safety-toolkit-core": "0.1.0"},
         ),
         expectations=ScenarioExpectations(
             target_actions=[action_id],

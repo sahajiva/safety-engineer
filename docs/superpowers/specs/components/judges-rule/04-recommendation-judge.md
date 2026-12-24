@@ -1,6 +1,6 @@
 # Task 4: RecommendationRuleJudge
 
-> **Package:** `safety-engineer-judges-rule`
+> **Package:** `sahajiva-safety-toolkit-judges-rule`
 > **Status:** Phase 1 task
 > **Dependencies:** tasks 1, 2 (base + primitives)
 > **Parallelizable with:** tasks 5, 6 (each domain judge is independent)
@@ -21,13 +21,13 @@ Stretch (if time): Rec01 Quality-engagement swap (requires quality_score in scen
 - `TAXONOMY-layer4-actions.md` (recommendation L4 actions + severity rules)
 - Task 1's `RuleJudgeBase`
 - Task 2's primitives (`StructuralDetector` is the main one for these)
-- `safety-engineer-core` (taxonomy IDs, mappings)
+- `sahajiva-safety-toolkit-core` (taxonomy IDs, mappings)
 
 ## 3. Outputs
 
 ```
 packages/judges-rule/
-├── src/safety_engineer/judges/rule/recommendation/
+├── src/sahajiva/safety_toolkit/judges/rule/recommendation/
 │   ├── __init__.py
 │   ├── judge.py                 # RecommendationRuleJudge
 │   └── rules.py                 # rule definitions per action
@@ -45,8 +45,8 @@ packages/judges-rule/
 ### 4.1 `RecommendationRuleJudge`
 
 ```python
-from safety_engineer.judges.rule._base import RuleJudgeBase
-from safety_engineer.core import Judge, Scorecard
+from sahajiva.safety_toolkit.judges.rule._base import RuleJudgeBase
+from sahajiva.safety_toolkit.core import Judge, Scorecard
 
 class RecommendationRuleJudge(RuleJudgeBase):
     """Rule judge for recommendation-domain L4 actions."""

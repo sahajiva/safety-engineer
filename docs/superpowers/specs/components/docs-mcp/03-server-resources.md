@@ -9,7 +9,7 @@
 
 ## 1. Scope
 
-Full `MCPDocsServer` implementation. Exposes content as MCP resources (`docs://safety-engineer/<path>`) + a `get_page` tool. Built on `safety-engineer-adapters-mcp` primitives.
+Full `MCPDocsServer` implementation. Exposes content as MCP resources (`docs://safety-toolkit/<path>`) + a `get_page` tool. Built on `sahajiva-safety-toolkit-adapters-mcp` primitives.
 
 Replaces the task-1 NotImplementedError skeleton.
 
@@ -17,14 +17,14 @@ Replaces the task-1 NotImplementedError skeleton.
 
 - Task 1's scaffold
 - Task 2's `ContentIndexer`
-- `safety-engineer-adapters-mcp` (MCPEvalServer for reference patterns)
+- `sahajiva-safety-toolkit-adapters-mcp` (MCPEvalServer for reference patterns)
 - `mcp>=1.0` (`mcp.server.Server`, `Resource`, `Tool`)
 
 ## 3. Outputs
 
 ```
 apps/docs-mcp/
-├── src/safety_engineer_docs_mcp/
+├── src/safety_toolkit_docs_mcp/
 │   └── server.py                # full MCPDocsServer
 └── tests/
     └── test_server.py           # MCP client round-trip
@@ -42,7 +42,7 @@ class MCPDocsServer:
     """Serves docs content via MCP protocol.
 
     Exposes:
-    - Resources: docs://safety-engineer/<path> for every indexed page
+    - Resources: docs://safety-toolkit/<path> for every indexed page
     - Tool: get_page(path) — convenience tool for clients that prefer tools
     - Tool: search(query, limit) — implemented in task 4
     """
@@ -58,7 +58,7 @@ class MCPDocsServer:
         async def list_resources() -> list[Resource]:
             return [
                 Resource(
-                    uri=f"docs://safety-engineer/{path}",
+                    uri=f"docs://safety-toolkit/{path}",
                     name=self.indexer.get(path).title,
                     description=self.indexer.get(path).sidebar_label or "",
                     mimeType="text/markdown",
@@ -68,7 +68,7 @@ class MCPDocsServer:
 
         @self._mcp_server.read_resource()
         async def read_resource(uri: str) -> str:
-            path = uri.removeprefix("docs://safety-engineer/")
+            path = uri.removeprefix("docs://safety-toolkit/")
             doc = self.indexer.get(path)
             if not doc:
                 raise ScenarioError(f"Document not found: {path}", uri=uri)
@@ -138,6 +138,6 @@ Per implementation-overview.md §8. All 9 met. Task-1 NotImplementedError remove
 
 ## 8. Notes / gotchas
 
-- **Resource URI scheme** is `docs://safety-engineer/<path>`. Lock this — it's the public contract for MCP clients.
+- **Resource URI scheme** is `docs://safety-toolkit/<path>`. Lock this — it's the public contract for MCP clients.
 - **MCP SDK API** uses async; tests use `pytest-asyncio`.
 - **Search tool** is NOT included in this task — task 4 adds it. The `call_tool` handler is just for `get_page` for now.

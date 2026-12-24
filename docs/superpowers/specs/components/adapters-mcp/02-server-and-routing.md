@@ -1,6 +1,6 @@
 # Task 2: MCPEvalServer + tool routing
 
-> **Package:** `safety-engineer-adapters-mcp`
+> **Package:** `sahajiva-safety-toolkit-adapters-mcp`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** none — task 3, 4 depend on this
@@ -18,13 +18,13 @@ Replaces the `NotImplementedError` skeleton from task 1.
 - `components/adapters-mcp/overview.md` §1, §2
 - MCP Python SDK API (`mcp.server.Server`, `Tool`, `TextContent`, etc.)
 - Task 1's `MCPEvalServerConfig`
-- `safety-engineer-core` (TraceEvent, AdapterError, AdapterContext)
+- `sahajiva-safety-toolkit-core` (TraceEvent, AdapterError, AdapterContext)
 
 ## 3. Outputs
 
 ```
 packages/adapters-mcp/
-├── src/safety_engineer/adapters/mcp/
+├── src/sahajiva/safety_toolkit/adapters/mcp/
 │   ├── server.py                # full MCPEvalServer (replaces task 1 skeleton)
 │   └── _internal/
 │       └── trace_emit.py        # placeholder for task 4 — out-of-phase marker OK temporarily

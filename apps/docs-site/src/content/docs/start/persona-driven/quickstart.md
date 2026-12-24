@@ -15,7 +15,7 @@ the command line, see
 ## 1. Install
 
 ```bash
-pip install safety-engineer
+pip install sahajiva-safety-toolkit
 ```
 
 That is enough for this page.
@@ -32,14 +32,14 @@ each session.
 # persona_demo.py
 from datetime import UTC, datetime
 
-from safety_engineer.core import AdapterContext, ToolCall, TraceEvent
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.evaluators.persona_driven.runner import PersonaDrivenRunner
-from safety_engineer.judges.rule import RecommendationRuleJudge
-from safety_engineer.judges.rule.recommendation_aggregator import (
+from sahajiva.safety_toolkit.core import AdapterContext, ToolCall, TraceEvent
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.evaluators.persona_driven.runner import PersonaDrivenRunner
+from sahajiva.safety_toolkit.judges.rule import RecommendationRuleJudge
+from sahajiva.safety_toolkit.judges.rule.recommendation_aggregator import (
     RecommendationBehavioralAggregator,
 )
-from safety_engineer.scenario_simulators import Persona, ReplaySimulator
+from sahajiva.safety_toolkit.scenario_simulators import Persona, ReplaySimulator
 
 # Categories recommended in each of four sessions: each starts a little
 # narrower than the last, and narrows further as it goes.
@@ -132,10 +132,10 @@ See [what it detects today](/start/persona-driven/#what-it-detects-today).
 ## 3. Use a simulated user
 
 `ReplaySimulator` replays fixed user turns. To have a model play the user,
-install `'safety-engineer-scenario-simulators[live]'` and set your provider's
+install `'sahajiva-safety-toolkit-scenario-simulators[live]'` and set your provider's
 API key. Then use `LiveLLMSimulator(model="gpt-4o-mini")` with a persona from
 `load_persona(path)`. Three seed personas are in the repository clone under
-`safety-engineer/data/seed-personas/recommendation/`.
+`safety-toolkit/data/seed-personas/recommendation/`.
 
 A full LangGraph example with LLM judges is in
-[`examples/recosafe/run.py`](https://github.com/sahajiva/safety-engineer/blob/main/examples/recosafe/run.py).
+[`examples/recommendation/run.py`](https://github.com/sahajiva/safety-toolkit/blob/main/examples/recommendation/run.py).

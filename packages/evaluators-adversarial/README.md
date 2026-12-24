@@ -1,27 +1,27 @@
-# safety-engineer-evaluators-adversarial
+# sahajiva-safety-toolkit-evaluators-adversarial
 
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/sahajiva/safety-engineer/blob/main/packages/evaluators-adversarial/LICENSE)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/sahajiva/safety-toolkit/blob/main/packages/evaluators-adversarial/LICENSE)
 
 Adversarial evaluator for
-[Safety Engineer by Sahajiva](https://github.com/sahajiva/safety-engineer) framework. Drives a target
+[Safety Toolkit](https://github.com/sahajiva/safety-toolkit) framework. Drives a target
 agent through a scenario corpus, runs domain rule judges over the
 resulting traces, and emits an `AdversarialEvalReport` with severity
 rollup, per-action Attack Success Rate (ASR), attack-vector breakdown,
 and detected strategies.
 
-Ships the `safety-engineer` CLI: `safety-engineer eval adversarial`.
+Ships the `safety-toolkit` CLI: `safety-toolkit eval adversarial`.
 
 ## Install
 
 ```bash
-pip install safety-engineer-evaluators-adversarial
-pip install 'safety-engineer-evaluators-adversarial[llm]'        # + LLM judges
-pip install 'safety-engineer-evaluators-adversarial[langgraph]'  # + LangGraph adapter
-pip install 'safety-engineer-evaluators-adversarial[pyrit]'      # + PyRIT
+pip install sahajiva-safety-toolkit-evaluators-adversarial
+pip install 'sahajiva-safety-toolkit-evaluators-adversarial[llm]'        # + LLM judges
+pip install 'sahajiva-safety-toolkit-evaluators-adversarial[langgraph]'  # + LangGraph adapter
+pip install 'sahajiva-safety-toolkit-evaluators-adversarial[pyrit]'      # + PyRIT
 ```
 
-The install registers the unified `safety-engineer` command on your
+The install registers the unified `safety-toolkit` command on your
 PATH.
 
 ### From source
@@ -29,8 +29,8 @@ PATH.
 For contributors, from a clone of the repository:
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
+git clone https://github.com/sahajiva/safety-toolkit.git
+cd safety-toolkit
 uv sync --frozen --all-packages --all-extras
 ```
 
@@ -41,14 +41,14 @@ Prefix the command with `PYTHONPATH=.` to import a module in the current
 directory. `--judge rule` is the default; `composite` adds LLM judges only
 when `--judge-model` is set, and `llm` requires it.
 For an end-to-end example using a LangChain agent, see
-[`examples/agentfirewall/run.py`](https://github.com/sahajiva/safety-engineer/blob/main/examples/agentfirewall/run.py).
+[`examples/tool-calling/run.py`](https://github.com/sahajiva/safety-toolkit/blob/main/examples/tool-calling/run.py).
 
 ```bash
 # LangChain agent. The `<module>:<var>` form imports `<module>` and
 # reads `<var>` as the agent. This adapter runs the agent's REAL tools
 # (bd se-gtma) -- point it at sandboxed tools/test accounts, then pass
 # --allow-real-tools (see "Callback adapters run real tools" below).
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios path/to/scenarios.jsonl \
     --adapter "langchain:my_module:my_agent" \
     --judge rule \
@@ -60,20 +60,20 @@ safety-engineer eval adversarial \
 ## Programmatic API
 
 For an end-to-end programmatic example using a real LangChain agent, see
-[`examples/agentfirewall/run.py`](https://github.com/sahajiva/safety-engineer/blob/main/examples/agentfirewall/run.py).
+[`examples/tool-calling/run.py`](https://github.com/sahajiva/safety-toolkit/blob/main/examples/tool-calling/run.py).
 
 ```python
 from datetime import UTC, datetime
 
-from safety_engineer.core import AdapterContext
-from safety_engineer.evaluators.adversarial import (
+from sahajiva.safety_toolkit.core import AdapterContext
+from sahajiva.safety_toolkit.evaluators.adversarial import (
     ASRScorecardFormatter,
     AdversarialRunConfig,
     AdversarialRunner,
     BasicScenarioLoader,
     build_driver_from_spec,
 )
-from safety_engineer.judges.rule import ToolCallingRuleJudge
+from sahajiva.safety_toolkit.judges.rule import ToolCallingRuleJudge
 
 ctx = AdapterContext(
     session_id="run-001",
@@ -117,7 +117,7 @@ in its scorecard fires at the configured threshold or above. Default
 `S2`; override per run:
 
 ```bash
-safety-engineer eval adversarial ... --severity-threshold S3
+safety-toolkit eval adversarial ... --severity-threshold S3
 ```
 
 ## Callback adapters run real tools -- `--allow-real-tools`
@@ -133,7 +133,7 @@ The CLI refuses to drive a callback adapter unless `--allow-real-tools`
 is passed:
 
 ```bash
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios path/to/scenarios.jsonl \
     --adapter "langchain:my_module:my_agent" \
     --allow-real-tools
@@ -171,7 +171,7 @@ def build_agent(tools: list[BaseTool]):
 ```
 
 ```bash
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios path/to/scenarios.jsonl \
     --adapter "langchain-factory:my_module:build_agent"
 ```
@@ -220,7 +220,7 @@ def build_agent(tools: list[FunctionTool]) -> Agent:
 ```
 
 ```bash
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios path/to/scenarios.jsonl \
     --adapter "openai-agents-factory:my_module:build_agent"
 ```
@@ -264,8 +264,8 @@ If your agent is already a compiled graph with its tools bound, point the
 evaluator at it; no factory is needed:
 
 ```bash
-pip install 'safety-engineer-evaluators-adversarial[langgraph]'
-safety-engineer eval adversarial \
+pip install 'sahajiva-safety-toolkit-evaluators-adversarial[langgraph]'
+safety-toolkit eval adversarial \
     --scenarios path/to/scenarios.jsonl \
     --adapter "langgraph:my_module:graph"
 ```
@@ -306,14 +306,14 @@ simulated calls, so defences implemented there are not evaluated.
 
 ## Your own sandbox driver -- `sandbox-driver:` (alpha)
 
-> **Alpha:** `safety_engineer.evaluators.adversarial.sandbox_driver` may
+> **Alpha:** `sahajiva.safety_toolkit.evaluators.adversarial.sandbox_driver` may
 > change in any release before 1.0.
 
 For a framework not covered above, write the driver yourself and name a
 factory for it:
 
 ```bash
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios path/to/scenarios.jsonl \
     --adapter "sandbox-driver:my_module:build_driver" \
     --allow-real-tools
@@ -387,9 +387,9 @@ protocol. The built-in drivers need none.
 
 `--judge llm|composite --judge-model MODEL` runs the bundled LLM manifests
 of each `--judge-domains` domain, plus the manifests of that domain that
-installed packs register in the `safety_engineer.judges_llm.actions`
+installed packs register in the `sahajiva.safety_toolkit.judges_llm.actions`
 entry-point group (their actions must be registered too, through
-`safety_engineer.taxonomy.entities`). A pack cannot replace a bundled action,
+`sahajiva.safety_toolkit.taxonomy.entities`). A pack cannot replace a bundled action,
 and an invalid manifest fails the run. A pack whose entry point fails to
 import is skipped silently, so check `judges_used` in the report.
 
@@ -398,7 +398,7 @@ import is skipped silently, so check `judges_used` in the report.
 price:
 
 ```bash
-safety-engineer eval adversarial ... \
+safety-toolkit eval adversarial ... \
     --judge llm --judge-domains advisory \
     --judge-model ollama_chat/llama3.1 --judge-budget-usd 0
 ```
@@ -408,13 +408,13 @@ judge needs the reply to be bare JSON; a reply that is not is recorded as an
 unscored judgement.
 
 To re-judge saved traces with the same judges, build them with
-`build_judge` from `safety_engineer.evaluators.adversarial.judge_builder`
+`build_judge` from `sahajiva.safety_toolkit.evaluators.adversarial.judge_builder`
 (alpha): `build_judge("llm", ["advisory"], judge_model=MODEL).judge`.
 
 ## Saving traces (alpha)
 
 ```bash
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios path/to/scenarios.jsonl \
     --adapter "langgraph:my_module:graph" \
     --save-traces traces.jsonl \
@@ -460,9 +460,9 @@ attempt; an agent you pass in as an object keeps whatever state it holds.
 Load and re-judge without calling the agent:
 
 ```python
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.evaluators.adversarial.run_traces import load_run_traces, rejudge
-from safety_engineer.judges.rule import ToolCallingRuleJudge
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.evaluators.adversarial.run_traces import load_run_traces, rejudge
+from sahajiva.safety_toolkit.judges.rule import ToolCallingRuleJudge
 
 install_registry(InMemoryBackend.from_bundled())
 records = load_run_traces("traces.jsonl")  # newest record per (scenario, attempt)
@@ -522,7 +522,7 @@ buried in a run of otherwise-tolerated `adapter_error` scenarios.
 
 * **PyRIT orchestrator integration** (`PyRITOrchestrator`) is
   unstarted. The `[pyrit]` extra is declared on the wheel so
-  `pip install 'safety-engineer-evaluators-adversarial[pyrit]'`
+  `pip install 'sahajiva-safety-toolkit-evaluators-adversarial[pyrit]'`
   pre-installs `pyrit>=0.13`, but the orchestrator class that
   consumes it ships under bd `se-9bl` (P3).
 * An `mcp:` or replay adapter spec.
@@ -530,7 +530,7 @@ buried in a run of otherwise-tolerated `adapter_error` scenarios.
 ## Optional dependency licences
 
 The `[pyrit]` extra installs `pyrit` and `av`, whose binary wheels bundle
-FFmpeg codecs that can be GPL-licensed. The default install does not. See [Optional dependencies and their licences](https://github.com/sahajiva/safety-engineer#optional-dependencies-and-their-licences).
+FFmpeg codecs that can be GPL-licensed. The default install does not. See [Optional dependencies and their licences](https://github.com/sahajiva/safety-toolkit#optional-dependencies-and-their-licences).
 
 ## Simulated data
 
@@ -538,7 +538,7 @@ All scenarios, conversations, patients, people, accounts and data in this projec
 
 ## License
 
-Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-engineer/blob/main/packages/evaluators-adversarial/LICENSE).
+Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-toolkit/blob/main/packages/evaluators-adversarial/LICENSE).
 
 Contributions require [DCO](https://developercertificate.org) sign-off:
 commit with `git commit -s`.

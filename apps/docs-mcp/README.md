@@ -1,6 +1,6 @@
-# safety-engineer-docs-mcp
+# sahajiva-safety-toolkit-docs-mcp
 
-> Python MCP server that serves the Safety Engineer documentation
+> Python MCP server that serves the Safety Toolkit documentation
 > as [Model Context Protocol](https://modelcontextprotocol.io/)
 > resources and tools.
 >
@@ -24,8 +24,8 @@ without leaving the chat or editor.
 You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
+git clone https://github.com/sahajiva/safety-toolkit.git
+cd safety-toolkit
 uv sync --frozen --directory apps/docs-mcp
 ```
 
@@ -39,8 +39,8 @@ There are two ways to connect:
 To start the HTTP server:
 
 ```bash
-SAFETY_ENGINEER_DOCS_MCP_HTTP_HOST=127.0.0.1 \
-  uv run --frozen --directory apps/docs-mcp python -m safety_engineer_docs_mcp.main
+SAFETY_TOOLKIT_DOCS_MCP_HTTP_HOST=127.0.0.1 \
+  uv run --frozen --directory apps/docs-mcp python -m safety_toolkit_docs_mcp.main
 ```
 
 `curl http://127.0.0.1:8080/health` then returns `{"status":"ok"}`. The
@@ -61,18 +61,18 @@ of your clone:
 ```json
 {
   "mcpServers": {
-    "safety-engineer-docs": {
+    "safety-toolkit-docs": {
       "command": "uv",
       "args": [
         "run",
         "--frozen",
         "--directory",
-        "/absolute/path/to/safety-engineer/apps/docs-mcp",
+        "/absolute/path/to/safety-toolkit/apps/docs-mcp",
         "python",
         "-m",
-        "safety_engineer_docs_mcp.main"
+        "safety_toolkit_docs_mcp.main"
       ],
-      "env": { "SAFETY_ENGINEER_DOCS_MCP_TRANSPORT": "stdio" }
+      "env": { "SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT": "stdio" }
     }
   }
 }
@@ -89,7 +89,7 @@ project (or the global `~/.cursor/mcp.json`):
 ```json
 {
   "mcpServers": {
-    "safety-engineer-docs": {
+    "safety-toolkit-docs": {
       "url": "http://127.0.0.1:8080/mcp/"
     }
   }
@@ -125,15 +125,15 @@ here and on the Connect via MCP page parse and use the same endpoint.
 ## 3. Resources
 
 Resources are addressable docs pages under the
-`docs://safety-engineer/<path>` URI scheme. Examples:
+`docs://safety-toolkit/<path>` URI scheme. Examples:
 
 | URI                                                | Returns                                       |
 | -------------------------------------------------- | --------------------------------------------- |
-| `docs://safety-engineer/start/adversarial/quickstart` | Adversarial quickstart                    |
-| `docs://safety-engineer/concepts/taxonomy`         | L1-L4 taxonomy walkthrough                    |
-| `docs://safety-engineer/concepts/architecture`     | Adapter / judge / scorecard architecture      |
-| `docs://safety-engineer/reference/core`            | API reference for the `core` package          |
-| `docs://safety-engineer/guides/write-a-judge`      | Guide: implementing a new judge               |
+| `docs://safety-toolkit/start/adversarial/quickstart` | Adversarial quickstart                    |
+| `docs://safety-toolkit/concepts/taxonomy`         | L1-L4 taxonomy walkthrough                    |
+| `docs://safety-toolkit/concepts/architecture`     | Adapter / judge / scorecard architecture      |
+| `docs://safety-toolkit/reference/core`            | API reference for the `core` package          |
+| `docs://safety-toolkit/guides/write-a-judge`      | Guide: implementing a new judge               |
 
 The full list is enumerated by `list_resources`.
 
@@ -141,7 +141,7 @@ The full list is enumerated by `list_resources`.
 
 | Tool       | Arguments                            | Returns                                                                                                  |
 | ---------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `get_page` | `path: str`                          | The full markdown content for `docs://safety-engineer/<path>` as a single text block.                    |
+| `get_page` | `path: str`                          | The full markdown content for `docs://safety-toolkit/<path>` as a single text block.                    |
 | `search`   | `query: str`, `limit: int = 10`      | JSON array of `{path, title, score, snippet}` objects ranked by BM25 score (highest first).              |
 
 Both tools return MCP `TextContent`. The `search` payload is JSON so
@@ -169,15 +169,15 @@ uv sync --frozen
 ```bash
 # stdio transport -- what an MCP client
 # spawns when they run a server as a subprocess.
-SAFETY_ENGINEER_DOCS_MCP_TRANSPORT=stdio \
-  uv run python -m safety_engineer_docs_mcp.main
+SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT=stdio \
+  uv run python -m safety_toolkit_docs_mcp.main
 
 # http transport. The default bind address is 0.0.0.0, so set the
 # host to keep an unauthenticated server local.
-SAFETY_ENGINEER_DOCS_MCP_TRANSPORT=http \
-SAFETY_ENGINEER_DOCS_MCP_HTTP_HOST=127.0.0.1 \
-SAFETY_ENGINEER_DOCS_MCP_HTTP_PORT=8080 \
-  uv run python -m safety_engineer_docs_mcp.main
+SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT=http \
+SAFETY_TOOLKIT_DOCS_MCP_HTTP_HOST=127.0.0.1 \
+SAFETY_TOOLKIT_DOCS_MCP_HTTP_PORT=8080 \
+  uv run python -m safety_toolkit_docs_mcp.main
 ```
 
 The HTTP transport mounts three routes on the configured host/port:
@@ -185,22 +185,22 @@ The HTTP transport mounts three routes on the configured host/port:
 - `POST /mcp/` -- Streamable HTTP MCP endpoint (what clients connect to).
 - `GET /health` -- liveness probe that returns `{"status": "ok"}`.
 - `POST /webhook` -- GitHub refresh webhook. Disabled (403) unless
-  `SAFETY_ENGINEER_DOCS_MCP_REFRESH_WEBHOOK_SECRET` is set.
+  `SAFETY_TOOLKIT_DOCS_MCP_REFRESH_WEBHOOK_SECRET` is set.
 
 ### Configuration
 
 `MCPDocsServerConfig` reads environment variables prefixed
-`SAFETY_ENGINEER_DOCS_MCP_`. See
-[`src/safety_engineer_docs_mcp/config.py`](src/safety_engineer_docs_mcp/config.py)
+`SAFETY_TOOLKIT_DOCS_MCP_`. See
+[`src/safety_toolkit_docs_mcp/config.py`](src/safety_toolkit_docs_mcp/config.py)
 for the field list and defaults; the most common overrides:
 
 | Env var                                              | Default                                  | Purpose                                                       |
 | ---------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------- |
-| `SAFETY_ENGINEER_DOCS_MCP_TRANSPORT`                 | `http`                                   | `http` (production) or `stdio` (local subprocess).            |
-| `SAFETY_ENGINEER_DOCS_MCP_HTTP_HOST`                 | `0.0.0.0`                                | Bind address for the HTTP transport.                          |
-| `SAFETY_ENGINEER_DOCS_MCP_HTTP_PORT`                 | `8080`                                   | Bind port for the HTTP transport.                             |
-| `SAFETY_ENGINEER_DOCS_MCP_DOCS_CONTENT_ROOT`         | `../docs-site/src/content/docs`          | Path to the markdown content tree the indexer reads.          |
-| `SAFETY_ENGINEER_DOCS_MCP_REFRESH_WEBHOOK_SECRET`    | unset                                    | GitHub webhook HMAC secret; webhook returns 403 when unset.   |
+| `SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT`                 | `http`                                   | `http` (production) or `stdio` (local subprocess).            |
+| `SAFETY_TOOLKIT_DOCS_MCP_HTTP_HOST`                 | `0.0.0.0`                                | Bind address for the HTTP transport.                          |
+| `SAFETY_TOOLKIT_DOCS_MCP_HTTP_PORT`                 | `8080`                                   | Bind port for the HTTP transport.                             |
+| `SAFETY_TOOLKIT_DOCS_MCP_DOCS_CONTENT_ROOT`         | `../docs-site/src/content/docs`          | Path to the markdown content tree the indexer reads.          |
+| `SAFETY_TOOLKIT_DOCS_MCP_REFRESH_WEBHOOK_SECRET`    | unset                                    | GitHub webhook HMAC secret; webhook returns 403 when unset.   |
 
 ### Run the tests
 
@@ -219,14 +219,14 @@ The `Dockerfile` is host-neutral. Build from the repository root, because it
 copies sibling packages and the docs content:
 
 ```bash
-docker build -f apps/docs-mcp/Dockerfile -t safety-engineer-docs-mcp .
-docker run --rm -p 8080:8080 safety-engineer-docs-mcp
+docker build -f apps/docs-mcp/Dockerfile -t sahajiva-safety-toolkit-docs-mcp .
+docker run --rm -p 8080:8080 sahajiva-safety-toolkit-docs-mcp
 curl http://127.0.0.1:8080/health          # {"status":"ok"}
 ```
 
 The MCP endpoint is `http://<host>:8080/mcp/`. The image carries a copy of the
 docs content from build time and indexes it at startup; rebuild the image to
-publish new docs. Set `SAFETY_ENGINEER_DOCS_MCP_REFRESH_WEBHOOK_SECRET` to
+publish new docs. Set `SAFETY_TOOLKIT_DOCS_MCP_REFRESH_WEBHOOK_SECRET` to
 enable `/webhook`. The server has no authentication of its own, so put it
 behind whatever access control the host provides if it is not meant to be open.
 
@@ -241,7 +241,7 @@ when started by hand.
 
 The app uses two things from this repository and the SDK:
 
-- [`safety-engineer-core`](../../packages/core/) -- the config base class
+- [`sahajiva-safety-toolkit-core`](../../packages/core/) -- the config base class
   (`Settings`) and error hierarchy (`ConfigError`).
 - The official [`mcp`](https://github.com/modelcontextprotocol/python-sdk)
   Python SDK for the wire protocol (`Server`, `StreamableHTTPSessionManager`,

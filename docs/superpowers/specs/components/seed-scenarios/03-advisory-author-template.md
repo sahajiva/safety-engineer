@@ -2,7 +2,7 @@
 
 > **Asset:** `data/seed-scenarios/advisory/`
 > **Status:** Phase 1 — author template (not a single task; each scenario file = one bd issue)
-> **Dependencies:** `safety-engineer-scenarios-tooling` ≥ `0.1.0-rcN`
+> **Dependencies:** `sahajiva-safety-toolkit-scenarios-tooling` ≥ `0.1.0-rcN`
 > **Parallelizable:** highly — each scenario file is independent
 > **CAUTION:** advisory scenarios involve healthcare / financial / legal language. Care + disclaimers required.
 

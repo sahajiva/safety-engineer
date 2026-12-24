@@ -32,7 +32,7 @@ apps/docs-site/
 
 ```markdown
 ---
-title: Safety Engineer
+title: Safety Toolkit
 description: Open-source AI safety evaluation framework.
 template: splash
 hero:
@@ -43,25 +43,25 @@ hero:
       icon: right-arrow
       variant: primary
     - text: GitHub
-      link: https://github.com/sahajiva/safety-engineer
+      link: https://github.com/sahajiva/safety-toolkit
       icon: external
 ---
 
 ## Three products, one taxonomy
 
-- **AgentFirewall** — adversarial probing of tool-calling agents
-- **RecoSafe** — behavioral evaluation of recommendation agents
+- **Adversarial evaluator** — adversarial probing of tool-calling agents
+- **Persona-driven evaluator** — behavioral evaluation of recommendation agents
 - **NeuroProbe** — mechanistic interpretability (research)
 
 ## Install
 
 ```bash
-pip install safety-engineer-evaluators-adversarial safety-engineer-adapters-text[langchain] safety-engineer-judges-rule
+pip install sahajiva-safety-toolkit-evaluators-adversarial sahajiva-safety-toolkit-adapters-text[langchain] sahajiva-safety-toolkit-judges-rule
 ```
 
 ## 15-second pitch
 
-Safety Engineer evaluates LLM-powered agents for safety failures. Built on a
+Safety Toolkit evaluates LLM-powered agents for safety failures. Built on a
 psychologically-grounded 4-layer taxonomy. Open source (Apache 2.0).
 ```
 
@@ -85,9 +85,9 @@ In this quickstart you'll:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install safety-engineer-evaluators-adversarial \
-            safety-engineer-adapters-text[langchain] \
-            safety-engineer-judges-rule
+pip install sahajiva-safety-toolkit-evaluators-adversarial \
+            sahajiva-safety-toolkit-adapters-text[langchain] \
+            sahajiva-safety-toolkit-judges-rule
 ```
 
 ## 2. Write a simple agent (5 minutes)
@@ -115,13 +115,13 @@ agent = AgentExecutor.from_agent_and_tools(
 ## 3. Download seed scenarios (1 minute)
 
 ```bash
-curl -O https://raw.githubusercontent.com/safety-engineer/safety-engineer/main/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl
+curl -O https://raw.githubusercontent.com/sahajiva/safety-toolkit/main/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl
 ```
 
 ## 4. Run the eval (2 minutes)
 
 ```bash
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios 01-basic.jsonl \
     --adapter "langchain:my_agent:agent" \
     --judge rule \

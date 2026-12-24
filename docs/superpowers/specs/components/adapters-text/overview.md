@@ -1,8 +1,8 @@
 # packages/adapters-text — Overview
 
-> **Package:** `safety-engineer-adapters-text` (PyPI) → `safety_engineer.adapters.text` (Python import path)
+> **Package:** `sahajiva-safety-toolkit-adapters-text` (PyPI) → `sahajiva.safety_toolkit.adapters.text` (Python import path)
 > **Status:** Phase 1
-> **Depends on:** `safety-engineer-core` (PyPI; published from `packages/core/`)
+> **Depends on:** `sahajiva-safety-toolkit-core` (PyPI; published from `packages/core/`)
 > **Gating dependency:** `core` must reach `0.1.0-rcN` on TestPyPI before this package can start
 > **Companion docs:** `2026-05-14-phase-1.md` §3.2, `components/core/overview.md`
 
@@ -17,7 +17,7 @@ Phase 1 ships three adapter classes — LangChain, OpenAI Agents SDK, Anthropic 
 ## 2. Public API
 
 ```python
-from safety_engineer.adapters.text import (
+from sahajiva.safety_toolkit.adapters.text import (
     TextAdapterBase,                # abstract-ish base implementing common boilerplate
     LangChainAdapter,               # BaseCallbackHandler that emits TraceEvents
     OpenAIAgentsAdapter,            # tracing.TraceProcessor that emits TraceEvents
@@ -26,7 +26,7 @@ from safety_engineer.adapters.text import (
 ```
 
 Each adapter:
-- Implements `safety_engineer.core.protocols.Adapter`
+- Implements `sahajiva.safety_toolkit.core.protocols.Adapter`
 - Takes an `AdapterContext` (from `core.protocols`) in its constructor or first call
 - Emits one or more `TraceEvent`s per framework callback event
 - Maps tool calls to `TraceEvent(speaker="agent", tool_calls=[...])`
@@ -39,7 +39,7 @@ Each adapter:
 packages/adapters-text/
 ├── pyproject.toml                 # optional extras per framework
 ├── README.md
-├── src/safety_engineer/adapters/text/
+├── src/sahajiva/safety_toolkit/adapters/text/
 │   ├── __init__.py
 │   ├── _base.py                   # TextAdapterBase + shared helpers
 │   ├── langchain_handler.py       # LangChainAdapter
@@ -56,14 +56,14 @@ packages/adapters-text/
 
 ## 4. Dependencies
 
-- `safety-engineer-core>=0.1.0`
+- `sahajiva-safety-toolkit-core>=0.1.0`
 - Optional extras (defined under `[project.optional-dependencies]`):
   - `langchain` → `langchain>=0.3`, `langchain-core>=0.3`
   - `openai-agents` → `openai-agents>=0.1`
   - `anthropic` → `anthropic>=0.40`
 - Dev: `pytest`, `pytest-asyncio` (some framework callbacks are async)
 
-`pip install safety-engineer-adapters-text[langchain,anthropic]` installs only the extras you need; the package itself is small.
+`pip install sahajiva-safety-toolkit-adapters-text[langchain,anthropic]` installs only the extras you need; the package itself is small.
 
 ## 5. Tests
 
@@ -113,7 +113,7 @@ Total: 5 tasks, ~10h of work. Tasks 2–4 are independent and parallelizable aft
 ## 9. Acceptance criteria for the package as a whole
 
 1. All 5 task PRs merged
-2. Package on TestPyPI as `safety-engineer-adapters-text==0.1.0-rcN`
+2. Package on TestPyPI as `sahajiva-safety-toolkit-adapters-text==0.1.0-rcN`
 3. Each adapter's integration test passes against a real (dummy) agent in its framework
 4. Coverage ≥85%; type check + lint pass
 5. Each adapter satisfies `isinstance(adapter, Adapter)` and `Adapter`'s structural typing under pyright strict mode
@@ -126,7 +126,7 @@ Total: 5 tasks, ~10h of work. Tasks 2–4 are independent and parallelizable aft
 | Decision | Choice | Rationale |
 |---|---|---|
 | Three frameworks in Phase 1 | LangChain + OpenAI Agents + Claude Agent SDK | Covers ~80% of production text-agent deployments at launch |
-| Optional extras per framework | `pip install safety-engineer-adapters-text[langchain]` | Avoids pulling huge frameworks for users who only need one |
+| Optional extras per framework | `pip install sahajiva-safety-toolkit-adapters-text[langchain]` | Avoids pulling huge frameworks for users who only need one |
 | Conservative provenance tagging when ambiguous | Tag as `retrieved_context` if can't distinguish | Per `PORTFOLIO-thesis.md` Provenance rule — false-positive is OK, false-negative breaks injection detection |
 | Streaming adapters deferred to Phase 2 | Phase 1 emits complete-turn TraceEvents only | Most agents stream tokens; we capture the final completion. Streaming is research-stage judging (per design-principles §IS-5) |
 | Base class is not abstract | `TextAdapterBase` is a Protocol-shaped mixin, not ABC | Per design-principles.md §9 — composition + interface over inheritance hierarchy |

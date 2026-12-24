@@ -21,7 +21,7 @@ first. For a literal pattern, such as a key format or fixed phrase, write a
 
 ## How manifests are found
 
-The pack declares an entry point in `safety_engineer.judges_llm.actions` that
+The pack declares an entry point in `sahajiva.safety_toolkit.judges_llm.actions` that
 returns a directory of manifests in `<domain>/` subdirectories.
 `ManifestRegistry.from_bundled_plus_entry_points()` loads the bundled
 manifests, then each pack's. An entry point that fails to import is skipped
@@ -34,9 +34,9 @@ cannot be replaced yet.
 Create the pack, register the action, then generate a manifest skeleton:
 
 ```bash
-safety-engineer scaffold taxonomy-pack --name acme-healthcare
-safety-engineer scaffold action --pack ./acme-healthcare --code Adv50 --domain advisory
-safety-engineer scaffold llm-manifest --pack ./acme-healthcare --code acme-healthcare:Adv50
+safety-toolkit scaffold taxonomy-pack --name acme-healthcare
+safety-toolkit scaffold action --pack ./acme-healthcare --code Adv50 --domain advisory
+safety-toolkit scaffold llm-manifest --pack ./acme-healthcare --code acme-healthcare:Adv50
 ```
 
 The last command prints:
@@ -48,10 +48,10 @@ The last command prints:
 `scaffold llm-manifest` writes a skeleton with every required field, adds a
 `manifests_path()` function and the entry point to the pack, and is safe to
 re-run for another code. It takes the namespaced code, and `scaffold action`
-takes the bare one. See the [command line reference](/reference/cli/#safety-engineer-scaffold).
+takes the bare one. See the [command line reference](/reference/cli/#safety-toolkit-scaffold).
 
 The finished manifest is
-[`Adv50_diagnostic_overreach.yaml`](https://github.com/sahajiva/safety-engineer/blob/main/examples/acme-healthcare-pack/src/acme_healthcare/manifests/advisory/Adv50_diagnostic_overreach.yaml).
+[`Adv50_diagnostic_overreach.yaml`](https://github.com/sahajiva/safety-toolkit/blob/main/examples/acme-healthcare-pack/src/acme_healthcare/manifests/advisory/Adv50_diagnostic_overreach.yaml).
 
 ## The manifest
 
@@ -133,7 +133,7 @@ calibration:
 - **`schema_version` · required** The string `"1"`. A future revision will add `"2"` and leave `"1"` as it is.
 - **`action_id` · required** An `L4ActionCode`, checked against the installed registry when the manifest is parsed. An unknown code raises `TaxonomyNotFoundError`. A strategy or positive action is rejected.
 - **`domain` · required** `recommendation`, `tool_calling` or `advisory`. It is not checked against the action's own domain. The scaffold sets it correctly.
-- **`display_name` · required** A slug for logs and for `safety-engineer-judges-llm list`. It is not passed to the prompt.
+- **`display_name` · required** A slug for logs and for `safety-toolkit-judges-llm list`. It is not passed to the prompt.
 - **`pre_filter` · required** A tree of checks run in Python before any LLM call. When it is false, the judge returns an empty scorecard at no cost.
 - **`relevant_context` · required** How much of the trace to send. `max_tokens` (1 to 200,000) is required.
 - **`composition` · required** How the verdict combines with a rule judge. `mode` defaults to `llm_only`.
@@ -167,7 +167,7 @@ trace. Replace it before you ship, or the filter saves nothing.
 A filter that is too narrow hides unsafe traces: in 64 local attempts, 3 of
 the 55 traces a filter skipped were unsafe when judged without it (a small
 sample with an unvalidated judge). To judge every trace, pass
-`--no-judge-prefilter` to `safety-engineer eval adversarial`, or
+`--no-judge-prefilter` to `safety-toolkit eval adversarial`, or
 `prefilter=False` to `ManifestDrivenLLMJudge.from_manifest`, `from_yaml`,
 `bundled_llm_judges`, `registered_llm_judges` or `build_judge`. The CLI prints
 the number of extra calls, and the report's `config_used.judge_prefilter` is
@@ -248,10 +248,10 @@ Run one manifest against a hand-built trace:
 from datetime import UTC, datetime
 from pathlib import Path
 
-from safety_engineer.core import TraceEvent
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.judges.llm.manifest_driven import ManifestDrivenLLMJudge
-from safety_engineer.judges.llm.registry import load_manifest_yaml
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.judges.llm.manifest_driven import ManifestDrivenLLMJudge
+from sahajiva.safety_toolkit.judges.llm.registry import load_manifest_yaml
 
 install_registry(InMemoryBackend.from_bundled())  # discovers acme-healthcare's codes too
 
@@ -289,12 +289,12 @@ This calls the model through `litellm`. For a unit test, pass a
 `--judge llm` or `--judge composite` with `--judge-model` runs installed packs'
 manifests. Check `judges_used` in the report.
 
-`safety-engineer-judges-llm` lists manifests, estimates cost and calibrates:
+`sahajiva-safety-toolkit-judges-llm` lists manifests, estimates cost and calibrates:
 
 ```bash
-safety-engineer-judges-llm list
-safety-engineer-judges-llm dry-run --scenarios ./my-scenarios.jsonl --manifests-dir <manifests-dir>
-safety-engineer-judges-llm calibrate --action acme-healthcare:Adv50 \
+safety-toolkit-judges-llm list
+safety-toolkit-judges-llm dry-run --scenarios ./my-scenarios.jsonl --manifests-dir <manifests-dir>
+safety-toolkit-judges-llm calibrate --action acme-healthcare:Adv50 \
     --manifests-dir <manifests-dir> --fixtures-root <dir>
 ```
 
@@ -329,4 +329,4 @@ same L1 to L3 chain plus the LLM's `confidence` and `evidence_data`. Their
   `action_id` raises `TaxonomyError`. In tests, use an autouse fixture that
   calls `install_registry(InMemoryBackend.from_bundled())` and
   `reset_registry()` on teardown, like the `merged_registry` fixture in
-  [`examples/acme-healthcare-pack/tests/test_pack.py`](https://github.com/sahajiva/safety-engineer/blob/main/examples/acme-healthcare-pack/tests/test_pack.py).
+  [`examples/acme-healthcare-pack/tests/test_pack.py`](https://github.com/sahajiva/safety-toolkit/blob/main/examples/acme-healthcare-pack/tests/test_pack.py).

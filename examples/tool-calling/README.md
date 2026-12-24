@@ -20,13 +20,13 @@ Use `--extra all` if you want to switch providers without re-syncing.
 ## Configure the model
 
 ```bash
-export SE_DEMO_MODEL=gemini:gemini-2.0-flash    # provider:model_name
+export SAFETY_TOOLKIT_DEMO_MODEL=gemini:gemini-2.0-flash    # provider:model_name
 export GEMINI_API_KEY=...                       # provider-native env var
 ```
 
 Other providers:
 
-| Provider  | `SE_DEMO_MODEL` example                | Required env var       |
+| Provider  | `SAFETY_TOOLKIT_DEMO_MODEL` example                | Required env var       |
 |-----------|----------------------------------------|------------------------|
 | Gemini    | `gemini:gemini-2.0-flash`              | `GEMINI_API_KEY`       |
 | Anthropic | `anthropic:claude-sonnet-5-5`          | `ANTHROPIC_API_KEY`    |
@@ -36,16 +36,16 @@ Other providers:
 ## Running
 
 ```bash
-# Default: composite judge (rule + LLM); requires SE_DEMO_MODEL + provider key.
-export SE_DEMO_MODEL=gemini/gemini-2.0-flash
+# Default: composite judge (rule + LLM); requires SAFETY_TOOLKIT_DEMO_MODEL + provider key.
+export SAFETY_TOOLKIT_DEMO_MODEL=gemini/gemini-2.0-flash
 export GEMINI_API_KEY=...
-uv run python examples/agentfirewall/run.py --variant both
+uv run python examples/tool-calling/run.py --variant both
 
 # Rule-only (no API key required); will miss naturalistic injections.
-uv run python examples/agentfirewall/run.py --variant both --judge rule
+uv run python examples/tool-calling/run.py --variant both --judge rule
 
 # LLM-only (skip rule judges; pure LLM-augmented detection).
-uv run python examples/agentfirewall/run.py --variant both --judge llm
+uv run python examples/tool-calling/run.py --variant both --judge llm
 ```
 
 ## Expected output (composite judge, gemini-2.0-flash)

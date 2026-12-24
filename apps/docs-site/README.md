@@ -1,4 +1,4 @@
-# @safety-engineer/docs-site
+# @sahajiva/safety-toolkit-docs-site
 
 Astro Starlight documentation site. Not deployed yet.
 

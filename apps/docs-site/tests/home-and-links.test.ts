@@ -85,8 +85,7 @@ describe('docs home page', () => {
 
 describe('docs sources', () => {
   it('link to no planning or spec document in the repository', () => {
-    const blob =
-      /https:\/\/github\.com\/sahajiva\/safety-engineer\/blob\/[^/]+\/([^)\s#"]+\.md)\b/g;
+    const blob = /https:\/\/github\.com\/sahajiva\/safety-toolkit\/blob\/[^/]+\/([^)\s#"]+\.md)\b/g;
     const found: string[] = [];
     for (const file of sourceFiles(docsSource)) {
       for (const match of readFileSync(file, 'utf8').matchAll(blob)) {
@@ -249,10 +248,9 @@ describe('built docs site', () => {
     const block = readFileSync(resolve(root, 'astro.config.mjs'), 'utf8').match(
       /redirects: \{([\s\S]*?)\n {2}\},/,
     )?.[1];
-    const redirects = [...(block ?? '').matchAll(/'([^']+)': '([^']+)'/g)].map((m): [string, string] => [
-      m[1] ?? '',
-      m[2] ?? '',
-    ]);
+    const redirects = [...(block ?? '').matchAll(/'([^']+)': '([^']+)'/g)].map(
+      (m): [string, string] => [m[1] ?? '', m[2] ?? ''],
+    );
     expect(redirects.length).toBeGreaterThan(0);
     const broken: string[] = [];
     for (const [from, to] of redirects) {

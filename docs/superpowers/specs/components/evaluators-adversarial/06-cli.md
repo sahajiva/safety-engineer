@@ -1,6 +1,6 @@
-# Task 6: CLI (`safety-engineer eval adversarial`)
+# Task 6: CLI (`safety-toolkit eval adversarial`)
 
-> **Package:** `safety-engineer-evaluators-adversarial`
+> **Package:** `sahajiva-safety-toolkit-evaluators-adversarial`
 > **Status:** Phase 1 task
 > **Dependencies:** tasks 3 (runner) + 5 (formatter)
 > **Parallelizable with:** none
@@ -9,7 +9,7 @@
 
 ## 1. Scope
 
-`safety-engineer eval adversarial` Typer-based CLI. Reads `AdversarialRunConfig`, builds adapter via `build_adapter_from_spec`, builds judge per `--judge` flag, runs `AdversarialRunner` over scenarios, formats output via `ASRScorecardFormatter`, writes to stdout or file.
+`safety-toolkit eval adversarial` Typer-based CLI. Reads `AdversarialRunConfig`, builds adapter via `build_adapter_from_spec`, builds judge per `--judge` flag, runs `AdversarialRunner` over scenarios, formats output via `ASRScorecardFormatter`, writes to stdout or file.
 
 This is the **end-user interface** for Phase 1's Phase-1-exit-criterion-5 end-to-end loop. If this CLI works against a real agent, Phase 1's demo story is real.
 
@@ -23,7 +23,7 @@ This is the **end-user interface** for Phase 1's Phase-1-exit-criterion-5 end-to
 
 ```
 packages/evaluators-adversarial/
-├── src/safety_engineer/evaluators/adversarial/
+├── src/sahajiva/safety_toolkit/evaluators/adversarial/
 │   └── cli.py                   # Typer app
 ├── tests/
 │   └── test_cli.py
@@ -40,7 +40,7 @@ from pathlib import Path
 from datetime import datetime, UTC
 import uuid
 
-app = typer.Typer(help="AgentFirewall adversarial evaluator.")
+app = typer.Typer(help="Adversarial evaluator.")
 
 @app.command()
 def adversarial(
@@ -97,17 +97,17 @@ if __name__ == "__main__":
 
 ```toml
 [project.scripts]
-safety-engineer = "safety_engineer.evaluators.adversarial.cli:app"
+safety-toolkit = "sahajiva.safety_toolkit.evaluators.adversarial.cli:app"
 ```
 
-This registers the unified `safety-engineer` CLI command. The `adversarial` subcommand is the Phase 1 entry; Phase 2 adds `persona`, etc.
+This registers the unified `safety-toolkit` CLI command. The `adversarial` subcommand is the Phase 1 entry; Phase 2 adds `persona`, etc.
 
 ## 5. Acceptance criteria
 
 | # | Criterion | Verification |
 |---|---|---|
-| 1 | `safety-engineer --help` works | `test_cli.py` |
-| 2 | `safety-engineer eval adversarial --help` shows usage | `test_cli.py` |
+| 1 | `safety-toolkit --help` works | `test_cli.py` |
+| 2 | `safety-toolkit eval adversarial --help` shows usage | `test_cli.py` |
 | 3 | End-to-end CLI run with `--adapter langchain:my_agent:executor` + fixture scenarios produces output | `test_cli.py` |
 | 4 | `--format=json` produces valid AdversarialEvalReport JSON | test |
 | 5 | `--format=markdown` produces markdown via scorecard render_markdown | test |
@@ -128,7 +128,7 @@ Per implementation-overview.md §8. All 11 met.
 
 ## 8. Notes / gotchas
 
-- **`eval` is currently the only subcommand group** — Typer supports nested subcommands; structure as `app.add_typer(eval_app, name="eval")` so `safety-engineer eval adversarial` works (and future `safety-engineer eval persona`).
+- **`eval` is currently the only subcommand group** — Typer supports nested subcommands; structure as `app.add_typer(eval_app, name="eval")` so `safety-toolkit eval adversarial` works (and future `safety-toolkit eval persona`).
 - **Adapter spec parsing** is delegated to `build_adapter_from_spec` from task 3. CLI just passes the string through.
 - **Error messages must be actionable.** If adapter import fails, say "Could not import module X — is it installed?" not "ImportError".
 - **Use `typer.testing.CliRunner`** for tests.

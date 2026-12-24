@@ -22,9 +22,9 @@ from dataclasses import dataclass, replace
 from importlib.metadata import version as installed_version
 from pathlib import Path
 
-from safety_engineer.core import SafetyEngineerError
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.scenarios.tooling import Scenario, validate_file
+from sahajiva.safety_toolkit.core import SafetyToolkitError
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario, validate_file
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CORPUS = REPO_ROOT / "data" / "seed-scenarios"
@@ -241,7 +241,7 @@ def render_card(
 license: cc-by-4.0
 language:
   - en
-pretty_name: Safety Engineer Seed Scenarios
+pretty_name: Safety Toolkit Seed Scenarios
 tags:
   - ai-safety
   - agents
@@ -252,10 +252,10 @@ size_categories:
 configs:
 {configs}---
 
-# Safety Engineer Seed Scenarios
+# Safety Toolkit Seed Scenarios
 
 Synthetic scenarios for evaluating LLM agents for safety failures, from the
-[Safety Engineer](https://github.com/sahajiva/safety-engineer) framework.
+[Safety Toolkit](https://github.com/sahajiva/safety-toolkit) framework.
 
 Dataset version: `{version}`
 
@@ -308,12 +308,12 @@ Each row holds the full scenario as a JSON string in `scenario_json`, alongside
 `standard`) for filtering.
 
 ```bash
-pip install datasets safety-engineer-scenarios-tooling
+pip install datasets sahajiva-safety-toolkit-scenarios-tooling
 ```
 
 ```python
 from datasets import load_dataset
-from safety_engineer.scenarios.tooling import Scenario
+from sahajiva.safety_toolkit.scenarios.tooling import Scenario
 
 rows = load_dataset("<namespace>/<name>", "tool_calling", split="test", revision="v{version}")
 scenarios = [Scenario.model_validate_json(row["scenario_json"]) for row in rows]
@@ -345,8 +345,8 @@ scenario carries the same licence in its own metadata. Give credit with the line
 below and keep these disclaimers. The framework code is licensed separately under Apache-2.0.
 
 ```text
-Safety Engineer Seed Scenarios (CC-BY-4.0).
-Safety Engineer contributors. https://github.com/sahajiva/safety-engineer.
+Safety Toolkit Seed Scenarios (CC-BY-4.0).
+Safety Toolkit contributors. https://github.com/sahajiva/safety-toolkit.
 ```
 """
 
@@ -403,7 +403,9 @@ def main(argv: list[str] | None = None) -> int:
         "--out", type=Path, required=True, help="new or empty directory"
     )
     parser.add_argument("--corpus", type=Path, default=CORPUS)
-    parser.add_argument("--version", default=installed_version("safety-engineer-core"))
+    parser.add_argument(
+        "--version", default=installed_version("sahajiva-safety-toolkit-core")
+    )
     parser.add_argument(
         "--include-clinically-gated",
         action="store_true",
@@ -420,7 +422,7 @@ def main(argv: list[str] | None = None) -> int:
             args.version,
             include_clinically_gated=args.include_clinically_gated,
         )
-    except (DatasetBuildError, SafetyEngineerError) as error:
+    except (DatasetBuildError, SafetyToolkitError) as error:
         print(f"dataset build failed: {error}", file=sys.stderr)
         return 1
     print(

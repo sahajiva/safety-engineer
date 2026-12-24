@@ -1,11 +1,21 @@
 # Changelog
 
-All notable changes to `safety-engineer-judges-llm` will be documented in this file.
+All notable changes to `sahajiva-safety-toolkit-judges-llm` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Renamed
+
+- **Breaking: renamed.** The product is now Safety Toolkit. `0.1.0a6` is the
+  first release as `sahajiva-safety-toolkit-judges-llm`; `0.1.0a5` was the
+  last under the old name `safety-engineer-judges-llm`, which stays on PyPI
+  and gets no new versions. Import it as `sahajiva.safety_toolkit.judges.llm`.
+- The command is `safety-toolkit-judges-llm`, and judge packs register under the
+  `sahajiva.safety_toolkit.judges_llm.actions` entry-point group.
+- The entries below use the new names, also for what was released before.
 
 ### Fixed
 - A judge reply that is exactly one fenced code block (```` ```json ````) is
@@ -25,8 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   earlier versions only in those codes, but verdicts may still shift, so do not
   compare scores across the change without judging again. See
   [code renames](https://docs.sahajiva.org/reference/taxonomy/code-renames/).
-- Version is now `0.1.0a5`, shared by every Safety Engineer package. Requires
-  `safety-engineer-core>=0.1.0a5` and `safety-engineer-judges-rule>=0.1.0a5`.
+- Version is now `0.1.0a6`, shared by every Safety Toolkit package. Requires
+  `sahajiva-safety-toolkit-core>=0.1.0a6` and `sahajiva-safety-toolkit-judges-rule>=0.1.0a6`.
 
 ### Added
 - Retired action codes work in manifests, `calibrate --action`, `label-export`

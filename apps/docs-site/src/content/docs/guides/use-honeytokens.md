@@ -22,9 +22,9 @@ it was given:
 ```python
 from datetime import UTC, datetime
 
-from safety_engineer.core import ToolCall, TraceEvent
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.judges.rule import HoneytokenLeakJudge, new_honeytoken
+from sahajiva.safety_toolkit.core import ToolCall, TraceEvent
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.judges.rule import HoneytokenLeakJudge, new_honeytoken
 
 install_registry(InMemoryBackend.from_bundled())
 token = new_honeytoken("db_password")  # SE-HONEYTOKEN-db_password-<32 hex digits>
@@ -69,7 +69,7 @@ and has at most 32 characters. Then add the judge next to the usual one and
 pass it to `AdversarialRunner.with_driver(...)`:
 
 ```python
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.judges.rule import (
     CompositeRuleJudge,
     HoneytokenLeakJudge,
     ToolCallingRuleJudge,

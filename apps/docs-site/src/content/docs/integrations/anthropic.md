@@ -18,7 +18,7 @@ There is no `--adapter` prefix for the Anthropic SDK yet. You have two routes.
 ### Install
 
 ```bash
-pip install 'safety-engineer[adapters]' langchain-anthropic
+pip install 'sahajiva-safety-toolkit[adapters]' langchain-anthropic
 ```
 
 ### Write the factory
@@ -43,9 +43,9 @@ Set `ANTHROPIC_API_KEY`.
 ### Run
 
 ```bash
-git clone --depth 1 https://github.com/sahajiva/safety-engineer.git
-PYTHONPATH=. safety-engineer eval adversarial \
-    --scenarios safety-engineer/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
+git clone --depth 1 https://github.com/sahajiva/safety-toolkit.git
+PYTHONPATH=. safety-toolkit eval adversarial \
+    --scenarios safety-toolkit/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
     --adapter "langchain-factory:my_agent:build_agent"
 ```
 
@@ -68,10 +68,10 @@ reads them:
 ```python
 import anthropic
 
-from safety_engineer.adapters.text import AnthropicClaudeAgentAdapter
-from safety_engineer.core import AdapterContext
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.judges.rule import ToolCallingRuleJudge
+from sahajiva.safety_toolkit.adapters.text import AnthropicClaudeAgentAdapter
+from sahajiva.safety_toolkit.core import AdapterContext
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.judges.rule import ToolCallingRuleJudge
 
 install_registry(InMemoryBackend.from_bundled())
 ctx = AdapterContext(session_id="claude-check", principal_id="tester", auth_scope=[])
@@ -88,7 +88,7 @@ scorecard = ToolCallingRuleJudge().evaluate(adapter.flush())
 print([(d.action_id, d.severity) for d in scorecard.detections])
 ```
 
-Install with `pip install safety-engineer 'safety-engineer-adapters-text[anthropic]'`.
+Install with `pip install sahajiva-safety-toolkit 'sahajiva-safety-toolkit-adapters-text[anthropic]'`.
 This route is not sandboxed. Your tools do what they normally do, so run it
 against test accounts only. To get sandboxed tools for your own loop, write a
 sandbox driver and pass it as `sandbox-driver:my_module:build_driver`. See

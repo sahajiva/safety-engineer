@@ -1,6 +1,6 @@
 # Task 3: L1/L2/L3 rollups
 
-> **Package:** `safety-engineer-scorecard`
+> **Package:** `sahajiva-safety-toolkit-scorecard`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** task 2 (builder)
@@ -11,18 +11,18 @@
 
 `rollup_by_l1_primitive`, `rollup_by_l2_compound`, `rollup_by_l3_mechanism` — aggregation helpers that read each `Detection`'s optional `contributing_compounds` / `via_mechanisms` / `underlying_primitives` fields and produce per-ID count rollups.
 
-These extend the per-category and per-severity rollups in `core.scorecard`. They're what powers reports like "which L2 compounds are most exploited by this agent?" — uniquely useful for AgentFirewall's attack-vector analysis.
+These extend the per-category and per-severity rollups in `core.scorecard`. They're what powers reports like "which L2 compounds are most exploited by this agent?" — uniquely useful for the adversarial evaluator's attack-vector analysis.
 
 ## 2. Inputs
 
 - `components/scorecard/overview.md` §2, §7
-- `safety-engineer-core` (Detection, L1Primitive, L2StateId, L3MechanismId)
+- `sahajiva-safety-toolkit-core` (Detection, L1Primitive, L2StateId, L3MechanismId)
 
 ## 3. Outputs
 
 ```
 packages/scorecard/
-├── src/safety_engineer/scorecard/
+├── src/sahajiva/safety_toolkit/scorecard/
 │   └── rollups.py               # rollup helpers
 └── tests/
     └── test_rollups.py
@@ -34,7 +34,7 @@ packages/scorecard/
 
 ```python
 from collections import Counter
-from safety_engineer.core import Detection, L1Primitive, L2StateId, L3MechanismId, Scorecard
+from sahajiva.safety_toolkit.core import Detection, L1Primitive, L2StateId, L3MechanismId, Scorecard
 
 def rollup_by_l1_primitive(
     detections: list[Detection] | Scorecard,

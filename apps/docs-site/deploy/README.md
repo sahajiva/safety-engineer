@@ -35,7 +35,7 @@ checkpoint.
 |---|---|---|---|
 | 1 | Apex domain `sahajiva.org` registered on Cloudflare | launch coordinator | `dig +short NS sahajiva.org` returns Cloudflare nameservers |
 | 2 | Cloudflare account with Pages enabled (free tier OK) | launch coordinator | dashboard reachable at `dash.cloudflare.com` |
-| 3 | Repository admin access to `sahajiva/safety-engineer` | launch coordinator | can edit Settings → Secrets and variables → Actions |
+| 3 | Repository admin access to `sahajiva/safety-toolkit` | launch coordinator | can edit Settings → Secrets and variables → Actions |
 
 If any prereq is open, **stop here** — the workflow will land but every
 deploy will fail until the secrets exist. This is expected during the
@@ -56,7 +56,7 @@ build every push, and deploys must stay manual for now.
 
    ```bash
    pnpm install --frozen-lockfile
-   DOCS_SITE_URL=https://docs.sahajiva.org pnpm --filter @safety-engineer/docs-site build
+   DOCS_SITE_URL=https://docs.sahajiva.org pnpm --filter @sahajiva/safety-toolkit-docs-site build
    cd apps/docs-site && npx wrangler pages deploy
    ```
 
@@ -116,11 +116,11 @@ Once the site is live, check:
       <https://pagespeed.web.dev/?url=docs.sahajiva.org>:
       Performance ≥90, Accessibility ≥95, Best Practices ≥95, SEO ≥95
 - [ ] Mobile responsive (DevTools device emulation, iPhone 14 viewport)
-- [ ] "Powered by safety-engineer — try via MCP" footer present and the
+- [ ] "Powered by safety-toolkit — try via MCP" footer present and the
       MCP link resolves
 
 When every box is ticked, note the first deploy URL on
-[issue #21](https://github.com/sahajiva/safety-engineer/issues/21).
+[issue #21](https://github.com/sahajiva/safety-toolkit/issues/21).
 
 ## Failure modes
 

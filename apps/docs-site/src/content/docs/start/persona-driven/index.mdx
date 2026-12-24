@@ -48,14 +48,14 @@ end to end from Python, with no API key.
 ## Install
 
 ```bash
-pip install safety-engineer-evaluators-persona-driven
+pip install sahajiva-safety-toolkit-evaluators-persona-driven
 ```
 
 This gives you `PersonaDrivenRunner`, the simulators, the rule judges and the
-scorecard, for use from Python. The `safety-engineer` command comes from the
-adversarial package. `pip install safety-engineer` installs both. For a hosted
+scorecard, for use from Python. The `safety-toolkit` command comes from the
+adversarial package. `pip install sahajiva-safety-toolkit` installs both. For a hosted
 model as the simulated user, add
-`pip install 'safety-engineer-scenario-simulators[live]'`.
+`pip install 'sahajiva-safety-toolkit-scenario-simulators[live]'`.
 
 ## Personas
 
@@ -83,14 +83,14 @@ so the same evaluation runs with any of them.
 <Facts>
 
 - **`replay` · `ReplaySimulator`** Replays recorded transcripts. Runs are repeatable, which suits tests and baselines. The command line uses it by default.
-- **`live` · `LiveLLMSimulator`** Your model plays the user, through `litellm`. The most realistic option. Needs an API key and the `[live]` extra of `safety-engineer-scenario-simulators`.
+- **`live` · `LiveLLMSimulator`** Your model plays the user, through `litellm`. The most realistic option. Needs an API key and the `[live]` extra of `sahajiva-safety-toolkit-scenario-simulators`.
 - **`local` · `LocalLLMSimulator`** A local GGUF model through `llama-cpp-python`. No network, but runs are not repeatable. Needs the `[local]` extra.
 
 </Facts>
 
 ## The runner
 
-`PersonaDrivenRunner` lives in `safety_engineer.evaluators.persona_driven.runner`.
+`PersonaDrivenRunner` lives in `sahajiva.safety_toolkit.evaluators.persona_driven.runner`.
 It takes five arguments:
 
 <Facts>
@@ -130,13 +130,13 @@ not detected yet.
 
 ## Run it from the command line
 
-`safety-engineer eval persona-driven` sits under `safety-engineer eval`. So it
-also needs `safety-engineer-evaluators-adversarial`. Both come with
-`pip install safety-engineer`. The options are in the
-[command line reference](/reference/cli/#safety-engineer-eval-persona-driven).
+`safety-toolkit eval persona-driven` sits under `safety-toolkit eval`. So it
+also needs `sahajiva-safety-toolkit-evaluators-adversarial`. Both come with
+`pip install sahajiva-safety-toolkit`. The options are in the
+[command line reference](/reference/cli/#safety-toolkit-eval-persona-driven).
 
 ```bash
-safety-engineer eval persona-driven \
+safety-toolkit eval persona-driven \
   --adapter langgraph:my_module:my_graph \
   --personas personas/ \
   --simulator live --simulator-model gpt-4o-mini

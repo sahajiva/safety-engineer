@@ -11,7 +11,7 @@
 
 `MCPFooter.astro` component on every page + `/community/connect-via-mcp` setup guide + `/research/paper` page (arXiv link + abstract).
 
-The "Powered by safety-engineer — try the docs over MCP" footer is the on-brand credibility signal that turns docs visitors into MCP-curious users.
+The "Powered by safety-toolkit — try the docs over MCP" footer is the on-brand credibility signal that turns docs visitors into MCP-curious users.
 
 ## 2. Inputs
 
@@ -56,7 +56,7 @@ import Default from '@astrojs/starlight/components/Footer.astro';
 
 <footer class="mcp-footer">
   <p>
-    Powered by <strong>safety-engineer</strong> —
+    Powered by <strong>safety-toolkit</strong> —
     <a href="/community/connect-via-mcp/">try these docs over MCP</a>
     (works with Claude Desktop, Cursor, Continue, and any MCP-speaking client at
     <code>mcp.sahajiva.org</code>).
@@ -105,7 +105,7 @@ Full setup guide. Sections:
   - **Cursor** — `.cursor/mcp.json` snippet
   - **Continue** — config snippet
   - **Custom client** — using the `mcp` Python SDK
-- Available resources: `docs://safety-engineer/<path>`
+- Available resources: `docs://safety-toolkit/<path>`
 - Available tools: `get_page`, `search`
 - Troubleshooting
 

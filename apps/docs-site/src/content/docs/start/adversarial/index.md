@@ -46,13 +46,13 @@ and 101 advisory.
 ## Install
 
 ```bash
-pip install 'safety-engineer-evaluators-adversarial[llm]'
+pip install 'sahajiva-safety-toolkit-evaluators-adversarial[llm]'
 ```
 
-This gives you the `safety-engineer` command, with `eval adversarial`,
+This gives you the `safety-toolkit` command, with `eval adversarial`,
 `eval gate`, `registry` and `scaffold`. It also brings the rule judges, the
 scenario tooling, the scorecard and the text adapters. The `[llm]` extra adds
-LLM judges for `--judge llm` and `--judge composite`. `pip install safety-engineer`
+LLM judges for `--judge llm` and `--judge composite`. `pip install sahajiva-safety-toolkit`
 installs both evaluators. Your agent's own framework is yours to install.
 
 ## Next

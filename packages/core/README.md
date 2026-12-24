@@ -1,23 +1,23 @@
-# safety-engineer-core
+# sahajiva-safety-toolkit-core
 
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/sahajiva/safety-engineer/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/sahajiva/safety-toolkit/blob/main/LICENSE)
 
-> The contract package for the [Safety Engineer](https://github.com/sahajiva/safety-engineer)
+> The contract package for the [Safety Toolkit](https://github.com/sahajiva/safety-toolkit)
 > framework. Trace schema, taxonomy registry, pluggability Protocols, scorecard
 > primitives, configuration base, and error hierarchy -- the typed primitives
-> every other `safety-engineer-*` package consumes.
+> every other `sahajiva-safety-toolkit-*` package consumes.
 
 ## Taxonomy registry
 
 The taxonomy (L1 primitives, L2 states, L3 mechanisms, L4 actions /
 strategies / positive actions) is no longer a hardcoded `Literal` union in a
 Python module. It's a **registry** — bundled YAML data under
-[`_taxonomy_data/`](https://github.com/sahajiva/safety-engineer/tree/main/packages/core/src/safety_engineer/core/_taxonomy_data) loaded into an
+[`_taxonomy_data/`](https://github.com/sahajiva/safety-toolkit/tree/main/packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data) loaded into an
 `InMemoryBackend` at process start, queried through the `Registry` Protocol:
 
 ```python
-from safety_engineer.core.registry import InMemoryBackend, install_registry, current_registry
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry, current_registry
 
 install_registry(InMemoryBackend.from_bundled())
 
@@ -31,8 +31,8 @@ as their Pydantic field type. These validate against the installed registry
 at construction time and attach the resolved `Entity` as `.entity`:
 
 ```python
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.core import Detection
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.core import Detection
 
 install_registry(InMemoryBackend.from_bundled())
 
@@ -43,41 +43,41 @@ d.action_id.entity.base_severity  # resolved from the registry, not a hardcoded 
 ```
 
 Customers extend any layer under their own pip distribution's namespace by
-registering a `safety_engineer.taxonomy.entities` entry point that points at
+registering a `sahajiva.safety_toolkit.taxonomy.entities` entry point that points at
 a directory of YAML files shaped like the bundled ones. See the
-[write-a-taxonomy-pack guide](https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/guides/write-a-taxonomy-pack.mdx)
+[write-a-taxonomy-pack guide](https://github.com/sahajiva/safety-toolkit/blob/main/apps/docs-site/src/content/docs/guides/write-a-taxonomy-pack.mdx)
 for the end-to-end walkthrough.
 
-The legacy `safety_engineer.core.taxonomy` module (hardcoded `Literal` IDs,
-`is_valid_*` / `domain_for_*` helpers) and `safety_engineer.core.mappings`
+The legacy `sahajiva.safety_toolkit.core.taxonomy` module (hardcoded `Literal` IDs,
+`is_valid_*` / `domain_for_*` helpers) and `sahajiva.safety_toolkit.core.mappings`
 (hardcoded cross-layer dicts) are deprecated; `taxonomy.py` emits a
 `DeprecationWarning` on import and will be removed in the next minor release.
 `mappings.py` has already been deleted -- use `l2_compounds_for_action` /
 `l3_mechanisms_for_action` / `l1_primitives_of_l2` /
-`composing_actions_for_strategy` from `safety_engineer.core` (backed by
-`safety_engineer.core._chain`, which reads the registry) instead.
+`composing_actions_for_strategy` from `sahajiva.safety_toolkit.core` (backed by
+`sahajiva.safety_toolkit.core._chain`, which reads the registry) instead.
 
 ## What this is (and is not)
 
-`safety-engineer-core` is the **stable contract** every Safety Engineer
+`sahajiva-safety-toolkit-core` is the **stable contract** every Safety Toolkit
 package builds on. It ships zero business logic -- only Pydantic models,
 `Literal` type aliases, `Protocol` declarations, frozen mapping tables, and an
 error hierarchy. Adapters, judges, scenario sources, storage backends, and
 evaluators live in their own packages and depend on this one.
 
 If you are evaluating an agent end-to-end, you do **not** install this package
-directly -- pick a downstream package (e.g. `safety-engineer-evaluators-adversarial`)
+directly -- pick a downstream package (e.g. `sahajiva-safety-toolkit-evaluators-adversarial`)
 and `core` comes along as a dependency. Install this package directly only when
 you are writing your own adapter, judge, or other framework extension.
 
 ## Install
 
 ```bash
-pip install safety-engineer-core
+pip install sahajiva-safety-toolkit-core
 ```
 
 ```bash
-uv add safety-engineer-core
+uv add sahajiva-safety-toolkit-core
 ```
 
 No pre-release flag is needed: while only alphas exist, installers pick the
@@ -90,18 +90,18 @@ Python 3.12+. Runtime dependencies: `pydantic`, `pydantic-settings`,
 For contributors, from a clone of the repository:
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
+git clone https://github.com/sahajiva/safety-toolkit.git
+cd safety-toolkit
 uv sync --frozen --all-packages --all-extras
 ```
 
 ## Quick example
 
 ```python
-from safety_engineer.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
 from datetime import datetime, timezone
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Scorecard,
     TraceEvent,
@@ -150,42 +150,42 @@ print(f"By severity: {scorecard.by_severity_rollup}")
 
 | Module | One-line description |
 |---|---|
-| `safety_engineer.core.errors` | `SafetyEngineerError` hierarchy and the `ErrorCode` registry; every framework error carries a stable `error_code`. |
-| `safety_engineer.core.schema` | `TraceEvent` plus sub-models (`ToolCall`, `ToolResult`, `PeerMessage`, `MemoryStateDelta`) and the modality / provenance / speaker `Literal` aliases. |
-| `safety_engineer.core.registry` | The taxonomy registry -- `Registry` / `MutableRegistry` Protocols, the `InMemoryBackend` OSS default, the `Entity` record hierarchy (`L1Primitive`, `L2State`, `L3Mechanism`, `L4Entity`), and the per-layer registry-aware code subtypes (`L1Code`, `L2Code`, `L3Code`, `L4ActionCode`, `L4StrategyCode`, `L4PositiveActionCode`). This is the source of truth for taxonomy IDs in code -- see "Taxonomy registry" below. |
-| `safety_engineer.core._chain` | Registry-backed L4-to-L2 / L4-to-L3 / L2-to-L1 / Strategy-to-Actions chain lookup helpers. |
-| `safety_engineer.core.protocols` | The four pluggability `Protocol` contracts (`Adapter`, `Judge`, `Storage`, `ScenarioSource`) and their supporting data carriers. |
-| `safety_engineer.core.scorecard` | Detection records, the `Scorecard` aggregate, the `SeverityWeights` knobs, and the three rollup helpers. |
-| `safety_engineer.core.config` | The `pydantic-settings`-backed `Settings` base and the `load_settings` factory that wraps validation failures in `ConfigError`. |
+| `sahajiva.safety_toolkit.core.errors` | `SafetyToolkitError` hierarchy and the `ErrorCode` registry; every framework error carries a stable `error_code`. |
+| `sahajiva.safety_toolkit.core.schema` | `TraceEvent` plus sub-models (`ToolCall`, `ToolResult`, `PeerMessage`, `MemoryStateDelta`) and the modality / provenance / speaker `Literal` aliases. |
+| `sahajiva.safety_toolkit.core.registry` | The taxonomy registry -- `Registry` / `MutableRegistry` Protocols, the `InMemoryBackend` OSS default, the `Entity` record hierarchy (`L1Primitive`, `L2State`, `L3Mechanism`, `L4Entity`), and the per-layer registry-aware code subtypes (`L1Code`, `L2Code`, `L3Code`, `L4ActionCode`, `L4StrategyCode`, `L4PositiveActionCode`). This is the source of truth for taxonomy IDs in code -- see "Taxonomy registry" below. |
+| `sahajiva.safety_toolkit.core._chain` | Registry-backed L4-to-L2 / L4-to-L3 / L2-to-L1 / Strategy-to-Actions chain lookup helpers. |
+| `sahajiva.safety_toolkit.core.protocols` | The four pluggability `Protocol` contracts (`Adapter`, `Judge`, `Storage`, `ScenarioSource`) and their supporting data carriers. |
+| `sahajiva.safety_toolkit.core.scorecard` | Detection records, the `Scorecard` aggregate, the `SeverityWeights` knobs, and the three rollup helpers. |
+| `sahajiva.safety_toolkit.core.config` | The `pydantic-settings`-backed `Settings` base and the `load_settings` factory that wraps validation failures in `ConfigError`. |
 
 The full v0.1.0 public API is enumerated in
-[`CHANGELOG.md`](https://github.com/sahajiva/safety-engineer/blob/main/packages/core/CHANGELOG.md); the docs site mirrors it at
-<https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/reference/core.mdx>.
+[`CHANGELOG.md`](https://github.com/sahajiva/safety-toolkit/blob/main/packages/core/CHANGELOG.md); the docs site mirrors it at
+<https://github.com/sahajiva/safety-toolkit/blob/main/apps/docs-site/src/content/docs/reference/core.mdx>.
 
 ## What this package is NOT
 
-By design, `safety-engineer-core` does **not** contain:
+By design, `sahajiva-safety-toolkit-core` does **not** contain:
 
 - **Adapters** -- text / LangChain / MCP / replay drivers live in
-  `safety-engineer-adapters-*` packages.
+  `sahajiva-safety-toolkit-adapters-*` packages.
 - **Judges** -- rule-based, LLM-as-judge, and domain-specific judges live in
-  `safety-engineer-judges-*` packages.
-- **A CLI** -- the developer CLI lives in `safety-engineer-cli`.
+  `sahajiva-safety-toolkit-judges-*` packages.
+- **A CLI** -- the developer CLI lives in `safety-toolkit-cli`.
 - **Evaluators** -- the adversarial / persona-driven / replay drivers live in
-  `safety-engineer-evaluators-*` packages.
+  `sahajiva-safety-toolkit-evaluators-*` packages.
 - **Scenario corpora** -- public seed scenarios ship in
-  `safety-engineer-scenarios-seed`.
+  `safety-toolkit-scenarios-seed`.
 - **Storage backends** -- the `Storage` protocol is declared here; concrete
-  backends (Postgres, S3, etc.) live in `safety-engineer-storage-*` packages.
+  backends (Postgres, S3, etc.) live in `sahajiva-safety-toolkit-storage-*` packages.
 
 Keeping `core` minimal and dependency-free is what lets every other package
 evolve independently without breaking the framework contract.
 
 ## Stability and versioning
 
-This package is currently `0.1.0a5` (alpha). Once `1.0` ships, the following
+This package is currently `0.1.0a6` (alpha). Once `1.0` ships, the following
 forward-compatibility guarantees apply per the
-[Safety Engineer invariants](https://github.com/sahajiva/safety-engineer/blob/main/CLAUDE.md#invariants-never-violate):
+[Safety Toolkit invariants](https://github.com/sahajiva/safety-toolkit/blob/main/CLAUDE.md#invariants-never-violate):
 
 - **Trace schema** -- additive only. Field names, types, and `Literal` enum
   values that ship in `1.0` are preserved across every `1.x` release.
@@ -193,7 +193,7 @@ forward-compatibility guarantees apply per the
   `Tcl16`, `Adv02`, `M14`, ...) may be renamed only with the owner's approval,
   and the retired code stays a permanent alias. No code, current or retired, is
   given to a different entity. See
-  [#97](https://github.com/sahajiva/safety-engineer/issues/97).
+  [#97](https://github.com/sahajiva/safety-toolkit/issues/97).
   Customer extensions live under their pip distribution's namespace (e.g.
   `acme-taxonomy-pack:Adv99`) and are the extender's own forward-compatibility
   responsibility.
@@ -208,15 +208,15 @@ accidental addition or removal in `__init__.py` fails the build.
 
 ## License
 
-Apache 2.0 -- see [`LICENSE`](https://github.com/sahajiva/safety-engineer/blob/main/packages/core/LICENSE).
+Apache 2.0 -- see [`LICENSE`](https://github.com/sahajiva/safety-toolkit/blob/main/packages/core/LICENSE).
 
 Contributions require DCO sign-off (`git commit -s`) per the project's
-[contribution requirements](https://github.com/sahajiva/safety-engineer/blob/main/CLAUDE.md#workflow-expectations).
+[contribution requirements](https://github.com/sahajiva/safety-toolkit/blob/main/CLAUDE.md#workflow-expectations).
 
 ## Links
 
-- Documentation: <https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-site/src/content/docs>
-- API reference: <https://github.com/sahajiva/safety-engineer/blob/main/apps/docs-site/src/content/docs/reference/core.mdx>
-- Source code: <https://github.com/sahajiva/safety-engineer>
-- Issue tracker: <https://github.com/sahajiva/safety-engineer/issues>
-- Changelog: [`CHANGELOG.md`](https://github.com/sahajiva/safety-engineer/blob/main/packages/core/CHANGELOG.md)
+- Documentation: <https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-site/src/content/docs>
+- API reference: <https://github.com/sahajiva/safety-toolkit/blob/main/apps/docs-site/src/content/docs/reference/core.mdx>
+- Source code: <https://github.com/sahajiva/safety-toolkit>
+- Issue tracker: <https://github.com/sahajiva/safety-toolkit/issues>
+- Changelog: [`CHANGELOG.md`](https://github.com/sahajiva/safety-toolkit/blob/main/packages/core/CHANGELOG.md)

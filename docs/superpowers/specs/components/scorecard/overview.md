@@ -1,8 +1,8 @@
 # packages/scorecard — Overview
 
-> **Package:** `safety-engineer-scorecard` (PyPI) → `safety_engineer.scorecard` (Python import path)
+> **Package:** `sahajiva-safety-toolkit-scorecard` (PyPI) → `sahajiva.safety_toolkit.scorecard` (Python import path)
 > **Status:** Phase 1
-> **Depends on:** `safety-engineer-core`
+> **Depends on:** `sahajiva-safety-toolkit-core`
 > **Gating dependency:** `core` ≥ `0.1.0-rcN` on TestPyPI (uses Scorecard, Detection, taxonomy IDs, mappings)
 > **Companion docs:** `2026-05-14-phase-1.md` §3.6, `components/core/overview.md`
 
@@ -17,7 +17,7 @@ Phase 1 is single-session focused. Multi-session trajectory analysis (RecS01–R
 ## 2. Public API
 
 ```python
-from safety_engineer.scorecard import (
+from sahajiva.safety_toolkit.scorecard import (
     SessionScorecardBuilder,         # accumulates Detections, emits a Scorecard
     StrategyDetector,                # single-session strategy detection (co-occurrence-based)
     # Renderers
@@ -40,7 +40,7 @@ from safety_engineer.scorecard import (
 packages/scorecard/
 ├── pyproject.toml
 ├── README.md
-├── src/safety_engineer/scorecard/
+├── src/sahajiva/safety_toolkit/scorecard/
 │   ├── __init__.py
 │   ├── builder.py                 # SessionScorecardBuilder
 │   ├── strategy.py                # StrategyDetector (single-session)
@@ -66,7 +66,7 @@ packages/scorecard/
 
 ## 4. Dependencies
 
-- `safety-engineer-core>=0.1.0`
+- `sahajiva-safety-toolkit-core>=0.1.0`
 - `pydantic>=2.0` (via core)
 - `rich>=13.0` (for table rendering)
 - Dev: `pytest`
@@ -88,7 +88,7 @@ Coverage target: ≥90%.
 | Phase | What changes |
 |---|---|
 | **Phase 1** | Single-session builder + strategy detection skeleton + JSON/markdown/table rendering + L1/L2/L3 rollups |
-| Phase 2 | Multi-session trajectory analysis (real `MultiSessionStrategyDetector` replacing the skeleton); per-persona aggregation for RecoSafe |
+| Phase 2 | Multi-session trajectory analysis (real `MultiSessionStrategyDetector` replacing the skeleton); per-persona aggregation for persona-driven evaluator |
 | Phase 3 | Regulation-mapped evidence rollups |
 | Phase 4 | Cross-customer benchmark scorecards (anonymized cohort comparisons) |
 
@@ -125,7 +125,7 @@ Total: 8 tasks, ~12h. Tasks 3, 5, 6, 7 highly parallelizable.
 ## 9. Acceptance criteria for the package as a whole
 
 1. All 8 task PRs merged
-2. Package on TestPyPI as `safety-engineer-scorecard==0.1.0-rcN`
+2. Package on TestPyPI as `sahajiva-safety-toolkit-scorecard==0.1.0-rcN`
 3. `SessionScorecardBuilder` produces identical Scorecards to `core.Scorecard.from_detections(...)` for the same Detection inputs
 4. L1/L2/L3 rollups correctly count Detections per ID (verified on fixture corpus)
 5. Strategy detection identifies known co-occurrence patterns from fixtures (e.g., Rec02+Rec03 → potential RecS06)

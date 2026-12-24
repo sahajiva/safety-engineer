@@ -8,7 +8,7 @@ sidebar:
 
 import Cards from '../../../components/Cards.astro';
 
-Safety Engineer has two evaluators. Pick by the question you want answered.
+Safety Toolkit has two evaluators. Pick by the question you want answered.
 
 <Cards columns={2}>
 
@@ -33,14 +33,14 @@ There is no combined command and no merged report yet. To run both today:
 1. Run each against the same agent, with `--format json --output`.
 2. You get two results. The adversarial report is one JSON object. The
    persona-driven result is a JSON list with one entry per persona.
-3. Gate CI on the adversarial report with `safety-engineer eval gate`. The
+3. Gate CI on the adversarial report with `safety-toolkit eval gate`. The
    persona-driven command has no gate options.
 
 To add both up in one scorecard, use Python. Each scenario and each session
 gives a `Scorecard`, and `aggregate_scorecards` sums any list of them:
 
 ```python
-from safety_engineer.scorecard import aggregate_scorecards
+from sahajiva.safety_toolkit.scorecard import aggregate_scorecards
 
 adversarial = list(adversarial_runner.run(scenarios))        # AdversarialRunner
 persona = persona_runner.evaluate_persona(persona_config)    # PersonaDrivenRunner

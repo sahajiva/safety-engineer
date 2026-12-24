@@ -24,7 +24,7 @@ Provides fresh content within ~5 minutes of a commit to the docs without needing
 
 ```
 apps/docs-mcp/
-├── src/safety_engineer_docs_mcp/
+├── src/safety_toolkit_docs_mcp/
 │   └── webhook.py               # WebhookHandler
 └── tests/
     └── test_webhook.py

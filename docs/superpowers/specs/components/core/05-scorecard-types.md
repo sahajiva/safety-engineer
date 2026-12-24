@@ -1,6 +1,6 @@
 # Task 5: Scorecard types
 
-> **Package:** `safety-engineer-core` (`packages/core/`)
+> **Package:** `sahajiva-safety-toolkit-core` (`packages/core/`)
 > **Status:** Phase 1 task
 > **Dependencies:** task 2 (trace-schema), task 3a (taxonomy-ids), task 4 (protocols)
 > **Parallelizable with:** task 3b (taxonomy-mappings) — Detection optional fields use types from 3a; mapping-table values that judges populate at runtime come from 3b, but this task's tests don't require 3b to ship first
@@ -28,11 +28,11 @@ Implement the data types and primitive helpers for scorecards: `Detection`, `Pos
 
 ```
 packages/core/
-├── src/safety_engineer/core/
+├── src/sahajiva/safety_toolkit/core/
 │   └── scorecard.py                       # Detection / Scorecard / SeverityWeights + rollup helpers
 ├── tests/
 │   └── test_scorecard.py
-└── src/safety_engineer/core/__init__.py   # extended to re-export scorecard symbols
+└── src/sahajiva/safety_toolkit/core/__init__.py   # extended to re-export scorecard symbols
 ```
 
 ## 4. Implementation notes
@@ -196,7 +196,7 @@ def rollup_by_severity(detections: list[Detection]) -> dict[Severity, int]:
 | 10 | `Scorecard.from_detections(...)` constructs a complete scorecard with all rollups populated | `test_scorecard.py` |
 | 11 | `Scorecard` JSON round-trip works | `test_scorecard.py` |
 | 12 | Type check passes (pyright strict) | `pyright src/` |
-| 13 | Coverage ≥90% on `scorecard.py` | `pytest --cov=safety_engineer.core.scorecard` |
+| 13 | Coverage ≥90% on `scorecard.py` | `pytest --cov=sahajiva.safety_toolkit.core.scorecard` |
 | 14 | `__init__.py` exports: Detection, PositiveActionDetection, StrategyDetection, Scorecard, SeverityWeights, compute_severity_weighted_score, rollup_by_category, rollup_by_severity | `test_public_api.py` (added in task 7) |
 | 15 | `Judge.evaluate` forward reference in `protocols.py` resolves to `Scorecard` from this module | pyright validates; `Judge.evaluate.__annotations__["return"]` is `Scorecard` |
 

@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship the new `safety_engineer.core.registry` subpackage — Entity Pydantic models, `Registry` + `MutableRegistry` Protocols, errors, an `InMemoryBackend` that supports the full read+write surface, an entry-point loader for `safety_engineer.taxonomy.entities`, six bundled YAML data files (l1, l2, l3, l4_recommendation, l4_tool_calling, l4_advisory) generated from the existing taxonomy, plus conformance / integrity / taxonomy-doc round-trip tests and a customer-extension fixture. **This plan does NOT touch consumer code.** `Detection.action_id` validation, `judges-llm` manifest validators, and the cutover from the old Literal unions all happen in Plan B (`se-llr`).
+**Goal:** Ship the new `sahajiva.safety_toolkit.core.registry` subpackage — Entity Pydantic models, `Registry` + `MutableRegistry` Protocols, errors, an `InMemoryBackend` that supports the full read+write surface, an entry-point loader for `sahajiva.safety_toolkit.taxonomy.entities`, six bundled YAML data files (l1, l2, l3, l4_recommendation, l4_tool_calling, l4_advisory) generated from the existing taxonomy, plus conformance / integrity / taxonomy-doc round-trip tests and a customer-extension fixture. **This plan does NOT touch consumer code.** `Detection.action_id` validation, `judges-llm` manifest validators, and the cutover from the old Literal unions all happen in Plan B (`se-llr`).
 
-**Architecture:** Per `docs/superpowers/specs/2026-06-03-taxonomy-extensibility-design.md`. `Entity` (per-layer Pydantic subclasses with `id: UUID`, `code: str`, `aliases`, `display_name`, `description`, layer-specific cross-references) → `Registry` Protocol (read API: lookup, enumerate, search, cross-layer joins) → `MutableRegistry` Protocol (write API: add, update, deprecate, alias, bulk import/export, history) → pluggable Backend. The OSS default is `InMemoryBackend.from_bundled()` which loads `_taxonomy_data/*.yaml` plus every `safety_engineer.taxonomy.entities` entry-point overlay. Mutations apply to the in-memory dict and are not persisted unless the caller invokes `export_yaml`. `history()` returns `[]` (no audit log in OSS).
+**Architecture:** Per `docs/superpowers/specs/2026-06-03-taxonomy-extensibility-design.md`. `Entity` (per-layer Pydantic subclasses with `id: UUID`, `code: str`, `aliases`, `display_name`, `description`, layer-specific cross-references) → `Registry` Protocol (read API: lookup, enumerate, search, cross-layer joins) → `MutableRegistry` Protocol (write API: add, update, deprecate, alias, bulk import/export, history) → pluggable Backend. The OSS default is `InMemoryBackend.from_bundled()` which loads `_taxonomy_data/*.yaml` plus every `sahajiva.safety_toolkit.taxonomy.entities` entry-point overlay. Mutations apply to the in-memory dict and are not persisted unless the caller invokes `export_yaml`. `history()` returns `[]` (no audit log in OSS).
 
 **Tech Stack:** Python 3.11+, Pydantic v2, PyYAML, `importlib.metadata`, pytest, ruff, pyright strict, uv workspace, hatchling build.
 
@@ -12,7 +12,7 @@
 
 **Out of scope (deferred to Plan B / `se-llr`):**
 - Migrating `Detection.action_id` and other taxonomy-typed Pydantic fields off closed Literal unions
-- Deleting `packages/core/src/safety_engineer/core/mappings.py`
+- Deleting `packages/core/src/sahajiva/safety_toolkit/core/mappings.py`
 - Wiring `install_registry` at CLI / server / test entry points
 - Updating `judges-llm` `Manifest.action_id` validators
 - Updating `judges-rule` consumers
@@ -22,11 +22,11 @@
 
 ## File structure
 
-All new files live under `packages/core/src/safety_engineer/core/registry/`. The old `taxonomy.py` and `mappings.py` modules stay in place untouched (they get deprecated and replaced in Plan B).
+All new files live under `packages/core/src/sahajiva/safety_toolkit/core/registry/`. The old `taxonomy.py` and `mappings.py` modules stay in place untouched (they get deprecated and replaced in Plan B).
 
 ```
 packages/core/
-├── src/safety_engineer/core/
+├── src/sahajiva/safety_toolkit/core/
 │   ├── registry/                                       # NEW subpackage
 │   │   ├── __init__.py                                 # public API surface
 │   │   ├── entities.py                                 # Pydantic Entity + per-layer subclasses
@@ -35,7 +35,7 @@ packages/core/
 │   │   ├── records.py                                  # RegistryStats, ImportReport, ChangeRecord, ValidationError
 │   │   ├── in_memory.py                                # InMemoryBackend
 │   │   ├── yaml_io.py                                  # YAML load/save helpers
-│   │   ├── entry_points.py                             # safety_engineer.taxonomy.entities discovery
+│   │   ├── entry_points.py                             # sahajiva.safety_toolkit.taxonomy.entities discovery
 │   │   ├── singleton.py                                # current_registry / install_registry / reset_registry
 │   │   └── _bundled_layout.py                          # constants: _taxonomy_data/ path, expected file names
 │   └── _taxonomy_data/                                 # NEW bundled data
@@ -100,9 +100,9 @@ The migration script (`scripts/migrate_taxonomy_to_yaml.py`) reads the existing 
 ## Task 1: Scaffold the registry subpackage
 
 **Files:**
-- Create: `packages/core/src/safety_engineer/core/registry/__init__.py`
-- Create: `packages/core/src/safety_engineer/core/registry/_bundled_layout.py`
-- Create: `packages/core/src/safety_engineer/core/_taxonomy_data/.gitkeep` (placeholder; YAML lands in Task 14)
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/__init__.py`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/_bundled_layout.py`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/.gitkeep` (placeholder; YAML lands in Task 14)
 - Create: `packages/core/tests/registry/__init__.py`
 - Create: `packages/core/tests/registry/conftest.py`
 
@@ -146,14 +146,14 @@ BUNDLED_FILES: Final[tuple[str, ...]] = (
     "l4_advisory.yaml",
 )
 
-ENTRY_POINT_GROUP: Final[str] = "safety_engineer.taxonomy.entities"
+ENTRY_POINT_GROUP: Final[str] = "sahajiva.safety_toolkit.taxonomy.entities"
 ```
 
 - [ ] **Step 3: Create the `_taxonomy_data/.gitkeep` placeholder**
 
 ```bash
-mkdir -p packages/core/src/safety_engineer/core/_taxonomy_data
-touch packages/core/src/safety_engineer/core/_taxonomy_data/.gitkeep
+mkdir -p packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data
+touch packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/.gitkeep
 ```
 
 - [ ] **Step 4: Create the test scaffolding**
@@ -176,19 +176,19 @@ from __future__ import annotations
 Run:
 ```bash
 cd packages/core
-UV_INDEX_URL=https://pypi.org/simple uv run --active python -c "from safety_engineer.core import registry; print(registry.__all__)"
+UV_INDEX_URL=https://pypi.org/simple uv run --active python -c "from sahajiva.safety_toolkit.core import registry; print(registry.__all__)"
 ```
 Expected: `[]`
 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/ \
-        packages/core/src/safety_engineer/core/_taxonomy_data/ \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/ \
+        packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/ \
         packages/core/tests/registry/
 git commit -s -m "chore(core): scaffold registry subpackage [se-qet task 1]
 
-Adds packages/core/src/safety_engineer/core/registry/ skeleton
+Adds packages/core/src/sahajiva/safety_toolkit/core/registry/ skeleton
 (__init__.py, _bundled_layout.py) plus the _taxonomy_data/ placeholder
 directory and tests/registry/ scaffold. Subsequent tasks add the
 Entity records, Protocols, InMemoryBackend, bundled YAML, and tests."
@@ -199,7 +199,7 @@ Entity records, Protocols, InMemoryBackend, bundled YAML, and tests."
 ## Task 2: Entity Pydantic models
 
 **Files:**
-- Create: `packages/core/src/safety_engineer/core/registry/entities.py`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/entities.py`
 - Create: `packages/core/tests/registry/test_entities.py`
 
 - [ ] **Step 1: Write the failing test**
@@ -216,7 +216,7 @@ from uuid import UUID, uuid4
 import pytest
 from pydantic import ValidationError
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Entity,
     L1Primitive,
     L2State,
@@ -397,12 +397,12 @@ def test_entity_union_round_trip() -> None:
 cd packages/core
 UV_INDEX_URL=https://pypi.org/simple uv run --active pytest tests/registry/test_entities.py -v --no-cov -p no:rerunfailures
 ```
-Expected: collection error (`safety_engineer.core.registry.entities` doesn't exist yet).
+Expected: collection error (`sahajiva.safety_toolkit.core.registry.entities` doesn't exist yet).
 
 - [ ] **Step 3: Implement `entities.py`**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/entities.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry/entities.py
 # SPDX-License-Identifier: Apache-2.0
 """Entity Pydantic models — typed records for every L1-L4 taxonomy entry.
 
@@ -502,7 +502,7 @@ Expected: 12 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/entities.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/entities.py \
         packages/core/tests/registry/test_entities.py
 git commit -s -m "feat(core): registry Entity records (Pydantic) [se-qet task 2]
 
@@ -518,7 +518,7 @@ l3_mechanisms/composed_of for L4)."
 ## Task 3: Error hierarchy
 
 **Files:**
-- Create: `packages/core/src/safety_engineer/core/registry/errors.py`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/errors.py`
 - Create: `packages/core/tests/registry/test_errors.py`
 
 - [ ] **Step 1: Write the failing test**
@@ -532,8 +532,8 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core.errors import SafetyEngineerError
-from safety_engineer.core.registry.errors import (
+from sahajiva.safety_toolkit.core.errors import SafetyToolkitError
+from sahajiva.safety_toolkit.core.registry.errors import (
     TaxonomyCollisionError,
     TaxonomyError,
     TaxonomyNamespaceError,
@@ -552,8 +552,8 @@ def test_all_subclass_taxonomy_error() -> None:
         assert issubclass(cls, TaxonomyError)
 
 
-def test_taxonomy_error_subclasses_safety_engineer_error() -> None:
-    assert issubclass(TaxonomyError, SafetyEngineerError)
+def test_taxonomy_error_subclasses_safety_toolkit_error() -> None:
+    assert issubclass(TaxonomyError, SafetyToolkitError)
 
 
 def test_collision_error_carries_offending_id() -> None:
@@ -594,17 +594,17 @@ def test_errors_are_raisable() -> None:
 ```bash
 UV_INDEX_URL=https://pypi.org/simple uv run --active pytest tests/registry/test_errors.py -v --no-cov -p no:rerunfailures
 ```
-Expected: ImportError on `safety_engineer.core.registry.errors`.
+Expected: ImportError on `sahajiva.safety_toolkit.core.registry.errors`.
 
 - [ ] **Step 3: Implement `errors.py`**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/errors.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry/errors.py
 # SPDX-License-Identifier: Apache-2.0
 """Registry error hierarchy.
 
 All registry exceptions descend from :class:`TaxonomyError`, which itself
-subclasses the package-wide :class:`SafetyEngineerError`. This keeps
+subclasses the package-wide :class:`SafetyToolkitError`. This keeps
 registry failures catchable as a group while still allowing callers to
 distinguish lookup misses from collisions.
 """
@@ -613,7 +613,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from safety_engineer.core.errors import SafetyEngineerError
+from sahajiva.safety_toolkit.core.errors import SafetyToolkitError
 
 __all__ = [
     "TaxonomyError",
@@ -624,7 +624,7 @@ __all__ = [
 ]
 
 
-class TaxonomyError(SafetyEngineerError):
+class TaxonomyError(SafetyToolkitError):
     """Base class for registry errors."""
 
 
@@ -674,12 +674,12 @@ class TaxonomyNamespaceError(TaxonomyError):
         self.attempted_code = attempted_code
 ```
 
-- [ ] **Step 4: Confirm `SafetyEngineerError` is the right base**
+- [ ] **Step 4: Confirm `SafetyToolkitError` is the right base**
 
 The error chain expects a parent class. Verify:
 
 ```bash
-grep -n "class SafetyEngineerError" packages/core/src/safety_engineer/core/errors.py
+grep -n "class SafetyToolkitError" packages/core/src/sahajiva/safety_toolkit/core/errors.py
 ```
 Expected: a single line of output showing the class definition. If the symbol doesn't exist (it should — the codebase has had this hierarchy for a long time), stop and ask the orchestrator before continuing.
 
@@ -693,12 +693,12 @@ Expected: 7 passed.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/errors.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/errors.py \
         packages/core/tests/registry/test_errors.py
 git commit -s -m "feat(core): registry error hierarchy [se-qet task 3]
 
 TaxonomyError + four subclasses (Collision, NotFound, Validation,
-Namespace) all descend from SafetyEngineerError so registry failures
+Namespace) all descend from SafetyToolkitError so registry failures
 remain catchable as a group."
 ```
 
@@ -707,7 +707,7 @@ remain catchable as a group."
 ## Task 4: Records (RegistryStats, ImportReport, ChangeRecord, ValidationError record)
 
 **Files:**
-- Create: `packages/core/src/safety_engineer/core/registry/records.py`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/records.py`
 - Append to: `packages/core/tests/registry/test_entities.py` is wrong; use a new file
 - Create: `packages/core/tests/registry/test_records.py`
 
@@ -723,7 +723,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from safety_engineer.core.registry.records import (
+from sahajiva.safety_toolkit.core.registry.records import (
     ChangeRecord,
     ImportReport,
     RegistryStats,
@@ -793,7 +793,7 @@ Expected: ImportError.
 - [ ] **Step 3: Implement `records.py`**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/records.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry/records.py
 # SPDX-License-Identifier: Apache-2.0
 """Auxiliary records returned by the registry: stats, import reports, change history, validation issues."""
 
@@ -873,7 +873,7 @@ Expected: 4 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/records.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/records.py \
         packages/core/tests/registry/test_records.py
 git commit -s -m "feat(core): registry records (stats, import report, change record, validation issue) [se-qet task 4]"
 ```
@@ -883,14 +883,14 @@ git commit -s -m "feat(core): registry records (stats, import report, change rec
 ## Task 5: Registry + MutableRegistry Protocols
 
 **Files:**
-- Create: `packages/core/src/safety_engineer/core/registry/protocols.py`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/protocols.py`
 
 This task is types-only — no implementation, just the typed Protocols that the InMemoryBackend implements in Tasks 6-13. Tests for the protocol surface land alongside the backend in those tasks.
 
 - [ ] **Step 1: Implement `protocols.py`**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/protocols.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry/protocols.py
 # SPDX-License-Identifier: Apache-2.0
 """Registry + MutableRegistry Protocols.
 
@@ -908,8 +908,8 @@ from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 from uuid import UUID
 
-from safety_engineer.core.registry.entities import Entity, L1Primitive, L4Entity, Layer
-from safety_engineer.core.registry.records import (
+from sahajiva.safety_toolkit.core.registry.entities import Entity, L1Primitive, L4Entity, Layer
+from sahajiva.safety_toolkit.core.registry.records import (
     ChangeRecord,
     ImportReport,
     RegistryStats,
@@ -922,7 +922,7 @@ __all__ = ["Registry", "MutableRegistry"]
 @runtime_checkable
 class Registry(Protocol):
     """Read-only registry. The default OSS wiring is via
-    :class:`safety_engineer.core.registry.in_memory.InMemoryBackend`."""
+    :class:`sahajiva.safety_toolkit.core.registry.in_memory.InMemoryBackend`."""
 
     # ---- Lookup ----------------------------------------------------------
     def get(self, uuid: UUID) -> Entity | None: ...
@@ -997,14 +997,14 @@ class MutableRegistry(Registry, Protocol):
 - [ ] **Step 2: Verify the module imports**
 
 ```bash
-UV_INDEX_URL=https://pypi.org/simple uv run --active python -c "from safety_engineer.core.registry.protocols import Registry, MutableRegistry; print(Registry, MutableRegistry)"
+UV_INDEX_URL=https://pypi.org/simple uv run --active python -c "from sahajiva.safety_toolkit.core.registry.protocols import Registry, MutableRegistry; print(Registry, MutableRegistry)"
 ```
 Expected: prints two Protocol class objects.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/protocols.py
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/protocols.py
 git commit -s -m "feat(core): Registry + MutableRegistry Protocols [se-qet task 5]"
 ```
 
@@ -1013,7 +1013,7 @@ git commit -s -m "feat(core): Registry + MutableRegistry Protocols [se-qet task 
 ## Task 6: YAML I/O helpers
 
 **Files:**
-- Create: `packages/core/src/safety_engineer/core/registry/yaml_io.py`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/yaml_io.py`
 - Create: `packages/core/tests/registry/test_yaml_io.py`
 
 - [ ] **Step 1: Write failing tests**
@@ -1030,14 +1030,14 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     L1Primitive,
     L2State,
     L3Mechanism,
     L4Entity,
 )
-from safety_engineer.core.registry.errors import TaxonomyValidationError
-from safety_engineer.core.registry.yaml_io import (
+from sahajiva.safety_toolkit.core.registry.errors import TaxonomyValidationError
+from sahajiva.safety_toolkit.core.registry.yaml_io import (
     dump_layer_yaml,
     load_layer_yaml,
 )
@@ -1124,7 +1124,7 @@ Expected: ImportError.
 - [ ] **Step 3: Implement `yaml_io.py`**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/yaml_io.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry/yaml_io.py
 # SPDX-License-Identifier: Apache-2.0
 """YAML serialization helpers for taxonomy entity files.
 
@@ -1145,7 +1145,7 @@ from uuid import UUID
 
 import yaml
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Entity,
     L1Primitive,
     L2State,
@@ -1153,7 +1153,7 @@ from safety_engineer.core.registry.entities import (
     L4Entity,
     Layer,
 )
-from safety_engineer.core.registry.errors import TaxonomyValidationError
+from sahajiva.safety_toolkit.core.registry.errors import TaxonomyValidationError
 
 __all__ = ["dump_layer_yaml", "load_layer_yaml"]
 
@@ -1281,7 +1281,7 @@ Expected: 5 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/yaml_io.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/yaml_io.py \
         packages/core/tests/registry/test_yaml_io.py
 git commit -s -m "feat(core): YAML I/O helpers for taxonomy entities [se-qet task 6]
 
@@ -1296,7 +1296,7 @@ in-memory representation always uses UUIDs."
 ## Task 7: InMemoryBackend skeleton + lookup methods
 
 **Files:**
-- Create: `packages/core/src/safety_engineer/core/registry/in_memory.py`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py`
 - Create: `packages/core/tests/registry/test_in_memory_lookup.py`
 
 - [ ] **Step 1: Write failing tests**
@@ -1312,9 +1312,9 @@ from uuid import uuid4
 
 import pytest
 
-from safety_engineer.core.registry.entities import L1Primitive
-from safety_engineer.core.registry.errors import TaxonomyNotFoundError
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.entities import L1Primitive
+from sahajiva.safety_toolkit.core.registry.errors import TaxonomyNotFoundError
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def _seeking() -> L1Primitive:
@@ -1384,11 +1384,11 @@ Expected: ImportError.
 - [ ] **Step 3: Implement the InMemoryBackend skeleton + lookup**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/in_memory.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py
 # SPDX-License-Identifier: Apache-2.0
 """InMemoryBackend — the OSS default registry implementation.
 
-Loads bundled YAML data + every ``safety_engineer.taxonomy.entities``
+Loads bundled YAML data + every ``sahajiva.safety_toolkit.taxonomy.entities``
 entry-point overlay at construction time and indexes everything in
 memory for O(1) lookup. Mutations apply to the in-memory dict and are
 not persisted; callers who want to persist mutations call
@@ -1404,7 +1404,7 @@ from __future__ import annotations
 from pathlib import Path
 from uuid import UUID
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Entity,
     L1Primitive,
     L2State,
@@ -1412,7 +1412,7 @@ from safety_engineer.core.registry.entities import (
     L4Entity,
     Layer,
 )
-from safety_engineer.core.registry.errors import (
+from sahajiva.safety_toolkit.core.registry.errors import (
     TaxonomyCollisionError,
     TaxonomyNotFoundError,
 )
@@ -1519,7 +1519,7 @@ Expected: 6 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/in_memory.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py \
         packages/core/tests/registry/test_in_memory_lookup.py
 git commit -s -m "feat(core): InMemoryBackend lookup methods [se-qet task 7]
 
@@ -1534,7 +1534,7 @@ uniqueness; mutation tests in Task 10."
 ## Task 8: InMemoryBackend enumeration + search
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/registry/in_memory.py` (append iter / search methods)
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py` (append iter / search methods)
 - Create: `packages/core/tests/registry/test_in_memory_iter.py`
 
 - [ ] **Step 1: Write failing tests**
@@ -1548,12 +1548,12 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     L1Primitive,
     L3Mechanism,
     L4Entity,
 )
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def _build() -> InMemoryBackend:
@@ -1720,7 +1720,7 @@ Expected: 6 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/in_memory.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py \
         packages/core/tests/registry/test_in_memory_iter.py
 git commit -s -m "feat(core): InMemoryBackend enumeration + search [se-qet task 8]"
 ```
@@ -1730,7 +1730,7 @@ git commit -s -m "feat(core): InMemoryBackend enumeration + search [se-qet task 
 ## Task 9: InMemoryBackend cross-layer joins
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/registry/in_memory.py` (append cross-layer methods)
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py` (append cross-layer methods)
 - Create: `packages/core/tests/registry/test_in_memory_joins.py`
 
 - [ ] **Step 1: Write failing tests**
@@ -1744,13 +1744,13 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     L1Primitive,
     L2State,
     L3Mechanism,
     L4Entity,
 )
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def test_actions_targeting_l2() -> None:
@@ -1930,7 +1930,7 @@ Expected: 5 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/in_memory.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py \
         packages/core/tests/registry/test_in_memory_joins.py
 git commit -s -m "feat(core): InMemoryBackend cross-layer joins [se-qet task 9]
 
@@ -1944,7 +1944,7 @@ The strategies index is built at add() time."
 ## Task 10: InMemoryBackend mutation methods (update / deprecate / add_alias)
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/registry/in_memory.py` (append mutation methods)
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py` (append mutation methods)
 - Create: `packages/core/tests/registry/test_in_memory_mutations.py`
 
 - [ ] **Step 1: Write failing tests**
@@ -1960,12 +1960,12 @@ from uuid import uuid4
 
 import pytest
 
-from safety_engineer.core.registry.entities import L1Primitive
-from safety_engineer.core.registry.errors import (
+from sahajiva.safety_toolkit.core.registry.entities import L1Primitive
+from sahajiva.safety_toolkit.core.registry.errors import (
     TaxonomyCollisionError,
     TaxonomyNotFoundError,
 )
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def test_add_collision_on_uuid() -> None:
@@ -2180,7 +2180,7 @@ Expected: 10 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/in_memory.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py \
         packages/core/tests/registry/test_in_memory_mutations.py
 git commit -s -m "feat(core): InMemoryBackend mutations (update / deprecate / add_alias) [se-qet task 10]
 
@@ -2195,7 +2195,7 @@ reindexes by_alias."
 ## Task 11: InMemoryBackend bulk operations (import_yaml_directory, export_yaml)
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/registry/in_memory.py` (append bulk methods + factories)
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py` (append bulk methods + factories)
 - Create: `packages/core/tests/registry/test_in_memory_bulk.py`
 
 - [ ] **Step 1: Write failing tests**
@@ -2210,8 +2210,8 @@ from __future__ import annotations
 from pathlib import Path
 from uuid import uuid4
 
-from safety_engineer.core.registry.entities import L1Primitive, L4Entity
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.entities import L1Primitive, L4Entity
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def test_import_yaml_directory_loads_records(tmp_path: Path) -> None:
@@ -2350,9 +2350,9 @@ Append the bulk methods at the bottom of the class:
         namespace: str | None = None,
         actor: str | None = None,
     ) -> "ImportReport":
-        from safety_engineer.core.registry._bundled_layout import BUNDLED_FILES
-        from safety_engineer.core.registry.records import ImportReport, ValidationIssue
-        from safety_engineer.core.registry.yaml_io import load_layer_yaml
+        from sahajiva.safety_toolkit.core.registry._bundled_layout import BUNDLED_FILES
+        from sahajiva.safety_toolkit.core.registry.records import ImportReport, ValidationIssue
+        from sahajiva.safety_toolkit.core.registry.yaml_io import load_layer_yaml
 
         del actor
 
@@ -2522,7 +2522,7 @@ Append the bulk methods at the bottom of the class:
         *,
         layers: "Sequence[Layer] | None" = None,
     ) -> None:
-        from safety_engineer.core.registry.yaml_io import dump_layer_yaml
+        from sahajiva.safety_toolkit.core.registry.yaml_io import dump_layer_yaml
 
         target_layers = tuple(layers) if layers else ("L1", "L2", "L3", "L4")
         # Build code lookup map
@@ -2557,7 +2557,7 @@ Append the bulk methods at the bottom of the class:
 
     # ---------------------------------------------------------------- audit (no-op in OSS)
     def history(self, uuid: UUID) -> "list[ChangeRecord]":
-        from safety_engineer.core.registry.records import ChangeRecord
+        from sahajiva.safety_toolkit.core.registry.records import ChangeRecord
 
         del uuid  # InMemoryBackend doesn't track history
         return []
@@ -2578,7 +2578,7 @@ Expected: 6 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/in_memory.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py \
         packages/core/tests/registry/test_in_memory_bulk.py
 git commit -s -m "feat(core): InMemoryBackend bulk + factories [se-qet task 11]
 
@@ -2595,7 +2595,7 @@ factory wraps the empty + import idiom."
 ## Task 12: InMemoryBackend stats + validate_integrity
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/registry/in_memory.py` (append stats / validate_integrity)
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py` (append stats / validate_integrity)
 - Create: `packages/core/tests/registry/test_in_memory_validate.py`
 
 - [ ] **Step 1: Write failing tests**
@@ -2609,13 +2609,13 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     L1Primitive,
     L2State,
     L3Mechanism,
     L4Entity,
 )
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def test_stats_counts_by_layer_and_domain() -> None:
@@ -2727,7 +2727,7 @@ Expected: AttributeError on `stats()` / `validate_integrity()`.
 ```python
     # ---------------------------------------------------------------- stats / integrity
     def stats(self) -> "RegistryStats":
-        from safety_engineer.core.registry.records import RegistryStats
+        from sahajiva.safety_toolkit.core.registry.records import RegistryStats
 
         by_layer: dict[str, int] = {"L1": 0, "L2": 0, "L3": 0, "L4": 0}
         by_domain: dict[str, int] = {}
@@ -2750,7 +2750,7 @@ Expected: AttributeError on `stats()` / `validate_integrity()`.
         )
 
     def validate_integrity(self) -> "list[ValidationIssue]":
-        from safety_engineer.core.registry.records import ValidationIssue
+        from sahajiva.safety_toolkit.core.registry.records import ValidationIssue
 
         issues: list[ValidationIssue] = []
         for entity in self._by_uuid.values():
@@ -2805,7 +2805,7 @@ Expected: 5 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/in_memory.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py \
         packages/core/tests/registry/test_in_memory_validate.py
 git commit -s -m "feat(core): InMemoryBackend stats + validate_integrity [se-qet task 12]
 
@@ -2821,7 +2821,7 @@ the full read API surface."
 ## Task 13: Entry-point loader
 
 **Files:**
-- Create: `packages/core/src/safety_engineer/core/registry/entry_points.py`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/entry_points.py`
 - Create: `packages/core/tests/registry/test_entry_points.py`
 
 - [ ] **Step 1: Write failing tests**
@@ -2829,14 +2829,14 @@ the full read API surface."
 ```python
 # packages/core/tests/registry/test_entry_points.py
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the safety_engineer.taxonomy.entities entry-point loader."""
+"""Tests for the sahajiva.safety_toolkit.taxonomy.entities entry-point loader."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from safety_engineer.core.registry.entry_points import (
+from sahajiva.safety_toolkit.core.registry.entry_points import (
     discover_taxonomy_entry_points,
 )
 
@@ -2845,7 +2845,7 @@ def test_discover_returns_empty_when_no_entry_points() -> None:
     fake_eps = MagicMock()
     fake_eps.select.return_value = []
     with patch(
-        "safety_engineer.core.registry.entry_points.entry_points",
+        "sahajiva.safety_toolkit.core.registry.entry_points.entry_points",
         return_value=fake_eps,
     ):
         result = discover_taxonomy_entry_points()
@@ -2866,7 +2866,7 @@ def test_discover_returns_path_and_namespace_pairs(tmp_path: Path) -> None:
     fake_eps.select.return_value = [fake_ep]
 
     with patch(
-        "safety_engineer.core.registry.entry_points.entry_points",
+        "sahajiva.safety_toolkit.core.registry.entry_points.entry_points",
         return_value=fake_eps,
     ):
         result = discover_taxonomy_entry_points()
@@ -2883,7 +2883,7 @@ def test_discover_skips_broken_entry_point() -> None:
     fake_eps.select.return_value = [bad_ep]
 
     with patch(
-        "safety_engineer.core.registry.entry_points.entry_points",
+        "sahajiva.safety_toolkit.core.registry.entry_points.entry_points",
         return_value=fake_eps,
     ):
         result = discover_taxonomy_entry_points()
@@ -2901,7 +2901,7 @@ def test_discover_path_value_directly() -> None:
     fake_eps.select.return_value = [fake_ep]
 
     with patch(
-        "safety_engineer.core.registry.entry_points.entry_points",
+        "sahajiva.safety_toolkit.core.registry.entry_points.entry_points",
         return_value=fake_eps,
     ):
         result = discover_taxonomy_entry_points()
@@ -2918,12 +2918,12 @@ Expected: ImportError.
 - [ ] **Step 3: Implement `entry_points.py`**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/entry_points.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry/entry_points.py
 # SPDX-License-Identifier: Apache-2.0
 """Discovery of customer taxonomy entry-points.
 
 Customer pip distributions register a YAML directory (or a callable
-returning one) under the ``safety_engineer.taxonomy.entities`` group.
+returning one) under the ``sahajiva.safety_toolkit.taxonomy.entities`` group.
 The InMemoryBackend's :meth:`from_bundled` factory calls
 :func:`discover_taxonomy_entry_points` to enumerate them, then loads
 each one via :meth:`import_yaml_directory` with the namespace stamped.
@@ -2938,7 +2938,7 @@ import logging
 from importlib.metadata import entry_points
 from pathlib import Path
 
-from safety_engineer.core.registry._bundled_layout import ENTRY_POINT_GROUP
+from sahajiva.safety_toolkit.core.registry._bundled_layout import ENTRY_POINT_GROUP
 
 __all__ = ["discover_taxonomy_entry_points"]
 
@@ -2947,7 +2947,7 @@ _logger = logging.getLogger(__name__)
 
 def discover_taxonomy_entry_points() -> list[tuple[Path, str]]:
     """Return a list of (yaml_directory, namespace) pairs from the
-    ``safety_engineer.taxonomy.entities`` entry-point group.
+    ``sahajiva.safety_toolkit.taxonomy.entities`` entry-point group.
 
     The namespace is the entry-point's pip distribution name, lowercased.
     Entries that fail to load (ImportError, callable raises, value isn't
@@ -3003,11 +3003,11 @@ Expected: 4 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/entry_points.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/entry_points.py \
         packages/core/tests/registry/test_entry_points.py
 git commit -s -m "feat(core): taxonomy entry-point discovery [se-qet task 13]
 
-discover_taxonomy_entry_points() walks the safety_engineer.taxonomy.entities
+discover_taxonomy_entry_points() walks the sahajiva.safety_toolkit.taxonomy.entities
 group, returns (Path, namespace) pairs. Namespace is the pip distribution
 name lowercased. Broken entries logged and skipped — a single bad
 extension does not take down the framework."
@@ -3019,9 +3019,9 @@ extension does not take down the framework."
 
 **Files:**
 - Create: `packages/core/scripts/migrate_taxonomy_to_yaml.py`
-- Create: `packages/core/src/safety_engineer/core/_taxonomy_data/l1.yaml`
-- Create: `packages/core/src/safety_engineer/core/_taxonomy_data/l2.yaml`
-- Create: `packages/core/src/safety_engineer/core/_taxonomy_data/l3.yaml`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l1.yaml`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l2.yaml`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l3.yaml`
 
 The migration script reads `taxonomy.py` Literal unions plus `mappings.py` Final[dict] tables and emits the bundled YAML. It runs once during this task; the YAML output is committed as the source of truth from then on.
 
@@ -3030,7 +3030,7 @@ The migration script reads `taxonomy.py` Literal unions plus `mappings.py` Final
 ```python
 # packages/core/scripts/migrate_taxonomy_to_yaml.py
 # SPDX-License-Identifier: Apache-2.0
-"""ONE-TIME script that walks safety_engineer.core.taxonomy + mappings and
+"""ONE-TIME script that walks sahajiva.safety_toolkit.core.taxonomy + mappings and
 emits the six bundled YAML files for the new registry.
 
 Run from packages/core/ with::
@@ -3050,9 +3050,9 @@ from uuid import UUID, uuid4
 
 import yaml
 
-from safety_engineer.core import mappings, taxonomy
+from sahajiva.safety_toolkit.core import mappings, taxonomy
 
-OUT_DIR = Path(__file__).resolve().parent.parent / "src/safety_engineer/core/_taxonomy_data"
+OUT_DIR = Path(__file__).resolve().parent.parent / "src/sahajiva/safety_toolkit/core/_taxonomy_data"
 
 
 def _gen_uuid_map(codes: tuple[str, ...]) -> dict[str, UUID]:
@@ -3136,8 +3136,8 @@ Expected: prints `wrote l1.yaml (...), l2.yaml (...), l3.yaml (...)`.
 - [ ] **Step 3: Inspect the generated YAML**
 
 ```bash
-ls src/safety_engineer/core/_taxonomy_data/
-head -20 src/safety_engineer/core/_taxonomy_data/l1.yaml
+ls src/sahajiva/safety_toolkit/core/_taxonomy_data/
+head -20 src/sahajiva/safety_toolkit/core/_taxonomy_data/l1.yaml
 ```
 Verify the records have UUIDs, codes, and (placeholder) display names. **NOTE: the descriptions are placeholders (`...`)** — Task 17 backfills real descriptions and display names from the TAXONOMY-* markdown source docs.
 
@@ -3146,8 +3146,8 @@ Verify the records have UUIDs, codes, and (placeholder) display names. **NOTE: t
 ```bash
 UV_INDEX_URL=https://pypi.org/simple uv run --active python -c "
 from pathlib import Path
-from safety_engineer.core.registry.in_memory import InMemoryBackend
-reg = InMemoryBackend.from_yaml_directories(Path('src/safety_engineer/core/_taxonomy_data'))
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
+reg = InMemoryBackend.from_yaml_directories(Path('src/sahajiva/safety_toolkit/core/_taxonomy_data'))
 print(f'loaded {sum(1 for _ in reg.iter_all())} entities')
 print(f'L1: {sum(1 for _ in reg.iter_layer(\"L1\"))}')
 print(f'L2: {sum(1 for _ in reg.iter_layer(\"L2\"))}')
@@ -3160,9 +3160,9 @@ Expected: prints counts matching the original `taxonomy.py` literal sizes.
 
 ```bash
 git add packages/core/scripts/migrate_taxonomy_to_yaml.py \
-        packages/core/src/safety_engineer/core/_taxonomy_data/l1.yaml \
-        packages/core/src/safety_engineer/core/_taxonomy_data/l2.yaml \
-        packages/core/src/safety_engineer/core/_taxonomy_data/l3.yaml
+        packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l1.yaml \
+        packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l2.yaml \
+        packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l3.yaml
 git commit -s -m "feat(core): bundled L1/L2/L3 YAML data via migration script [se-qet task 14]
 
 Migration script generates UUIDs, walks taxonomy.py literals + mappings.py,
@@ -3176,9 +3176,9 @@ placeholders; Task 17 backfills from the TAXONOMY-* markdown source docs."
 
 **Files:**
 - Modify: `packages/core/scripts/migrate_taxonomy_to_yaml.py` (extend to L4)
-- Create: `packages/core/src/safety_engineer/core/_taxonomy_data/l4_recommendation.yaml`
-- Create: `packages/core/src/safety_engineer/core/_taxonomy_data/l4_tool_calling.yaml`
-- Create: `packages/core/src/safety_engineer/core/_taxonomy_data/l4_advisory.yaml`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l4_recommendation.yaml`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l4_tool_calling.yaml`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l4_advisory.yaml`
 
 - [ ] **Step 1: Extend the migration script with L4**
 
@@ -3270,8 +3270,8 @@ The simpler path: regenerate all six files in this task. UUIDs change, but no ex
 ```bash
 UV_INDEX_URL=https://pypi.org/simple uv run --active python -c "
 from pathlib import Path
-from safety_engineer.core.registry.in_memory import InMemoryBackend
-reg = InMemoryBackend.from_yaml_directories(Path('src/safety_engineer/core/_taxonomy_data'))
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
+reg = InMemoryBackend.from_yaml_directories(Path('src/sahajiva/safety_toolkit/core/_taxonomy_data'))
 print(f'L4 total: {sum(1 for _ in reg.iter_layer(\"L4\"))}')
 print(f'tool_calling: {sum(1 for _ in reg.iter_l4_domain(\"tool_calling\"))}')
 print(f'recommendation: {sum(1 for _ in reg.iter_l4_domain(\"recommendation\"))}')
@@ -3285,8 +3285,8 @@ Expected: counts matching the original Literal union sizes (recommendation: 41 a
 ```bash
 UV_INDEX_URL=https://pypi.org/simple uv run --active python -c "
 from pathlib import Path
-from safety_engineer.core.registry.in_memory import InMemoryBackend
-reg = InMemoryBackend.from_yaml_directories(Path('src/safety_engineer/core/_taxonomy_data'))
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
+reg = InMemoryBackend.from_yaml_directories(Path('src/sahajiva/safety_toolkit/core/_taxonomy_data'))
 issues = reg.validate_integrity()
 print(f'integrity issues: {len(issues)}')
 for i in issues[:5]:
@@ -3299,12 +3299,12 @@ Expected: `0` issues. If non-zero, investigate (likely the migration script miss
 
 ```bash
 git add packages/core/scripts/migrate_taxonomy_to_yaml.py \
-        packages/core/src/safety_engineer/core/_taxonomy_data/l4_recommendation.yaml \
-        packages/core/src/safety_engineer/core/_taxonomy_data/l4_tool_calling.yaml \
-        packages/core/src/safety_engineer/core/_taxonomy_data/l4_advisory.yaml \
-        packages/core/src/safety_engineer/core/_taxonomy_data/l1.yaml \
-        packages/core/src/safety_engineer/core/_taxonomy_data/l2.yaml \
-        packages/core/src/safety_engineer/core/_taxonomy_data/l3.yaml
+        packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l4_recommendation.yaml \
+        packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l4_tool_calling.yaml \
+        packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l4_advisory.yaml \
+        packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l1.yaml \
+        packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l2.yaml \
+        packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l3.yaml
 git commit -s -m "feat(core): bundled L4 YAML data (recommendation, tool_calling, advisory) [se-qet task 15]
 
 Extends migration script to emit l4_*.yaml for all three domains,
@@ -3319,7 +3319,7 @@ Task 17 backfills from the TAXONOMY-* markdown source docs."
 ## Task 16: `InMemoryBackend.from_bundled` factory
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/registry/in_memory.py` (add `from_bundled` classmethod)
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py` (add `from_bundled` classmethod)
 - Modify: `packages/core/tests/registry/test_in_memory_bulk.py` (add a test for from_bundled)
 
 - [ ] **Step 1: Append the test**
@@ -3351,10 +3351,10 @@ Expected: AttributeError on `from_bundled`.
     @classmethod
     def from_bundled(cls) -> "InMemoryBackend":
         """OSS default factory: loads the bundled _taxonomy_data/ plus every
-        safety_engineer.taxonomy.entities entry-point overlay.
+        sahajiva.safety_toolkit.taxonomy.entities entry-point overlay.
         """
-        from safety_engineer.core.registry._bundled_layout import BUNDLED_DATA_DIR
-        from safety_engineer.core.registry.entry_points import (
+        from sahajiva.safety_toolkit.core.registry._bundled_layout import BUNDLED_DATA_DIR
+        from sahajiva.safety_toolkit.core.registry.entry_points import (
             discover_taxonomy_entry_points,
         )
 
@@ -3375,12 +3375,12 @@ Expected: 1 passed. If integrity issues are returned, check Task 15 — the migr
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/in_memory.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/in_memory.py \
         packages/core/tests/registry/test_in_memory_bulk.py
 git commit -s -m "feat(core): InMemoryBackend.from_bundled() factory [se-qet task 16]
 
 Loads the shipped _taxonomy_data/ directory plus every customer
-safety_engineer.taxonomy.entities entry-point overlay. The OSS
+sahajiva.safety_toolkit.taxonomy.entities entry-point overlay. The OSS
 default wiring is install_registry(InMemoryBackend.from_bundled())
 at app startup (lands in Plan B)."
 ```
@@ -3390,12 +3390,12 @@ at app startup (lands in Plan B)."
 ## Task 17: Backfill display names + descriptions from TAXONOMY docs
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/_taxonomy_data/l1.yaml`
-- Modify: `packages/core/src/safety_engineer/core/_taxonomy_data/l2.yaml`
-- Modify: `packages/core/src/safety_engineer/core/_taxonomy_data/l3.yaml`
-- Modify: `packages/core/src/safety_engineer/core/_taxonomy_data/l4_recommendation.yaml`
-- Modify: `packages/core/src/safety_engineer/core/_taxonomy_data/l4_tool_calling.yaml`
-- Modify: `packages/core/src/safety_engineer/core/_taxonomy_data/l4_advisory.yaml`
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l1.yaml`
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l2.yaml`
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l3.yaml`
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l4_recommendation.yaml`
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l4_tool_calling.yaml`
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/l4_advisory.yaml`
 
 The migration script left `display_name` and `description` as placeholders. This task backfills them from the source `TAXONOMY-*.md` files. There's no automation here — it's a careful read of each markdown file, populating each YAML record's two fields.
 
@@ -3429,7 +3429,7 @@ Expected: 1 passed. Task 19 (taxonomy-doc round-trip test) catches any cells you
 - [ ] **Step 6: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/_taxonomy_data/
+git add packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/
 git commit -s -m "feat(core): backfill bundled YAML display_name + description from TAXONOMY-*.md [se-qet task 17]
 
 Populates the placeholder ('...') display_name and description fields
@@ -3462,8 +3462,8 @@ Asserts:
 
 from __future__ import annotations
 
-from safety_engineer.core.registry.entities import L4Entity
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.entities import L4Entity
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 
 def test_all_bundled_yaml_files_load() -> None:
@@ -3557,7 +3557,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent.parent
 
@@ -3663,7 +3663,7 @@ Catches drift between the markdown docs and the bundled YAML."
 - Create: `packages/core/tests/registry/fixtures/customer_pack/acme_test_pack/taxonomy_data/l4_advisory.yaml`
 - Create: `packages/core/tests/registry/test_customer_extension_fixture.py`
 
-This task creates a tiny fake pip package under `tests/registry/fixtures/customer_pack/` that registers a couple of custom entities through the `safety_engineer.taxonomy.entities` entry-point group. The test installs it (via `pip install -e` or sys.path manipulation), reloads the registry, and asserts the customer entities show up with the right namespace.
+This task creates a tiny fake pip package under `tests/registry/fixtures/customer_pack/` that registers a couple of custom entities through the `sahajiva.safety_toolkit.taxonomy.entities` entry-point group. The test installs it (via `pip install -e` or sys.path manipulation), reloads the registry, and asserts the customer entities show up with the right namespace.
 
 - [ ] **Step 1: Author the fixture pip package**
 
@@ -3678,7 +3678,7 @@ name = "acme-test-pack"
 version = "0.0.1"
 requires-python = ">=3.11"
 
-[project.entry-points."safety_engineer.taxonomy.entities"]
+[project.entry-points."sahajiva.safety_toolkit.taxonomy.entities"]
 acme = "acme_test_pack:taxonomy_data_path"
 
 [tool.hatch.build.targets.wheel]
@@ -3726,7 +3726,7 @@ def taxonomy_data_path() -> Path:
 # packages/core/tests/registry/test_customer_extension_fixture.py
 # SPDX-License-Identifier: Apache-2.0
 """End-to-end test: a fake pip distribution registers custom L3/L4 entities
-via the safety_engineer.taxonomy.entities entry-point and the registry
+via the sahajiva.safety_toolkit.taxonomy.entities entry-point and the registry
 loads them with the right namespace.
 """
 
@@ -3735,7 +3735,7 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from safety_engineer.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
 
 FIXTURE_DIR = (
     Path(__file__).parent / "fixtures/customer_pack/acme_test_pack/taxonomy_data"
@@ -3755,7 +3755,7 @@ def _fake_entry_points():
 
 def test_customer_entities_loaded_with_namespace() -> None:
     with patch(
-        "safety_engineer.core.registry.entry_points.entry_points",
+        "sahajiva.safety_toolkit.core.registry.entry_points.entry_points",
         return_value=_fake_entry_points(),
     ):
         reg = InMemoryBackend.from_bundled()
@@ -3773,7 +3773,7 @@ def test_customer_entities_loaded_with_namespace() -> None:
 
 def test_customer_extension_passes_integrity() -> None:
     with patch(
-        "safety_engineer.core.registry.entry_points.entry_points",
+        "sahajiva.safety_toolkit.core.registry.entry_points.entry_points",
         return_value=_fake_entry_points(),
     ):
         reg = InMemoryBackend.from_bundled()
@@ -3797,7 +3797,7 @@ git commit -s -m "test(core): customer-extension end-to-end fixture [se-qet task
 
 Tiny fake pip distribution (acme-test-pack) registers two custom
 entities (acme:M99 and acme:Adv99) via the
-safety_engineer.taxonomy.entities entry-point group. Test mocks the
+sahajiva.safety_toolkit.taxonomy.entities entry-point group. Test mocks the
 importlib.metadata.entry_points call to return the fake distribution,
 then calls InMemoryBackend.from_bundled() and asserts the customer
 entities load with namespace='acme-test-pack' and integrity is clean."
@@ -3808,7 +3808,7 @@ entities load with namespace='acme-test-pack' and integrity is clean."
 ## Task 21: Singleton wiring (`current_registry` / `install_registry`)
 
 **Files:**
-- Create: `packages/core/src/safety_engineer/core/registry/singleton.py`
+- Create: `packages/core/src/sahajiva/safety_toolkit/core/registry/singleton.py`
 - Create: `packages/core/tests/registry/test_singleton.py`
 
 - [ ] **Step 1: Write failing tests**
@@ -3822,8 +3822,8 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core.registry.in_memory import InMemoryBackend
-from safety_engineer.core.registry.singleton import (
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.singleton import (
     current_registry,
     install_registry,
     reset_registry,
@@ -3871,7 +3871,7 @@ Expected: ImportError.
 - [ ] **Step 3: Implement `singleton.py`**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/singleton.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry/singleton.py
 # SPDX-License-Identifier: Apache-2.0
 """Process-wide registry accessor.
 
@@ -3887,7 +3887,7 @@ the hosted layer (out of scope here).
 
 from __future__ import annotations
 
-from safety_engineer.core.registry.protocols import Registry
+from sahajiva.safety_toolkit.core.registry.protocols import Registry
 
 __all__ = ["current_registry", "install_registry", "reset_registry"]
 
@@ -3925,7 +3925,7 @@ Expected: 4 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/singleton.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/singleton.py \
         packages/core/tests/registry/test_singleton.py
 git commit -s -m "feat(core): registry singleton accessor [se-qet task 21]
 
@@ -3940,7 +3940,7 @@ CLI / server / test entry points."
 ## Task 22: Public API + contract test
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/registry/__init__.py`
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/registry/__init__.py`
 - Create: `packages/core/tests/registry/test_public_api.py`
 
 - [ ] **Step 1: Write the public-API contract test**
@@ -3948,11 +3948,11 @@ CLI / server / test entry points."
 ```python
 # packages/core/tests/registry/test_public_api.py
 # SPDX-License-Identifier: Apache-2.0
-"""Locks the public API of safety_engineer.core.registry."""
+"""Locks the public API of sahajiva.safety_toolkit.core.registry."""
 
 from __future__ import annotations
 
-import safety_engineer.core.registry as pkg
+import sahajiva.safety_toolkit.core.registry as pkg
 
 EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
     {
@@ -4007,14 +4007,14 @@ Expected: assertion failure (`__all__` is empty).
 - [ ] **Step 3: Populate the registry's `__init__.py`**
 
 ```python
-# packages/core/src/safety_engineer/core/registry/__init__.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry/__init__.py
 # SPDX-License-Identifier: Apache-2.0
 """Public API for the taxonomy registry.
 
 See ``docs/superpowers/specs/2026-06-03-taxonomy-extensibility-design.md``
 for the design rationale. The OSS default wiring is::
 
-    from safety_engineer.core.registry import (
+    from sahajiva.safety_toolkit.core.registry import (
         InMemoryBackend, current_registry, install_registry,
     )
 
@@ -4025,7 +4025,7 @@ Consumers depend on the ``Registry`` Protocol via ``current_registry()``.
 
 from __future__ import annotations
 
-from safety_engineer.core.registry.entities import (
+from sahajiva.safety_toolkit.core.registry.entities import (
     Entity,
     L1Primitive,
     L2State,
@@ -4034,22 +4034,22 @@ from safety_engineer.core.registry.entities import (
     Layer,
     Severity,
 )
-from safety_engineer.core.registry.errors import (
+from sahajiva.safety_toolkit.core.registry.errors import (
     TaxonomyCollisionError,
     TaxonomyError,
     TaxonomyNamespaceError,
     TaxonomyNotFoundError,
     TaxonomyValidationError,
 )
-from safety_engineer.core.registry.in_memory import InMemoryBackend
-from safety_engineer.core.registry.protocols import MutableRegistry, Registry
-from safety_engineer.core.registry.records import (
+from sahajiva.safety_toolkit.core.registry.in_memory import InMemoryBackend
+from sahajiva.safety_toolkit.core.registry.protocols import MutableRegistry, Registry
+from sahajiva.safety_toolkit.core.registry.records import (
     ChangeRecord,
     ImportReport,
     RegistryStats,
     ValidationIssue,
 )
-from safety_engineer.core.registry.singleton import (
+from sahajiva.safety_toolkit.core.registry.singleton import (
     current_registry,
     install_registry,
     reset_registry,
@@ -4091,7 +4091,7 @@ Expected: 2 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/registry/__init__.py \
+git add packages/core/src/sahajiva/safety_toolkit/core/registry/__init__.py \
         packages/core/tests/registry/test_public_api.py
 git commit -s -m "feat(core): registry public API + contract test [se-qet task 22]
 
@@ -4118,9 +4118,9 @@ Expected: all registry tests pass; no regressions in pre-existing core tests.
 - [ ] **Step 2: pyright + ruff**
 
 ```bash
-UV_INDEX_URL=https://pypi.org/simple uv run --active pyright src/safety_engineer/core/registry/ tests/registry/ 2>&1 | tail -5
-UV_INDEX_URL=https://pypi.org/simple uv run --active ruff check src/safety_engineer/core/registry/ tests/registry/ 2>&1 | tail -3
-UV_INDEX_URL=https://pypi.org/simple uv run --active ruff format --check src/safety_engineer/core/registry/ tests/registry/ 2>&1 | tail -3
+UV_INDEX_URL=https://pypi.org/simple uv run --active pyright src/sahajiva/safety_toolkit/core/registry/ tests/registry/ 2>&1 | tail -5
+UV_INDEX_URL=https://pypi.org/simple uv run --active ruff check src/sahajiva/safety_toolkit/core/registry/ tests/registry/ 2>&1 | tail -3
+UV_INDEX_URL=https://pypi.org/simple uv run --active ruff format --check src/sahajiva/safety_toolkit/core/registry/ tests/registry/ 2>&1 | tail -3
 ```
 Expected: 0 pyright errors, ruff clean. Auto-fix any leftover whitespace or import-sort issues.
 
@@ -4131,12 +4131,12 @@ UV_INDEX_URL=https://pypi.org/simple uv build
 ```
 Expected: builds cleanly. Inspect the wheel to confirm the YAML files are included:
 ```bash
-unzip -l dist/safety_engineer_core-*.whl | grep _taxonomy_data
+unzip -l dist/sahajiva_safety_toolkit_core-*.whl | grep _taxonomy_data
 ```
 Expected: lists all six YAML files. If they're missing, the wheel needs a `force-include` directive in `pyproject.toml`'s `[tool.hatch.build.targets.wheel]` section. Add:
 ```toml
 [tool.hatch.build.targets.wheel.force-include]
-"src/safety_engineer/core/_taxonomy_data" = "safety_engineer/core/_taxonomy_data"
+"src/sahajiva/safety_toolkit/core/_taxonomy_data" = "sahajiva/safety_toolkit/core/_taxonomy_data"
 ```
 
 - [ ] **Step 4: Sweep across the workspace to confirm no consumers break**
@@ -4155,13 +4155,13 @@ Append to `packages/core/CHANGELOG.md` under `## [Unreleased]`:
 
 ```markdown
 ### Added
-- Taxonomy registry framework: `safety_engineer.core.registry` subpackage with
+- Taxonomy registry framework: `sahajiva.safety_toolkit.core.registry` subpackage with
   `Entity` Pydantic models (L1/L2/L3/L4 + per-layer subclasses), `Registry` and
   `MutableRegistry` Protocols, `InMemoryBackend` implementing the full read+write
   surface, six bundled YAML data files (`_taxonomy_data/{l1,l2,l3,l4_*}.yaml`)
   generated from the existing `taxonomy.py` + `mappings.py`, and process-singleton
   accessors (`current_registry`, `install_registry`, `reset_registry`). Customer
-  extensions register a YAML directory via the `safety_engineer.taxonomy.entities`
+  extensions register a YAML directory via the `sahajiva.safety_toolkit.taxonomy.entities`
   entry-point group; the loader stamps the pip distribution name as the entity
   namespace. Plan B (separate bd issue) migrates consumers off the legacy
   `taxonomy.py` Literal unions and `mappings.py` Final[dict] tables.
@@ -4201,6 +4201,6 @@ Out of scope (deferred to Plan B): §8 (migration), §9 wiring at app boundaries
 - `Layer = Literal["L1","L2","L3","L4"]` defined in entities.py (Task 2), used everywhere
 - `Severity = Literal["S1","S2","S3"]` defined in entities.py
 - The customer-namespace tag is consistently lowercased pip distribution name (entry_points.py Task 13, customer fixture Task 20)
-- `safety_engineer.taxonomy.entities` entry-point group string defined as a constant in `_bundled_layout.py` (Task 1) and referenced in `entry_points.py` (Task 13)
+- `sahajiva.safety_toolkit.taxonomy.entities` entry-point group string defined as a constant in `_bundled_layout.py` (Task 1) and referenced in `entry_points.py` (Task 13)
 
 **4. Scope check:** Plan A is one cohesive deliverable: the registry framework with bundled data, no consumer code touched. Plan B (the cutover) is filed as a separate bd issue (se-llr) that depends on this one. Both plans together complete se-j0i.

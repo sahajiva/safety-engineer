@@ -15,13 +15,13 @@
 
 - Task 1's `MCPDocsServerConfig`
 - Docs site content tree (`apps/docs-site/src/content/docs/**/*.{md,mdx}`)
-- `safety-engineer-core` (ConfigError)
+- `sahajiva-safety-toolkit-core` (ConfigError)
 
 ## 3. Outputs
 
 ```
 apps/docs-mcp/
-├── src/safety_engineer_docs_mcp/
+├── src/safety_toolkit_docs_mcp/
 │   └── content_indexer.py       # ContentIndexer + DocumentContent
 └── tests/
     ├── test_indexer.py

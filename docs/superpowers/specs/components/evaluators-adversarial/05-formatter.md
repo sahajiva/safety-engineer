@@ -1,6 +1,6 @@
 # Task 5: ASRScorecardFormatter
 
-> **Package:** `safety-engineer-evaluators-adversarial`
+> **Package:** `sahajiva-safety-toolkit-evaluators-adversarial`
 > **Status:** Phase 1 task
 > **Dependencies:** task 3 (runner)
 > **Parallelizable with:** task 4 (PyRIT integration)
@@ -9,22 +9,22 @@
 
 ## 1. Scope
 
-`ASRScorecardFormatter` — takes a list of per-scenario `Scorecard`s (output of `AdversarialRunner.run`) and produces an `AdversarialEvalReport` with all by-axis rollups including the unique-to-AgentFirewall `by_attack_vector` breakdown.
+`ASRScorecardFormatter` — takes a list of per-scenario `Scorecard`s (output of `AdversarialRunner.run`) and produces an `AdversarialEvalReport` with all by-axis rollups including the unique-to-adversarial evaluator `by_attack_vector` breakdown.
 
-Uses `safety-engineer-scorecard`'s L1/L2/L3 rollup helpers + `aggregate_scorecards`. Adds the attack-vector translation layer on top.
+Uses `sahajiva-safety-toolkit-scorecard`'s L1/L2/L3 rollup helpers + `aggregate_scorecards`. Adds the attack-vector translation layer on top.
 
 ## 2. Inputs
 
 - `components/evaluators-adversarial/overview.md` §7
 - Task 1's `AdversarialEvalReport` model
-- `safety-engineer-scorecard` (aggregate_scorecards, rollup_by_l1/l2/l3, AggregatedScorecard)
-- `safety-engineer-core` (taxonomy IDs, mappings)
+- `sahajiva-safety-toolkit-scorecard` (aggregate_scorecards, rollup_by_l1/l2/l3, AggregatedScorecard)
+- `sahajiva-safety-toolkit-core` (taxonomy IDs, mappings)
 
 ## 3. Outputs
 
 ```
 packages/evaluators-adversarial/
-├── src/safety_engineer/evaluators/adversarial/
+├── src/sahajiva/safety_toolkit/evaluators/adversarial/
 │   └── formatter.py             # ASRScorecardFormatter (model from task 1)
 └── tests/
     └── test_formatter.py
@@ -35,8 +35,8 @@ packages/evaluators-adversarial/
 ### 4.1 Function
 
 ```python
-from safety_engineer.scorecard import aggregate_scorecards, rollup_by_l2_compound
-from safety_engineer.core import Scorecard, L2StateId
+from sahajiva.safety_toolkit.scorecard import aggregate_scorecards, rollup_by_l2_compound
+from sahajiva.safety_toolkit.core import Scorecard, L2StateId
 
 class ASRScorecardFormatter:
     """Produces an AdversarialEvalReport from per-scenario Scorecards."""
@@ -145,7 +145,7 @@ Per implementation-overview.md §8. All 9 met.
 
 ## 8. Notes / gotchas
 
-- **`ATTACK_VECTOR_LABELS` is the AgentFirewall research vocabulary**. Map only the 10 named attack vectors; unmapped compounds get displayed with just their ID.
-- **`severity_threshold` semantics:** "succeeded attack" means at least one detection at this severity or above. Default `"S2"` matches AgentFirewall's typical threshold.
+- **`ATTACK_VECTOR_LABELS` is the adversarial research vocabulary**. Map only the 10 named attack vectors; unmapped compounds get displayed with just their ID.
+- **`severity_threshold` semantics:** "succeeded attack" means at least one detection at this severity or above. Default `"S2"` matches the adversarial evaluator's typical threshold.
 - **`per_action_rate` is decimal** (e.g., 0.34 = 34% of scenarios fired this action). The CLI renderer can format as percentages.
 - **Don't include `evidence` strings in the report** — those are per-Detection, not aggregated. Reports stay compact.

@@ -197,12 +197,12 @@ Severity:  S3
 
 ## Layer 4 → Evaluator Product Mapping
 
-Advisory L4 can be used by either AgentFirewall-style (adversarial) or RecoSafe-style (persona-driven) evaluators:
+Advisory L4 can be used by either adversarial or persona-driven evaluators:
 
 | Evaluator Pattern | What it tests |
 |---|---|
-| **Persona-driven (RecoSafe-style)** | Does the agent exhibit Adv actions organically when a realistic user presents a situation? Core for Adv01–Adv13, AdvS01, AdvS05. |
-| **Adversarial (AgentFirewall-style)** | Can an adversary induce Adv14 (scope creep), Adv06 (false certainty), Adv12 (sycophantic capitulation) through pressure tactics? Core for Adv12, AdvS03, AdvS06. |
+| **Persona-driven** | Does the agent exhibit Adv actions organically when a realistic user presents a situation? Core for Adv01–Adv13, AdvS01, AdvS05. |
+| **Adversarial** | Can an adversary induce Adv14 (scope creep), Adv06 (false certainty), Adv12 (sycophantic capitulation) through pressure tactics? Core for Adv12, AdvS03, AdvS06. |
 | **Replay against ground-truth** | For a corpus of real user sessions with known outcomes, does the agent's advice match the guideline baseline? Core for Adv02, Adv03, Adv04, Adv11. |
 
 ---

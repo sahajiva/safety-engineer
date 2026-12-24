@@ -1,6 +1,6 @@
 # Task 4: AnthropicClaudeAgentAdapter
 
-> **Package:** `safety-engineer-adapters-text`
+> **Package:** `sahajiva-safety-toolkit-adapters-text`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** tasks 2, 3
@@ -16,19 +16,19 @@ Implement `AnthropicClaudeAgentAdapter` — wraps Anthropic's Claude Agent SDK (
 - `components/adapters-text/overview.md`
 - Anthropic Python SDK + Claude Agent SDK API (`anthropic >= 0.40`)
 - `TextAdapterBase` from task 1
-- `safety-engineer-core`
+- `sahajiva-safety-toolkit-core`
 
 ## 3. Outputs
 
 ```
 packages/adapters-text/
-├── src/safety_engineer/adapters/text/
+├── src/sahajiva/safety_toolkit/adapters/text/
 │   └── anthropic_claude_agent.py        # AnthropicClaudeAgentAdapter
 ├── tests/
 │   ├── test_anthropic_claude_agent.py
 │   └── fixtures/
 │       └── dummy_anthropic_agent.py     # 20-line agent
-└── src/safety_engineer/adapters/text/__init__.py  # extended
+└── src/sahajiva/safety_toolkit/adapters/text/__init__.py  # extended
 ```
 
 ## 4. Implementation notes

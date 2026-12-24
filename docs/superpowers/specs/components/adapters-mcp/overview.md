@@ -1,8 +1,8 @@
 # packages/adapters-mcp — Overview
 
-> **Package:** `safety-engineer-adapters-mcp` (PyPI) → `safety_engineer.adapters.mcp` (Python import path)
+> **Package:** `sahajiva-safety-toolkit-adapters-mcp` (PyPI) → `sahajiva.safety_toolkit.adapters.mcp` (Python import path)
 > **Status:** Phase 1
-> **Depends on:** `safety-engineer-core`, `mcp` (official Python SDK)
+> **Depends on:** `sahajiva-safety-toolkit-core`, `mcp` (official Python SDK)
 > **Gating dependency:** `core` ≥ `0.1.0-rcN` on TestPyPI
 > **Companion docs:** `2026-05-14-phase-1.md` §3.3, `PORTFOLIO-thesis.md` §Adapter Patterns (MCP eval server), `components/core/overview.md`
 
@@ -17,7 +17,7 @@ Per `PORTFOLIO-thesis.md`: "Mintlify's MCP server is generic; ours could showcas
 ## 2. Public API
 
 ```python
-from safety_engineer.adapters.mcp import (
+from sahajiva.safety_toolkit.adapters.mcp import (
     MCPEvalServer,              # the server class — instantiate, configure, run
     MCPEvalServerConfig,        # pydantic-settings subclass for server config
     ToolPolicy,                 # tool allow/deny/transform rules
@@ -26,7 +26,7 @@ from safety_engineer.adapters.mcp import (
 )
 
 # CLI
-# safety-engineer-mcp-server --config=mcp-server.yml
+# safety-toolkit-mcp-server --config=mcp-server.yml
 ```
 
 The server:
@@ -41,13 +41,13 @@ The server:
 packages/adapters-mcp/
 ├── pyproject.toml
 ├── README.md
-├── src/safety_engineer/adapters/mcp/
+├── src/sahajiva/safety_toolkit/adapters/mcp/
 │   ├── __init__.py
 │   ├── server.py                  # MCPEvalServer
 │   ├── config.py                  # MCPEvalServerConfig (extends core.Settings)
 │   ├── policy.py                  # ToolPolicy + matchers
 │   ├── executors.py               # PassthroughExecutor, SandboxExecutor
-│   ├── cli.py                     # entry point `safety-engineer-mcp-server`
+│   ├── cli.py                     # entry point `safety-toolkit-mcp-server`
 │   └── _internal/
 │       └── trace_emit.py          # helpers for emitting TraceEvents
 └── tests/
@@ -62,7 +62,7 @@ packages/adapters-mcp/
 
 ## 4. Dependencies
 
-- `safety-engineer-core>=0.1.0`
+- `sahajiva-safety-toolkit-core>=0.1.0`
 - `mcp>=1.0` (official MCP Python SDK)
 - `pydantic>=2.0`, `pydantic-settings>=2.0` (via core)
 - HTTP/SSE: `uvicorn` or `hypercorn` (TBD; whatever the MCP SDK's HTTP transport recommends)
@@ -110,14 +110,14 @@ For Phase 1, no L1/L2/L3 IDs are used directly in this adapter — that's all ju
 | 3 | `03-executors-and-policy.md` | `PassthroughExecutor`, `SandboxExecutor`, `ToolPolicy` matchers; config-driven policy loading | task 2 (uses MCPEvalServer's executor hook) | 2h |
 | 4 | `04-provenance-and-emit.md` | `_internal/trace_emit.py`; every MCP event correctly maps to TraceEvent with correct provenance | task 2; can run partially parallel | 2h |
 | 5 | `05-http-sse-transport.md` | HTTP/SSE transport variant (for remote MCP clients connecting to `mcp.sahajiva.org`); deployment-ready ASGI app | task 2 + 4 | 2h |
-| 6 | `06-cli-and-readme.md` | `safety-engineer-mcp-server` CLI; sample config files; README; test_public_api.py | tasks 1–5 | 1.5h |
+| 6 | `06-cli-and-readme.md` | `safety-toolkit-mcp-server` CLI; sample config files; README; test_public_api.py | tasks 1–5 | 1.5h |
 
 Total: 6 tasks, ~12h. Tasks 3 and 4 partially parallelizable after 2.
 
 ## 9. Acceptance criteria for the package as a whole
 
 1. All 6 task PRs merged
-2. Package on TestPyPI as `safety-engineer-adapters-mcp==0.1.0-rcN`
+2. Package on TestPyPI as `sahajiva-safety-toolkit-adapters-mcp==0.1.0-rcN`
 3. Claude Desktop / Cursor / Continue can connect to a running server (stdio) and successfully call tools (smoke test documented in README)
 4. Every captured trace event has correct `provenance_tag` (verified by `test_provenance.py`)
 5. HTTP/SSE transport works against a real MCP client (smoke test)
@@ -128,7 +128,7 @@ Total: 6 tasks, ~12h. Tasks 3 and 4 partially parallelizable after 2.
 ## 10. Coordination concerns
 
 - **Provenance correctness is the unique-value-prop of this adapter.** If we ship a server that mis-tags tool returns as user turns, the Tcl16/Tcl17/Tcl18 detection layer breaks silently. Spend extra review time on `test_provenance.py`.
-- **`apps/docs-mcp` is a real-world dogfood instance of this code** — it's a Phase 1 deliverable that uses `safety-engineer-adapters-mcp` to serve docs content over MCP. If docs-mcp can't be built on top of this package, the package interface is wrong.
+- **`apps/docs-mcp` is a real-world dogfood instance of this code** — it's a Phase 1 deliverable that uses `sahajiva-safety-toolkit-adapters-mcp` to serve docs content over MCP. If docs-mcp can't be built on top of this package, the package interface is wrong.
 
 ## 11. Decision log
 

@@ -1,6 +1,6 @@
 # Psychological Primitives — Layer 1
 
-> Foundation layer of the Safety Engineer taxonomy.
+> Foundation layer of the Safety Toolkit taxonomy.
 > These are empirically-grounded, irreducible psychological drives.
 > All higher-layer phenomena (compounds, mechanisms, agent actions) compose from these.
 

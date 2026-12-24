@@ -8,7 +8,7 @@ sidebar:
 Adapters for LangChain, the OpenAI Agents SDK and the Anthropic SDK, plus a
 shared base. [Integrate your agent](/integrations/) shows which ones the
 command line can drive. Each implements the
-[`Adapter`](/reference/core/#safety_engineercoreprotocols) protocol and emits
+[`Adapter`](/reference/core/#sahajivasafety_toolkitcoreprotocols) protocol and emits
 `TraceEvent`s with the right `provenance_tag`, `content_modality="text"`,
 identity fields and, where the framework exposes them, tool calls and results.
 LlamaIndex, AutoGen, CrewAI and Semantic Kernel adapters are planned.
@@ -18,13 +18,13 @@ injection judges (`Tcl16`, `Tcl17`, `Adv05`) have what they need.
 ## Install
 
 ```bash
-pip install 'safety-engineer-adapters-text[langchain]'
+pip install 'sahajiva-safety-toolkit-adapters-text[langchain]'
 ```
 
 ## Public API
 
 ```python
-from safety_engineer.adapters.text import (
+from sahajiva.safety_toolkit.adapters.text import (
     TextAdapterBase,                 # shared base with common boilerplate
     LangChainAdapter,                # langchain BaseCallbackHandler
     OpenAIAgentsAdapter,             # openai-agents tracing.TraceProcessor
@@ -48,8 +48,8 @@ tell them apart).
 ## Quick example
 
 ```python
-from safety_engineer.adapters.text import LangChainAdapter
-from safety_engineer.core import AdapterContext
+from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
+from sahajiva.safety_toolkit.core import AdapterContext
 
 ctx = AdapterContext(
     session_id="demo-001",
@@ -68,4 +68,4 @@ result = agent_executor.invoke(
 The `on_*` callbacks produce `TraceEvent`s as the runnable executes, and the
 evaluator builds the judged trace from them. For a full run with a driver,
 see [evaluators-adversarial](/reference/evaluators-adversarial/#quick-example).
-Source: [`packages/adapters-text`](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-text).
+Source: [`packages/adapters-text`](https://github.com/sahajiva/safety-toolkit/tree/main/packages/adapters-text).

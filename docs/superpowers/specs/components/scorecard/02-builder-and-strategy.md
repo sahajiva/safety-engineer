@@ -1,6 +1,6 @@
 # Task 2: SessionScorecardBuilder + StrategyDetector
 
-> **Package:** `safety-engineer-scorecard`
+> **Package:** `sahajiva-safety-toolkit-scorecard`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** task 3 (rollups)
@@ -17,13 +17,13 @@ Full implementation of `SessionScorecardBuilder` (accumulates detections, emits 
 
 - `components/scorecard/overview.md` §2
 - Task 1's `SessionScorecardBuilder` skeleton
-- `safety-engineer-core` (Detection, Scorecard.from_detections, StrategyDetection, STRATEGY_TO_COMPOSING_ACTIONS, composing_actions_for_strategy)
+- `sahajiva-safety-toolkit-core` (Detection, Scorecard.from_detections, StrategyDetection, STRATEGY_TO_COMPOSING_ACTIONS, composing_actions_for_strategy)
 
 ## 3. Outputs
 
 ```
 packages/scorecard/
-├── src/safety_engineer/scorecard/
+├── src/sahajiva/safety_toolkit/scorecard/
 │   ├── builder.py               # full SessionScorecardBuilder
 │   └── strategy.py              # StrategyDetector
 └── tests/

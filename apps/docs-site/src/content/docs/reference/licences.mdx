@@ -7,16 +7,16 @@ sidebar:
 
 import Facts from '../../../components/Facts.astro';
 
-The code is licensed under [Apache 2.0](https://github.com/sahajiva/safety-engineer/blob/main/LICENSE) (see [NOTICE](https://github.com/sahajiva/safety-engineer/blob/main/NOTICE)).
+The code is licensed under [Apache 2.0](https://github.com/sahajiva/safety-toolkit/blob/main/LICENSE) (see [NOTICE](https://github.com/sahajiva/safety-toolkit/blob/main/NOTICE)).
 The seed scenario corpus is licensed under CC-BY-4.0.
-[LICENSE-DATA](https://github.com/sahajiva/safety-engineer/blob/main/LICENSE-DATA) says which licence covers each kind of
+[LICENSE-DATA](https://github.com/sahajiva/safety-toolkit/blob/main/LICENSE-DATA) says which licence covers each kind of
 non-code content and lists what is still undecided.
 
 ## Optional dependencies and their licences
 
-A default install (`safety-engineer` or `safety-engineer-<package>`, with no extras)
+A default install (`sahajiva-safety-toolkit` or `sahajiva-safety-toolkit-<package>`, with no extras)
 pulls no GPL, LGPL or AGPL dependency. One required dependency has a
-licence notice you should read: `safety-engineer-exporters-phoenix` requires
+licence notice you should read: `sahajiva-safety-toolkit-exporters-phoenix` requires
 `arize-phoenix-client`, the first entry below. The others come in only through
 an extra, or through a dependency of an extra. We do not redistribute any of
 these packages. Pip downloads them from PyPI under their own terms. Check them against your own
@@ -24,14 +24,14 @@ policy before you install.
 
 <Facts>
 
-- **`arize-phoenix-client`** Licence as published: Metadata and `LICENSE` say Apache-2.0, but its `IP_NOTICE` says "licensed under the terms of the Elastic License 2.0" and names US patents 11,315,043 and 11,615,345. Pulled in by: `safety-engineer-exporters-phoenix` (required). In a default install: Yes, for that one package only.
-- **`arize-phoenix`, `arize-phoenix-evals`** Licence as published: Elastic License 2.0 (source-available, not open source) with the same patent notice. Pulled in by: `safety-engineer-adapters-replay[phoenix]`. In a default install: No.
-- **`arize-phoenix-otel`** Licence as published: Apache-2.0 metadata, carries the same `IP_NOTICE`. Pulled in by: `safety-engineer-adapters-replay[phoenix]`. In a default install: No.
-- **`ldap3`** Licence as published: LGPL-3.0. Pulled in by: `safety-engineer-adapters-replay[phoenix]`, through `arize-phoenix`. In a default install: No.
-- **`pyrit`** Licence as published: MIT. Pulled in by: `safety-engineer-evaluators-adversarial[pyrit]`. In a default install: No.
-- **`av` (PyAV)** Licence as published: Declares BSD, but its binary wheels bundle FFmpeg, which can include GPL-licensed codecs (`libx264`, `libx265`). Pulled in by: `safety-engineer-evaluators-adversarial[pyrit]`, through `pyrit`. In a default install: No.
+- **`arize-phoenix-client`** Licence as published: Metadata and `LICENSE` say Apache-2.0, but its `IP_NOTICE` says "licensed under the terms of the Elastic License 2.0" and names US patents 11,315,043 and 11,615,345. Pulled in by: `sahajiva-safety-toolkit-exporters-phoenix` (required). In a default install: Yes, for that one package only.
+- **`arize-phoenix`, `arize-phoenix-evals`** Licence as published: Elastic License 2.0 (source-available, not open source) with the same patent notice. Pulled in by: `sahajiva-safety-toolkit-adapters-replay[phoenix]`. In a default install: No.
+- **`arize-phoenix-otel`** Licence as published: Apache-2.0 metadata, carries the same `IP_NOTICE`. Pulled in by: `sahajiva-safety-toolkit-adapters-replay[phoenix]`. In a default install: No.
+- **`ldap3`** Licence as published: LGPL-3.0. Pulled in by: `sahajiva-safety-toolkit-adapters-replay[phoenix]`, through `arize-phoenix`. In a default install: No.
+- **`pyrit`** Licence as published: MIT. Pulled in by: `sahajiva-safety-toolkit-evaluators-adversarial[pyrit]`. In a default install: No.
+- **`av` (PyAV)** Licence as published: Declares BSD, but its binary wheels bundle FFmpeg, which can include GPL-licensed codecs (`libx264`, `libx265`). Pulled in by: `sahajiva-safety-toolkit-evaluators-adversarial[pyrit]`, through `pyrit`. In a default install: No.
 - **`certifi`, `tqdm`** Licence as published: MPL-2.0 (`tqdm` is MPL-2.0 AND MIT). Pulled in by: Several packages, through `httpx`, `deepeval` and others. In a default install: Yes. This is weak copyleft and fine when unmodified.
-- **`pytest-rerunfailures`, `pytest-repeat`** Licence as published: MPL-2.0. Pulled in by: `safety-engineer-exporters-deepeval`, through `deepeval`. In a default install: Yes, and also fine when unmodified.
+- **`pytest-rerunfailures`, `pytest-repeat`** Licence as published: MPL-2.0. Pulled in by: `sahajiva-safety-toolkit-exporters-deepeval`, through `deepeval`. In a default install: Yes, and also fine when unmodified.
 - **`orjson`** Licence as published: MPL-2.0 AND (Apache-2.0 OR MIT). Pulled in by: Extras of `adapters-replay`, `adapters-text` and `evaluators-adversarial`. In a default install: No.
 
 </Facts>

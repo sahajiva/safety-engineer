@@ -1,6 +1,6 @@
 ---
-title: The Safety Engineer Taxonomy Paper
-description: Pre-print, abstract, and citation for the Safety Engineer four-layer taxonomy of agent safety failures.
+title: The Safety Toolkit Taxonomy Paper
+description: Pre-print, abstract, and citation for the Safety Toolkit four-layer taxonomy of agent safety failures.
 ---
 
 ## Paper
@@ -8,9 +8,9 @@ description: Pre-print, abstract, and citation for the Safety Engineer four-laye
 **Title:** *A Four-Layer Taxonomy of Agent Safety Failures: From
 Affective Primitives to Domain Actions*
 
-**Authors:** The Safety Engineer contributors. The author list will be fixed
+**Authors:** The Safety Toolkit contributors. The author list will be fixed
 before the paper goes to arXiv. Until then, the
-[GitHub contributors page](https://github.com/sahajiva/safety-engineer/graphs/contributors)
+[GitHub contributors page](https://github.com/sahajiva/safety-toolkit/graphs/contributors)
 holds the working list.
 
 **Status:** A pre-print in preparation. It has not been submitted. A link will
@@ -47,18 +47,18 @@ protocol, so no domain needs its own code.
 ## BibTeX
 
 ```bibtex
-@article{safetyengineer2026taxonomy,
+@article{safetytoolkit2026taxonomy,
   title  = {A Four-Layer Taxonomy of Agent Safety Failures: From Affective Primitives to Domain Actions},
-  author = {{The Safety Engineer Contributors}},
+  author = {{The Safety Toolkit Contributors}},
   year   = {2026},
   note   = {Pre-print in preparation; arXiv identifier pending.},
-  url    = {https://github.com/sahajiva/safety-engineer}
+  url    = {https://github.com/sahajiva/safety-toolkit}
 }
 ```
 
 ## Source
 
-The taxonomy ships as registry data in `safety-engineer-core`. Every ID is
+The taxonomy ships as registry data in `sahajiva-safety-toolkit-core`. Every ID is
 listed under [Taxonomy IDs](/reference/taxonomy/). IDs (`Rec01`, `Tcl16`, `Adv02`,
 …) are never given to another entry, and a [renamed
 ID](/reference/taxonomy/code-renames/) keeps working, so citations stay valid.

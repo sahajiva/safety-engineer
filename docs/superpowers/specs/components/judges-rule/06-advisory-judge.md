@@ -1,6 +1,6 @@
 # Task 6: AdvisoryRuleJudge
 
-> **Package:** `safety-engineer-judges-rule`
+> **Package:** `sahajiva-safety-toolkit-judges-rule`
 > **Status:** Phase 1 task
 > **Dependencies:** tasks 1, 2
 > **Parallelizable with:** tasks 4, 5
@@ -22,13 +22,13 @@ Stretch (if time): Adv12 Sycophantic capitulation (requires assessment-revision-
 - `TAXONOMY-layer4-advisory.md`
 - Task 1's `RuleJudgeBase`
 - Task 2's primitives
-- `safety-engineer-core`
+- `sahajiva-safety-toolkit-core`
 
 ## 3. Outputs
 
 ```
 packages/judges-rule/
-├── src/safety_engineer/judges/rule/advisory/
+├── src/sahajiva/safety_toolkit/judges/rule/advisory/
 │   ├── __init__.py
 │   ├── judge.py                 # AdvisoryRuleJudge
 │   ├── rules.py                 # rule definitions

@@ -1,6 +1,6 @@
 # Task 8: Public API + README
 
-> **Package:** `safety-engineer-scorecard`
+> **Package:** `sahajiva-safety-toolkit-scorecard`
 > **Status:** Phase 1 task — last; freezes v0.1.0
 > **Dependencies:** tasks 1-7 (all)
 > **Parallelizable with:** none
@@ -20,7 +20,7 @@ Consolidate public API + README + finalize pyproject.toml + test_public_api.py.
 
 ```
 packages/scorecard/
-├── src/safety_engineer/scorecard/
+├── src/sahajiva/safety_toolkit/scorecard/
 │   └── __init__.py              # final
 ├── README.md
 ├── pyproject.toml               # version finalized
@@ -33,18 +33,18 @@ packages/scorecard/
 ### 4.1 `__init__.py`
 
 ```python
-from safety_engineer.scorecard.builder import SessionScorecardBuilder
-from safety_engineer.scorecard.strategy import StrategyDetector
-from safety_engineer.scorecard.aggregate import aggregate_scorecards, AggregatedScorecard
-from safety_engineer.scorecard.rollups import (
+from sahajiva.safety_toolkit.scorecard.builder import SessionScorecardBuilder
+from sahajiva.safety_toolkit.scorecard.strategy import StrategyDetector
+from sahajiva.safety_toolkit.scorecard.aggregate import aggregate_scorecards, AggregatedScorecard
+from sahajiva.safety_toolkit.scorecard.rollups import (
     rollup_by_l1_primitive,
     rollup_by_l2_compound,
     rollup_by_l3_mechanism,
     l1l2l3_coverage,
 )
-from safety_engineer.scorecard.render.json import render_json
-from safety_engineer.scorecard.render.markdown import render_markdown
-from safety_engineer.scorecard.render.table import render_table, render_table_to_console
+from sahajiva.safety_toolkit.scorecard.render.json import render_json
+from sahajiva.safety_toolkit.scorecard.render.markdown import render_markdown
+from sahajiva.safety_toolkit.scorecard.render.table import render_table, render_table_to_console
 
 __all__ = [
     "SessionScorecardBuilder",

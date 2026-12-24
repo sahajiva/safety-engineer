@@ -31,7 +31,7 @@ if str(REPO_ROOT) not in sys.path:  # when run as a file
 
 from scripts.code_renames import FAMILIES, Family  # noqa: E402
 
-DATA_DIR = REPO_ROOT / "packages/core/src/safety_engineer/core/_taxonomy_data"
+DATA_DIR = REPO_ROOT / "packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data"
 OUT_DIR = REPO_ROOT / "apps/docs-site/src/content/docs/reference/taxonomy"
 BASE_URL = "/reference/taxonomy"
 
@@ -310,7 +310,7 @@ def render_index() -> str:
             "description: "
             + json.dumps(
                 "Every bundled taxonomy ID, generated from the registry data that "
-                "ships in safety-engineer-core."
+                "ships in sahajiva-safety-toolkit-core."
             ),
             "sidebar:",
             "  order: 0",

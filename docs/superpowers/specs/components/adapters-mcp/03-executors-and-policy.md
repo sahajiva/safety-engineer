@@ -1,6 +1,6 @@
 # Task 3: Executors + ToolPolicy
 
-> **Package:** `safety-engineer-adapters-mcp`
+> **Package:** `sahajiva-safety-toolkit-adapters-mcp`
 > **Status:** Phase 1 task
 > **Dependencies:** task 2 (server-and-routing) — needs the executor hook
 > **Parallelizable with:** task 4 (provenance-and-emit)
@@ -15,13 +15,13 @@ Implement `ToolExecutor` Protocol + two concrete executors (`PassthroughExecutor
 
 - `components/adapters-mcp/overview.md` §2
 - Task 2's `MCPEvalServer` (consumes the executor)
-- `safety-engineer-core` (AdapterError, ToolCall, ToolResult)
+- `sahajiva-safety-toolkit-core` (AdapterError, ToolCall, ToolResult)
 
 ## 3. Outputs
 
 ```
 packages/adapters-mcp/
-├── src/safety_engineer/adapters/mcp/
+├── src/sahajiva/safety_toolkit/adapters/mcp/
 │   ├── executors.py             # ToolExecutor Protocol + Passthrough + Sandbox
 │   └── policy.py                # ToolPolicy + matchers
 └── tests/

@@ -6,7 +6,7 @@
 
 ## 1. Problem
 
-The current `safety_engineer.core.taxonomy` module hardcodes every L1 / L2 / L3 / L4 ID as a Python `Literal[...]` union. The `mappings` module hardcodes cross-layer joins (`L4 → L2`, `L4 → L3`, `L2 → L1`, `Strategy → Actions`) as `Final[dict]` constants. Both are baked into `safety-engineer-core` at distribution time.
+The current `sahajiva.safety_toolkit.core.taxonomy` module hardcodes every L1 / L2 / L3 / L4 ID as a Python `Literal[...]` union. The `mappings` module hardcodes cross-layer joins (`L4 → L2`, `L4 → L3`, `L2 → L1`, `Strategy → Actions`) as `Final[dict]` constants. Both are baked into `sahajiva-safety-toolkit-core` at distribution time.
 
 That model blocks four real customer needs:
 
@@ -123,7 +123,7 @@ Cross-layer references (`formula`, `l2_targets`, `l3_mechanisms`, `composed_of`)
 
 Namespace = the registering pip package's distribution name. PyPI already enforces uniqueness on distribution names, so customers can't collide. The registry rejects (with `TaxonomyNamespaceError`) any customer registration whose code matches the bundled bare-ID scheme `^([A-Z][a-z]*[0-9]+|[A-Z]+)$`.
 
-This replaces the CLAUDE.md invariant *"L1–L3 are stable across all products"* with *"Bundled L1–L4 IDs are immutable forward. Customer extensions live under their pip distribution's namespace and load via the `safety_engineer.taxonomy.entities` entry-point group."*
+This replaces the CLAUDE.md invariant *"L1–L3 are stable across all products"* with *"Bundled L1–L4 IDs are immutable forward. Customer extensions live under their pip distribution's namespace and load via the `sahajiva.safety_toolkit.taxonomy.entities` entry-point group."*
 
 ## 5. Registry interface
 
@@ -213,14 +213,14 @@ The `actor: str | None` parameter is for hosted audit logs. OSS callers leave it
 - `TaxonomyValidationError` — malformed YAML, missing cross-references, invalid Pydantic record
 - `TaxonomyNamespaceError` — customer registration attempts to use bundled ID space
 
-All inherit from a common `TaxonomyError(SafetyEngineerError)`.
+All inherit from a common `TaxonomyError(SafetyToolkitError)`.
 
 ## 6. Bundled data
 
 ### 6.1 Layout
 
 ```
-packages/core/src/safety_engineer/core/_taxonomy_data/
+packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/
 ├── l1.yaml                     # 11 L1 primitives
 ├── l2.yaml                     # C01-C55 compounds + D01-D07 depletive states
 ├── l3.yaml                     # M01-M43 mechanisms
@@ -280,8 +280,8 @@ class InMemoryBackend(MutableRegistry):
 
     @classmethod
     def from_bundled(cls) -> "InMemoryBackend":
-        """Load packages/core/src/safety_engineer/core/_taxonomy_data/ +
-        every safety_engineer.taxonomy.entities entry-point."""
+        """Load packages/core/src/sahajiva/safety_toolkit/core/_taxonomy_data/ +
+        every sahajiva.safety_toolkit.taxonomy.entities entry-point."""
 
     @classmethod
     def from_yaml_directories(cls, *paths: Path) -> "InMemoryBackend": ...
@@ -307,7 +307,7 @@ Lookup is O(1) via the indices; cross-layer joins are O(1) lookups on the second
 
 ### 7.2 Customer entry-point loading
 
-The default factory `InMemoryBackend.from_bundled()` walks the `safety_engineer.taxonomy.entities` entry-point group. Each entry-point resolves to either:
+The default factory `InMemoryBackend.from_bundled()` walks the `sahajiva.safety_toolkit.taxonomy.entities` entry-point group. Each entry-point resolves to either:
 
 1. A `Path` to a YAML directory (mirrors the bundled layout)
 2. A callable returning `Iterable[Entity]`
@@ -317,7 +317,7 @@ The registry calls the entry-point, then walks the result. Failures land in `Imp
 Customer code in their `pyproject.toml`:
 
 ```toml
-[project.entry-points."safety_engineer.taxonomy.entities"]
+[project.entry-points."sahajiva.safety_toolkit.taxonomy.entities"]
 healthcare = "acme_healthcare:taxonomy_entities_path"
 ```
 
@@ -330,7 +330,7 @@ def taxonomy_entities_path() -> Path:
     return Path(__file__).parent / "taxonomy_data"
 ```
 
-The registry derives `namespace` from the pip distribution that owns the entry-point. `importlib.metadata.entry_points(group="safety_engineer.taxonomy.entities")` returns `EntryPoint` objects whose `.dist.name` attribute gives the distribution name; the registry uses that, normalized to lowercase, as the namespace tag. Customer YAML records do **not** include `namespace` in their YAML — the registry stamps it during load.
+The registry derives `namespace` from the pip distribution that owns the entry-point. `importlib.metadata.entry_points(group="sahajiva.safety_toolkit.taxonomy.entities")` returns `EntryPoint` objects whose `.dist.name` attribute gives the distribution name; the registry uses that, normalized to lowercase, as the namespace tag. Customer YAML records do **not** include `namespace` in their YAML — the registry stamps it during load.
 
 ### 7.3 `PostgresBackend` (out of scope)
 
@@ -365,7 +365,7 @@ class Detection(BaseModel):
     action_id: L4ActionCode                  # str subtype; resolves via registry at construction
 ```
 
-`L4ActionCode` and its siblings (`L1Code`, `L2Code`, `L3Code`, `L4StrategyCode`, `L4PositiveActionCode`) are per-layer `str` subtypes shipped from `safety_engineer.core.registry.entities`. Each one's `__get_pydantic_core_schema__` validates the incoming string against `current_registry().lookup_or_raise(...)`, asserts the resolved entity's `layer` (and L4 `subtype` where applicable), and attaches the resolved entity as `.entity` for downstream consumers:
+`L4ActionCode` and its siblings (`L1Code`, `L2Code`, `L3Code`, `L4StrategyCode`, `L4PositiveActionCode`) are per-layer `str` subtypes shipped from `sahajiva.safety_toolkit.core.registry.entities`. Each one's `__get_pydantic_core_schema__` validates the incoming string against `current_registry().lookup_or_raise(...)`, asserts the resolved entity's `layer` (and L4 `subtype` where applicable), and attaches the resolved entity as `.entity` for downstream consumers:
 
 ```python
 d = Detection.from_codes(action_id="Tcl16", ...)
@@ -424,7 +424,7 @@ The 84 shipped LLM-judge manifests use codes (`action_id: Tcl16`) directly. Zero
 The registry is a process-singleton in OSS; hosted deployments use request-scoped backends.
 
 ```python
-# packages/core/src/safety_engineer/core/registry.py
+# packages/core/src/sahajiva/safety_toolkit/core/registry.py
 def current_registry() -> Registry:
     """Return the globally wired Registry. Raises if none has been wired."""
 
@@ -463,7 +463,7 @@ App boundaries (CLI, server, tests) call `install_registry(InMemoryBackend.from_
 
 This spec is ready for an implementation plan. The plan should decompose into:
 
-1. **Entity records + Pydantic models** (`packages/core/src/safety_engineer/core/registry/entities.py`)
+1. **Entity records + Pydantic models** (`packages/core/src/sahajiva/safety_toolkit/core/registry/entities.py`)
 2. **Registry / MutableRegistry Protocols + errors** (`registry/protocol.py`, `registry/errors.py`)
 3. **InMemoryBackend** (`registry/in_memory.py`) including all indices and the entry-point loader
 4. **Bundled YAML data files** under `_taxonomy_data/`, generated from current `taxonomy.py` + `mappings.py` via a one-time migration script
@@ -474,6 +474,6 @@ This spec is ready for an implementation plan. The plan should decompose into:
 9. **Deprecation of the old `taxonomy.py` Literal unions** — keep them for one minor version with deprecation warnings, then remove
 10. **`mappings.py` removal** — replaced by registry queries
 11. **CLAUDE.md invariant text update** — adjust the "L1-L3 stable across products" wording
-12. **`safety-engineer-judges-llm` manifest validators** updated to call `registry.lookup_or_raise(action_id)`
+12. **`sahajiva-safety-toolkit-judges-llm` manifest validators** updated to call `registry.lookup_or_raise(action_id)`
 
 Roughly the same shape as the LLM-judges foundation plan: 12 tasks, single-package scope, ends with a CHANGELOG entry and bd close.

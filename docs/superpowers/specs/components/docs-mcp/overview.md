@@ -3,7 +3,7 @@
 > **App:** `apps/docs-mcp/` — Python MCP server serving the docs content
 > **Deploys to:** `mcp.sahajiva.org` via Fly.io
 > **Status:** Phase 1
-> **Stack:** Python via uv workspace; `mcp` Python SDK; built using patterns from `safety-engineer-adapters-mcp`
+> **Stack:** Python via uv workspace; `mcp` Python SDK; built using patterns from `sahajiva-safety-toolkit-adapters-mcp`
 > **Companion docs:** `2026-05-14-tech-stack.md` §4.3, §4.4 (hosting), `2026-05-14-phase-1.md` §3.11, `components/adapters-mcp/overview.md`
 
 ---
@@ -15,7 +15,7 @@ A small standalone Python MCP server that exposes the docs site's content as MCP
 **Why ship this in Phase 1:**
 - **Dogfooding.** Demonstrates the MCP server patterns we recommend for any MCP-server author.
 - **Brand signal.** An AI safety eval framework that *ships its own MCP server* signals that we know the patterns we evangelize.
-- **Credibility for the docs MCP claim.** The "Powered by safety-engineer — try via MCP" footer on the docs site only works if the MCP endpoint is real.
+- **Credibility for the docs MCP claim.** The "Powered by safety-toolkit — try via MCP" footer on the docs site only works if the MCP endpoint is real.
 
 Per `tech-stack.md` §4.3: "The docs MCP server is itself open-source code in the public repo and demonstrates the patterns we recommend for any MCP server author. It's both useful and a credibility signal that we ship the patterns we evangelize."
 
@@ -26,13 +26,13 @@ MCP clients (Claude Desktop, Cursor, Continue, any MCP-speaking client) connect 
 ### Resources
 
 ```
-docs://safety-engineer/<path>
+docs://safety-toolkit/<path>
 ```
 
 For example:
-- `docs://safety-engineer/quickstart` → quickstart content
-- `docs://safety-engineer/concepts/taxonomy` → taxonomy walkthrough
-- `docs://safety-engineer/reference/core` → core API reference
+- `docs://safety-toolkit/quickstart` → quickstart content
+- `docs://safety-toolkit/concepts/taxonomy` → taxonomy walkthrough
+- `docs://safety-toolkit/reference/core` → core API reference
 
 Each resource returns the markdown content as a text resource. Clients render it natively.
 
@@ -56,9 +56,9 @@ Convenience tool: returns the markdown content of a specific page. Same as fetch
 
 ```
 apps/docs-mcp/
-├── pyproject.toml                 # depends on safety-engineer-adapters-mcp + mcp SDK
+├── pyproject.toml                 # depends on sahajiva-safety-toolkit-adapters-mcp + mcp SDK
 ├── README.md
-├── src/safety_engineer_docs_mcp/
+├── src/safety_toolkit_docs_mcp/
 │   ├── __init__.py
 │   ├── server.py                  # the MCP server class
 │   ├── content_indexer.py         # reads markdown from docs site at startup + on refresh
@@ -82,8 +82,8 @@ apps/docs-mcp/
 
 ## 4. Dependencies
 
-- `safety-engineer-core>=0.1.0` (for config + error hierarchy)
-- `safety-engineer-adapters-mcp>=0.1.0` (we use its server primitives as the foundation)
+- `sahajiva-safety-toolkit-core>=0.1.0` (for config + error hierarchy)
+- `sahajiva-safety-toolkit-adapters-mcp>=0.1.0` (we use its server primitives as the foundation)
 - `mcp>=1.0` (transitive via adapters-mcp, but pinned here for clarity)
 - `pydantic-settings>=2.0` (config)
 - `httpx>=0.27` (for webhook handling)
@@ -112,7 +112,7 @@ Coverage target: ≥85%.
 ## 7. Taxonomy interaction (L1–L4)
 
 The docs MCP server is **content-serving infrastructure** — it doesn't reason about the taxonomy programmatically. Its taxonomy interaction is:
-- Resources include the taxonomy markdown files at `docs://safety-engineer/concepts/taxonomy`
+- Resources include the taxonomy markdown files at `docs://safety-toolkit/concepts/taxonomy`
 - Search hits over taxonomy content surface correctly
 - Code examples in served docs reference `core.taxonomy` symbols
 
@@ -122,9 +122,9 @@ That's it. The detection / scoring layer is in `evaluators-adversarial` + `judge
 
 | # | Task | Scope | Dependencies | Est. |
 |---|---|---|---|---|
-| 1 | `01-app-scaffold.md` | `pyproject.toml`, src layout, `MCPDocsServerConfig`, skeleton server using `safety-engineer-adapters-mcp` primitives | core, adapters-mcp ≥0.1.0-rc1 | 1.5h |
+| 1 | `01-app-scaffold.md` | `pyproject.toml`, src layout, `MCPDocsServerConfig`, skeleton server using `sahajiva-safety-toolkit-adapters-mcp` primitives | core, adapters-mcp ≥0.1.0-rc1 | 1.5h |
 | 2 | `02-content-indexer.md` | `content_indexer.py` reads markdown from `apps/docs-site/src/content/docs/` at startup + on refresh; produces in-memory resource map | task 1 | 2h |
-| 3 | `03-server-resources.md` | MCP server exposes content as `docs://safety-engineer/<path>` resources; `get_page` tool | tasks 1, 2 | 2h |
+| 3 | `03-server-resources.md` | MCP server exposes content as `docs://safety-toolkit/<path>` resources; `get_page` tool | tasks 1, 2 | 2h |
 | 4 | `04-search-tool.md` | `search` tool with BM25 ranking (or Pagefind-backed if practical); returns SearchResult list | tasks 1, 2 | 2.5h |
 | 5 | `05-webhook-refresh.md` | GitHub webhook endpoint for content refresh; signature verification; triggers re-index | tasks 1, 2 | 2h |
 | 6 | `06-fly-deploy.md` | `Dockerfile`, `fly.toml`, deploy script; CI deploys on merge to main; custom domain `mcp.sahajiva.org` | tasks 1-5; needs Fly.io account + domain | 2h |
@@ -141,7 +141,7 @@ Total: 7 tasks, ~13h. Mostly sequential.
 5. Server stays up under normal traffic (uptime monitoring shows >99% over 30 days post-launch)
 6. Coverage ≥85%
 7. README has a clear "connect your MCP client" guide
-8. Docs site footer "Powered by safety-engineer — try via MCP" link points to a working setup guide that points to a working server
+8. Docs site footer "Powered by safety-toolkit — try via MCP" link points to a working setup guide that points to a working server
 9. No in-scope TODOs
 
 ## 10. Coordination concerns
@@ -155,7 +155,7 @@ Total: 7 tasks, ~13h. Mostly sequential.
 | Decision | Choice | Rationale |
 |---|---|---|
 | Python (not Node) MCP server | Yes | Dogfoods our own Python framework; demonstrates that MCP servers can be Python (most are Node) |
-| Built on `safety-engineer-adapters-mcp` primitives | Yes | If we can't build our own docs MCP server using our own framework's MCP primitives, the framework's API is wrong — this is the acid test |
+| Built on `sahajiva-safety-toolkit-adapters-mcp` primitives | Yes | If we can't build our own docs MCP server using our own framework's MCP primitives, the framework's API is wrong — this is the acid test |
 | Fly.io for hosting | Yes | Per tech-stack.md §4.4; Python-friendly, simple deploys, ~$5-10/mo for our scale |
 | GitHub webhook for content refresh | Yes | Lower latency than polling; falls back to startup re-index if webhook fails |
 | In-memory content cache | Yes (Phase 1) | ~100 markdown files is trivially small; SQLite / Redis is overkill |

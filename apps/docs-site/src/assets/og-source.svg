@@ -9,7 +9,7 @@
     <rect x="25" y="41" width="14" height="4" rx="2" fill="#c4b5fd"/>
   </g>
   <g font-family="Helvetica, Arial, sans-serif" fill="#f1f5f9">
-    <text x="360" y="270" font-size="72" font-weight="700">Safety Engineer</text>
+    <text x="360" y="270" font-size="72" font-weight="700">Safety Toolkit</text>
     <text x="360" y="330" font-size="34" fill="#7dd3fc">by Sahajiva Research Labs</text>
     <text x="360" y="410" font-size="32" fill="#cbd5e1">Measure whether your AI agent behaves safely.</text>
     <text x="360" y="455" font-size="32" fill="#cbd5e1">Open source, Apache-2.0.</text>

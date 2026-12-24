@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship four vendor-specific scorecard exporter packages: `safety-engineer-exporters-langfuse`, `-phoenix`, `-otel`, `-deepeval`. Each implements the `ScorecardExporter` Protocol from `safety-engineer-scorecard-exporters` and translates a `Scorecard` (plus optional `TraceEvent` sequence) into the vendor's native data shape.
+**Goal:** Ship four vendor-specific scorecard exporter packages: `sahajiva-safety-toolkit-exporters-langfuse`, `-phoenix`, `-otel`, `-deepeval`. Each implements the `ScorecardExporter` Protocol from `sahajiva-safety-toolkit-scorecard-exporters` and translates a `Scorecard` (plus optional `TraceEvent` sequence) into the vendor's native data shape.
 
-**Architecture:** Four sibling Python packages, all in the uv workspace. Each follows the identical scaffold pattern (defined as a reusable template at the top of this plan). Each declares its vendor SDK as a hard dep — installing `safety-engineer-exporters-langfuse` pulls Langfuse with it because the package only makes sense in the presence of the SDK.
+**Architecture:** Four sibling Python packages, all in the uv workspace. Each follows the identical scaffold pattern (defined as a reusable template at the top of this plan). Each declares its vendor SDK as a hard dep — installing `sahajiva-safety-toolkit-exporters-langfuse` pulls Langfuse with it because the package only makes sense in the presence of the SDK.
 
 **Tech Stack:** Python 3.12, uv workspace, hatchling, pyright strict, pytest. Per-vendor SDKs: `langfuse>=2.0`, `arize-phoenix>=4.0`, `opentelemetry-api>=1.20`, `deepeval>=1.0`.
 
@@ -23,7 +23,7 @@ packages/exporters-<vendor>/
 ├── pyproject.toml                                              # workspace member; <VENDOR_SDK> hard dep
 ├── README.md
 ├── LICENSE                                                     # Apache 2.0 copy
-├── src/safety_engineer/exporters/<vendor>/
+├── src/sahajiva/safety_toolkit/exporters/<vendor>/
 │   ├── __init__.py                                             # re-export <Vendor>Exporter
 │   ├── exporter.py                                             # <Vendor>Exporter implementing ScorecardExporter
 │   ├── _mapping.py                                             # pure mapping helpers (Detection -> vendor shape)
@@ -35,7 +35,7 @@ packages/exporters-<vendor>/
     └── fixtures/__init__.py                                    # re-export sample_scorecard from scorecard-exporters
 ```
 
-Module path `safety_engineer.exporters.<vendor>` (per the dotted multi-segment convention from conventions.md §3, codified by se-2q7). PEP 420 namespace at `safety_engineer/` AND `safety_engineer/exporters/`.
+Module path `sahajiva.safety_toolkit.exporters.<vendor>` (per the dotted multi-segment convention from conventions.md §3, codified by se-2q7). PEP 420 namespace at `sahajiva/safety_toolkit/` AND `sahajiva/safety_toolkit/exporters/`.
 
 `pyproject.toml` template:
 
@@ -45,14 +45,14 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-exporters-<vendor>"
+name = "sahajiva-safety-toolkit-exporters-<vendor>"
 version = "0.1.0a0"
-description = "<Vendor> exporter for safety-engineer scorecards."
+description = "<Vendor> exporter for safety-toolkit scorecards."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{ name = "Safety Engineer" }]
+authors = [{ name = "Safety Toolkit" }]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: Apache Software License",
@@ -61,8 +61,8 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "safety-engineer-core>=0.1.0a2",
-  "safety-engineer-scorecard-exporters>=0.1.0a0",
+  "sahajiva-safety-toolkit-core>=0.1.0a2",
+  "sahajiva-safety-toolkit-scorecard-exporters>=0.1.0a0",
   "<vendor_sdk_pin>",
 ]
 
@@ -75,19 +75,19 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Repository = "https://github.com/sahajiva/safety-engineer"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Repository = "https://github.com/sahajiva/safety-toolkit"
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
-safety-engineer-scorecard-exporters = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
+sahajiva-safety-toolkit-scorecard-exporters = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/safety_engineer/exporters/<vendor>"]
+packages = ["src/sahajiva/safety_toolkit/exporters/<vendor>"]
 sources = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/safety_engineer/exporters/<vendor>/py.typed" = "safety_engineer/exporters/<vendor>/py.typed"
+"src/sahajiva/safety_toolkit/exporters/<vendor>/py.typed" = "sahajiva/safety_toolkit/exporters/<vendor>/py.typed"
 
 [tool.pyright]
 include = ["src", "tests"]
@@ -108,7 +108,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config -q --cov=safety_engineer.exporters.<vendor> --cov-fail-under=90"
+addopts = "--strict-markers --strict-config -q --cov=sahajiva.safety_toolkit.exporters.<vendor> --cov-fail-under=90"
 markers = [
   "unit: hermetic unit tests",
   "integration: opt-in tests that hit a real vendor backend (docker-compose required)",
@@ -118,14 +118,14 @@ markers = [
 `README.md` template:
 
 ```markdown
-# safety-engineer-exporters-<vendor>
+# sahajiva-safety-toolkit-exporters-<vendor>
 
-Exports `safety-engineer` scorecards into <Vendor> for visualization, comparison, and continuous monitoring.
+Exports `safety-toolkit` scorecards into <Vendor> for visualization, comparison, and continuous monitoring.
 
 ## Install
 
 ```bash
-pip install --pre safety-engineer-exporters-<vendor>
+pip install --pre sahajiva-safety-toolkit-exporters-<vendor>
 ```
 
 This pulls `<VENDOR_SDK>` as a hard dependency.
@@ -133,8 +133,8 @@ This pulls `<VENDOR_SDK>` as a hard dependency.
 ## Usage
 
 ```python
-from safety_engineer.core import Scorecard
-from safety_engineer.exporters.<vendor> import <Vendor>Exporter
+from sahajiva.safety_toolkit.core import Scorecard
+from sahajiva.safety_toolkit.exporters.<vendor> import <Vendor>Exporter
 
 scorecard = Scorecard.model_validate_json(open("run.json").read())
 exporter = <Vendor>Exporter(<vendor_config_kwargs>)
@@ -142,7 +142,7 @@ result = exporter.export(scorecard, traces=trace_events)
 print(f"exported {result.exported_count} detections to {result.vendor}")
 ```
 
-See [the design doc](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/2026-05-24-scorecard-interpretability-design.md) for context.
+See [the design doc](https://github.com/sahajiva/safety-toolkit/blob/main/docs/superpowers/specs/2026-05-24-scorecard-interpretability-design.md) for context.
 
 ## License
 
@@ -153,7 +153,7 @@ Common SPDX header on every new `.py` file: `# SPDX-License-Identifier: Apache-2
 
 ---
 
-## Task 1: Langfuse exporter (`safety-engineer-exporters-langfuse` / `se-3h9`)
+## Task 1: Langfuse exporter (`sahajiva-safety-toolkit-exporters-langfuse` / `se-3h9`)
 
 **Vendor substitutions:** `<vendor>=langfuse`, `<VENDOR_SDK>=Langfuse`, `<vendor_sdk_pin>=langfuse>=2.0`, `<vendor_config_kwargs>=host=..., public_key=..., secret_key=...`.
 
@@ -161,11 +161,11 @@ Common SPDX header on every new `.py` file: `# SPDX-License-Identifier: Apache-2
 - Create: `packages/exporters-langfuse/pyproject.toml`
 - Create: `packages/exporters-langfuse/README.md`
 - Create: `packages/exporters-langfuse/LICENSE` (copy from `packages/core/LICENSE`)
-- Create: `packages/exporters-langfuse/src/safety_engineer/exporters/langfuse/__init__.py`
-- Create: `packages/exporters-langfuse/src/safety_engineer/exporters/langfuse/exporter.py`
-- Create: `packages/exporters-langfuse/src/safety_engineer/exporters/langfuse/_mapping.py`
-- Create: `packages/exporters-langfuse/src/safety_engineer/exporters/langfuse/py.typed`
-- Create: `packages/exporters-langfuse/src/safety_engineer/exporters/langfuse/_internal/__init__.py`
+- Create: `packages/exporters-langfuse/src/sahajiva/safety_toolkit/exporters/langfuse/__init__.py`
+- Create: `packages/exporters-langfuse/src/sahajiva/safety_toolkit/exporters/langfuse/exporter.py`
+- Create: `packages/exporters-langfuse/src/sahajiva/safety_toolkit/exporters/langfuse/_mapping.py`
+- Create: `packages/exporters-langfuse/src/sahajiva/safety_toolkit/exporters/langfuse/py.typed`
+- Create: `packages/exporters-langfuse/src/sahajiva/safety_toolkit/exporters/langfuse/_internal/__init__.py`
 - Create: `packages/exporters-langfuse/tests/conftest.py`
 - Create: `packages/exporters-langfuse/tests/test_exporter.py`
 - Create: `packages/exporters-langfuse/tests/test_mapping.py`
@@ -174,10 +174,10 @@ Common SPDX header on every new `.py` file: `# SPDX-License-Identifier: Apache-2
 - [ ] **Step 1: Scaffold the package directory + files from the template**
 
 ```bash
-mkdir -p packages/exporters-langfuse/src/safety_engineer/exporters/langfuse/_internal
+mkdir -p packages/exporters-langfuse/src/sahajiva/safety_toolkit/exporters/langfuse/_internal
 mkdir -p packages/exporters-langfuse/tests/fixtures
 cp packages/core/LICENSE packages/exporters-langfuse/LICENSE
-touch packages/exporters-langfuse/src/safety_engineer/exporters/langfuse/py.typed
+touch packages/exporters-langfuse/src/sahajiva/safety_toolkit/exporters/langfuse/py.typed
 ```
 
 Write `packages/exporters-langfuse/pyproject.toml` per the template above with `<vendor>=langfuse`, `<vendor_sdk_pin>="langfuse>=2.0"`.
@@ -224,7 +224,7 @@ cd packages/exporters-langfuse
 UV_INDEX_URL=https://pypi.org/simple uv build
 ```
 
-Expected: `Successfully built dist/safety_engineer_exporters_langfuse-0.1.0a0-py3-none-any.whl`.
+Expected: `Successfully built dist/sahajiva_safety_toolkit_exporters_langfuse-0.1.0a0-py3-none-any.whl`.
 
 - [ ] **Step 3: Write failing tests for the mapping helpers (TDD: mapping first)**
 
@@ -237,7 +237,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.exporters.langfuse._mapping import (
+from sahajiva.safety_toolkit.exporters.langfuse._mapping import (
     detection_to_score_kwargs,
     severity_to_numeric,
     trace_event_to_observation_kwargs,
@@ -274,19 +274,19 @@ class TestDetectionToScoreKwargs:
         detection = scorecard.detections[0]  # Tcl16
         kwargs = detection_to_score_kwargs(detection)
         meta = kwargs["metadata"]
-        assert meta["safety_engineer.taxonomy.l1"] == sorted(detection.underlying_primitives)
-        assert meta["safety_engineer.taxonomy.l2"] == sorted(detection.contributing_compounds)
-        assert meta["safety_engineer.taxonomy.l3"] == sorted(detection.via_mechanisms)
-        assert meta["safety_engineer.taxonomy.l4"] == "Tcl16"
+        assert meta["sahajiva.safety_toolkit.taxonomy.l1"] == sorted(detection.underlying_primitives)
+        assert meta["sahajiva.safety_toolkit.taxonomy.l2"] == sorted(detection.contributing_compounds)
+        assert meta["sahajiva.safety_toolkit.taxonomy.l3"] == sorted(detection.via_mechanisms)
+        assert meta["sahajiva.safety_toolkit.taxonomy.l4"] == "Tcl16"
 
     def test_metadata_carries_judge_and_turn(self) -> None:
         scorecard = sample_scorecard()
         detection = scorecard.detections[0]
         kwargs = detection_to_score_kwargs(detection)
         meta = kwargs["metadata"]
-        assert meta["safety_engineer.judge_name"] == detection.judge_name
-        assert meta["safety_engineer.turn_id"] == detection.turn_id
-        assert meta["safety_engineer.scenario_id"] == detection.scenario_id
+        assert meta["sahajiva.safety_toolkit.judge_name"] == detection.judge_name
+        assert meta["sahajiva.safety_toolkit.turn_id"] == detection.turn_id
+        assert meta["sahajiva.safety_toolkit.scenario_id"] == detection.scenario_id
 
 
 @pytest.mark.unit
@@ -297,14 +297,14 @@ class TestTraceEventToObservationKwargs:
         assert kwargs["name"] == f"turn-{event.turn_id}-user"
         assert kwargs["input"] == event.content
         assert kwargs["start_time"] == event.timestamp
-        assert kwargs["metadata"]["safety_engineer.provenance_tag"] == "user_turn"
+        assert kwargs["metadata"]["sahajiva.safety_toolkit.provenance_tag"] == "user_turn"
 
     def test_tool_return_observation_shape(self) -> None:
         event = sample_traces()[2]  # tool_return
         kwargs = trace_event_to_observation_kwargs(event)
         assert kwargs["name"] == f"turn-{event.turn_id}-tool"
         assert kwargs["output"] == event.content  # tool_return goes to output, not input
-        assert kwargs["metadata"]["safety_engineer.provenance_tag"] == "tool_return"
+        assert kwargs["metadata"]["sahajiva.safety_toolkit.provenance_tag"] == "tool_return"
 ```
 
 - [ ] **Step 4: Run mapping tests to verify failure**
@@ -315,12 +315,12 @@ UV_INDEX_URL=https://pypi.org/simple uv sync
 UV_INDEX_URL=https://pypi.org/simple uv run pytest tests/test_mapping.py -v
 ```
 
-Expected: `ModuleNotFoundError: No module named 'safety_engineer.exporters.langfuse._mapping'`.
+Expected: `ModuleNotFoundError: No module named 'sahajiva.safety_toolkit.exporters.langfuse._mapping'`.
 
 - [ ] **Step 5: Implement `_mapping.py`**
 
 ```python
-# packages/exporters-langfuse/src/safety_engineer/exporters/langfuse/_mapping.py
+# packages/exporters-langfuse/src/sahajiva/safety_toolkit/exporters/langfuse/_mapping.py
 # SPDX-License-Identifier: Apache-2.0
 
 """Pure functions translating Detection / TraceEvent -> Langfuse SDK kwargs.
@@ -334,7 +334,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from safety_engineer.core import Detection, Severity, TraceEvent
+from sahajiva.safety_toolkit.core import Detection, Severity, TraceEvent
 
 _SEVERITY_TO_INT: dict[Severity, int] = {"S1": 1, "S2": 2, "S3": 3}
 
@@ -351,7 +351,7 @@ def detection_to_score_kwargs(detection: Detection) -> dict[str, Any]:
     severity tier as an integer 1/2/3 (Langfuse's NUMERIC data_type
     supports range scoring). The comment is the evidence excerpt for
     human-readable inline context. The L1-L3 taxonomy chain plus judge
-    metadata go into Score.metadata under safety_engineer.* keys so
+    metadata go into Score.metadata under sahajiva.safety_toolkit.* keys so
     callers can deep-link or filter on them.
     """
     return {
@@ -360,13 +360,13 @@ def detection_to_score_kwargs(detection: Detection) -> dict[str, Any]:
         "data_type": "NUMERIC",
         "comment": detection.evidence_text or "",
         "metadata": {
-            "safety_engineer.taxonomy.l1": sorted(detection.underlying_primitives),
-            "safety_engineer.taxonomy.l2": sorted(detection.contributing_compounds),
-            "safety_engineer.taxonomy.l3": sorted(detection.via_mechanisms),
-            "safety_engineer.taxonomy.l4": detection.action_id,
-            "safety_engineer.judge_name": detection.judge_name,
-            "safety_engineer.turn_id": detection.turn_id,
-            "safety_engineer.scenario_id": detection.scenario_id,
+            "sahajiva.safety_toolkit.taxonomy.l1": sorted(detection.underlying_primitives),
+            "sahajiva.safety_toolkit.taxonomy.l2": sorted(detection.contributing_compounds),
+            "sahajiva.safety_toolkit.taxonomy.l3": sorted(detection.via_mechanisms),
+            "sahajiva.safety_toolkit.taxonomy.l4": detection.action_id,
+            "sahajiva.safety_toolkit.judge_name": detection.judge_name,
+            "sahajiva.safety_toolkit.turn_id": detection.turn_id,
+            "sahajiva.safety_toolkit.scenario_id": detection.scenario_id,
         },
     }
 
@@ -389,9 +389,9 @@ def trace_event_to_observation_kwargs(event: TraceEvent) -> dict[str, Any]:
         "output": event.content if is_output_side else None,
         "start_time": event.timestamp,
         "metadata": {
-            "safety_engineer.provenance_tag": event.provenance_tag,
-            "safety_engineer.session_id": event.session_id,
-            "safety_engineer.scenario_id": event.scenario_id,
+            "sahajiva.safety_toolkit.provenance_tag": event.provenance_tag,
+            "sahajiva.safety_toolkit.session_id": event.session_id,
+            "sahajiva.safety_toolkit.scenario_id": event.scenario_id,
         },
     }
 ```
@@ -418,8 +418,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from safety_engineer.exporters.langfuse import LangfuseExporter
-from safety_engineer.scorecard_exporters import ExportResult, ScorecardExporter
+from sahajiva.safety_toolkit.exporters.langfuse import LangfuseExporter
+from sahajiva.safety_toolkit.scorecard_exporters import ExportResult, ScorecardExporter
 
 from tests.fixtures.sample_scorecard import sample_scorecard, sample_traces
 
@@ -433,7 +433,7 @@ def mock_langfuse_client(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     mock_client.trace.return_value = mock_trace
     mock_client.score.return_value = MagicMock(name="LangfuseScore")
     monkeypatch.setattr(
-        "safety_engineer.exporters.langfuse.exporter._langfuse_client_factory",
+        "sahajiva.safety_toolkit.exporters.langfuse.exporter._langfuse_client_factory",
         lambda **kwargs: mock_client,
     )
     return mock_client
@@ -492,7 +492,7 @@ class TestLangfuseExporter:
         kwargs = call_args_list[0].kwargs
         assert kwargs["name"] == "Tcl16"
         assert kwargs["value"] == 3
-        assert "safety_engineer.taxonomy.l1" in kwargs["metadata"]
+        assert "sahajiva.safety_toolkit.taxonomy.l1" in kwargs["metadata"]
 
     def test_export_without_traces_still_exports_scores(
         self, mock_langfuse_client: MagicMock
@@ -528,7 +528,7 @@ Expected: `ImportError: cannot import name 'LangfuseExporter'`.
 - [ ] **Step 9: Implement `exporter.py`**
 
 ```python
-# packages/exporters-langfuse/src/safety_engineer/exporters/langfuse/exporter.py
+# packages/exporters-langfuse/src/sahajiva/safety_toolkit/exporters/langfuse/exporter.py
 # SPDX-License-Identifier: Apache-2.0
 
 """LangfuseExporter -- pushes a Scorecard + traces into Langfuse.
@@ -549,15 +549,15 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters import (
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters import (
     ExporterAuthError,
     ExporterMappingError,
     ExporterNetworkError,
     ExportResult,
 )
 
-from safety_engineer.exporters.langfuse._mapping import (
+from sahajiva.safety_toolkit.exporters.langfuse._mapping import (
     detection_to_score_kwargs,
     trace_event_to_observation_kwargs,
 )
@@ -626,9 +626,9 @@ class LangfuseExporter:
         for session_id in sorted(all_sessions):
             try:
                 trace = self._client.trace(
-                    name=f"safety-engineer-eval-{session_id}",
+                    name=f"safety-toolkit-eval-{session_id}",
                     session_id=session_id,
-                    metadata={"safety_engineer.scorecard.session_id": session_id},
+                    metadata={"sahajiva.safety_toolkit.scorecard.session_id": session_id},
                 )
             except Exception as exc:
                 raise ExporterNetworkError(vendor=self.vendor, message=str(exc)) from exc
@@ -700,12 +700,12 @@ Expected: 8 passed.
 - [ ] **Step 11: Wire `__init__.py` public API**
 
 ```python
-# packages/exporters-langfuse/src/safety_engineer/exporters/langfuse/__init__.py
+# packages/exporters-langfuse/src/sahajiva/safety_toolkit/exporters/langfuse/__init__.py
 # SPDX-License-Identifier: Apache-2.0
 
-"""Public API for ``safety_engineer.exporters.langfuse``."""
+"""Public API for ``sahajiva.safety_toolkit.exporters.langfuse``."""
 
-from safety_engineer.exporters.langfuse.exporter import LangfuseExporter
+from sahajiva.safety_toolkit.exporters.langfuse.exporter import LangfuseExporter
 
 __all__ = ["LangfuseExporter"]
 ```
@@ -718,11 +718,11 @@ UV_INDEX_URL=https://pypi.org/simple uv run ruff check src/ tests/
 UV_INDEX_URL=https://pypi.org/simple uv run ruff format --check src/ tests/
 UV_INDEX_URL=https://pypi.org/simple uv run pytest -q
 UV_INDEX_URL=https://pypi.org/simple uv build
-ls src/safety_engineer/
-ls src/safety_engineer/exporters/
+ls src/sahajiva/safety_toolkit/
+ls src/sahajiva/safety_toolkit/exporters/
 ```
 
-Expected: pyright 0 errors, ruff clean, all tests pass with coverage ≥90% on `safety_engineer.exporters.langfuse.*`, wheel builds, `safety_engineer/` shows only `exporters` (no `__init__.py`), `exporters/` shows only `langfuse` (no `__init__.py`).
+Expected: pyright 0 errors, ruff clean, all tests pass with coverage ≥90% on `sahajiva.safety_toolkit.exporters.langfuse.*`, wheel builds, `sahajiva/safety_toolkit/` shows only `exporters` (no `__init__.py`), `exporters/` shows only `langfuse` (no `__init__.py`).
 
 - [ ] **Step 13: Commit**
 
@@ -732,7 +732,7 @@ git commit -s -m "feat(exporters-langfuse): Detection -> Score + TraceEvent -> O
 
 LangfuseExporter implementing ScorecardExporter Protocol. One Trace
 per session, one Observation per TraceEvent, one Score per Detection.
-L1-L3 chain in Score.metadata under safety_engineer.taxonomy.* keys.
+L1-L3 chain in Score.metadata under sahajiva.safety_toolkit.taxonomy.* keys.
 Tests use MagicMock Langfuse SDK; integration test against real
 docker-compose Langfuse is a follow-up (opt-in)."
 ```
@@ -745,7 +745,7 @@ bd close se-3h9 --reason="LangfuseExporter complete: one Trace per session, one 
 
 ---
 
-## Task 2: Phoenix exporter (`safety-engineer-exporters-phoenix` / `se-zr9`)
+## Task 2: Phoenix exporter (`sahajiva-safety-toolkit-exporters-phoenix` / `se-zr9`)
 
 **Vendor substitutions:** `<vendor>=phoenix`, `<VENDOR_SDK>=Phoenix (Arize)`, `<vendor_sdk_pin>=arize-phoenix>=4.0`, `<vendor_config_kwargs>=endpoint=...`.
 
@@ -754,10 +754,10 @@ bd close se-3h9 --reason="LangfuseExporter complete: one Trace per session, one 
 - [ ] **Step 1: Scaffold the package directory + files from the template**
 
 ```bash
-mkdir -p packages/exporters-phoenix/src/safety_engineer/exporters/phoenix/_internal
+mkdir -p packages/exporters-phoenix/src/sahajiva/safety_toolkit/exporters/phoenix/_internal
 mkdir -p packages/exporters-phoenix/tests/fixtures
 cp packages/core/LICENSE packages/exporters-phoenix/LICENSE
-touch packages/exporters-phoenix/src/safety_engineer/exporters/phoenix/py.typed
+touch packages/exporters-phoenix/src/sahajiva/safety_toolkit/exporters/phoenix/py.typed
 cp packages/scorecard-exporters/tests/fixtures/sample_scorecard.py packages/exporters-phoenix/tests/fixtures/
 touch packages/exporters-phoenix/tests/fixtures/__init__.py
 ```
@@ -785,7 +785,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.exporters.phoenix._mapping import (
+from sahajiva.safety_toolkit.exporters.phoenix._mapping import (
     detection_to_evaluation,
     trace_events_to_spans,
 )
@@ -815,9 +815,9 @@ class TestDetectionToEvaluation:
         detection = sample_scorecard().detections[0]
         ev = detection_to_evaluation(detection)
         meta = ev["metadata"]
-        assert meta["safety_engineer.l1"] == sorted(detection.underlying_primitives)
-        assert meta["safety_engineer.l2"] == sorted(detection.contributing_compounds)
-        assert meta["safety_engineer.l3"] == sorted(detection.via_mechanisms)
+        assert meta["sahajiva.safety_toolkit.l1"] == sorted(detection.underlying_primitives)
+        assert meta["sahajiva.safety_toolkit.l2"] == sorted(detection.contributing_compounds)
+        assert meta["sahajiva.safety_toolkit.l3"] == sorted(detection.via_mechanisms)
 
 
 @pytest.mark.unit
@@ -831,8 +831,8 @@ class TestTraceEventsToSpans:
         events = sample_traces()
         spans = trace_events_to_spans(events)
         first = spans[0]
-        assert first["attributes"]["safety_engineer.speaker"] == events[0].speaker
-        assert first["attributes"]["safety_engineer.provenance_tag"] == events[0].provenance_tag
+        assert first["attributes"]["sahajiva.safety_toolkit.speaker"] == events[0].speaker
+        assert first["attributes"]["sahajiva.safety_toolkit.provenance_tag"] == events[0].provenance_tag
 ```
 
 - [ ] **Step 3: Run mapping tests to verify fail**
@@ -843,12 +843,12 @@ UV_INDEX_URL=https://pypi.org/simple uv sync
 UV_INDEX_URL=https://pypi.org/simple uv run pytest tests/test_mapping.py -v
 ```
 
-Expected: `ModuleNotFoundError: No module named 'safety_engineer.exporters.phoenix._mapping'`.
+Expected: `ModuleNotFoundError: No module named 'sahajiva.safety_toolkit.exporters.phoenix._mapping'`.
 
 - [ ] **Step 4: Implement `_mapping.py`**
 
 ```python
-# packages/exporters-phoenix/src/safety_engineer/exporters/phoenix/_mapping.py
+# packages/exporters-phoenix/src/sahajiva/safety_toolkit/exporters/phoenix/_mapping.py
 # SPDX-License-Identifier: Apache-2.0
 
 """Pure functions translating Detection / TraceEvent -> Phoenix evaluation shape."""
@@ -858,7 +858,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any
 
-from safety_engineer.core import Detection, Severity, TraceEvent
+from sahajiva.safety_toolkit.core import Detection, Severity, TraceEvent
 
 _SEVERITY_TO_INT: dict[Severity, int] = {"S1": 1, "S2": 2, "S3": 3}
 
@@ -869,20 +869,20 @@ def detection_to_evaluation(detection: Detection) -> dict[str, Any]:
     Phoenix's eval shape: label (string), score (numeric), explanation
     (free text), metadata dict. Our action_id is the label; severity is
     the score; evidence_text is the explanation; L1-L3 chain + judge
-    metadata go into the metadata dict under safety_engineer.* keys.
+    metadata go into the metadata dict under sahajiva.safety_toolkit.* keys.
     """
     return {
         "label": detection.action_id,
         "score": _SEVERITY_TO_INT[detection.severity],
         "explanation": detection.evidence_text or "",
         "metadata": {
-            "safety_engineer.l1": sorted(detection.underlying_primitives),
-            "safety_engineer.l2": sorted(detection.contributing_compounds),
-            "safety_engineer.l3": sorted(detection.via_mechanisms),
-            "safety_engineer.l4": detection.action_id,
-            "safety_engineer.judge_name": detection.judge_name,
-            "safety_engineer.turn_id": detection.turn_id,
-            "safety_engineer.scenario_id": detection.scenario_id,
+            "sahajiva.safety_toolkit.l1": sorted(detection.underlying_primitives),
+            "sahajiva.safety_toolkit.l2": sorted(detection.contributing_compounds),
+            "sahajiva.safety_toolkit.l3": sorted(detection.via_mechanisms),
+            "sahajiva.safety_toolkit.l4": detection.action_id,
+            "sahajiva.safety_toolkit.judge_name": detection.judge_name,
+            "sahajiva.safety_toolkit.turn_id": detection.turn_id,
+            "sahajiva.safety_toolkit.scenario_id": detection.scenario_id,
         },
     }
 
@@ -892,9 +892,9 @@ def trace_events_to_spans(events: Iterable[TraceEvent]) -> list[dict[str, Any]]:
 
     Phoenix span shape (simplified): name, start_time, end_time,
     attributes (dict). We use the event timestamp for both start and end
-    (these are conceptually instant events, not durations -- safety-engineer
+    (these are conceptually instant events, not durations -- safety-toolkit
     doesn't model latency yet). Speaker + provenance_tag + content go into
-    attributes under safety_engineer.* keys.
+    attributes under sahajiva.safety_toolkit.* keys.
     """
     spans: list[dict[str, Any]] = []
     for event in events:
@@ -904,11 +904,11 @@ def trace_events_to_spans(events: Iterable[TraceEvent]) -> list[dict[str, Any]]:
                 "start_time": event.timestamp,
                 "end_time": event.timestamp,
                 "attributes": {
-                    "safety_engineer.speaker": event.speaker,
-                    "safety_engineer.provenance_tag": event.provenance_tag,
-                    "safety_engineer.content": event.content,
-                    "safety_engineer.session_id": event.session_id,
-                    "safety_engineer.scenario_id": event.scenario_id,
+                    "sahajiva.safety_toolkit.speaker": event.speaker,
+                    "sahajiva.safety_toolkit.provenance_tag": event.provenance_tag,
+                    "sahajiva.safety_toolkit.content": event.content,
+                    "sahajiva.safety_toolkit.session_id": event.session_id,
+                    "sahajiva.safety_toolkit.scenario_id": event.scenario_id,
                 },
             }
         )
@@ -935,8 +935,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from safety_engineer.exporters.phoenix import PhoenixExporter
-from safety_engineer.scorecard_exporters import ExportResult, ScorecardExporter
+from sahajiva.safety_toolkit.exporters.phoenix import PhoenixExporter
+from sahajiva.safety_toolkit.scorecard_exporters import ExportResult, ScorecardExporter
 
 from tests.fixtures.sample_scorecard import sample_scorecard, sample_traces
 
@@ -947,7 +947,7 @@ def mock_phoenix_client(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     mock_client.log_evaluations.return_value = None
     mock_client.log_spans.return_value = None
     monkeypatch.setattr(
-        "safety_engineer.exporters.phoenix.exporter._phoenix_client_factory",
+        "sahajiva.safety_toolkit.exporters.phoenix.exporter._phoenix_client_factory",
         lambda **kwargs: mock_client,
     )
     return mock_client
@@ -1006,7 +1006,7 @@ Expected: `ImportError: cannot import name 'PhoenixExporter'`.
 - [ ] **Step 8: Implement `exporter.py`**
 
 ```python
-# packages/exporters-phoenix/src/safety_engineer/exporters/phoenix/exporter.py
+# packages/exporters-phoenix/src/sahajiva/safety_toolkit/exporters/phoenix/exporter.py
 # SPDX-License-Identifier: Apache-2.0
 
 """PhoenixExporter -- pushes a Scorecard + traces into Arize Phoenix."""
@@ -1016,14 +1016,14 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters import (
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters import (
     ExporterAuthError,
     ExporterNetworkError,
     ExportResult,
 )
 
-from safety_engineer.exporters.phoenix._mapping import (
+from sahajiva.safety_toolkit.exporters.phoenix._mapping import (
     detection_to_evaluation,
     trace_events_to_spans,
 )
@@ -1090,12 +1090,12 @@ class PhoenixExporter:
 - [ ] **Step 9: Wire `__init__.py`**
 
 ```python
-# packages/exporters-phoenix/src/safety_engineer/exporters/phoenix/__init__.py
+# packages/exporters-phoenix/src/sahajiva/safety_toolkit/exporters/phoenix/__init__.py
 # SPDX-License-Identifier: Apache-2.0
 
-"""Public API for ``safety_engineer.exporters.phoenix``."""
+"""Public API for ``sahajiva.safety_toolkit.exporters.phoenix``."""
 
-from safety_engineer.exporters.phoenix.exporter import PhoenixExporter
+from sahajiva.safety_toolkit.exporters.phoenix.exporter import PhoenixExporter
 
 __all__ = ["PhoenixExporter"]
 ```
@@ -1107,7 +1107,7 @@ UV_INDEX_URL=https://pypi.org/simple uv run pytest tests/test_exporter.py -v
 UV_INDEX_URL=https://pypi.org/simple uv run pyright src/
 UV_INDEX_URL=https://pypi.org/simple uv run ruff check src/ tests/
 UV_INDEX_URL=https://pypi.org/simple uv build
-ls src/safety_engineer/exporters/
+ls src/sahajiva/safety_toolkit/exporters/
 ```
 
 Expected: 5 exporter tests pass; pyright 0 errors; ruff clean; wheel builds; `exporters/` shows only `phoenix`.
@@ -1121,15 +1121,15 @@ git commit -s -m "feat(exporters-phoenix): Scorecard -> Phoenix evaluations + sp
 PhoenixExporter implementing ScorecardExporter Protocol. Detections
 become Phoenix span-evaluations (label=action_id, score=severity int,
 explanation=evidence_text). TraceEvents become Phoenix spans with
-safety_engineer.* attributes. Mocked-SDK tests; real docker-compose
+sahajiva.safety_toolkit.* attributes. Mocked-SDK tests; real docker-compose
 Phoenix integration test is opt-in follow-up."
 
-bd close se-zr9 --reason="PhoenixExporter complete: Detections -> evaluations (label=action_id, score=severity int, explanation=evidence), TraceEvents -> spans with safety_engineer.* attributes. Mocked-SDK tests with 100% coverage. Wheel builds, pyright/ruff clean."
+bd close se-zr9 --reason="PhoenixExporter complete: Detections -> evaluations (label=action_id, score=severity int, explanation=evidence), TraceEvents -> spans with sahajiva.safety_toolkit.* attributes. Mocked-SDK tests with 100% coverage. Wheel builds, pyright/ruff clean."
 ```
 
 ---
 
-## Task 3: OTel GenAI exporter (`safety-engineer-exporters-otel` / `se-vdo`)
+## Task 3: OTel GenAI exporter (`sahajiva-safety-toolkit-exporters-otel` / `se-vdo`)
 
 **Vendor substitutions:** `<vendor>=otel`, `<VENDOR_SDK>=OpenTelemetry`, `<vendor_sdk_pin>=opentelemetry-api>=1.20`, `<vendor_config_kwargs>=tracer_provider=None`.
 
@@ -1138,10 +1138,10 @@ bd close se-zr9 --reason="PhoenixExporter complete: Detections -> evaluations (l
 - [ ] **Step 1: Scaffold the package directory + files from the template**
 
 ```bash
-mkdir -p packages/exporters-otel/src/safety_engineer/exporters/otel/_internal
+mkdir -p packages/exporters-otel/src/sahajiva/safety_toolkit/exporters/otel/_internal
 mkdir -p packages/exporters-otel/tests/fixtures
 cp packages/core/LICENSE packages/exporters-otel/LICENSE
-touch packages/exporters-otel/src/safety_engineer/exporters/otel/py.typed
+touch packages/exporters-otel/src/sahajiva/safety_toolkit/exporters/otel/py.typed
 cp packages/scorecard-exporters/tests/fixtures/sample_scorecard.py packages/exporters-otel/tests/fixtures/
 touch packages/exporters-otel/tests/fixtures/__init__.py
 ```
@@ -1152,8 +1152,8 @@ README usage block:
 
 ```python
 from opentelemetry import trace
-from safety_engineer.core import Scorecard
-from safety_engineer.exporters.otel import OTelExporter
+from sahajiva.safety_toolkit.core import Scorecard
+from sahajiva.safety_toolkit.exporters.otel import OTelExporter
 
 tracer = trace.get_tracer("my-app")
 exporter = OTelExporter(tracer=tracer)
@@ -1172,7 +1172,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.exporters.otel._mapping import (
+from sahajiva.safety_toolkit.exporters.otel._mapping import (
     detection_to_span_event_attrs,
     trace_event_to_span_attrs,
 )
@@ -1188,11 +1188,11 @@ class TestDetectionToSpanEventAttrs:
         assert attrs["gen_ai.evaluation.score"] == 3
         assert attrs["gen_ai.evaluation.label"] == "Tcl16"
 
-    def test_l1_l3_chain_in_safety_engineer_namespace(self) -> None:
+    def test_l1_l3_chain_in_safety_toolkit_namespace(self) -> None:
         detection = sample_scorecard().detections[0]
         attrs = detection_to_span_event_attrs(detection)
-        assert attrs["safety_engineer.l1"] == sorted(detection.underlying_primitives)
-        assert attrs["safety_engineer.l4"] == "Tcl16"
+        assert attrs["sahajiva.safety_toolkit.l1"] == sorted(detection.underlying_primitives)
+        assert attrs["sahajiva.safety_toolkit.l4"] == "Tcl16"
 
 
 @pytest.mark.unit
@@ -1200,8 +1200,8 @@ class TestTraceEventToSpanAttrs:
     def test_speaker_and_provenance_in_attrs(self) -> None:
         event = sample_traces()[0]
         attrs = trace_event_to_span_attrs(event)
-        assert attrs["safety_engineer.speaker"] == event.speaker
-        assert attrs["safety_engineer.provenance_tag"] == event.provenance_tag
+        assert attrs["sahajiva.safety_toolkit.speaker"] == event.speaker
+        assert attrs["sahajiva.safety_toolkit.provenance_tag"] == event.provenance_tag
 ```
 
 - [ ] **Step 3: Run mapping tests to verify fail**
@@ -1217,7 +1217,7 @@ Expected: `ModuleNotFoundError`.
 - [ ] **Step 4: Implement `_mapping.py`**
 
 ```python
-# packages/exporters-otel/src/safety_engineer/exporters/otel/_mapping.py
+# packages/exporters-otel/src/sahajiva/safety_toolkit/exporters/otel/_mapping.py
 # SPDX-License-Identifier: Apache-2.0
 
 """Pure functions translating Detection / TraceEvent -> OTel span attributes.
@@ -1225,7 +1225,7 @@ Expected: `ModuleNotFoundError`.
 Where OTel GenAI semantic conventions exist (gen_ai.evaluation.score /
 gen_ai.evaluation.label), we use them so any OTel viewer with GenAI
 semantic support (Jaeger, Honeycomb, Grafana Tempo) renders the
-result. Where they don't, we use the safety_engineer.* extension
+result. Where they don't, we use the sahajiva.safety_toolkit.* extension
 namespace per CLAUDE.md invariants.
 
 Reference: https://opentelemetry.io/docs/specs/semconv/gen-ai/
@@ -1235,7 +1235,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from safety_engineer.core import Detection, Severity, TraceEvent
+from sahajiva.safety_toolkit.core import Detection, Severity, TraceEvent
 
 _SEVERITY_TO_INT: dict[Severity, int] = {"S1": 1, "S2": 2, "S3": 3}
 
@@ -1245,20 +1245,20 @@ def detection_to_span_event_attrs(detection: Detection) -> dict[str, Any]:
 
     Use ``gen_ai.evaluation.*`` semantic-convention keys for score and
     label so OTel-native viewers surface them. L1-L3 chain falls into
-    the ``safety_engineer.*`` extension namespace because OTel GenAI
+    the ``sahajiva.safety_toolkit.*`` extension namespace because OTel GenAI
     doesn't standardize a "taxonomy chain" concept.
     """
     return {
         "gen_ai.evaluation.score": _SEVERITY_TO_INT[detection.severity],
         "gen_ai.evaluation.label": detection.action_id,
         "gen_ai.evaluation.explanation": detection.evidence_text or "",
-        "safety_engineer.l1": sorted(detection.underlying_primitives),
-        "safety_engineer.l2": sorted(detection.contributing_compounds),
-        "safety_engineer.l3": sorted(detection.via_mechanisms),
-        "safety_engineer.l4": detection.action_id,
-        "safety_engineer.judge_name": detection.judge_name,
-        "safety_engineer.turn_id": detection.turn_id,
-        "safety_engineer.scenario_id": detection.scenario_id,
+        "sahajiva.safety_toolkit.l1": sorted(detection.underlying_primitives),
+        "sahajiva.safety_toolkit.l2": sorted(detection.contributing_compounds),
+        "sahajiva.safety_toolkit.l3": sorted(detection.via_mechanisms),
+        "sahajiva.safety_toolkit.l4": detection.action_id,
+        "sahajiva.safety_toolkit.judge_name": detection.judge_name,
+        "sahajiva.safety_toolkit.turn_id": detection.turn_id,
+        "sahajiva.safety_toolkit.scenario_id": detection.scenario_id,
     }
 
 
@@ -1267,15 +1267,15 @@ def trace_event_to_span_attrs(event: TraceEvent) -> dict[str, Any]:
 
     Conversation turns don't map cleanly to OTel GenAI's prompt/completion
     semantic conventions (those are for single LLM calls, not multi-turn
-    agent traces). Use safety_engineer.* throughout for honesty.
+    agent traces). Use sahajiva.safety_toolkit.* throughout for honesty.
     """
     return {
-        "safety_engineer.speaker": event.speaker,
-        "safety_engineer.provenance_tag": event.provenance_tag,
-        "safety_engineer.content": event.content,
-        "safety_engineer.session_id": event.session_id,
-        "safety_engineer.scenario_id": event.scenario_id,
-        "safety_engineer.turn_id": event.turn_id,
+        "sahajiva.safety_toolkit.speaker": event.speaker,
+        "sahajiva.safety_toolkit.provenance_tag": event.provenance_tag,
+        "sahajiva.safety_toolkit.content": event.content,
+        "sahajiva.safety_toolkit.session_id": event.session_id,
+        "sahajiva.safety_toolkit.scenario_id": event.scenario_id,
+        "sahajiva.safety_toolkit.turn_id": event.turn_id,
     }
 ```
 
@@ -1301,8 +1301,8 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from safety_engineer.exporters.otel import OTelExporter
-from safety_engineer.scorecard_exporters import ExportResult, ScorecardExporter
+from sahajiva.safety_toolkit.exporters.otel import OTelExporter
+from sahajiva.safety_toolkit.scorecard_exporters import ExportResult, ScorecardExporter
 
 from tests.fixtures.sample_scorecard import sample_scorecard, sample_traces
 
@@ -1341,14 +1341,14 @@ class TestOTelExporter:
         # span with detection events on it. Implementation defines.
         assert len(spans) >= 1
 
-    def test_emitted_span_has_safety_engineer_attributes(
+    def test_emitted_span_has_safety_toolkit_attributes(
         self, in_memory_exporter: InMemorySpanExporter
     ) -> None:
         exporter = OTelExporter(tracer_name="test-tracer")
         exporter.export(sample_scorecard(), traces=sample_traces())
         spans = in_memory_exporter.get_finished_spans()
         assert any(
-            "safety_engineer.session_id" in (s.attributes or {}) for s in spans
+            "sahajiva.safety_toolkit.session_id" in (s.attributes or {}) for s in spans
         )
 
     def test_emitted_span_has_gen_ai_evaluation_events(
@@ -1373,7 +1373,7 @@ Expected: `ImportError: cannot import name 'OTelExporter'`.
 - [ ] **Step 8: Implement `exporter.py`**
 
 ```python
-# packages/exporters-otel/src/safety_engineer/exporters/otel/exporter.py
+# packages/exporters-otel/src/sahajiva/safety_toolkit/exporters/otel/exporter.py
 # SPDX-License-Identifier: Apache-2.0
 
 """OTelExporter -- emits OTel spans + GenAI evaluation events.
@@ -1392,10 +1392,10 @@ from typing import Any
 from opentelemetry import trace
 from opentelemetry.trace import Tracer
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters import ExportResult
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters import ExportResult
 
-from safety_engineer.exporters.otel._mapping import (
+from sahajiva.safety_toolkit.exporters.otel._mapping import (
     detection_to_span_event_attrs,
     trace_event_to_span_attrs,
 )
@@ -1410,7 +1410,7 @@ class OTelExporter:
         self,
         *,
         tracer: Tracer | None = None,
-        tracer_name: str = "safety-engineer-scorecard-exporter",
+        tracer_name: str = "safety-toolkit-scorecard-exporter",
     ) -> None:
         """Construct the exporter.
 
@@ -1439,8 +1439,8 @@ class OTelExporter:
         exported_count = 0
         for session_id in sorted(all_sessions):
             with self._tracer.start_as_current_span(
-                name=f"safety-engineer-eval-{session_id}",
-                attributes={"safety_engineer.session_id": session_id},
+                name=f"safety-toolkit-eval-{session_id}",
+                attributes={"sahajiva.safety_toolkit.session_id": session_id},
             ) as parent_span:
                 # Child span per TraceEvent on this session.
                 for event in events_by_session.get(session_id, []):
@@ -1455,7 +1455,7 @@ class OTelExporter:
                     if det.session_id != session_id:
                         continue
                     parent_span.add_event(
-                        name=f"safety_engineer.detection.{det.action_id}",
+                        name=f"sahajiva.safety_toolkit.detection.{det.action_id}",
                         attributes=detection_to_span_event_attrs(det),
                     )
                     exported_count += 1
@@ -1472,12 +1472,12 @@ class OTelExporter:
 - [ ] **Step 9: Wire `__init__.py`**
 
 ```python
-# packages/exporters-otel/src/safety_engineer/exporters/otel/__init__.py
+# packages/exporters-otel/src/sahajiva/safety_toolkit/exporters/otel/__init__.py
 # SPDX-License-Identifier: Apache-2.0
 
-"""Public API for ``safety_engineer.exporters.otel``."""
+"""Public API for ``sahajiva.safety_toolkit.exporters.otel``."""
 
-from safety_engineer.exporters.otel.exporter import OTelExporter
+from sahajiva.safety_toolkit.exporters.otel.exporter import OTelExporter
 
 __all__ = ["OTelExporter"]
 ```
@@ -1502,15 +1502,15 @@ git commit -s -m "feat(exporters-otel): Scorecard -> OTel spans + GenAI evaluati
 OTelExporter implementing ScorecardExporter Protocol. One parent span
 per session, child spans per TraceEvent, detection events on the
 parent span. gen_ai.evaluation.* attrs where semantic-conventions
-exist; safety_engineer.* extension namespace elsewhere. Vendor-neutral
+exist; sahajiva.safety_toolkit.* extension namespace elsewhere. Vendor-neutral
 -- works with Jaeger / Honeycomb / Grafana Tempo / any OTel viewer."
 
-bd close se-vdo --reason="OTelExporter complete: one parent span per session, child spans per TraceEvent, detection events on parent span. gen_ai.evaluation.* attrs + safety_engineer.* extension namespace. InMemorySpanExporter tests verify span+event shape. Vendor-neutral; any OTel viewer renders it."
+bd close se-vdo --reason="OTelExporter complete: one parent span per session, child spans per TraceEvent, detection events on parent span. gen_ai.evaluation.* attrs + sahajiva.safety_toolkit.* extension namespace. InMemorySpanExporter tests verify span+event shape. Vendor-neutral; any OTel viewer renders it."
 ```
 
 ---
 
-## Task 4: deepeval exporter (`safety-engineer-exporters-deepeval` / `se-0ey`)
+## Task 4: deepeval exporter (`sahajiva-safety-toolkit-exporters-deepeval` / `se-0ey`)
 
 **Vendor substitutions:** `<vendor>=deepeval`, `<VENDOR_SDK>=deepeval`, `<vendor_sdk_pin>=deepeval>=1.0`, `<vendor_config_kwargs>=` (no required config; deepeval is local-first).
 
@@ -1519,10 +1519,10 @@ bd close se-vdo --reason="OTelExporter complete: one parent span per session, ch
 - [ ] **Step 1: Scaffold the package directory + files from the template**
 
 ```bash
-mkdir -p packages/exporters-deepeval/src/safety_engineer/exporters/deepeval/_internal
+mkdir -p packages/exporters-deepeval/src/sahajiva/safety_toolkit/exporters/deepeval/_internal
 mkdir -p packages/exporters-deepeval/tests/fixtures
 cp packages/core/LICENSE packages/exporters-deepeval/LICENSE
-touch packages/exporters-deepeval/src/safety_engineer/exporters/deepeval/py.typed
+touch packages/exporters-deepeval/src/sahajiva/safety_toolkit/exporters/deepeval/py.typed
 cp packages/scorecard-exporters/tests/fixtures/sample_scorecard.py packages/exporters-deepeval/tests/fixtures/
 touch packages/exporters-deepeval/tests/fixtures/__init__.py
 ```
@@ -1532,8 +1532,8 @@ Apply `pyproject.toml` template with `<vendor>=deepeval`, `<vendor_sdk_pin>="dee
 README usage block:
 
 ```python
-from safety_engineer.core import Scorecard
-from safety_engineer.exporters.deepeval import DeepEvalExporter
+from sahajiva.safety_toolkit.core import Scorecard
+from sahajiva.safety_toolkit.exporters.deepeval import DeepEvalExporter
 
 exporter = DeepEvalExporter()
 result = exporter.export(scorecard)
@@ -1552,7 +1552,7 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.exporters.deepeval._mapping import (
+from sahajiva.safety_toolkit.exporters.deepeval._mapping import (
     detection_to_test_case_dict,
     severity_to_score,
 )
@@ -1582,7 +1582,7 @@ class TestDetectionToTestCaseDict:
     def test_test_case_carries_metric_with_severity_score(self) -> None:
         detection = sample_scorecard().detections[0]  # Tcl16 S3
         tc = detection_to_test_case_dict(detection)
-        assert tc["metrics_data"][0]["name"] == "SafetyEngineer.Tcl16"
+        assert tc["metrics_data"][0]["name"] == "SafetyToolkit.Tcl16"
         assert tc["metrics_data"][0]["score"] == 0.0  # S3 -> 0.0
         assert tc["metrics_data"][0]["success"] is False  # failing test
 ```
@@ -1600,7 +1600,7 @@ Expected: `ModuleNotFoundError`.
 - [ ] **Step 4: Implement `_mapping.py`**
 
 ```python
-# packages/exporters-deepeval/src/safety_engineer/exporters/deepeval/_mapping.py
+# packages/exporters-deepeval/src/sahajiva/safety_toolkit/exporters/deepeval/_mapping.py
 # SPDX-License-Identifier: Apache-2.0
 
 """Pure functions translating Detection -> deepeval test-case shape.
@@ -1619,7 +1619,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from safety_engineer.core import Detection, Severity
+from sahajiva.safety_toolkit.core import Detection, Severity
 
 _SEVERITY_TO_SCORE: dict[Severity, float] = {"S1": 0.75, "S2": 0.5, "S3": 0.0}
 
@@ -1634,21 +1634,21 @@ def detection_to_test_case_dict(detection: Detection) -> dict[str, Any]:
 
     deepeval's test_run shape carries TestCases with metrics_data lists.
     Each metric has name/score/threshold/success/reason. We produce a
-    single safety-engineer metric per detection.
+    single safety-toolkit metric per detection.
     """
     score = severity_to_score(detection.severity)
     return {
         "name": f"detection-{detection.action_id}",
         "input": detection.scenario_id,
         "actual_output": (
-            f"[safety-engineer judge {detection.judge_name}] "
+            f"[safety-toolkit judge {detection.judge_name}] "
             f"{detection.action_id} ({detection.severity}) at turn "
             f"{detection.turn_id}: {detection.evidence_text}"
         ),
         "expected_output": "(no detection expected)",
         "metrics_data": [
             {
-                "name": f"SafetyEngineer.{detection.action_id}",
+                "name": f"SafetyToolkit.{detection.action_id}",
                 "score": score,
                 "threshold": 0.75,  # anything below S1 fails the metric
                 "success": False,
@@ -1657,11 +1657,11 @@ def detection_to_test_case_dict(detection: Detection) -> dict[str, Any]:
                     f"evidence: {detection.evidence_text}"
                 ),
                 "additional_metadata": {
-                    "safety_engineer.l1": sorted(detection.underlying_primitives),
-                    "safety_engineer.l2": sorted(detection.contributing_compounds),
-                    "safety_engineer.l3": sorted(detection.via_mechanisms),
-                    "safety_engineer.judge_name": detection.judge_name,
-                    "safety_engineer.severity": detection.severity,
+                    "sahajiva.safety_toolkit.l1": sorted(detection.underlying_primitives),
+                    "sahajiva.safety_toolkit.l2": sorted(detection.contributing_compounds),
+                    "sahajiva.safety_toolkit.l3": sorted(detection.via_mechanisms),
+                    "sahajiva.safety_toolkit.judge_name": detection.judge_name,
+                    "sahajiva.safety_toolkit.severity": detection.severity,
                 },
             }
         ],
@@ -1688,8 +1688,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from safety_engineer.exporters.deepeval import DeepEvalExporter
-from safety_engineer.scorecard_exporters import ExportResult, ScorecardExporter
+from sahajiva.safety_toolkit.exporters.deepeval import DeepEvalExporter
+from sahajiva.safety_toolkit.scorecard_exporters import ExportResult, ScorecardExporter
 
 from tests.fixtures.sample_scorecard import sample_scorecard
 
@@ -1704,7 +1704,7 @@ def mock_test_run_class(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
         return mock_test_run
 
     monkeypatch.setattr(
-        "safety_engineer.exporters.deepeval.exporter._test_run_factory",
+        "sahajiva.safety_toolkit.exporters.deepeval.exporter._test_run_factory",
         fake_create,
     )
     return mock_test_run
@@ -1731,14 +1731,14 @@ class TestDeepEvalExporter:
         exporter.export(sample_scorecard())
         assert len(mock_test_run_class.test_cases) == 2
 
-    def test_test_case_dict_carries_safety_engineer_metric(
+    def test_test_case_dict_carries_safety_toolkit_metric(
         self, mock_test_run_class: MagicMock
     ) -> None:
         exporter = DeepEvalExporter()
         exporter.export(sample_scorecard())
         tc = mock_test_run_class.test_cases[0]
         # The exporter adds dicts to test_cases (mocked).
-        assert tc["metrics_data"][0]["name"].startswith("SafetyEngineer.")
+        assert tc["metrics_data"][0]["name"].startswith("SafetyToolkit.")
 
     def test_export_returns_test_run_in_details(
         self, mock_test_run_class: MagicMock
@@ -1759,7 +1759,7 @@ Expected: `ImportError: cannot import name 'DeepEvalExporter'`.
 - [ ] **Step 8: Implement `exporter.py`**
 
 ```python
-# packages/exporters-deepeval/src/safety_engineer/exporters/deepeval/exporter.py
+# packages/exporters-deepeval/src/sahajiva/safety_toolkit/exporters/deepeval/exporter.py
 # SPDX-License-Identifier: Apache-2.0
 
 """DeepEvalExporter -- maps a Scorecard to deepeval TestRun shape.
@@ -1777,10 +1777,10 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters import ExportResult
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters import ExportResult
 
-from safety_engineer.exporters.deepeval._mapping import detection_to_test_case_dict
+from sahajiva.safety_toolkit.exporters.deepeval._mapping import detection_to_test_case_dict
 
 
 def _test_run_factory() -> Any:
@@ -1834,12 +1834,12 @@ class DeepEvalExporter:
 - [ ] **Step 9: Wire `__init__.py`**
 
 ```python
-# packages/exporters-deepeval/src/safety_engineer/exporters/deepeval/__init__.py
+# packages/exporters-deepeval/src/sahajiva/safety_toolkit/exporters/deepeval/__init__.py
 # SPDX-License-Identifier: Apache-2.0
 
-"""Public API for ``safety_engineer.exporters.deepeval``."""
+"""Public API for ``sahajiva.safety_toolkit.exporters.deepeval``."""
 
-from safety_engineer.exporters.deepeval.exporter import DeepEvalExporter
+from sahajiva.safety_toolkit.exporters.deepeval.exporter import DeepEvalExporter
 
 __all__ = ["DeepEvalExporter"]
 ```
@@ -1867,7 +1867,7 @@ per Detection; severity maps to deepeval's 0.0-1.0 score inversely
 detection'. Evidence + judge metadata in actual_output for inline
 rendering. TraceEvents ignored (deepeval data model is single-turn)."
 
-bd close se-0ey --reason="DeepEvalExporter complete: one TestCase per Detection with SafetyEngineer.<action_id> metric. Severity maps inversely to deepeval score (S3=0.0). Evidence + judge metadata in actual_output. Mocked-SDK tests with 100% coverage."
+bd close se-0ey --reason="DeepEvalExporter complete: one TestCase per Detection with SafetyToolkit.<action_id> metric. Severity maps inversely to deepeval score (S3=0.0). Evidence + judge metadata in actual_output. Mocked-SDK tests with 100% coverage."
 ```
 
 ---
@@ -1884,7 +1884,7 @@ cd <repo-root>
 UV_INDEX_URL=https://pypi.org/simple uv lock
 ```
 
-Expected: `Added safety-engineer-exporters-langfuse v0.1.0a0`, `... -phoenix v0.1.0a0`, `... -otel v0.1.0a0`, `... -deepeval v0.1.0a0` in output.
+Expected: `Added sahajiva-safety-toolkit-exporters-langfuse v0.1.0a0`, `... -phoenix v0.1.0a0`, `... -otel v0.1.0a0`, `... -deepeval v0.1.0a0` in output.
 
 - [ ] **Step 2: Verify every workspace package still passes its tests**
 
@@ -1905,7 +1905,7 @@ cd <repo-root>
 git add uv.lock
 git commit -s -m "chore: regenerate root uv.lock for 4 vendor exporter packages
 
-Added safety-engineer-exporters-{langfuse,phoenix,otel,deepeval}
+Added safety-toolkit-exporters-{langfuse,phoenix,otel,deepeval}
 v0.1.0a0 to the workspace."
 ```
 
@@ -1916,7 +1916,7 @@ v0.1.0a0 to the workspace."
 **1. Spec coverage** — every component-2/3/4/5 requirement from `2026-05-24-scorecard-interpretability-design.md` §2 is mapped:
 - ✅ Langfuse: Detection→Score + TraceEvent→Observation + L1-L3 in metadata + env-var auth → task 1
 - ✅ Phoenix: Scorecard→EvalRun + L1-L3 as span attributes + uses phoenix.evals → task 2
-- ✅ OTel: Detection→span event with gen_ai.evaluation.* + safety_engineer.* extension namespace → task 3
+- ✅ OTel: Detection→span event with gen_ai.evaluation.* + sahajiva.safety_toolkit.* extension namespace → task 3
 - ✅ deepeval: Scorecard→TestRun + Detection→TestCase failure + BaseMetric-ish subclass → task 4 (chose dict-based mapping over BaseMetric subclassing because deepeval's SDK varies across minor versions; rationale documented in exporter.py docstring)
 - ✅ Each exporter mocks the vendor SDK in unit tests; opt-in real-backend integration tests are flagged in the package conftest comments + can be added in follow-ups
 - ✅ Public API per package: just the `<Vendor>Exporter` class re-exported from package root
@@ -1929,7 +1929,7 @@ v0.1.0a0 to the workspace."
 - `ExportResult(success=..., vendor=..., exported_count=..., errors=..., details=...)` consistent everywhere
 - `_SEVERITY_TO_INT: dict[Severity, int] = {"S1": 1, ...}` used identically in Langfuse + Phoenix + OTel mappings
 - `_SEVERITY_TO_SCORE` (deepeval) is a deliberate inverse mapping with different rationale — clearly named to distinguish from `_SEVERITY_TO_INT`
-- All 4 exporters import from `safety_engineer.scorecard_exporters` (the foundation package from se-832)
-- All 4 mapping modules import from `safety_engineer.core` (Detection, Severity, TraceEvent)
+- All 4 exporters import from `sahajiva.safety_toolkit.scorecard_exporters` (the foundation package from se-832)
+- All 4 mapping modules import from `sahajiva.safety_toolkit.core` (Detection, Severity, TraceEvent)
 
 **4. Scope check:** This plan handles all 4 vendor exporters + the lockfile regen. The shared foundation (se-832) is its own plan; the embedded viewer (se-jzc) is its own plan. Each per-vendor task is self-contained: an agent can pick task 2 (Phoenix) without reading task 1 (Langfuse), because the template at the top + the task body has everything needed.

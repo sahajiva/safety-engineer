@@ -5,7 +5,7 @@
 
 ## Problem
 
-A `safety-engineer` evaluation produces a `Scorecard` — a Pydantic model of detections, severities, and rollups. Today there is no good way for a customer to do the thing they actually need to do: **look at one detection and understand which conversation turn broke which part of the L1-L4 taxonomy and why.**
+A `safety-toolkit` evaluation produces a `Scorecard` — a Pydantic model of detections, severities, and rollups. Today there is no good way for a customer to do the thing they actually need to do: **look at one detection and understand which conversation turn broke which part of the L1-L4 taxonomy and why.**
 
 The `/guides/interpret-a-scorecard/` doc is static prose. The `/reference/scorecard/` page documents the API. Neither lets a user load a real scorecard and click through.
 
@@ -28,7 +28,7 @@ The `/guides/interpret-a-scorecard/` doc is static prose. The `/reference/scorec
 ## Architecture
 
 ```
-                    safety-engineer-core
+                    sahajiva-safety-toolkit-core
                           │
                           │ Scorecard, Detection, TraceEvent
                           │ (immutable data carriers; v0.1.0a1)
@@ -66,7 +66,7 @@ No vendor SDK imports here. Each concrete exporter ships as its own package.
 
 - Maps `Detection` → Langfuse `Score` (name = `action_id`, value = severity integer 1/2/3, comment = evidence excerpt)
 - Maps each `TraceEvent` → Langfuse `Observation` (turn_id = observation order; speaker drives `type`)
-- Maps L1-L3 chain → `Score.metadata` JSON under `safety_engineer.taxonomy.*` keys
+- Maps L1-L3 chain → `Score.metadata` JSON under `sahajiva.safety_toolkit.taxonomy.*` keys
 - Vendor SDK dep: `langfuse>=2.0` declared as required (this package only makes sense with langfuse installed)
 - Auth: env vars `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` (Langfuse convention)
 - Test: round-trip a fixture scorecard against a `MagicMock` of `langfuse.Langfuse`; assert correct call shape
@@ -74,7 +74,7 @@ No vendor SDK imports here. Each concrete exporter ships as its own package.
 ### 3. `packages/exporters-phoenix/`
 
 - Maps `Scorecard` → Phoenix `EvalRun` with one eval per Detection
-- L1-L3 chain as span attributes (`safety_engineer.l1`, `safety_engineer.l2`, `safety_engineer.l3` lists)
+- L1-L3 chain as span attributes (`sahajiva.safety_toolkit.l1`, `sahajiva.safety_toolkit.l2`, `sahajiva.safety_toolkit.l3` lists)
 - Uses `phoenix.evals` SDK if installed (required dep)
 - Auth: relies on Phoenix's standard `PHOENIX_*` env vars
 - Test: round-trip against mocked Phoenix SDK
@@ -82,7 +82,7 @@ No vendor SDK imports here. Each concrete exporter ships as its own package.
 ### 4. `packages/exporters-otel/`
 
 - Vendor-neutral. Each Detection becomes a span event on the OTel conversation span
-- Attribute keys: `gen_ai.evaluation.score`, `gen_ai.evaluation.label` where OTel GenAI semantic conventions exist; `safety_engineer.*` extension namespace where they don't
+- Attribute keys: `gen_ai.evaluation.score`, `gen_ai.evaluation.label` where OTel GenAI semantic conventions exist; `sahajiva.safety_toolkit.*` extension namespace where they don't
 - Dep: `opentelemetry-api>=1.20`
 - Any OTel-compatible viewer (Jaeger, Honeycomb, Grafana Tempo) renders the result
 - Test: round-trip against `opentelemetry.sdk.trace.export.InMemorySpanExporter`; assert spans + attributes
@@ -90,7 +90,7 @@ No vendor SDK imports here. Each concrete exporter ships as its own package.
 ### 5. `packages/exporters-deepeval/`
 
 - Maps `Scorecard` → deepeval `TestRun`; each Detection → `TestCase` failure with a `BaseMetric` subclass carrying severity + evidence
-- Useful for users already running deepeval suites who want safety-engineer findings to appear alongside their existing metrics
+- Useful for users already running deepeval suites who want safety-toolkit findings to appear alongside their existing metrics
 - Dep: `deepeval>=1.0`
 - Test: round-trip against mocked deepeval
 

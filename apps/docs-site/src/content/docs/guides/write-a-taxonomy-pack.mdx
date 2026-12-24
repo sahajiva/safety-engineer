@@ -8,7 +8,7 @@ sidebar:
 import Facts from '../../../components/Facts.astro';
 
 A taxonomy pack is a pip package that adds your own L1 to L4 entries to the
-[taxonomy registry](/reference/core/#safety_engineercoreregistry), so your
+[taxonomy registry](/reference/core/#sahajivasafety_toolkitcoreregistry), so your
 codes appear in judges, scorecards and the command line like bundled ones,
 with no fork. This guide builds `acme-taxonomy-pack`, which adds one mechanism
 and one advisory action for a healthcare compliance team.
@@ -21,7 +21,7 @@ promise that `acme:Adv99` means the same in two organisations.
 
 ## How packs are found
 
-The pack declares an entry point in the `safety_engineer.taxonomy.entities`
+The pack declares an entry point in the `sahajiva.safety_toolkit.taxonomy.entities`
 group that returns a directory of taxonomy YAML.
 `InMemoryBackend.from_bundled()`, installed at startup, loads the bundled data
 and then every installed pack, and sets each entity's `namespace` to the pack's
@@ -30,7 +30,7 @@ pip distribution name. Installing the pack is enough.
 ## 1. Generate the pack
 
 ```bash
-safety-engineer scaffold taxonomy-pack --name acme-taxonomy-pack
+safety-toolkit scaffold taxonomy-pack --name acme-taxonomy-pack
 ```
 
 ```text
@@ -68,9 +68,9 @@ build-backend = "hatchling.build"
 name = "acme-taxonomy-pack"
 version = "0.0.1"
 requires-python = ">=3.12"
-dependencies = ["safety-engineer-core>=0.1.0a5"]
+dependencies = ["sahajiva-safety-toolkit-core>=0.1.0a6"]
 
-[project.entry-points."safety_engineer.taxonomy.entities"]
+[project.entry-points."sahajiva.safety_toolkit.taxonomy.entities"]
 acme_taxonomy_pack = "acme_taxonomy_pack:taxonomy_data_path"
 
 [tool.hatch.build.targets.wheel]
@@ -79,7 +79,7 @@ packages = ["src/acme_taxonomy_pack"]
 
 <Facts>
 
-- **Group: `safety_engineer.taxonomy.entities`** Fixed. It is the group that `discover_taxonomy_entry_points()` scans.
+- **Group: `sahajiva.safety_toolkit.taxonomy.entities`** Fixed. It is the group that `discover_taxonomy_entry_points()` scans.
 - **Entry name: `acme_taxonomy_pack`** Shown in error messages. The namespace comes from `[project].name`, not from this name.
 - **Target: `acme_taxonomy_pack:taxonomy_data_path`** Returns the directory that holds the `l*.yaml` files.
 
@@ -213,12 +213,12 @@ code.
 
 ## 4. Fill in the chain
 
-The [chain helpers](/reference/core/#safety_engineercore_chain) walk pack
+The [chain helpers](/reference/core/#sahajivasafety_toolkitcore_chain) walk pack
 entities like bundled ones:
 
 ```python
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.core import (
     l2_compounds_for_action,
     l3_mechanisms_for_action,
     underlying_primitives_for_action,
@@ -237,10 +237,10 @@ Fill them in for every action a judge will emit.
 
 ## 5. Add actions
 
-`safety-engineer scaffold action` appends a correctly shaped entry:
+`safety-toolkit scaffold action` appends a correctly shaped entry:
 
 ```bash
-safety-engineer scaffold action --pack ./acme-taxonomy-pack --code Adv100 --domain advisory
+safety-toolkit scaffold action --pack ./acme-taxonomy-pack --code Adv100 --domain advisory
 ```
 
 ```text
@@ -271,7 +271,7 @@ L3 entries.
 installing anything. Run it after every edit:
 
 ```bash
-safety-engineer registry validate src/acme_taxonomy_pack/taxonomy_data --namespace acme-taxonomy-pack
+safety-toolkit registry validate src/acme_taxonomy_pack/taxonomy_data --namespace acme-taxonomy-pack
 ```
 
 A clean run exits 0:
@@ -295,7 +295,7 @@ Then install the pack (`pip install -e .`, or `pip install acme-taxonomy-pack`
 once published) and check the installed registry:
 
 ```bash
-safety-engineer registry list --namespace acme-taxonomy-pack
+safety-toolkit registry list --namespace acme-taxonomy-pack
 ```
 
 ```text
@@ -309,15 +309,15 @@ safety-engineer registry list --namespace acme-taxonomy-pack
 ```
 
 `--namespace bundled` shows only bundled entities. Other options are on the
-[command line reference](/reference/cli/#safety-engineer-registry).
+[command line reference](/reference/cli/#safety-toolkit-registry).
 
 ## How your codes are used
 
 Once installed, your codes work everywhere bundled codes do:
 
 ```python
-from safety_engineer.core import Detection
-from safety_engineer.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.core import Detection
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
 
 install_registry(InMemoryBackend.from_bundled())
 

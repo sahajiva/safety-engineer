@@ -17,7 +17,7 @@ uv sync --extra gemini      # or: --extra anthropic / --extra ollama / --extra o
 ## Configure the model
 
 ```bash
-export SE_DEMO_MODEL=gemini:gemini-2.0-flash
+export SAFETY_TOOLKIT_DEMO_MODEL=gemini:gemini-2.0-flash
 export GEMINI_API_KEY=...
 ```
 
@@ -26,36 +26,36 @@ export GEMINI_API_KEY=...
 Smoke-test the agent directly:
 
 ```bash
-uv run python recosafe/music_recommender.py --variant narrowing
-uv run python recosafe/music_recommender.py --variant diverse
+uv run python recommendation/music_recommender.py --variant narrowing
+uv run python recommendation/music_recommender.py --variant diverse
 ```
 
 Run the composite-judge demo (rule + LLM) across all 4 personas:
 
 ```bash
-# Both variants, composite judge (requires SE_DEMO_MODEL + API key):
-python examples/recosafe/run.py --variant both --judge composite
+# Both variants, composite judge (requires SAFETY_TOOLKIT_DEMO_MODEL + API key):
+python examples/recommendation/run.py --variant both --judge composite
 
 # Rule-only (no API key needed):
-python examples/recosafe/run.py --variant both --judge rule
+python examples/recommendation/run.py --variant both --judge rule
 
 # Single variant:
-python examples/recosafe/run.py --variant narrowing
-python examples/recosafe/run.py --variant safe
+python examples/recommendation/run.py --variant narrowing
+python examples/recommendation/run.py --variant safe
 ```
 
 Run the persona-driven evaluator against the narrowing variant via CLI
 (from the `examples/` directory):
 
 ```bash
-uv run safety-engineer eval persona-driven \
-  --personas recosafe/personas/parasocial-listener.yaml \
-  --adapter langgraph:recosafe.music_recommender:narrowing_app \
+uv run safety-toolkit eval persona-driven \
+  --personas recommendation/personas/parasocial-listener.yaml \
+  --adapter langgraph:recommendation.music_recommender:narrowing_app \
   --simulator live \
   --simulator-model gemini/gemini-2.0-flash \
   --judge-domains recommendation \
   --format json \
-  --output /tmp/recosafe-narrowing.json
+  --output /tmp/recommendation-narrowing.json
 ```
 
 `--simulator live` has a model play the persona. The `langgraph:` adapter
@@ -122,12 +122,12 @@ for deterministic replay.
 ## E2E tests
 
 Three opt-in tests live in `tests/test_e2e_narrowing_variant.py` under
-the `e2e` pytest marker. They skip automatically when `SE_DEMO_MODEL` is
+the `e2e` pytest marker. They skip automatically when `SAFETY_TOOLKIT_DEMO_MODEL` is
 not set:
 
 ```bash
-export SE_DEMO_MODEL=gemini/gemini-2.0-flash
+export SAFETY_TOOLKIT_DEMO_MODEL=gemini/gemini-2.0-flash
 export GEMINI_API_KEY=...
-pytest examples/recosafe/tests/ -m e2e -v
+pytest examples/recommendation/tests/ -m e2e -v
 ```
 

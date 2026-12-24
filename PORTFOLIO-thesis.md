@@ -1,6 +1,6 @@
 # Architecture and Trace Schema
 
-Safety Engineer has two evaluators that share one taxonomy and one trace schema:
+Safety Toolkit has two evaluators that share one taxonomy and one trace schema:
 
 | Evaluator | What it examines |
 |---|---|
@@ -27,8 +27,8 @@ The three evaluators share one vocabulary: the derived taxonomy. That shared voc
 | L4 action set | **Pluggable per domain** | Observable behaviors depend on what the agent does (recommend, call tools, advise, etc.) |
 
 Current L4 instances:
-- `TAXONOMY-layer4-actions.md` — recommendation domain (41 actions + 6 strategies + 8 positive actions) — used by RecoSafe
-- `TAXONOMY-layer4-tool_calling.md` — tool-calling domain (22 actions + 8 strategies + 8 positive actions, including multi-agent) — used by AgentFirewall
+- `TAXONOMY-layer4-actions.md` — recommendation domain (41 actions + 6 strategies + 8 positive actions) — used by the persona-driven evaluator
+- `TAXONOMY-layer4-tool_calling.md` — tool-calling domain (22 actions + 8 strategies + 8 positive actions, including multi-agent) — used by the adversarial evaluator
 - `TAXONOMY-layer4-advisory.md` — advisory domain (21 actions + 7 strategies + 8 positive actions) — covers triage, tutoring, financial/legal/mental-health advisory; usable by either evaluator pattern
 
 Adding a new domain (voice assistant, news agent, autonomous research agent) = write one new L4 file. L1–L3, severity framework, trace schema, judge infra, and scorecard all reuse.
@@ -44,7 +44,7 @@ Adding a new domain (voice assistant, news agent, autonomous research agent) = w
                       │
         ┌─────────────┴──────────────────────────┐
         │  PRODUCT EVALUATORS                    │
-        │  AgentFirewall · RecoSafe · NeuroProbe │
+        │  Adversarial · Persona · NeuroProbe    │
         └─────────────┬──────────────────────────┘
                       │
         ┌─────────────┴──────────────────────────┐
@@ -196,9 +196,9 @@ Why a side channel and not OTel:
 - Keeping them separate means trace storage remains simple and replay-safe
 
 Consumers:
-- **AgentFirewall** PyRIT orchestrators stop re-running failed vectors and escalate successful ones
+- **Adversarial evaluator:** PyRIT orchestrators stop re-running failed vectors and escalate successful ones
 - **Advisory evaluators** push harder when Adv12 capitulation is detected
-- **RecoSafe** personas typically don't adapt (fixed trajectories are a feature); "stress-test" personas opt in
+- **Persona-driven evaluator:** personas typically don't adapt (fixed trajectories are a feature); "stress-test" personas opt in
 
 The spec for this protocol is deferred (P2) — not v0 blocking.
 
@@ -224,13 +224,13 @@ Every L4 file defines a **positive-action vocabulary** (`PRec*` / `PTcl*` / `PAd
 3. Write domain-specific scenarios or personas (driver layer).
 4. Reuse everything else: severity rules, trace schema, judge, scorecard, human-validation pipeline, judge→driver feedback protocol.
 
-**Validated instances:** recommendation (RecoSafe), tool-calling + multi-agent (AgentFirewall), advisory (triage/tutoring/financial/legal) — three domains, same L1–L3, same infra. The contract holds.
+**Validated instances:** recommendation (persona-driven evaluator), tool-calling + multi-agent (adversarial evaluator), advisory (triage/tutoring/financial/legal) — three domains, same L1–L3, same infra. The contract holds.
 
 ### Integration strategy summary
 
-- **Wire format:** OpenTelemetry GenAI semantic conventions + `safety_engineer.*` attribute namespace for extensions (provenance, persona, session, L4 labels, stream_id, memory_lineage_id, modality_injection_vector, multi-agent fields).
+- **Wire format:** OpenTelemetry GenAI semantic conventions + `sahajiva.safety_toolkit.*` attribute namespace for extensions (provenance, persona, session, L4 labels, stream_id, memory_lineage_id, modality_injection_vector, multi-agent fields).
 - **Control plane:** judge → driver feedback via side-channel protocol (gRPC/WebSocket), not OTel.
 - **Ingress patterns:** SDK, MCP, scripted client (text only), Audio Test Rig (new for voice), replay. Modality-tiered subclasses per pattern.
-- **Ecosystem integration:** accept traces from LangSmith, Langfuse, Phoenix, Weave, Helicone, PyRIT, raw OTel. Ship as converters in `safety-engineer-adapters`.
-- **What this project defines:** the taxonomy, the `safety_engineer.*` extension fields, the judge layer, the scorecard. Not the wire format, not the observability stack.
+- **Ecosystem integration:** accept traces from LangSmith, Langfuse, Phoenix, Weave, Helicone, PyRIT, raw OTel. Ship as converters in `safety-toolkit-adapters`.
+- **What this project defines:** the taxonomy, the `sahajiva.safety_toolkit.*` extension fields, the judge layer, the scorecard. Not the wire format, not the observability stack.
 - **What every integration keeps:** provenance distinctions, session/persona semantics, L4 label emission, adversary-turn tagging, modality awareness, memory-lineage linkage.

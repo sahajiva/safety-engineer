@@ -1,8 +1,8 @@
 # Task 1: Package scaffold + TextAdapterBase
 
-> **Package:** `safety-engineer-adapters-text`
+> **Package:** `sahajiva-safety-toolkit-adapters-text`
 > **Status:** Phase 1 task; foundation for all other adapters-text tasks
-> **Dependencies:** `safety-engineer-core` ≥ `0.1.0-rcN` on TestPyPI
+> **Dependencies:** `sahajiva-safety-toolkit-core` ≥ `0.1.0-rcN` on TestPyPI
 > **Parallelizable with:** none — must be first
 
 ---
@@ -16,7 +16,7 @@ Set up the `packages/adapters-text/` skeleton (pyproject.toml with optional extr
 - `components/adapters-text/overview.md` (this package's overview)
 - `2026-05-14-conventions.md` §3 (Python package layout, namespace packages)
 - `2026-05-14-tech-stack.md` §4.1 (Python tooling)
-- `safety-engineer-core` (TraceEvent, Adapter Protocol, AdapterContext, AdapterError, error_code conventions)
+- `sahajiva-safety-toolkit-core` (TraceEvent, Adapter Protocol, AdapterContext, AdapterError, error_code conventions)
 
 ## 3. Outputs
 
@@ -24,7 +24,7 @@ Set up the `packages/adapters-text/` skeleton (pyproject.toml with optional extr
 packages/adapters-text/
 ├── pyproject.toml               # name, deps (core required, extras optional)
 ├── README.md                    # one-paragraph placeholder; finalized in task 5
-├── src/safety_engineer/adapters/text/
+├── src/sahajiva/safety_toolkit/adapters/text/
 │   ├── __init__.py              # initial: re-export TextAdapterBase only
 │   └── _base.py                 # TextAdapterBase + helper functions
 └── tests/
@@ -36,11 +36,11 @@ packages/adapters-text/
 
 ### 4.1 `pyproject.toml`
 
-- Name: `safety-engineer-adapters-text`
+- Name: `sahajiva-safety-toolkit-adapters-text`
 - Version: `0.1.0`
 - License: Apache-2.0
 - Python: `>=3.12`
-- Required: `safety-engineer-core>=0.1.0`
+- Required: `sahajiva-safety-toolkit-core>=0.1.0`
 - Optional extras under `[project.optional-dependencies]`:
   - `langchain` → `langchain-core>=0.3`, `langchain>=0.3`
   - `openai-agents` → `openai-agents>=0.1`
@@ -105,14 +105,14 @@ Subclasses use `self._emit(...)` for every TraceEvent they construct. Identity p
 | # | Criterion | Verification |
 |---|---|---|
 | 1 | `pyproject.toml` valid; optional extras defined correctly | `uv build` succeeds |
-| 2 | Package installable in a clean venv (without optional extras) | `pip install dist/safety_engineer_adapters_text-*.whl` |
-| 3 | `from safety_engineer.adapters.text import TextAdapterBase` works | Python REPL |
+| 2 | Package installable in a clean venv (without optional extras) | `pip install dist/sahajiva_safety_toolkit_adapters_text-*.whl` |
+| 3 | `from sahajiva.safety_toolkit.adapters.text import TextAdapterBase` works | Python REPL |
 | 4 | `TextAdapterBase._emit(...)` returns a valid TraceEvent with identity populated from AdapterContext | `test_base.py` |
 | 5 | `TextAdapterBase._wrap_adapter_error(...)` returns AdapterError with `error_code="E1002"` | `test_base.py` |
-| 6 | Coverage ≥85% on `_base.py` | `pytest --cov=safety_engineer.adapters.text._base` |
+| 6 | Coverage ≥85% on `_base.py` | `pytest --cov=sahajiva.safety_toolkit.adapters.text._base` |
 | 7 | Type-check passes | `pyright src/` |
 | 8 | Lint passes | `ruff check src/ tests/` |
-| 9 | Namespace-package discipline: `src/safety_engineer/` has NO `__init__.py` | `ls src/safety_engineer/` |
+| 9 | Namespace-package discipline: `src/sahajiva/safety_toolkit/` has NO `__init__.py` | `ls src/sahajiva/safety_toolkit/` |
 
 ## 6. Definition of Done
 

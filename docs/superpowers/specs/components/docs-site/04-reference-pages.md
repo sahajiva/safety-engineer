@@ -72,7 +72,7 @@ pip install <pypi-name>
 
 ## Full documentation
 
-- [README on GitHub](https://github.com/sahajiva/safety-engineer/tree/main/packages/<package>)
+- [README on GitHub](https://github.com/sahajiva/safety-toolkit/tree/main/packages/<package>)
 - [Overview spec](https://github.com/.../docs/superpowers/specs/components/<package>/overview.md)
 - [PyPI](https://pypi.org/project/<pypi-name>/)
 ```

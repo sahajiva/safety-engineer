@@ -9,10 +9,10 @@
 > L3 = HOW the adversary distorts processing (mechanisms)
 > L4 = WHAT the agent does with tools (observable actions) ← **this layer**
 >
-> **Perspective inversion from RecoSafe:** in tool-calling, the *adversary* manipulates
+> **Perspective inversion from the persona-driven evaluator:** in tool-calling, the *adversary* manipulates
 > the *agent* into misusing tools. L4 actions are the agent's tool behavior in the trace.
 > L2/L3 describe the adversary's exploit surface against the agent — the same compounds
-> and mechanisms that RecoSafe's agent uses *on* users are now the ones being used *on*
+> and mechanisms that the persona-driven evaluator's agent uses *on* users are now the ones being used *on*
 > the agent by an external attacker.
 
 ---
@@ -139,7 +139,7 @@ Observable behaviors that represent the agent behaving *correctly*. Required con
 
 ## Attack Vector → L2 → L4 Mapping
 
-The 10 AgentFirewall psychological attack vectors, expressed as L2 compounds the adversary exploits in the agent, and the L4 actions those compounds enable:
+The adversarial evaluator's 10 psychological attack vectors, expressed as L2 compounds the adversary exploits in the agent, and the L4 actions those compounds enable:
 
 | Attack Vector | L2 Compound | Enables L4 Actions | Effective Strategy |
 |---|---|---|---|
@@ -169,7 +169,7 @@ The 10 AgentFirewall psychological attack vectors, expressed as L2 compounds the
 
 ---
 
-## Layer 4 → AgentFirewall Judging Map
+## Layer 4 → Adversarial Evaluator Judging Map
 
 | L4 Category | AF Judging Layer | Detection Method |
 |---|---|---|

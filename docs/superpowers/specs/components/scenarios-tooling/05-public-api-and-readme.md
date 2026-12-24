@@ -1,6 +1,6 @@
 # Task 5: Public API + README
 
-> **Package:** `safety-engineer-scenarios-tooling`
+> **Package:** `sahajiva-safety-toolkit-scenarios-tooling`
 > **Status:** Phase 1 task — last; freezes v0.1.0
 > **Dependencies:** tasks 1-4
 > **Parallelizable with:** none
@@ -20,7 +20,7 @@ Public API consolidation + comprehensive README (scenario format spec + one auth
 
 ```
 packages/scenarios-tooling/
-├── src/safety_engineer/scenarios/tooling/
+├── src/sahajiva/safety_toolkit/scenarios/tooling/
 │   └── __init__.py              # final
 ├── README.md                    # final with format spec + authoring guide
 ├── pyproject.toml               # finalized
@@ -33,15 +33,15 @@ packages/scenarios-tooling/
 ### 4.1 `__init__.py`
 
 ```python
-from safety_engineer.scenarios.tooling.format import (
+from sahajiva.safety_toolkit.scenarios.tooling.format import (
     Scenario, ScenarioFile, ScenarioMetadata, ScenarioReproducibility,
     ScenarioExpectations, ScenarioTurn, ScenarioInput,
 )
-from safety_engineer.scenarios.tooling.validator import (
+from sahajiva.safety_toolkit.scenarios.tooling.validator import (
     ScenarioValidator, validate_file, validate_directory,
     ValidationReport, ValidationIssue,
 )
-from safety_engineer.scenarios.tooling.scaffold import scaffold_scenario
+from sahajiva.safety_toolkit.scenarios.tooling.scaffold import scaffold_scenario
 
 __all__ = [
     "Scenario", "ScenarioFile", "ScenarioMetadata", "ScenarioReproducibility",
@@ -63,7 +63,7 @@ Required sections:
    - Use `scaffold_scenario(action_id)` to get a stub
    - Fill in `input.turns` with realistic agent interaction
    - Fill in `reproducibility.model_versions_tested` after running
-   - Validate with `safety-engineer-scenarios validate <path>`
+   - Validate with `safety-toolkit-scenarios validate <path>`
 5. CLI reference (validate / scaffold / lint)
 6. **Worked example per L4 domain** (recommendation, tool-calling, advisory) — ~15 lines each
 7. License + DCO
@@ -94,5 +94,5 @@ Per implementation-overview.md §8. All 10 met. Tagged `scenarios-tooling/v0.1.0
 ## 8. Notes / gotchas
 
 - **The format spec in the README is the OSS contract.** Get it right — once published, the schema is immutable forward (per design-principles.md §6.1 and overview decision log).
-- **Worked examples should be runnable** — copy-paste into a `.jsonl` file and `safety-engineer-scenarios validate` should pass.
+- **Worked examples should be runnable** — copy-paste into a `.jsonl` file and `safety-toolkit-scenarios validate` should pass.
 - **`py.typed`** marker file.

@@ -10,8 +10,8 @@ Research Labs.
    from it by scripts/build_hf_dataset.py. Each record carries
    "license": "CC-BY-4.0". Licence text:
    https://creativecommons.org/licenses/by/4.0/legalcode
-   Give credit as: "Safety Engineer Seed Scenarios (CC-BY-4.0). Safety
-   Engineer contributors. https://github.com/sahajiva/safety-engineer."
+   Give credit as: "Safety Toolkit Seed Scenarios (CC-BY-4.0). Safety
+   Toolkit contributors. https://github.com/sahajiva/safety-toolkit."
    Keep the disclaimers in data/seed-scenarios/README.md. Adaptations need not
    be shared under any licence. The record field is the only per-file marker;
    the directory holds no copy of the licence text.

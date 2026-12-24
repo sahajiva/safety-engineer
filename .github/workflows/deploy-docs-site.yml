@@ -1,7 +1,7 @@
 name: deploy-docs-site
 
 # Manual runs only until the project reaches a stable version. Restore the
-# automatic triggers then (tracked in beads in the safety-engineer repo).
+# automatic triggers then (tracked in beads in the safety-toolkit repo).
 # The site is built on every run; it is deployed only when the Cloudflare
 # secrets are set. The public URL comes from the DOCS_SITE_URL repository
 # variable (optional; the domain is not decided).

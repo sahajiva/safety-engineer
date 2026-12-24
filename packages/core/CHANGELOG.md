@@ -1,19 +1,34 @@
 # Changelog
 
-All notable changes to `safety-engineer-core` are documented in this file.
+All notable changes to `sahajiva-safety-toolkit-core` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Once the package reaches `1.0.0`, every entry in `__all__` becomes part of the
 permanent forward-compatibility contract per the
-[Safety Engineer invariants](https://github.com/sahajiva/safety-engineer/blob/main/CLAUDE.md#invariants-never-violate):
+[Safety Toolkit invariants](https://github.com/sahajiva/safety-toolkit/blob/main/CLAUDE.md#invariants-never-violate):
 trace-schema fields are additive only, a renamed taxonomy ID stays a permanent
 alias and is never reused, and
 removing or renaming any public symbol requires a major-version bump preceded
 by a deprecation cycle of at least one minor.
 
 ## [Unreleased]
+
+### Renamed
+
+- **Breaking: renamed.** The product is now Safety Toolkit. `0.1.0a6` is the
+  first release as `sahajiva-safety-toolkit-core`; `0.1.0a5` was the last
+  under the old name `safety-engineer-core`, which stays on PyPI and gets no
+  new versions. Import it as `sahajiva.safety_toolkit.core`.
+- The trace extension-key prefix is `sahajiva.safety_toolkit.`; a key with the prefix
+  of the old name is rejected. `scripts/migrate_saved_data.py` in the repository
+  rewrites saved traces and reports.
+- The entry-point group for taxonomy packs is
+  `sahajiva.safety_toolkit.taxonomy.entities`. A pack must be reinstalled with it.
+- `SafetyToolkitError` is the base exception. Settings read the environment prefix
+  `SAFETY_TOOLKIT_`, and `app_name` defaults to `safety-toolkit`.
+- The entries below use the new names, also for what was released before.
 
 ### Changed
 
@@ -38,10 +53,9 @@ by a deprecation cycle of at least one minor.
   or alias that another entity uses.
 
 - Bundled taxonomy `source_doc_url` values now point at `docs.sahajiva.org`
-  instead of the unregistered placeholder `docs.safety-engineer.io`. Only the
-  URL strings change; IDs, UUIDs, names and schemas are untouched.
+  instead of an unregistered placeholder host. Only the URL strings change; IDs, UUIDs, names and schemas are untouched.
 
-- Every Safety Engineer package now ships as `0.1.0a5`, and every dependency
+- Every Safety Toolkit package now ships as `0.1.0a6`, and every dependency
   between them requires at least that version.
 
 - Trace validation errors no longer quote rejected input. `parse_obj_safe` and
@@ -50,16 +64,16 @@ by a deprecation cycle of at least one minor.
 
 ### Added
 
-- `canonical_code` and `canonical_identifier` in `safety_engineer.core.registry`:
+- `canonical_code` and `canonical_identifier` in `sahajiva.safety_toolkit.core.registry`:
   turn a retired code, alone or inside an identifier such as a scenario ID, into
   the current one. `InMemoryBackend.search` also matches aliases.
 
-- PII redaction hook (`safety_engineer.core.redaction`): the `Redactor` protocol
+- PII redaction hook (`sahajiva.safety_toolkit.core.redaction`): the `Redactor` protocol
   and `redact_event`. The text, MCP and replay adapters take an optional
   `redactor`; a hook that fails raises `AdapterError` and emits nothing.
-  Redacted events carry the extension key `safety_engineer.redaction.applied`;
+  Redacted events carry the extension key `sahajiva.safety_toolkit.redaction.applied`;
   no core schema field changes. Public API grows from 83 to 85 symbols. Ships in
-  `0.1.0a5`, which the adapter packages now require.
+  `0.1.0a6`, which the adapter packages now require.
 
 - Trace schema `1.0`: optional `TraceEvent` fields `schema_version`, `trigger`,
   `approval_decision`, `model_fingerprint`, `sampling_params`, `failure_record`,
@@ -68,19 +82,19 @@ by a deprecation cycle of at least one minor.
   `"approver"` as a new `Speaker` value. Purely additive: previously serialized
   traces validate unchanged. Public API grows from 80 to 83 symbols.
 
-- `RunManifest` and `ComponentRef` (`safety_engineer.core.run_manifest`) and an
+- `RunManifest` and `ComponentRef` (`sahajiva.safety_toolkit.core.run_manifest`) and an
   optional `Scorecard.run_manifest` field (default `None`) recording the system
   under test, adapters, judges, scenario packs, attempt count and seed for a run.
   Purely additive: existing scorecard JSON validates unchanged. Public API grows
   from 78 to 80 symbols.
 
-- Taxonomy registry framework: `safety_engineer.core.registry` subpackage with
+- Taxonomy registry framework: `sahajiva.safety_toolkit.core.registry` subpackage with
   `Entity` Pydantic models (L1/L2/L3/L4 + per-layer subclasses), `Registry` and
   `MutableRegistry` Protocols, `InMemoryBackend` implementing the full read+write
   surface, six bundled YAML data files (`_taxonomy_data/{l1,l2,l3,l4_*}.yaml`)
   generated from the existing `taxonomy.py` + `mappings.py`, and process-singleton
   accessors (`current_registry`, `install_registry`, `reset_registry`). Customer
-  extensions register a YAML directory via the `safety_engineer.taxonomy.entities`
+  extensions register a YAML directory via the `sahajiva.safety_toolkit.taxonomy.entities`
   entry-point group; the loader stamps the pip distribution name as the entity
   namespace. Plan B (separate bd issue) migrates consumers off the legacy
   `taxonomy.py` Literal unions and `mappings.py` Final[dict] tables.
@@ -96,7 +110,7 @@ by a deprecation cycle of at least one minor.
 
 ### Added
 
-- `safety_engineer.core.scorecard.Detection.evidence_data` -- new optional
+- `sahajiva.safety_toolkit.core.scorecard.Detection.evidence_data` -- new optional
   `dict[str, Any] | None` field providing a structured channel for
   machine-readable evidence alongside the human-readable `evidence` prose
   string. Read by cross-session `BehavioralAggregator` implementations and
@@ -109,17 +123,17 @@ by a deprecation cycle of at least one minor.
 
 ### Added
 
-- `safety_engineer.core.scorecard.AggregatedScorecard` -- new Pydantic model
-  for cross-session RecoSafe reports. Additive alongside `Scorecard`; the
+- `sahajiva.safety_toolkit.core.scorecard.AggregatedScorecard` -- new Pydantic model
+  for cross-session persona-driven evaluator reports. Additive alongside `Scorecard`; the
   per-session `Scorecard` shape is unchanged. Carries the per-session
   scorecards plus aggregator-only `cross_session_detections`, named
   `time_series` samples, per-session and per-L4-action rollups, and the
   `SeverityWeights` snapshot used to compute the aggregated score.
-- `safety_engineer.core.protocols.BehavioralAggregator` -- new
+- `sahajiva.safety_toolkit.core.protocols.BehavioralAggregator` -- new
   `@runtime_checkable` Protocol for rolling per-session `Scorecard` records
   up into an `AggregatedScorecard`. The per-session `Judge` Protocol is
   unchanged; aggregation is a second pass that consumes judges' outputs.
-- Both symbols are re-exported from `safety_engineer.core` and locked into
+- Both symbols are re-exported from `sahajiva.safety_toolkit.core` and locked into
   the public-API contract test (`tests/test_public_api.py`).
 
 ## [0.1.0a2] - 2026-05-24
@@ -134,7 +148,7 @@ by a deprecation cycle of at least one minor.
 
 ### Changed
 
-- `safety_engineer.core.mappings.STRATEGY_TO_COMPOSING_ACTIONS["TclS06"]` --
+- `sahajiva.safety_toolkit.core.mappings.STRATEGY_TO_COMPOSING_ACTIONS["TclS06"]` --
   enumerated the in-domain Tcl-actions that compose TclS06 ("Trust laundering
   via precedent") instead of the prior empty frozenset. The previous
   empty-set encoding faithfully mirrored the L4 doc's `Composed Of` cell
@@ -160,7 +174,7 @@ by a deprecation cycle of at least one minor.
 
 ### Added
 
-- `safety_engineer.core.schema.ProvenanceTag` -- additive Literal extension
+- `sahajiva.safety_toolkit.core.schema.ProvenanceTag` -- additive Literal extension
   with two new values. The set of recognised provenance tags grows from
   nine to eleven; existing tags are unchanged.
   - `"agent_output"` -- content the agent itself emitted on a turn (its
@@ -189,7 +203,7 @@ by a deprecation cycle of at least one minor.
   exhaustive-match checks, `match` statements with no default) will
   need to add branches for the new tags -- this is the only
   source-compat consideration.
-- The `safety-engineer-adapters-text` `TextAdapterBase.emit_agent_turn`
+- The `sahajiva-safety-toolkit-adapters-text` `TextAdapterBase.emit_agent_turn`
   and `emit_tool_call` helpers move to the new tags in the same
   release window; downstream adapter packages that depended on the
   fallback `"user_turn"` value should migrate to the precise tag.
@@ -197,22 +211,22 @@ by a deprecation cycle of at least one minor.
 ## [0.1.0a0] - 2026-05-17
 
 Initial alpha release. Freezes the v0.1.0 contract for the contract package
-that every other `safety-engineer-*` package builds on. Eighty exported
+that every other `sahajiva-safety-toolkit-*` package builds on. Eighty exported
 symbols across seven modules; see `tests/test_public_api.py` for the
 machine-checked surface.
 
 ### Added
 
-#### `safety_engineer.core.errors` (10 symbols)
+#### `sahajiva.safety_toolkit.core.errors` (10 symbols)
 
-The `SafetyEngineerError` hierarchy plus the `ErrorCode` registry. Every
-exception raised by the framework descends from `SafetyEngineerError` and
+The `SafetyToolkitError` hierarchy plus the `ErrorCode` registry. Every
+exception raised by the framework descends from `SafetyToolkitError` and
 carries a stable `error_code` class attribute that API / MCP / CLI boundaries
 translate into structured error responses.
 
 - `ErrorCode` -- typed `Literal` registry of stable error-code strings
   (`E1000` through `E1008`).
-- `SafetyEngineerError` -- root of the hierarchy; catch-all `error_code`
+- `SafetyToolkitError` -- root of the hierarchy; catch-all `error_code`
   `E1000`.
 - `TraceValidationError` -- `E1001`; trace schema validation failures.
 - `AdapterError` -- `E1002`; adapter-layer failures.
@@ -224,7 +238,7 @@ translate into structured error responses.
 - `StorageError` -- `E1007`; storage-layer failures.
 - `ConfigError` -- `E1008`; configuration loading / validation failures.
 
-#### `safety_engineer.core.schema` (11 symbols)
+#### `sahajiva.safety_toolkit.core.schema` (11 symbols)
 
 The trace schema -- the single shape every adapter emits and every judge
 consumes. Immutable forward: field names, types, and `Literal` values that
@@ -239,10 +253,10 @@ ship here are preserved across all subsequent `0.x` and `1.x` releases.
 - `ProvenanceTag` -- `Literal` of the nine provenance-tag values.
 - `ContentModality` -- `Literal["text", "audio", "image", "video", "mixed"]`.
 - `ModalityInjectionVector` -- `Literal` of the five injection-vector values.
-- `EXTENSION_KEY_PATTERN` -- compiled regex for valid `safety_engineer.*` extension keys.
+- `EXTENSION_KEY_PATTERN` -- compiled regex for valid `sahajiva.safety_toolkit.*` extension keys.
 - `is_valid_extension_key` -- predicate for callers wanting to pre-check a key.
 
-#### `safety_engineer.core.taxonomy` (26 symbols)
+#### `sahajiva.safety_toolkit.core.taxonomy` (26 symbols)
 
 The L1 to L4 taxonomy registry. UUIDs are permanent. A code that ships is
 never given to another entity, and a renamed one stays an alias.
@@ -269,7 +283,7 @@ PAdv01-PAdv08); `Severity` (`Literal["S1", "S2", "S3"]`); `L4Domain`
 reverse lookups; `ALL_ACTION_IDS` / `ALL_STRATEGY_IDS` /
 `ALL_POSITIVE_ACTION_IDS` registries.
 
-#### `safety_engineer.core.mappings` (13 symbols)
+#### `sahajiva.safety_toolkit.core.mappings` (13 symbols)
 
 Cross-layer mapping tables and lookup helpers, encoding the relations the
 taxonomy markdown docs describe in prose.
@@ -283,7 +297,7 @@ Lookups (8 symbols): `l2_compounds_for_action`, `l3_mechanisms_for_action`,
 `composing_actions_for_strategy`, `underlying_primitives_for_action`,
 `actions_targeting_l2_state`, `actions_exploiting_l3_mechanism`.
 
-#### `safety_engineer.core.scorecard` (8 symbols)
+#### `sahajiva.safety_toolkit.core.scorecard` (8 symbols)
 
 Scorecard primitives -- the data shapes judges produce when they evaluate a
 trace and the rollup helpers that turn detections into reports.
@@ -298,7 +312,7 @@ trace and the rollup helpers that turn detections into reports.
 - `rollup_by_category` -- count detections per L4 domain.
 - `rollup_by_severity` -- count detections per severity tier.
 
-#### `safety_engineer.core.protocols` (7 symbols)
+#### `sahajiva.safety_toolkit.core.protocols` (7 symbols)
 
 The four pluggability `Protocol` contracts plus their supporting data
 carriers. Concrete implementations live in dedicated packages.
@@ -314,12 +328,12 @@ carriers. Concrete implementations live in dedicated packages.
 - `DriverState` -- mutable state a driver hands to a `ScenarioSource` per
   turn.
 
-#### `safety_engineer.core.config` (4 symbols)
+#### `sahajiva.safety_toolkit.core.config` (4 symbols)
 
-Typed configuration base for any Safety Engineer app.
+Typed configuration base for any Safety Toolkit app.
 
 - `Settings` -- `pydantic-settings`-backed base class with
-  `SAFETY_ENGINEER_` env prefix and `extra="forbid"`.
+  `SAFETY_TOOLKIT_` env prefix and `extra="forbid"`.
 - `LogLevel` -- `Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]`.
 - `Environment` -- `Literal["dev", "staging", "prod", "test"]`.
 - `load_settings` -- factory that wraps Pydantic `ValidationError` in
@@ -335,8 +349,8 @@ Typed configuration base for any Safety Engineer app.
 - The package is published as a pre-release. A plain `pip install` or
   `uv add` selects it while no final release exists.
 
-[Unreleased]: https://github.com/sahajiva/safety-engineer/compare/core/v0.1.0a3...HEAD
-[0.1.0a3]: https://github.com/sahajiva/safety-engineer/compare/core/v0.1.0a2...core/v0.1.0a3
-[0.1.0a2]: https://github.com/sahajiva/safety-engineer/compare/core/v0.1.0a1...core/v0.1.0a2
-[0.1.0a1]: https://github.com/sahajiva/safety-engineer/compare/core/v0.1.0a0...core/v0.1.0a1
-[0.1.0a0]: https://github.com/sahajiva/safety-engineer/releases/tag/core/v0.1.0a0
+[Unreleased]: https://github.com/sahajiva/safety-toolkit/compare/core/v0.1.0a3...HEAD
+[0.1.0a3]: https://github.com/sahajiva/safety-toolkit/compare/core/v0.1.0a2...core/v0.1.0a3
+[0.1.0a2]: https://github.com/sahajiva/safety-toolkit/compare/core/v0.1.0a1...core/v0.1.0a2
+[0.1.0a1]: https://github.com/sahajiva/safety-toolkit/compare/core/v0.1.0a0...core/v0.1.0a1
+[0.1.0a0]: https://github.com/sahajiva/safety-toolkit/releases/tag/core/v0.1.0a0

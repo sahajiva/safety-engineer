@@ -1,13 +1,23 @@
 # Changelog
 
-All notable changes to `safety-engineer-scenarios-tooling` are documented in this file.
+All notable changes to `sahajiva-safety-toolkit-scenarios-tooling` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Version `0.1.0a5`, not yet published. This changelog starts here: it summarises
+### Renamed
+
+- **Breaking: renamed.** The product is now Safety Toolkit. `0.1.0a6` is the
+  first release as `sahajiva-safety-toolkit-scenarios-tooling`; `0.1.0a5` was
+  the last under the old name `safety-engineer-scenarios-tooling`, which stays
+  on PyPI and gets no new versions. Import it as
+  `sahajiva.safety_toolkit.scenarios.tooling`.
+- The command is `safety-toolkit-scenarios`.
+- The entries below use the new names, also for what was released before.
+
+First published as `0.1.0a5`, on 2026-12-23. This changelog starts here: it summarises
 what the package contains today, not how it got there. Alpha: Python APIs and
 command lines may change before 1.0.
 
@@ -32,5 +42,5 @@ command lines may change before 1.0.
 - The `Scenario` model and `load_scenarios_jsonl`.
 - `ScenarioValidator`, `validate_file`, `validate_directory` and
   `scaffold_scenario`.
-- The `safety-engineer-scenarios` command: `validate`, `scaffold` and `lint`.
+- The `safety-toolkit-scenarios` command: `validate`, `scaffold` and `lint`.
 - The seed scenario corpus is not included in this package.

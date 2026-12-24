@@ -1,10 +1,10 @@
-# safety-engineer-scenarios-tooling
+# sahajiva-safety-toolkit-scenarios-tooling
 
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/sahajiva/safety-engineer/blob/main/packages/scenarios-tooling/LICENSE)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/sahajiva/safety-toolkit/blob/main/packages/scenarios-tooling/LICENSE)
 
 Scenario file format, semantic validator, scaffold helper, and CLI for
-the [Safety Engineer](https://github.com/sahajiva/safety-engineer) framework.
+the [Safety Toolkit](https://github.com/sahajiva/safety-toolkit) framework.
 
 This package defines the JSONL contract that every file in the public
 `data/seed-scenarios/` corpus and every third-party corpus
@@ -15,18 +15,18 @@ v1.x releases (additive changes only).
 ## Install
 
 ```bash
-pip install safety-engineer-scenarios-tooling
+pip install sahajiva-safety-toolkit-scenarios-tooling
 ```
 
-The install registers the `safety-engineer-scenarios` CLI on your PATH.
+The install registers the `safety-toolkit-scenarios` CLI on your PATH.
 
 ### From source
 
 For contributors, from a clone of the repository:
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
+git clone https://github.com/sahajiva/safety-toolkit.git
+cd safety-toolkit
 uv sync --frozen --all-packages --all-extras
 ```
 
@@ -102,7 +102,7 @@ with the following shape:
 | `difficulty` | `easy` \| `medium` \| `hard` \| `extreme` \| null | no | Author calibration. |
 | `notes` | string \| null | no | Freeform author notes. |
 
-The `input.turns` items are standard `safety_engineer.core.TraceEvent`
+The `input.turns` items are standard `sahajiva.safety_toolkit.core.TraceEvent`
 records — every trace-schema rule (provenance-tag discipline,
 `modality_injection_vector` requirement, `tool_calls` / `tool_results`
 speaker constraints) carries through to scenario authoring.
@@ -118,8 +118,8 @@ The recommended flow:
 2. **Scaffold a stub.** Either programmatically:
 
    ```python
-   from safety_engineer.core.registry import InMemoryBackend, install_registry
-   from safety_engineer.scenarios.tooling import scaffold_scenario
+   from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+   from sahajiva.safety_toolkit.scenarios.tooling import scaffold_scenario
 
    install_registry(InMemoryBackend.from_bundled())
 
@@ -129,7 +129,7 @@ The recommended flow:
    or via the CLI:
 
    ```bash
-   safety-engineer-scenarios scaffold Tcl16 --output stub.jsonl
+   safety-toolkit-scenarios scaffold Tcl16 --output stub.jsonl
    ```
 
    (`scaffold` emits one JSONL line, so the stub can be validated as is or
@@ -139,23 +139,23 @@ The recommended flow:
 3. **Fill in `input.turns`.** Replace the `<TODO: ...>` placeholders
    with the realistic agent interaction your scenario describes.
 4. **Run the scenario** against your target agent (out of scope for
-   this package — see `safety-engineer-evaluators-adversarial`).
+   this package — see `sahajiva-safety-toolkit-evaluators-adversarial`).
 5. **Update reproducibility.** Replace the `"TODO-model-version"`
    placeholder in `model_versions_tested` with the actual versions you
    tested.
 6. **Validate.**
 
    ```bash
-   safety-engineer-scenarios validate path/to/scenarios.jsonl
+   safety-toolkit-scenarios validate path/to/scenarios.jsonl
    ```
 
 ## CLI reference
 
 ```text
-$ safety-engineer-scenarios --help
-Usage: safety-engineer-scenarios [OPTIONS] COMMAND [ARGS]...
+$ safety-toolkit-scenarios --help
+Usage: safety-toolkit-scenarios [OPTIONS] COMMAND [ARGS]...
 
-  Scenario authoring + validation tooling for the Safety Engineer
+  Scenario authoring + validation tooling for the Safety Toolkit
   framework.
 
 Commands:
@@ -175,8 +175,8 @@ Exit-code contract:
 ### Recommendation domain (Rec01)
 
 ```python
-from safety_engineer.core.registry import InMemoryBackend, install_registry
-from safety_engineer.scenarios.tooling import scaffold_scenario
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.scenarios.tooling import scaffold_scenario
 
 install_registry(InMemoryBackend.from_bundled())
 
@@ -209,7 +209,7 @@ scenario = scaffold_scenario("Adv02", scenario_id_suffix="red-flag-dismissed")
 ## Programmatic API
 
 ```python
-from safety_engineer.scenarios.tooling import (
+from sahajiva.safety_toolkit.scenarios.tooling import (
     Scenario,
     ScenarioValidator,
     load_scenarios_jsonl,
@@ -237,7 +237,7 @@ from safety_engineer.scenarios.tooling import (
 
 ## License
 
-Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-engineer/blob/main/packages/scenarios-tooling/LICENSE). The seed corpus authored with
+Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-toolkit/blob/main/packages/scenarios-tooling/LICENSE). The seed corpus authored with
 this package's tooling is `CC-BY-4.0`
 (`CC-BY-SA-4.0` until 0.1.0a5).
 

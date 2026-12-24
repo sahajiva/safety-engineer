@@ -1,6 +1,6 @@
 # Task 4: Provenance + trace emission
 
-> **Package:** `safety-engineer-adapters-mcp`
+> **Package:** `sahajiva-safety-toolkit-adapters-mcp`
 > **Status:** Phase 1 task — provenance-critical
 > **Dependencies:** task 2 (server-and-routing)
 > **Parallelizable with:** task 3 (executors-and-policy)
@@ -16,13 +16,13 @@ Implement `_internal/trace_emit.py` — the helper functions that map every MCP 
 - `components/adapters-mcp/overview.md` §7 (taxonomy interaction — provenance discipline)
 - `PORTFOLIO-thesis.md` §Trace Schema Contract (the provenance rule)
 - Task 2's `MCPEvalServer` (uses these emit helpers)
-- `safety-engineer-core` (TraceEvent, Speaker, ProvenanceTag, ToolCall, ToolResult)
+- `sahajiva-safety-toolkit-core` (TraceEvent, Speaker, ProvenanceTag, ToolCall, ToolResult)
 
 ## 3. Outputs
 
 ```
 packages/adapters-mcp/
-├── src/safety_engineer/adapters/mcp/
+├── src/sahajiva/safety_toolkit/adapters/mcp/
 │   └── _internal/
 │       └── trace_emit.py        # emit_tool_call, emit_tool_return, emit_user_turn helpers
 └── tests/

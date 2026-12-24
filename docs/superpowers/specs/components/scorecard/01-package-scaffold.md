@@ -1,8 +1,8 @@
 # Task 1: Package scaffold + SessionScorecardBuilder skeleton
 
-> **Package:** `safety-engineer-scorecard`
+> **Package:** `sahajiva-safety-toolkit-scorecard`
 > **Status:** Phase 1 task; foundation
-> **Dependencies:** `safety-engineer-core` ≥ `0.1.0-rcN`
+> **Dependencies:** `sahajiva-safety-toolkit-core` ≥ `0.1.0-rcN`
 > **Parallelizable with:** none — must be first
 
 ---
@@ -14,7 +14,7 @@ Set up `packages/scorecard/` skeleton + `SessionScorecardBuilder` skeleton (full
 ## 2. Inputs
 
 - `components/scorecard/overview.md`
-- `safety-engineer-core` (Detection, Scorecard, taxonomy IDs, rollup primitives)
+- `sahajiva-safety-toolkit-core` (Detection, Scorecard, taxonomy IDs, rollup primitives)
 - `2026-05-14-conventions.md` §3, §11
 
 ## 3. Outputs
@@ -23,7 +23,7 @@ Set up `packages/scorecard/` skeleton + `SessionScorecardBuilder` skeleton (full
 packages/scorecard/
 ├── pyproject.toml
 ├── README.md                    # placeholder
-├── src/safety_engineer/scorecard/
+├── src/sahajiva/safety_toolkit/scorecard/
 │   ├── __init__.py
 │   └── builder.py               # SessionScorecardBuilder skeleton (full impl task 2)
 └── tests/
@@ -35,8 +35,8 @@ packages/scorecard/
 
 ### 4.1 `pyproject.toml`
 
-- Name: `safety-engineer-scorecard`
-- Required: `safety-engineer-core>=0.1.0`, `rich>=13.0` (for table renderer in task 7)
+- Name: `sahajiva-safety-toolkit-scorecard`
+- Required: `sahajiva-safety-toolkit-core>=0.1.0`, `rich>=13.0` (for table renderer in task 7)
 - Dev: `pytest`
 
 ### 4.2 `SessionScorecardBuilder` skeleton
@@ -71,7 +71,7 @@ Per DoD §8.4 — `NotImplementedError` with explicit phase marker is acceptable
 |---|---|---|
 | 1 | `pyproject.toml` valid; deps set | `uv build` |
 | 2 | Package installable in clean venv | `pip install` |
-| 3 | `from safety_engineer.scorecard import SessionScorecardBuilder` works | REPL |
+| 3 | `from sahajiva.safety_toolkit.scorecard import SessionScorecardBuilder` works | REPL |
 | 4 | `SessionScorecardBuilder(session_id="x")` constructs without error | test |
 | 5 | `add_detection` / `build` raise `NotImplementedError` with explicit marker pointing to task 2 bd issue | test |
 | 6 | Type check passes | `pyright` |

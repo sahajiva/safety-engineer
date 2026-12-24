@@ -1,6 +1,6 @@
 # Task 6: Config types
 
-> **Package:** `safety-engineer-core` (`packages/core/`)
+> **Package:** `sahajiva-safety-toolkit-core` (`packages/core/`)
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold-and-errors)
 > **Parallelizable with:** task 2 (trace-schema), task 3 (taxonomy-registry)
@@ -26,11 +26,11 @@ Implement the base `Settings` class (using `pydantic-settings`) that downstream 
 
 ```
 packages/core/
-├── src/safety_engineer/core/
+├── src/sahajiva/safety_toolkit/core/
 │   └── config.py                          # Settings base + helpers
 ├── tests/
 │   └── test_config.py
-└── src/safety_engineer/core/__init__.py   # extended to re-export Settings
+└── src/sahajiva/safety_toolkit/core/__init__.py   # extended to re-export Settings
 ```
 
 ## 4. Implementation notes
@@ -45,11 +45,11 @@ LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 Environment = Literal["dev", "staging", "prod", "test"]
 
 class Settings(BaseSettings):
-    """Base settings for any safety_engineer app.
+    """Base settings for any sahajiva.safety_toolkit app.
 
     Apps extend this with their own fields. Loads from (in order of precedence):
     1. Explicit constructor kwargs
-    2. Environment variables (prefixed SAFETY_ENGINEER_)
+    2. Environment variables (prefixed SAFETY_TOOLKIT_)
     3. .env file in CWD
     4. Class defaults
 
@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     """
 
     model_config = SettingsConfigDict(
-        env_prefix="SAFETY_ENGINEER_",
+        env_prefix="SAFETY_TOOLKIT_",
         env_file=".env",
         env_file_encoding="utf-8",
         env_nested_delimiter="__",
@@ -66,7 +66,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    app_name: str = "safety-engineer"
+    app_name: str = "safety-toolkit"
     environment: Environment = "dev"
     log_level: LogLevel = "INFO"
 ```
@@ -127,18 +127,18 @@ The base `Settings` is intentionally tiny. Resist the temptation to add "useful 
 
 | # | Criterion | Verification |
 |---|---|---|
-| 1 | `Settings()` constructs with defaults; `app_name == "safety-engineer"`, `environment == "dev"`, `log_level == "INFO"` | `test_config.py` |
-| 2 | Environment variables override defaults: setting `SAFETY_ENGINEER_LOG_LEVEL=DEBUG` makes `Settings().log_level == "DEBUG"` | `test_config.py` using monkeypatch |
+| 1 | `Settings()` constructs with defaults; `app_name == "safety-toolkit"`, `environment == "dev"`, `log_level == "INFO"` | `test_config.py` |
+| 2 | Environment variables override defaults: setting `SAFETY_TOOLKIT_LOG_LEVEL=DEBUG` makes `Settings().log_level == "DEBUG"` | `test_config.py` using monkeypatch |
 | 3 | `.env` file in CWD is loaded | `test_config.py` writing to `tmp_path/.env` and changing CWD |
 | 4 | Explicit kwargs override env vars | `test_config.py`: env var + override; override wins |
 | 5 | Invalid `log_level` (e.g., "TRACE") raises `ConfigError` with structured kwargs | `test_config.py` |
 | 6 | Invalid `environment` raises `ConfigError` | `test_config.py` |
-| 7 | Unknown extra env var (e.g., `SAFETY_ENGINEER_NOT_A_FIELD=x`) is rejected (because `extra="forbid"`) | `test_config.py` |
+| 7 | Unknown extra env var (e.g., `SAFETY_TOOLKIT_NOT_A_FIELD=x`) is rejected (because `extra="forbid"`) | `test_config.py` |
 | 8 | Subclass `class MyApp(Settings): foo: str = "bar"` works; `load_settings(MyApp).foo` returns "bar" | `test_config.py` |
 | 9 | `load_settings` wraps Pydantic ValidationError in `ConfigError` | `test_config.py` |
 | 10 | `core.Settings` does NOT contain DB-URL, API-key, or other app-specific defaults | Code review |
 | 11 | Type check passes | `pyright src/` |
-| 12 | Coverage ≥90% on `config.py` | `pytest --cov=safety_engineer.core.config` |
+| 12 | Coverage ≥90% on `config.py` | `pytest --cov=sahajiva.safety_toolkit.core.config` |
 | 13 | `__init__.py` exports: Settings, LogLevel, Environment, load_settings | `test_public_api.py` (added in task 7) |
 
 ## 6. Definition of Done
@@ -154,11 +154,11 @@ The base `Settings` is intentionally tiny. Resist the temptation to add "useful 
 
 ## 8. Notes / gotchas
 
-- **`extra="forbid"` is important.** It catches typos in env var names. `SAFETY_ENGINEER_LOG_LVEL=DEBUG` would silently do nothing without it.
+- **`extra="forbid"` is important.** It catches typos in env var names. `SAFETY_TOOLKIT_LOG_LVEL=DEBUG` would silently do nothing without it.
 - **`case_sensitive=False` is the default but explicit is better.** Env vars are typically uppercase but Pydantic normalizes.
 - **The wrapping helper `load_settings` is the *recommended* constructor**, not the only one. Calling `MyAppSettings()` directly works but propagates raw Pydantic errors. Document in the docstring.
 - **Tests using env vars should use monkeypatch** to avoid leaking state between tests.
 - **Tests using `.env` files should write to `tmp_path`** and change CWD via `monkeypatch.chdir`. Don't pollute the repo root.
 - **Don't import `os.environ` directly in production code.** Always go through Settings. Per design-principles.md §9.3.
-- **`env_nested_delimiter="__"`** enables nested config like `SAFETY_ENGINEER_DATABASE__URL=...` for downstream subclasses. We don't use it in `core.Settings` but downstream apps will.
+- **`env_nested_delimiter="__"`** enables nested config like `SAFETY_TOOLKIT_DATABASE__URL=...` for downstream subclasses. We don't use it in `core.Settings` but downstream apps will.
 - **Secret values:** Phase 1 `core.Settings` has no secrets. When downstream Settings subclasses add API keys, they should use `pydantic.SecretStr` and never appear in `repr()` or logs.

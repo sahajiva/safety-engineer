@@ -1,6 +1,6 @@
 # Task 3: OpenAIAgentsAdapter
 
-> **Package:** `safety-engineer-adapters-text`
+> **Package:** `sahajiva-safety-toolkit-adapters-text`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** tasks 2, 4
@@ -16,19 +16,19 @@ Implement `OpenAIAgentsAdapter` — a `TraceProcessor` for OpenAI's Agents SDK t
 - `components/adapters-text/overview.md`
 - OpenAI Agents SDK tracing API (`openai-agents >= 0.1`, `openai_agents.tracing`)
 - `TextAdapterBase` from task 1
-- `safety-engineer-core`
+- `sahajiva-safety-toolkit-core`
 
 ## 3. Outputs
 
 ```
 packages/adapters-text/
-├── src/safety_engineer/adapters/text/
+├── src/sahajiva/safety_toolkit/adapters/text/
 │   └── openai_agents.py         # OpenAIAgentsAdapter
 ├── tests/
 │   ├── test_openai_agents.py
 │   └── fixtures/
 │       └── dummy_openai_agent.py        # 20-line agent using OpenAI Agents SDK
-└── src/safety_engineer/adapters/text/__init__.py  # extended
+└── src/sahajiva/safety_toolkit/adapters/text/__init__.py  # extended
 ```
 
 ## 4. Implementation notes

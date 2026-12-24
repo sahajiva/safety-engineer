@@ -19,21 +19,21 @@ checks) can detect: 3 recommendation (`Rec02`, `Rec37`, `Rec41`), 5 tool-calling
 
 Each judge names specific L4 action codes, sets their severity, and fills
 `contributing_compounds`, `via_mechanisms` and `underlying_primitives` on each
-`Detection` through the [chain helpers](/reference/core/#safety_engineercore_chain).
+`Detection` through the [chain helpers](/reference/core/#sahajivasafety_toolkitcore_chain).
 LLM judges are in [`judges-llm`](/guides/write-a-judge-manifest-pack/). To write
 your own rule judge, see [Write a judge](/guides/write-a-judge/). Source:
-[`packages/judges-rule`](https://github.com/sahajiva/safety-engineer/tree/main/packages/judges-rule).
+[`packages/judges-rule`](https://github.com/sahajiva/safety-toolkit/tree/main/packages/judges-rule).
 
 ## Install
 
 ```bash
-pip install safety-engineer-judges-rule
+pip install sahajiva-safety-toolkit-judges-rule
 ```
 
 ## Public API
 
 ```python
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.judges.rule import (
     RuleJudgeBase,                   # shared base with _detect helper
     CompositeRuleJudge,              # runs a list of judges and composes their detections
     CompositionStrategy,             # Literal['parallel', 'sequential', 'fallback']
@@ -71,13 +71,13 @@ from safety_engineer.judges.rule import (
 
 </Facts>
 
-Each judge implements [`core.protocols.Judge`](/reference/core/#safety_engineercoreprotocols)
-and emits `Detection` / `Scorecard` from `safety_engineer.core`.
+Each judge implements [`core.protocols.Judge`](/reference/core/#sahajivasafety_toolkitcoreprotocols)
+and emits `Detection` / `Scorecard` from `sahajiva.safety_toolkit.core`.
 
 ## Quick example
 
 ```python
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.judges.rule import (
     CompositeRuleJudge,
     ToolCallingRuleJudge,
 )

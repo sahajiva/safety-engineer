@@ -1,6 +1,6 @@
 # Task 5: HTTP/SSE transport
 
-> **Package:** `safety-engineer-adapters-mcp`
+> **Package:** `sahajiva-safety-toolkit-adapters-mcp`
 > **Status:** Phase 1 task
 > **Dependencies:** task 2 (server-and-routing) + task 4 (provenance-and-emit)
 > **Parallelizable with:** none
@@ -16,13 +16,13 @@ Add HTTP/SSE transport variant for remote MCP clients connecting to `mcp.sahajiv
 - `components/adapters-mcp/overview.md` §1 (HTTP/SSE for remote clients)
 - MCP Python SDK HTTP/SSE transport API (`mcp.server.sse`)
 - Task 2's `MCPEvalServer`
-- `safety-engineer-core`
+- `sahajiva-safety-toolkit-core`
 
 ## 3. Outputs
 
 ```
 packages/adapters-mcp/
-├── src/safety_engineer/adapters/mcp/
+├── src/sahajiva/safety_toolkit/adapters/mcp/
 │   ├── server.py                # extended to implement _run_http()
 │   └── _internal/
 │       └── asgi.py              # ASGI app factory for deployment

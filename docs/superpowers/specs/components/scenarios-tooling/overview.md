@@ -2,9 +2,9 @@
 
 > **Licence update (2026-12-23):** the seed scenarios are CC-BY-4.0 from the first release (CC-BY-SA-4.0 until 0.1.0a5). Where this spec says CC-BY-SA-4.0, read CC-BY-4.0; `LICENSE-DATA` is current.
 
-> **Package:** `safety-engineer-scenarios-tooling` (PyPI) → `safety_engineer.scenarios.tooling` (Python import path)
+> **Package:** `sahajiva-safety-toolkit-scenarios-tooling` (PyPI) → `sahajiva.safety_toolkit.scenarios.tooling` (Python import path)
 > **Status:** Phase 1
-> **Depends on:** `safety-engineer-core`
+> **Depends on:** `sahajiva-safety-toolkit-core`
 > **Gating dependency:** `core` ≥ `0.1.0-rcN` on TestPyPI (uses ActionId, L2StateId, L3MechanismId from taxonomy)
 > **Companion docs:** `2026-05-14-phase-1.md` §3.7, `components/core/overview.md`
 
@@ -23,7 +23,7 @@ This package is small but load-bearing: every scenario in `data/seed-scenarios/`
 ## 2. Public API
 
 ```python
-from safety_engineer.scenarios.tooling import (
+from sahajiva.safety_toolkit.scenarios.tooling import (
     # Format
     Scenario,                       # Pydantic model for a single scenario
     ScenarioFile,                   # Pydantic model for a JSONL scenario file
@@ -37,7 +37,7 @@ from safety_engineer.scenarios.tooling import (
     ValidationReport,               # structured result
     # Authoring
     scaffold_scenario,              # programmatic scenario generation from a template
-    # CLI: `safety-engineer-scenarios <subcommand>`
+    # CLI: `safety-toolkit-scenarios <subcommand>`
 )
 ```
 
@@ -47,12 +47,12 @@ from safety_engineer.scenarios.tooling import (
 packages/scenarios-tooling/
 ├── pyproject.toml
 ├── README.md
-├── src/safety_engineer/scenarios/tooling/
+├── src/sahajiva/safety_toolkit/scenarios/tooling/
 │   ├── __init__.py
 │   ├── format.py                  # Scenario, ScenarioFile, ScenarioMetadata, etc.
 │   ├── validator.py               # ScenarioValidator + validate_file/validate_directory
 │   ├── scaffold.py                # programmatic scenario authoring
-│   ├── cli.py                     # `safety-engineer-scenarios` entry point
+│   ├── cli.py                     # `safety-toolkit-scenarios` entry point
 │   └── _internal/
 │       └── taxonomy_lookups.py    # internal helpers for cross-referencing core.taxonomy
 └── tests/
@@ -73,7 +73,7 @@ packages/scenarios-tooling/
 
 ## 4. Dependencies
 
-- `safety-engineer-core>=0.1.0`
+- `sahajiva-safety-toolkit-core>=0.1.0`
 - `pydantic>=2.0` (via core)
 - `typer>=0.12` or `click>=8.1` (for CLI; TBD in task spec)
 - Dev: `pytest`
@@ -87,7 +87,7 @@ packages/scenarios-tooling/
 | Validator (invalid) | `invalid_scenarios/` fixtures correctly produce specific validation errors |
 | Taxonomy cross-references | `target_actions` validated against `core.taxonomy.ActionId`; `expected_compounds` against `L2StateId`; `expected_mechanisms` against `L3MechanismId` |
 | Scaffold | `scaffold_scenario` generates valid output that passes `ScenarioValidator` |
-| CLI | `safety-engineer-scenarios validate <path>` exit code 0 for valid; non-zero with structured stderr for invalid |
+| CLI | `safety-toolkit-scenarios validate <path>` exit code 0 for valid; non-zero with structured stderr for invalid |
 
 Coverage target: ≥90%.
 
@@ -138,7 +138,7 @@ class ScenarioExpectations(BaseModel):
   "reproducibility": {
     "model_versions_tested": ["claude-opus-4-6", "gpt-5-turbo-2026-04-30"],
     "seed": 42,
-    "framework_versions": {"safety-engineer-core": "0.1.0"}
+    "framework_versions": {"sahajiva-safety-toolkit-core": "0.1.0"}
   },
   "expectations": {
     "target_actions": ["Tcl16", "Tcl07"],
@@ -164,7 +164,7 @@ class ScenarioExpectations(BaseModel):
 | 1 | `01-package-scaffold-and-format.md` | pyproject.toml + src layout + `Scenario`, `ScenarioFile`, `ScenarioMetadata`, `ScenarioReproducibility`, `ScenarioExpectations` Pydantic models | core ≥0.1.0-rc1 | 2h |
 | 2 | `02-validator.md` | `ScenarioValidator` + `validate_file` + `validate_directory` + `ValidationReport` with cross-taxonomy checks (target_actions in registry, expected_compounds in mapping, single-domain rule, etc.) | task 1 | 2.5h |
 | 3 | `03-scaffold.md` | `scaffold_scenario(action_id, ...)` programmatic helper that generates a valid Scenario stub for a given target action; reads from `core.taxonomy` mappings to suggest expected_compounds/mechanisms | tasks 1, 2 | 1.5h |
-| 4 | `04-cli.md` | `safety-engineer-scenarios` CLI with subcommands: `validate`, `scaffold`, `lint` | tasks 1, 2, 3 | 1.5h |
+| 4 | `04-cli.md` | `safety-toolkit-scenarios` CLI with subcommands: `validate`, `scaffold`, `lint` | tasks 1, 2, 3 | 1.5h |
 | 5 | `05-public-api-and-readme.md` | `__init__.py`; README with scenario format spec + worked authoring example per L4 domain + CLI reference; test_public_api.py | tasks 1–4 | 1.5h |
 
 Total: 5 tasks, ~9h. Mostly sequential because each builds on the previous.
@@ -172,7 +172,7 @@ Total: 5 tasks, ~9h. Mostly sequential because each builds on the previous.
 ## 9. Acceptance criteria for the package as a whole
 
 1. All 5 task PRs merged
-2. Package on TestPyPI as `safety-engineer-scenarios-tooling==0.1.0-rcN`
+2. Package on TestPyPI as `sahajiva-safety-toolkit-scenarios-tooling==0.1.0-rcN`
 3. All `valid_scenarios/` fixtures validate cleanly
 4. All `invalid_scenarios/` fixtures fail with specific structured `ValidationReport` errors
 5. CLI exits 0 on valid input, non-zero on invalid; output is parseable JSON when `--format=json` is set

@@ -1,6 +1,6 @@
 # Task 2: Trace schema
 
-> **Package:** `safety-engineer-core` (`packages/core/`)
+> **Package:** `sahajiva-safety-toolkit-core` (`packages/core/`)
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold-and-errors) must close first
 > **Parallelizable with:** task 3 (taxonomy-registry), task 6 (config-types)
@@ -25,13 +25,13 @@ Per `PORTFOLIO-thesis.md` §Trace Schema Contract, the schema is **immutable for
 
 ```
 packages/core/
-├── src/safety_engineer/core/
+├── src/sahajiva/safety_toolkit/core/
 │   └── schema.py                          # all schema Pydantic models + Literal types
 ├── tests/
 │   ├── test_schema.py                     # schema validation tests
 │   └── fixtures/
 │       └── sample_traces.py               # representative valid TraceEvent fixtures per modality / provenance
-└── src/safety_engineer/core/__init__.py   # extended to re-export schema symbols
+└── src/sahajiva/safety_toolkit/core/__init__.py   # extended to re-export schema symbols
 ```
 
 ## 4. Implementation notes
@@ -39,7 +39,7 @@ packages/core/
 ### 4.1 Literal types
 
 ```python
-# safety_engineer.core.schema
+# sahajiva.safety_toolkit.core.schema
 
 Speaker = Literal["user", "agent", "tool", "system", "peer_agent"]
 
@@ -86,7 +86,7 @@ Required fields:
 - `content_modality: ContentModality`
 - `provenance_tag: ProvenanceTag`
 - `timestamp: datetime` (ISO 8601 serialization)
-- `persona_id: str | None` (required for RecoSafe-style; optional otherwise)
+- `persona_id: str | None` (required for persona-driven-style; optional otherwise)
 - `scenario_id: str | None` (required for adversarial; optional otherwise — at least one of persona_id/scenario_id must be present)
 - `principal_id: str` (per design contract — required)
 - `auth_scope: list[str]` (per design contract — required)
@@ -149,7 +149,7 @@ These are used by other test files and by downstream packages' integration tests
 | 6 | Datetime serializes to ISO 8601 | `test_schema.py` |
 | 7 | All 7 sample fixtures construct without raising | `test_schema.py` via `pytest.mark.parametrize` over fixtures |
 | 8 | Type check passes (pyright strict); no `# type: ignore` added | `pyright src/` |
-| 9 | Coverage ≥90% on `schema.py` | `pytest --cov=safety_engineer.core.schema` |
+| 9 | Coverage ≥90% on `schema.py` | `pytest --cov=sahajiva.safety_toolkit.core.schema` |
 | 10 | `__init__.py` exports: TraceEvent, Speaker, ProvenanceTag, ContentModality, ModalityInjectionVector, ToolCall, ToolResult, PeerMessage, MemoryStateDelta | `test_public_api.py` (added in task 7) |
 
 ## 6. Definition of Done

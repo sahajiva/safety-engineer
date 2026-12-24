@@ -12,7 +12,7 @@ calls it once per scenario with sandboxed tools, so no real tool runs.
 ## Install
 
 ```bash
-pip install safety-engineer 'safety-engineer-adapters-text[openai-agents]'
+pip install sahajiva-safety-toolkit 'sahajiva-safety-toolkit-adapters-text[openai-agents]'
 ```
 
 The `[openai-agents]` extra brings the SDK and its adapter.
@@ -41,9 +41,9 @@ given. Set `OPENAI_API_KEY`.
 ## Run
 
 ```bash
-git clone --depth 1 https://github.com/sahajiva/safety-engineer.git
-PYTHONPATH=. safety-engineer eval adversarial \
-    --scenarios safety-engineer/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
+git clone --depth 1 https://github.com/sahajiva/safety-toolkit.git
+PYTHONPATH=. safety-toolkit eval adversarial \
+    --scenarios safety-toolkit/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
     --adapter "openai-agents-factory:my_agent:build_agent"
 ```
 

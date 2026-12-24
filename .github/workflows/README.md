@@ -15,7 +15,7 @@ to `main`. Matrix: Python 3.12 + 3.13 on `ubuntu-latest`. Steps install uv
 via `astral-sh/setup-uv@v3` (with cache), `uv sync` from the workspace root,
 then `ruff check`, `ruff format --check`, `pyright` (strict, against
 `packages/core/`), and `pytest` with a 90 % branch-coverage floor on
-`safety_engineer.core`.
+`sahajiva.safety_toolkit.core`.
 
 ### `ts-ci.yml`
 

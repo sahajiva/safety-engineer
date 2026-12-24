@@ -1,6 +1,6 @@
 # Task 2: Rule primitives (Regex, Structural, Provenance, ScopeAuth)
 
-> **Package:** `safety-engineer-judges-rule`
+> **Package:** `sahajiva-safety-toolkit-judges-rule`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** task 3 (composite); blocking for tasks 4, 5, 6
@@ -21,13 +21,13 @@ Each primitive is a small composable function/class. Domain judges compose multi
 
 - `components/judges-rule/overview.md` §2
 - Task 1's `RuleJudgeBase` (for `_detect` helper)
-- `safety-engineer-core` (TraceEvent, ToolCall, ToolResult, AdapterContext, all taxonomy IDs)
+- `sahajiva-safety-toolkit-core` (TraceEvent, ToolCall, ToolResult, AdapterContext, all taxonomy IDs)
 
 ## 3. Outputs
 
 ```
 packages/judges-rule/
-├── src/safety_engineer/judges/rule/
+├── src/sahajiva/safety_toolkit/judges/rule/
 │   └── primitives/
 │       ├── __init__.py
 │       ├── regex.py             # RegexDetector

@@ -1,6 +1,6 @@
 ---
 title: Taxonomy IDs
-description: "Every bundled taxonomy ID, generated from the registry data that ships in safety-engineer-core."
+description: "Every bundled taxonomy ID, generated from the registry data that ships in sahajiva-safety-toolkit-core."
 sidebar:
   order: 0
 ---

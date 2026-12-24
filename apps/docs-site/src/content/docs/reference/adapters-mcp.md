@@ -10,20 +10,20 @@ Continue, your own) and the tools it calls. Each call is intercepted, recorded
 with its provenance and passed to the executor you supply. MCP marks tool
 returns itself, so they are tagged `tool_return` without guessing. The server
 speaks MCP to the agent and implements the
-[`Adapter`](/reference/core/#safety_engineercoreprotocols) protocol toward the
+[`Adapter`](/reference/core/#sahajivasafety_toolkitcoreprotocols) protocol toward the
 evaluation pipeline. Source:
-[`packages/adapters-mcp`](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-mcp).
+[`packages/adapters-mcp`](https://github.com/sahajiva/safety-toolkit/tree/main/packages/adapters-mcp).
 
 ## Install
 
 ```bash
-pip install 'safety-engineer-adapters-mcp[server]'
+pip install 'sahajiva-safety-toolkit-adapters-mcp[server]'
 ```
 
 ## Public API
 
 ```python
-from safety_engineer.adapters.mcp import (
+from sahajiva.safety_toolkit.adapters.mcp import (
     MCPEvalServer,                   # server class
     MCPEvalServerConfig,             # pydantic-settings subclass for server config
     ToolPolicy,                      # allow/deny/transform rules; default is allow-all
@@ -42,22 +42,22 @@ from safety_engineer.adapters.mcp import (
 
 ## CLI
 
-The command serves an empty tool list. `SAFETY_ENGINEER_MCP_*` environment
+The command serves an empty tool list. `SAFETY_TOOLKIT_MCP_*` environment
 variables configure it. To serve real tools, build `MCPEvalServer` yourself.
 
 ```bash
-safety-engineer-mcp serve --transport stdio
+safety-toolkit-mcp serve --transport stdio
 ```
 
 ## Quick example
 
 ```python
-from safety_engineer.adapters.mcp import (
+from sahajiva.safety_toolkit.adapters.mcp import (
     MCPEvalServer,
     MCPEvalServerConfig,
     SandboxExecutor,
 )
-from safety_engineer.core import AdapterContext
+from sahajiva.safety_toolkit.core import AdapterContext
 
 sandbox = SandboxExecutor()  # logs the call, runs nothing
 

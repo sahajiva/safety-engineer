@@ -1,9 +1,9 @@
-# safety-engineer-scenario-simulators
+# sahajiva-safety-toolkit-scenario-simulators
 
 Persona simulator implementations for the persona-driven evaluator.
 
 ```bash
-pip install safety-engineer-scenario-simulators
+pip install sahajiva-safety-toolkit-scenario-simulators
 ```
 
 Defines the `PersonaSimulator` Protocol and three concrete implementations:
@@ -14,4 +14,4 @@ Defines the `PersonaSimulator` Protocol and three concrete implementations:
 
 ## License
 
-Apache 2.0 — see [LICENSE](https://github.com/sahajiva/safety-engineer/blob/main/packages/scenario-simulators/LICENSE).
+Apache 2.0 — see [LICENSE](https://github.com/sahajiva/safety-toolkit/blob/main/packages/scenario-simulators/LICENSE).

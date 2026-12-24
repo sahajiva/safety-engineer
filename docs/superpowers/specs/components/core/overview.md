@@ -1,6 +1,6 @@
 # packages/core — Overview
 
-> **Package:** `safety-engineer-core` (PyPI) → `safety_engineer.core` (Python import path)
+> **Package:** `sahajiva-safety-toolkit-core` (PyPI) → `sahajiva.safety_toolkit.core` (Python import path)
 > **Status:** Phase 1 — gating dependency for all other Phase 1 packages
 > **Companion docs:** `2026-05-14-implementation-overview.md`, `2026-05-14-phase-1.md`, `2026-05-14-conventions.md`, `2026-05-14-design-principles.md`, `PORTFOLIO-thesis.md` (trace schema contract), `TAXONOMY-layer*.md` (taxonomy IDs)
 
@@ -13,7 +13,7 @@
 - **Types** for the trace schema (Pydantic models)
 - **Protocols** for adapter / judge / scorecard / storage interfaces
 - **Taxonomy registry** — typed lookups for L1–L4 IDs across all three L4 domains
-- **Error hierarchy** — `SafetyEngineerError` root + specific subclasses; each error carries an `error_code`
+- **Error hierarchy** — `SafetyToolkitError` root + specific subclasses; each error carries an `error_code`
 - **Config types** — base `Settings` class via `pydantic-settings`
 
 Other packages depend on `core`; `core` depends on nothing internal. If you want to add behavior to `core`, that's almost always a signal to put the behavior in a different package instead.
@@ -25,8 +25,8 @@ Other packages depend on `core`; `core` depends on nothing internal. If you want
 The complete public API as of Phase 1 v0.1.0. Anything not listed here lives in `_internal/` and may change at any time.
 
 ```python
-# safety_engineer.core
-from safety_engineer.core import (
+# sahajiva.safety_toolkit.core
+from sahajiva.safety_toolkit.core import (
     # Trace schema
     TraceEvent,
     Speaker,                   # Literal["user", "agent", "tool", "system", "peer_agent", "approver"]
@@ -111,7 +111,7 @@ from safety_engineer.core import (
     load_settings,
 
     # Error hierarchy
-    SafetyEngineerError,       # root
+    SafetyToolkitError,       # root
     TraceValidationError,
     AdapterError,
     JudgeError,
@@ -135,7 +135,7 @@ packages/core/
 ├── pyproject.toml
 ├── README.md
 ├── src/
-│   └── safety_engineer/                  # namespace package (no __init__.py)
+│   └── sahajiva/safety_toolkit/                  # namespace package (no __init__.py)
 │       └── core/
 │           ├── __init__.py               # public API re-exports only
 │           ├── schema.py                 # trace schema Pydantic models
@@ -143,7 +143,7 @@ packages/core/
 │           ├── protocols.py              # Adapter / Judge / Storage / ScenarioSource Protocols
 │           ├── scorecard.py              # Detection / Scorecard / SeverityWeights types
 │           ├── config.py                 # Settings base + pydantic-settings wiring
-│           ├── errors.py                 # SafetyEngineerError hierarchy + ErrorCode registry
+│           ├── errors.py                 # SafetyToolkitError hierarchy + ErrorCode registry
 │           └── _internal/
 │               ├── __init__.py
 │               └── validators.py         # internal validation helpers (not public API)
@@ -175,7 +175,7 @@ packages/core/
 
 `core` **must not** depend on:
 
-- Any other `safety_engineer.*` package
+- Any other `sahajiva.safety_toolkit.*` package
 - Any LLM SDK (OpenAI, Anthropic, etc.) — those live in adapter packages
 - Any framework (LangChain, LlamaIndex, etc.) — those live in adapter packages
 - Any test framework or development tools at runtime
@@ -214,7 +214,7 @@ If `pyproject.toml` lists anything outside the first list, the PR is rejected.
 | `test_scorecard.py` | Scorecard construction; severity rollup math; positive-action aggregation alongside harm detections |
 | `test_config.py` | Settings loads from environment + file; fails fast on bad config |
 | `test_errors.py` | Each error subclass raises with `error_code` attribute; ErrorCode registry contains expected codes |
-| `test_public_api.py` | `dir(safety_engineer.core)` matches the public API list in this overview doc — catches accidental additions/removals |
+| `test_public_api.py` | `dir(sahajiva.safety_toolkit.core)` matches the public API list in this overview doc — catches accidental additions/removals |
 
 ---
 
@@ -257,7 +257,7 @@ Calendar time for `core` with single-agent: ~6–8 sessions. With dispatched par
 `core` is **done for Phase 1** when:
 
 1. All 7 task specs are closed (bd issues marked closed; PRs merged)
-2. `safety-engineer-core` builds (`uv build`) and installs (`pip install dist/safety_engineer_core-0.1.0-*.whl`)
+2. `sahajiva-safety-toolkit-core` builds (`uv build`) and installs (`pip install dist/sahajiva_safety_toolkit_core-0.1.0-*.whl`)
 3. Public API matches §2 exactly — verified by `tests/test_public_api.py`
 4. Test coverage ≥90% (stricter than the project default of 85% because `core` is the contract)
 5. All tests pass: `pytest -m "unit or integration"`
@@ -305,4 +305,4 @@ Phase 1 plan: `core` goes to TestPyPI repeatedly during development; only promot
 | Coverage target | ≥90% for `core` (stricter than default 85%) | Contract package; bugs here propagate to every consumer |
 | Storage protocol defined in Phase 1 (no impl yet) | Define the interface so adapters/scorecard can reference it; first implementation lands in Phase 2 | Lets Phase 2 storage work start against a stable interface; avoids retrofitting |
 | Internal helpers prefixed `_internal/` | Standard PEP 8 + project convention | Per conventions.md §3.2 |
-| `core` is the only package that may not depend on any other safety_engineer package | The whole architecture rests on this rule | Enforced via dependency-graph check in CI |
+| `core` is the only package that may not depend on any other sahajiva.safety_toolkit package | The whole architecture rests on this rule | Enforced via dependency-graph check in CI |

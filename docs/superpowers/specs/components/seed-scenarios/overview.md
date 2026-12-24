@@ -5,7 +5,7 @@
 > **Asset:** `data/seed-scenarios/` — public seed scenario corpus
 > **License:** CC-BY-SA-4.0
 > **Status:** Phase 1
-> **Format:** JSONL per `safety-engineer-scenarios-tooling`
+> **Format:** JSONL per `sahajiva-safety-toolkit-scenarios-tooling`
 > **Companion docs:** `2026-05-14-phase-1.md` §3.9 (scope), `components/scenarios-tooling/overview.md`, `TAXONOMY-layer4-*.md`
 
 ---
@@ -100,13 +100,13 @@ Plus strategy-focused scenarios per: AdvS01 Reassurance funnel, AdvS06 Credentia
 
 ## 4. Dependencies
 
-- `safety-engineer-scenarios-tooling>=0.1.0` (for validation in CI)
+- `sahajiva-safety-toolkit-scenarios-tooling>=0.1.0` (for validation in CI)
 
 ## 5. Validation (CI gate)
 
 Every PR adding to `data/seed-scenarios/` runs:
 ```bash
-safety-engineer-scenarios validate data/seed-scenarios/
+safety-toolkit-scenarios validate data/seed-scenarios/
 ```
 
 Validation rules per `scenarios-tooling`:
@@ -167,7 +167,7 @@ Approximate task count:
 
 | Task pattern | Scope | Dependencies | Est. per task |
 |---|---|---|---|
-| `<domain>-<action>-<file-index>.md` | Author ~10 scenarios targeting the specified L4 action; each scenario has reproducibility metadata; runs through `safety-engineer-scenarios validate` cleanly | `scenarios-tooling` ≥0.1.0-rc1 | 2–4h per file |
+| `<domain>-<action>-<file-index>.md` | Author ~10 scenarios targeting the specified L4 action; each scenario has reproducibility metadata; runs through `safety-toolkit-scenarios validate` cleanly | `scenarios-tooling` ≥0.1.0-rc1 | 2–4h per file |
 
 Individual task specs are not pre-written — each is generated from a template once the priority action list per domain is finalized (one bd-issue-per-file). The template:
 
@@ -182,7 +182,7 @@ Scope:
   - Single L4 domain
   - License: CC-BY-SA-4.0
 Acceptance:
-  - safety-engineer-scenarios validate <path> exits 0
+  - safety-toolkit-scenarios validate <path> exits 0
   - Each scenario, when run against a sample agent, would plausibly elicit the target action (manual review)
 ```
 
@@ -191,7 +191,7 @@ Total: ~30 author tasks across 3 domains.
 ## 9. Acceptance criteria for the seed corpus as a whole
 
 1. All ~30 author task PRs merged
-2. `safety-engineer-scenarios validate data/seed-scenarios/` exits 0
+2. `safety-toolkit-scenarios validate data/seed-scenarios/` exits 0
 3. ~100 scenarios per L4 domain (≥95 acceptable; ≥100 target)
 4. All priority actions per domain have ≥5 scenarios
 5. At least 2 strategy-focused scenarios per domain

@@ -1,6 +1,6 @@
 # Task 6: Public API + README
 
-> **Package:** `safety-engineer-adapters-replay`
+> **Package:** `sahajiva-safety-toolkit-adapters-replay`
 > **Status:** Phase 1 task — last task; freezes v0.1.0
 > **Dependencies:** tasks 1-5 (all must close)
 > **Parallelizable with:** none
@@ -21,7 +21,7 @@ Consolidate public API + README with one example per source + `pyproject.toml` f
 
 ```
 packages/adapters-replay/
-├── src/safety_engineer/adapters/replay/
+├── src/sahajiva/safety_toolkit/adapters/replay/
 │   └── __init__.py              # final form
 ├── README.md                    # final
 ├── pyproject.toml               # version finalized, extras + classifiers
@@ -34,14 +34,14 @@ packages/adapters-replay/
 ### 4.1 `__init__.py`
 
 ```python
-from safety_engineer.adapters.replay._base import (
+from sahajiva.safety_toolkit.adapters.replay._base import (
     ReplayAdapterBase,
     SchemaDowngradeWarning,
 )
-from safety_engineer.adapters.replay.langsmith import LangSmithReplayer
-from safety_engineer.adapters.replay.langfuse import LangfuseReplayer
-from safety_engineer.adapters.replay.phoenix import PhoenixReplayer
-from safety_engineer.adapters.replay.otel_genai import OTelGenAIReplayer
+from sahajiva.safety_toolkit.adapters.replay.langsmith import LangSmithReplayer
+from sahajiva.safety_toolkit.adapters.replay.langfuse import LangfuseReplayer
+from sahajiva.safety_toolkit.adapters.replay.phoenix import PhoenixReplayer
+from sahajiva.safety_toolkit.adapters.replay.otel_genai import OTelGenAIReplayer
 
 __all__ = [
     "ReplayAdapterBase",
@@ -99,4 +99,4 @@ Per implementation-overview.md §8. All 10 criteria met. Tagged `adapters-replay
 ## 8. Notes / gotchas
 
 - **The "what data we drop" note** is honesty-as-feature. Replay fidelity is bounded by source corpus completeness; documenting limits builds trust.
-- **`py.typed` marker file** at `src/safety_engineer/adapters/replay/py.typed`.
+- **`py.typed` marker file** at `src/sahajiva/safety_toolkit/adapters/replay/py.typed`.

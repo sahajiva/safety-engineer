@@ -1,6 +1,6 @@
 # Task 2: ScenarioValidator + validate_file/validate_directory
 
-> **Package:** `safety-engineer-scenarios-tooling`
+> **Package:** `sahajiva-safety-toolkit-scenarios-tooling`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (format)
 > **Parallelizable with:** task 3 (scaffold helper) after task 1
@@ -19,13 +19,13 @@
 
 - `components/scenarios-tooling/overview.md` §2, §4
 - Task 1's `Scenario` model
-- `safety-engineer-core` (taxonomy IDs + mappings + ScenarioError)
+- `sahajiva-safety-toolkit-core` (taxonomy IDs + mappings + ScenarioError)
 
 ## 3. Outputs
 
 ```
 packages/scenarios-tooling/
-├── src/safety_engineer/scenarios/tooling/
+├── src/sahajiva/safety_toolkit/scenarios/tooling/
 │   ├── validator.py             # ScenarioValidator + validate_file/validate_directory
 │   └── _internal/
 │       └── taxonomy_lookups.py  # cross-reference helpers

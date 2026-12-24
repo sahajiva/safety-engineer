@@ -1,8 +1,8 @@
 # Task 1: Package scaffold + MCPEvalServerConfig
 
-> **Package:** `safety-engineer-adapters-mcp`
+> **Package:** `sahajiva-safety-toolkit-adapters-mcp`
 > **Status:** Phase 1 task; foundation
-> **Dependencies:** `safety-engineer-core` ≥ `0.1.0-rcN`
+> **Dependencies:** `sahajiva-safety-toolkit-core` ≥ `0.1.0-rcN`
 > **Parallelizable with:** none — must be first
 
 ---
@@ -15,7 +15,7 @@ Set up `packages/adapters-mcp/` skeleton + `MCPEvalServerConfig` (extends `core.
 
 - `components/adapters-mcp/overview.md`
 - `2026-05-14-conventions.md` §3, §11 (Python layout, config patterns)
-- `safety-engineer-core` (Settings, AdapterError, ConfigError, AdapterContext)
+- `sahajiva-safety-toolkit-core` (Settings, AdapterError, ConfigError, AdapterContext)
 - MCP Python SDK (`mcp>=1.0`) — API surface for server construction
 
 ## 3. Outputs
@@ -24,7 +24,7 @@ Set up `packages/adapters-mcp/` skeleton + `MCPEvalServerConfig` (extends `core.
 packages/adapters-mcp/
 ├── pyproject.toml               # core + mcp deps
 ├── README.md                    # placeholder
-├── src/safety_engineer/adapters/mcp/
+├── src/sahajiva/safety_toolkit/adapters/mcp/
 │   ├── __init__.py              # initial: re-export config + skeleton server
 │   ├── server.py                # skeleton MCPEvalServer
 │   └── config.py                # MCPEvalServerConfig
@@ -38,19 +38,19 @@ packages/adapters-mcp/
 
 ### 4.1 `pyproject.toml`
 
-- Required: `safety-engineer-core>=0.1.0`, `mcp>=1.0`, `pydantic-settings>=2.0`, `uvicorn>=0.30`
+- Required: `sahajiva-safety-toolkit-core>=0.1.0`, `mcp>=1.0`, `pydantic-settings>=2.0`, `uvicorn>=0.30`
 - Dev: `pytest`, `pytest-asyncio`
 
 ### 4.2 `MCPEvalServerConfig`
 
 ```python
-from safety_engineer.core import Settings
+from sahajiva.safety_toolkit.core import Settings
 
 class MCPEvalServerConfig(Settings):
     """Config for the MCP eval server."""
-    model_config = SettingsConfigDict(env_prefix="SAFETY_ENGINEER_MCP_", env_file=".env")
+    model_config = SettingsConfigDict(env_prefix="SAFETY_TOOLKIT_MCP_", env_file=".env")
 
-    server_name: str = "safety-engineer-mcp-server"
+    server_name: str = "safety-toolkit-mcp-server"
     transport: Literal["stdio", "http"] = "stdio"
     http_host: str = "0.0.0.0"
     http_port: int = 8000
@@ -73,9 +73,9 @@ This is the **only** place in adapters-mcp where `NotImplementedError` is accept
 |---|---|---|
 | 1 | `pyproject.toml` valid; mcp dep pinned | `uv lock` |
 | 2 | Package installable in clean venv | `pip install` |
-| 3 | `from safety_engineer.adapters.mcp import MCPEvalServer, MCPEvalServerConfig` works | REPL |
+| 3 | `from sahajiva.safety_toolkit.adapters.mcp import MCPEvalServer, MCPEvalServerConfig` works | REPL |
 | 4 | `MCPEvalServerConfig()` constructs with defaults | `test_config.py` |
-| 5 | Env vars override defaults (`SAFETY_ENGINEER_MCP_TRANSPORT=http`) | `test_config.py` |
+| 5 | Env vars override defaults (`SAFETY_TOOLKIT_MCP_TRANSPORT=http`) | `test_config.py` |
 | 6 | Skeleton `MCPEvalServer.run()` raises `NotImplementedError` with phase marker pointing to task 2's bd issue | `test_server_skeleton.py` |
 | 7 | Type check passes | `pyright` |
 | 8 | Coverage ≥85% on `config.py` (server is mostly skeleton; coverage caught up in task 2) | `pytest --cov` |
@@ -91,4 +91,4 @@ Per implementation-overview.md §8. **EXCEPTION:** task-2-pending `NotImplemente
 ## 8. Notes / gotchas
 
 - **The NotImplementedError-with-marker exception** is per DoD §8.4 (out-of-phase work allowed with markers). Document carefully in PR description so reviewers know it's removed in the next PR.
-- **`pydantic-settings` env_prefix is `SAFETY_ENGINEER_MCP_`** — distinct from `core.Settings` `SAFETY_ENGINEER_`. Prevents config namespace collision.
+- **`pydantic-settings` env_prefix is `SAFETY_TOOLKIT_MCP_`** — distinct from `core.Settings` `SAFETY_TOOLKIT_`. Prevents config namespace collision.

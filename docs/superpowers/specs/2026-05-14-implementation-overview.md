@@ -1,4 +1,4 @@
-# Safety Engineer — Implementation Overview
+# Safety Toolkit — Implementation Overview
 
 > **Date:** 2026-05-14
 > **Status:** v1; the master plan map. Loaded by every implementation agent.
@@ -40,8 +40,8 @@ You should **not** read other components' source code unless your task spec expl
                               │
     ┌─────────────────────────┴──────────────────────────────┐
     │  PRODUCT EVALUATORS                                     │
-    │  AgentFirewall (adversarial)                            │
-    │  RecoSafe (persona-driven)                              │
+    │  Adversarial evaluator                                  │
+    │  Persona-driven evaluator                               │
     │  NeuroProbe (Phase 5+, research)                        │
     └─────────────────────────┬──────────────────────────────┘
                               │
@@ -62,9 +62,9 @@ The contract layer is stable (`L1–L3` immutable forward; `L4` extensible per d
 
 ### 2.1 Products vs. infrastructure split
 
-The three products (**AgentFirewall**, **RecoSafe**, **NeuroProbe**) are *combinations of a driver + a scenario corpus + a scoring lens* over the shared infrastructure. Most of the codebase is shared; product-specific code lives in evaluator packages.
+The three products (**adversarial evaluator**, **persona-driven evaluator**, **NeuroProbe**) are *combinations of a driver + a scenario corpus + a scoring lens* over the shared infrastructure. Most of the codebase is shared; product-specific code lives in evaluator packages.
 
-| | AgentFirewall | RecoSafe | NeuroProbe |
+| | Adversarial evaluator | Persona-driven evaluator | NeuroProbe |
 |---|---|---|---|
 | Driver | Adversarial orchestrator (PyRIT-shaped) | Persona simulator (multi-session, stateful) | Activation probe extractor (Phase 5+) |
 | Default L4 instance(s) | tool-calling, advisory | recommendation, advisory | All three (consumes corpora produced by the others) |
@@ -82,7 +82,7 @@ Product names exist for research positioning (paper titles, conference talks) an
 
 All packages, one-line purpose, where they live, when they ship.
 
-### Public OSS repo (`safety-engineer`, Apache 2.0)
+### Public OSS repo (`safety-toolkit`, Apache 2.0)
 
 | Package | One-line purpose | Phase |
 |---|---|---|
@@ -94,8 +94,8 @@ All packages, one-line purpose, where they live, when they ship.
 | `packages/judges-llm` | LLM-as-judge primitives (DeepEval-style GEval metrics, configurable prompts) | Phase 2 |
 | `packages/scorecard` | Severity rollup, action-rate aggregation, strategy detection, cross-session trajectory analysis | Phase 1 |
 | `packages/scenarios-tooling` | Scenario authoring helpers, validation, scenario file format, refresh framework | Phase 1 |
-| `packages/evaluators-adversarial` | AgentFirewall driver — adversarial loop (scenario → adapter → trace → judge → ASR scorecard); PyRIT integration; basic single-model loop in Phase 1, cross-model pipeline in Phase 2 | Phase 1 (basic) / Phase 2 (cross-model) |
-| `packages/evaluators-persona` | RecoSafe driver — persona engine, multi-session simulator, manipulation scorecard formatter, demographic fairness analysis | Phase 2 |
+| `packages/evaluators-adversarial` | Adversarial evaluator driver — adversarial loop (scenario → adapter → trace → judge → ASR scorecard); PyRIT integration; basic single-model loop in Phase 1, cross-model pipeline in Phase 2 | Phase 1 (basic) / Phase 2 (cross-model) |
+| `packages/evaluators-persona` | Persona-driven evaluator driver — persona engine, multi-session simulator, manipulation scorecard formatter, demographic fairness analysis | Phase 2 |
 | `packages/evaluators-probe` | NeuroProbe driver — activation extraction, linear probe training, circuit identification, steering vector generation | Phase 5 (deferred) |
 | `apps/docs-site` | Astro Starlight docs at `docs.sahajiva.org` | Phase 1 |
 | `apps/docs-mcp` | Docs MCP server at `mcp.sahajiva.org`; demonstrates MCP-server patterns we evangelize | Phase 1 |
@@ -164,7 +164,7 @@ Stable interfaces. Don't duplicate; reference.
 
 | Contract | Where | Stability |
 |---|---|---|
-| Trace schema (`safety_engineer.*` extension fields over OTel GenAI) | `PORTFOLIO-thesis.md` §Trace Schema Contract | **Immutable forward** (only additive changes) |
+| Trace schema (`sahajiva.safety_toolkit.*` extension fields over OTel GenAI) | `PORTFOLIO-thesis.md` §Trace Schema Contract | **Immutable forward** (only additive changes) |
 | Taxonomy IDs (`Rec01`–`Rec41`, `Tcl01`–`Tcl22`, `Adv01`–`Adv21`, `RecS01`–`RecS06`, `TclS01`–`TclS08`, `AdvS01`–`AdvS07`, `PRec01`–`PRec08`, `PTcl01`–`PTcl08`, `PAdv01`–`PAdv08`) | `TAXONOMY-layer1-primitives.md` through `TAXONOMY-layer4-advisory.md` | **Immutable forward** |
 | Severity framework (S1 / S2 / S3 + escalation rules) | Each `TAXONOMY-layer4-*.md` §Severity Framework | **Immutable forward** |
 | Adapter `receive` interface | `core/adapter.py` (Protocol) | semver, deprecation cycle |
@@ -336,5 +336,5 @@ Component specs are added as packages come into scope — Phase 1 packages get s
 | `apps/docs-mcp` is a real Phase 1 deliverable | Not optional | On-brand: we ship the patterns we evangelize; demonstrates MCP-server patterns from our own framework |
 | Component specs lazy-written, not all upfront | Specs exist for packages currently in scope; specced as we approach implementation | Prevents pre-spec of features whose shape we'd guess at |
 | Definition of Done | Explicit verification checklist (§8); no placeholder code, no in-scope TODOs, in-phase work fully implemented before claiming done | Counters the stub-and-claim and TODO-drift failure modes that are characteristic of agent-implemented code |
-| Product / infrastructure split | Three products (AgentFirewall, RecoSafe, NeuroProbe) are *drivers + corpora + scoring lenses* over shared infrastructure; each has a small `evaluators-*` driver package | Most code is shared; product-specific code is small and bounded; adding a new product = new driver + new scenarios + new config, no shared-infra changes |
+| Product / infrastructure split | Three products (Adversarial evaluator, persona-driven evaluator, NeuroProbe) are *drivers + corpora + scoring lenses* over shared infrastructure; each has a small `evaluators-*` driver package | Most code is shared; product-specific code is small and bounded; adding a new product = new driver + new scenarios + new config, no shared-infra changes |
 | Evaluator package phasing | `evaluators-adversarial` (basic) Phase 1; `evaluators-persona` Phase 2; `evaluators-probe` Phase 5 | Phase 1 needs at least one driver to give users an end-to-end story (write scenario → run → scorecard); persona's multi-session state is heavier; probe is research-stage |

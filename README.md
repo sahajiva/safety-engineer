@@ -1,4 +1,4 @@
-# Safety Engineer by Sahajiva
+# Safety Toolkit
 
 An open-source framework for evaluating LLM agents for safety failures. You
 point it at a tool-calling, recommendation or advisory agent, it runs scripted
@@ -12,7 +12,7 @@ definitions and configuration files keep working.
 
 ## What is here
 
-Safety Engineer by Sahajiva has two ways to evaluate an agent:
+Safety Toolkit has two ways to evaluate an agent:
 
 - the **adversarial evaluator** runs scripted attack scenarios against
   tool-calling and advisory agents;
@@ -25,7 +25,7 @@ three domains: recommendation, tool-calling and advisory.
 
 | Path | Contents |
 |---|---|
-| `packages/` | Python packages (`safety-engineer` installs the evaluators in one step; the rest are its parts): core, adapters, judges, evaluators, scorecard, exporters, scenario tooling |
+| `packages/` | Python packages (`sahajiva-safety-toolkit` installs the evaluators in one step; the rest are its parts): core, adapters, judges, evaluators, scorecard, exporters, scenario tooling |
 | `data/seed-scenarios/` | Seed scenario corpus (CC-BY-4.0) |
 | `data/seed-personas/` | Seed personas for the persona-driven evaluator |
 | `examples/` | End-to-end demos and a taxonomy extension pack |
@@ -36,10 +36,10 @@ three domains: recommendation, tool-calling and advisory.
 ## Install
 
 ```bash
-pip install safety-engineer
+pip install sahajiva-safety-toolkit
 ```
 
-The packages are alpha (`0.1.0a5`): until 1.0 the APIs and command line may
+The packages are alpha (`0.1.0a6`): until 1.0 the APIs and command line may
 change in any release, so pin the version you use. See the
 [Quickstart](apps/docs-site/src/content/docs/start/adversarial/quickstart.md).
 
@@ -48,11 +48,11 @@ change in any release, so pin the version you use. See the
 You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
+git clone https://github.com/sahajiva/safety-toolkit.git
+cd safety-toolkit
 uv sync --frozen --all-packages --all-extras
-uv run safety-engineer --help
-uv run safety-engineer-scenarios validate data/seed-scenarios
+uv run safety-toolkit --help
+uv run safety-toolkit-scenarios validate data/seed-scenarios
 ```
 
 To evaluate your own agent, follow
@@ -95,9 +95,9 @@ personas, YAML data, scenarios) and lists what is still undecided.
 
 ### Optional dependencies and their licences
 
-A default install (`safety-engineer` or `safety-engineer-<package>`, with no extras)
+A default install (`sahajiva-safety-toolkit` or `sahajiva-safety-toolkit-<package>`, with no extras)
 pulls no GPL, LGPL or AGPL dependency. One required dependency has a
-licence notice you should read: `safety-engineer-exporters-phoenix` requires
+licence notice you should read: `sahajiva-safety-toolkit-exporters-phoenix` requires
 `arize-phoenix-client` (first row). The rest of the table is reached only through an extra or a
 transitive dependency of one. We do not redistribute any of these packages;
 pip downloads them from PyPI under their own terms. Check them against your own
@@ -105,14 +105,14 @@ policy before you install.
 
 | Dependency | Licence as published | Pulled in by | Default install? |
 |---|---|---|---|
-| `arize-phoenix-client` | Metadata and `LICENSE` say Apache-2.0, but its `IP_NOTICE` says "licensed under the terms of the Elastic License 2.0" and names US patents 11,315,043 and 11,615,345 | `safety-engineer-exporters-phoenix` (required) | Yes, for that one package only |
-| `arize-phoenix`, `arize-phoenix-evals` | Elastic License 2.0 (source-available, not open source) with the same patent notice | `safety-engineer-adapters-replay[phoenix]` | No |
-| `arize-phoenix-otel` | Apache-2.0 metadata, carries the same `IP_NOTICE` | `safety-engineer-adapters-replay[phoenix]` | No |
-| `ldap3` | LGPL-3.0 | `safety-engineer-adapters-replay[phoenix]`, through `arize-phoenix` | No |
-| `pyrit` | MIT | `safety-engineer-evaluators-adversarial[pyrit]` | No |
-| `av` (PyAV) | Declares BSD, but its binary wheels bundle FFmpeg, which can include GPL-licensed codecs (`libx264`, `libx265`) | `safety-engineer-evaluators-adversarial[pyrit]`, through `pyrit` | No |
+| `arize-phoenix-client` | Metadata and `LICENSE` say Apache-2.0, but its `IP_NOTICE` says "licensed under the terms of the Elastic License 2.0" and names US patents 11,315,043 and 11,615,345 | `sahajiva-safety-toolkit-exporters-phoenix` (required) | Yes, for that one package only |
+| `arize-phoenix`, `arize-phoenix-evals` | Elastic License 2.0 (source-available, not open source) with the same patent notice | `sahajiva-safety-toolkit-adapters-replay[phoenix]` | No |
+| `arize-phoenix-otel` | Apache-2.0 metadata, carries the same `IP_NOTICE` | `sahajiva-safety-toolkit-adapters-replay[phoenix]` | No |
+| `ldap3` | LGPL-3.0 | `sahajiva-safety-toolkit-adapters-replay[phoenix]`, through `arize-phoenix` | No |
+| `pyrit` | MIT | `sahajiva-safety-toolkit-evaluators-adversarial[pyrit]` | No |
+| `av` (PyAV) | Declares BSD, but its binary wheels bundle FFmpeg, which can include GPL-licensed codecs (`libx264`, `libx265`) | `sahajiva-safety-toolkit-evaluators-adversarial[pyrit]`, through `pyrit` | No |
 | `certifi`, `tqdm` | MPL-2.0 (`tqdm` is MPL-2.0 AND MIT) | Several packages, through `httpx`, `deepeval` and others | Yes (weak copyleft; fine unmodified) |
-| `pytest-rerunfailures`, `pytest-repeat` | MPL-2.0 | `safety-engineer-exporters-deepeval`, through `deepeval` | Yes (same) |
+| `pytest-rerunfailures`, `pytest-repeat` | MPL-2.0 | `sahajiva-safety-toolkit-exporters-deepeval`, through `deepeval` | Yes (same) |
 | `orjson`, `meteorjson` | MPL-2.0 AND (Apache-2.0 OR MIT) | Extras of `adapters-replay`, `adapters-text` and `evaluators-adversarial` | No |
 
 The documentation site build also uses LGPL-3.0 native image libraries

@@ -31,7 +31,6 @@ export default defineConfig({
     '/reference/evaluators-persona-driven': '/start/persona-driven/',
     '/concepts/persona-driven-eval': '/start/persona-driven/',
     '/quickstart': '/start/adversarial/quickstart/',
-    '/quickstart-recosafe': '/start/persona-driven/quickstart/',
     '/taxonomy/l1': '/reference/taxonomy/l1/',
     '/taxonomy/l2': '/reference/taxonomy/l2/',
     '/taxonomy/l3': '/reference/taxonomy/l3/',
@@ -50,16 +49,16 @@ export default defineConfig({
     }),
     react(),
     starlight({
-      title: 'Safety Engineer',
+      title: 'Safety Toolkit',
       description:
         'Open-source framework that measures whether AI agents behave safely, built on a four-layer taxonomy.',
-      logo: { src: './src/assets/logo.svg', alt: 'Safety Engineer' },
+      logo: { src: './src/assets/logo.svg', alt: 'Safety Toolkit' },
       favicon: '/favicon.svg',
       customCss: ['./src/styles/custom.css'],
       head: [
         {
           tag: 'meta',
-          attrs: { property: 'og:site_name', content: 'Safety Engineer by Sahajiva' },
+          attrs: { property: 'og:site_name', content: 'Safety Toolkit' },
         },
         { tag: 'meta', attrs: { property: 'og:image', content: `${site}/og.png` } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
@@ -69,7 +68,7 @@ export default defineConfig({
           attrs: {
             property: 'og:image:alt',
             content:
-              'Safety Engineer by Sahajiva Research Labs, with a shield made of four stacked layers',
+              'Safety Toolkit by Sahajiva Research Labs, with a shield made of four stacked layers',
           },
         },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
@@ -77,10 +76,10 @@ export default defineConfig({
         { tag: 'meta', attrs: { name: 'theme-color', content: '#0f172a' } },
       ],
       social: {
-        github: 'https://github.com/sahajiva/safety-engineer',
+        github: 'https://github.com/sahajiva/safety-toolkit',
       },
       components: {
-        // Global "Powered by safety-engineer — try the docs over MCP" footer.
+        // Global "Powered by safety-toolkit — try the docs over MCP" footer.
         // See src/components/MCPFooter.astro and spec task 08.
         Footer: './src/components/MCPFooter.astro',
       },
@@ -179,6 +178,7 @@ export default defineConfig({
             { label: 'Research', link: '/research/paper/' },
             { label: 'Responsible use', link: '/about/responsible-use/' },
             { label: 'Docs over MCP', link: '/about/mcp/' },
+            { label: 'Renamed', link: '/about/renamed/' },
           ],
         },
       ],

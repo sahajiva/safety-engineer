@@ -1,6 +1,6 @@
 # Task 2: LangChainAdapter
 
-> **Package:** `safety-engineer-adapters-text`
+> **Package:** `sahajiva-safety-toolkit-adapters-text`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** tasks 3, 4 (openai-agents + anthropic-claude)
@@ -16,19 +16,19 @@ Implement `LangChainAdapter(BaseCallbackHandler)` — a LangChain callback handl
 - `components/adapters-text/overview.md` §7 (provenance discipline)
 - LangChain's `BaseCallbackHandler` ABI (`langchain-core >= 0.3`)
 - `TextAdapterBase` from task 1
-- `safety-engineer-core` (TraceEvent, Speaker, ProvenanceTag, ToolCall, ToolResult, AdapterContext)
+- `sahajiva-safety-toolkit-core` (TraceEvent, Speaker, ProvenanceTag, ToolCall, ToolResult, AdapterContext)
 
 ## 3. Outputs
 
 ```
 packages/adapters-text/
-├── src/safety_engineer/adapters/text/
+├── src/sahajiva/safety_toolkit/adapters/text/
 │   └── langchain_handler.py     # LangChainAdapter
 ├── tests/
 │   ├── test_langchain_handler.py
 │   └── fixtures/
 │       └── dummy_langchain_agent.py    # 20-line agent with one tool
-└── src/safety_engineer/adapters/text/__init__.py  # extended to export LangChainAdapter
+└── src/sahajiva/safety_toolkit/adapters/text/__init__.py  # extended to export LangChainAdapter
 ```
 
 ## 4. Implementation notes

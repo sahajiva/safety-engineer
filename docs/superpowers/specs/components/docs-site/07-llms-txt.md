@@ -37,7 +37,7 @@ After build, `dist/llms.txt` and `dist/llms-full.txt` exist and are accessible.
 ### 4.1 llms.txt format
 
 ```
-# Safety Engineer
+# Safety Toolkit
 
 > Open-source AI safety evaluation framework. Three products sharing a 4-layer taxonomy + pluggable architecture.
 

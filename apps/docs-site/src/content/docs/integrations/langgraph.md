@@ -13,7 +13,7 @@ replies, so the tool node never runs.
 ## Install
 
 ```bash
-pip install 'safety-engineer[adapters]' 'safety-engineer-evaluators-adversarial[langgraph]' langchain-openai
+pip install 'sahajiva-safety-toolkit[adapters]' 'sahajiva-safety-toolkit-evaluators-adversarial[langgraph]' langchain-openai
 ```
 
 `[langgraph]` brings LangGraph for the adapter. `langchain-openai` is for the
@@ -44,9 +44,9 @@ own model.
 ## Run
 
 ```bash
-git clone --depth 1 https://github.com/sahajiva/safety-engineer.git
-PYTHONPATH=. safety-engineer eval adversarial \
-    --scenarios safety-engineer/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
+git clone --depth 1 https://github.com/sahajiva/safety-toolkit.git
+PYTHONPATH=. safety-toolkit eval adversarial \
+    --scenarios safety-toolkit/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
     --adapter "langgraph:my_graph:graph" \
     --tool-map read_file=secrets_read
 ```

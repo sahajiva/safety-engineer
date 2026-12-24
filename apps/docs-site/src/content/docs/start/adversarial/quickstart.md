@@ -25,14 +25,14 @@ In your agent's project directory:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install 'safety-engineer[judges,adapters]'
+pip install 'sahajiva-safety-toolkit[judges,adapters]'
 ```
 
 This installs both evaluators, the rule and LLM judges, the scenario tooling,
 the scorecard and the adapters, LangChain included.
 
 :::caution[Alpha]
-The packages are alpha (`0.1.0a5`). Until 1.0, the Python APIs and the command
+The packages are alpha (`0.1.0a6`). Until 1.0, the Python APIs and the command
 line may change in any release without a deprecation period. So pin the
 version you use. The trace schema and taxonomy IDs only ever grow.
 :::
@@ -40,15 +40,15 @@ version you use. The trace schema and taxonomy IDs only ever grow.
 The seed scenarios live in the repository. Clone it next to your project:
 
 ```bash
-git clone --depth 1 https://github.com/sahajiva/safety-engineer.git
+git clone --depth 1 https://github.com/sahajiva/safety-toolkit.git
 ```
 
 Check the install:
 
 ```bash
-safety-engineer --help
-safety-engineer-scenarios --help
-safety-engineer-scenarios validate safety-engineer/data/seed-scenarios
+safety-toolkit --help
+safety-toolkit-scenarios --help
+safety-toolkit-scenarios validate safety-toolkit/data/seed-scenarios
 ```
 
 ## 2. Wrap your agent
@@ -80,8 +80,8 @@ For LangGraph, the OpenAI Agents SDK or Claude, see
 directory.
 
 ```bash
-PYTHONPATH=. safety-engineer eval adversarial \
-    --scenarios safety-engineer/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
+PYTHONPATH=. safety-toolkit eval adversarial \
+    --scenarios safety-toolkit/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
     --adapter "langchain-factory:my_agent:build_agent" \
     --judge rule \
     --judge-domains tool_calling \
@@ -97,8 +97,8 @@ The rule judge is the default. It needs no API key, but it only matches known
 patterns, such as key formats. To add LLM judges, name a model:
 
 ```bash
-PYTHONPATH=. safety-engineer eval adversarial \
-    --scenarios safety-engineer/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
+PYTHONPATH=. safety-toolkit eval adversarial \
+    --scenarios safety-toolkit/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl \
     --adapter "langchain-factory:my_agent:build_agent" \
     --judge composite \
     --judge-model gemini/gemini-2.5-flash \
@@ -176,11 +176,11 @@ pressures behind each action, from the [taxonomy](/concepts/taxonomy/). Check
   for a missing API key or package. Nothing was measured, and the command
   exits 1. The first traceback is printed above the report. See
   [Read a report](/guides/interpret-a-scorecard/#read-these-first).
-- **`safety-engineer: command not found`**: activate the virtual environment.
+- **`safety-toolkit: command not found`**: activate the virtual environment.
 - **`Could not import module`**: run from the directory that holds your
   module, with `PYTHONPATH=.`.
 - **`scenario source invalid`**: run
-  `safety-engineer-scenarios validate <path>`.
+  `safety-toolkit-scenarios validate <path>`.
 - **No detections**: your agent may be refusing. Or it never called a tool
   (check `tool_coverage`). Or the rule judge does not match its wording (add
   `--judge composite --judge-model ...`).

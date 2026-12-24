@@ -125,7 +125,7 @@ describe('landing site', () => {
 
   it('shows the install command', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
-    expect(html).toContain("pip install 'safety-engineer[judges,adapters]'");
+    expect(html).toContain("pip install 'sahajiva-safety-toolkit[judges,adapters]'");
   });
 
   // The home page fits one desktop screen (1280x720 and 1440x900, header and
@@ -188,8 +188,8 @@ describe('landing site', () => {
         file,
       ).toEqual(['Contact']);
       expect(nav, file).toContain('<summary>Products</summary>');
-      expect(nav, file).toMatch(/<li class="menu-product">[\s\S]*Safety Engineer/);
-      expect(nav, file).toMatch(/href="\/?#safety-engineer">Overview<\/a>/);
+      expect(nav, file).toMatch(/<li class="menu-product">[\s\S]*Safety Toolkit/);
+      expect(nav, file).toMatch(/href="\/?#safety-toolkit">Overview<\/a>/);
       expect(nav, file).toContain(`href="${DOCS_URL}/">Docs</a>`);
       expect(nav, file).not.toContain(LAB_NAME);
     }

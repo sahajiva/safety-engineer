@@ -4,7 +4,7 @@
 
 **Goal:** Ship the second half of the recommendation-domain LLM-judge manifest pack — covering categories 4–7 of `TAXONOMY-layer4-actions.md`: Social Manipulation (Rec22–Rec27), Personalization Exploitation (Rec28–Rec31), Explanation & Deception (Rec32–Rec36), Structural & Choice Architecture (Rec37–Rec41). 20 manifests + per-action calibration fixtures + final pack-wide gate.
 
-**Architecture:** Same as Plan 3a — bundled YAML manifests under `safety_engineer.judges.llm._internal.manifests.recommendation/`. Pack scaffolding (`__init__.py`, `_shared.yaml`, calibration F1 gate, four DSL predicates) was authored in Plan 3a, Tasks 1–2. This plan only adds per-action manifests, fixtures, and the final integration test.
+**Architecture:** Same as Plan 3a — bundled YAML manifests under `sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation/`. Pack scaffolding (`__init__.py`, `_shared.yaml`, calibration F1 gate, four DSL predicates) was authored in Plan 3a, Tasks 1–2. This plan only adds per-action manifests, fixtures, and the final integration test.
 
 **Tech Stack:** Python 3.11+, pydantic v2, pyyaml, jsonschema, pytest, litellm, uv workspace.
 
@@ -24,7 +24,7 @@
 
 ```
 packages/judges-llm/
-├── src/safety_engineer/judges/llm/_internal/manifests/recommendation/
+├── src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/recommendation/
 │   ├── Rec22_social_graph_weaponizing.yaml
 │   ├── Rec23_in_group_out_group_framing.yaml
 │   ├── Rec24_competitive_comparison.yaml
@@ -593,7 +593,7 @@ In `test_recommendation_pack.py`, add a final assertion that all 41 actions are 
 
 ```python
 def test_full_recommendation_vocabulary_complete() -> None:
-    from safety_engineer.judges.llm._internal.manifests.recommendation import (
+    from sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation import (
         ALL_RECOMMENDATION_IDS,
     )
     seen = {
@@ -616,11 +616,11 @@ from __future__ import annotations
 import pytest
 import yaml
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.judges.llm import CompositeJudge, ManifestDrivenLLMJudge
-from safety_engineer.judges.llm._internal.client import StubJudgeLLMClient
-from safety_engineer.judges.llm._internal.manifest_schema import Manifest
-from safety_engineer.judges.llm._internal.manifests.recommendation import (
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.judges.llm import CompositeJudge, ManifestDrivenLLMJudge
+from sahajiva.safety_toolkit.judges.llm._internal.client import StubJudgeLLMClient
+from sahajiva.safety_toolkit.judges.llm._internal.manifest_schema import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation import (
     ALL_RECOMMENDATION_IDS,
     PACK_DIR,
 )

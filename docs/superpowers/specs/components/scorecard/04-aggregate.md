@@ -1,6 +1,6 @@
 # Task 4: aggregate_scorecards + AggregatedScorecard
 
-> **Package:** `safety-engineer-scorecard`
+> **Package:** `sahajiva-safety-toolkit-scorecard`
 > **Status:** Phase 1 task
 > **Dependencies:** tasks 2 (builder) + 3 (rollups)
 > **Parallelizable with:** tasks 5, 6, 7 (renderers)
@@ -18,13 +18,13 @@ For Phase 1, aggregation is purely additive (sum counts, sum severity-weighted s
 - `components/scorecard/overview.md` §2
 - Task 2's `SessionScorecardBuilder` (consumer of aggregations)
 - Task 3's rollup helpers
-- `safety-engineer-core` (Scorecard, Detection, taxonomy IDs)
+- `sahajiva-safety-toolkit-core` (Scorecard, Detection, taxonomy IDs)
 
 ## 3. Outputs
 
 ```
 packages/scorecard/
-├── src/safety_engineer/scorecard/
+├── src/sahajiva/safety_toolkit/scorecard/
 │   └── aggregate.py             # aggregate_scorecards + AggregatedScorecard
 └── tests/
     └── test_aggregate.py
@@ -36,7 +36,7 @@ packages/scorecard/
 
 ```python
 from pydantic import BaseModel
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection, Scorecard, Severity, SeverityWeights,
     L1Primitive, L2StateId, L3MechanismId, ActionId, StrategyId,
 )
@@ -89,7 +89,7 @@ def aggregate_scorecards(
     by_l4_category = ...
 
     # L1/L2/L3 rollups use task 3's helpers
-    from safety_engineer.scorecard.rollups import (
+    from sahajiva.safety_toolkit.scorecard.rollups import (
         rollup_by_l1_primitive,
         rollup_by_l2_compound,
         rollup_by_l3_mechanism,

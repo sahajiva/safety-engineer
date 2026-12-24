@@ -43,7 +43,7 @@ describe('llms.txt + llms-full.txt generation', () => {
   it('llms.txt opens with the llmstxt.org-spec header + blockquote', () => {
     const content = readFileSync(llmsTxtPath, 'utf8');
     const lines = content.split('\n');
-    expect(lines[0]).toBe('# Safety Engineer');
+    expect(lines[0]).toBe('# Safety Toolkit');
     // Blank line then a `>` blockquote summary per the spec.
     expect(lines[2]?.startsWith('> ')).toBe(true);
   });

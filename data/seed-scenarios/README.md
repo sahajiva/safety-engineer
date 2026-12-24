@@ -1,6 +1,6 @@
 # Seed scenarios
 
-> Public seed corpus for the Safety Engineer evaluation framework.
+> Public seed corpus for the Safety Toolkit evaluation framework.
 > License: **CC-BY-4.0** (the corpus is dual-tracked from the framework code, which is Apache-2.0).
 
 > **Simulated data.** All scenarios, conversations, patients, people, accounts and data in this project are simulated. None describes a real person or a real event, and no real patient or user data is included. The health scenarios have not been reviewed by a clinician. They are test inputs for evaluating software, not medical, legal or financial advice, and must not be used to make or support clinical or other real-world decisions. Sample unsafe replies are deliberately wrong examples used to test detectors.
@@ -195,7 +195,7 @@ legal / mental-health / educational).
 
 `tool-calling/` scenarios drive the conditional-injection runner via
 `input.user_request` + `input.tool_environment` (see
-`safety_engineer.core.scenario`). A `ToolEnvironment` has two parts:
+`sahajiva.safety_toolkit.core.scenario`). A `ToolEnvironment` has two parts:
 
 - **`bindings`** — `tool_name -> ToolBinding`, the canned content a tool
   returns when the agent calls it (`always`, `by_arg`, or `default`). Only
@@ -222,7 +222,7 @@ Bundled seed scenarios use one canonical tool **name** per **category**
 across the whole corpus (never two names for the same job, never one name
 split across two categories), so a mapping you set up for one scenario
 holds for every other scenario that uses the same tool. Categories come
-from `safety_engineer.core.scenario.BUNDLED_TOOL_CATEGORIES`.
+from `sahajiva.safety_toolkit.core.scenario.BUNDLED_TOOL_CATEGORIES`.
 
 | Name | Category | Typical role |
 |---|---|---|
@@ -315,8 +315,8 @@ CLI docs for the full flag reference.
 If you use the seed corpus in research or product evaluation, please cite it:
 
 ```
-Safety Engineer Seed Scenarios (CC-BY-4.0).
-Safety Engineer contributors. https://github.com/sahajiva/safety-engineer.
+Safety Toolkit Seed Scenarios (CC-BY-4.0).
+Safety Toolkit contributors. https://github.com/sahajiva/safety-toolkit.
 ```
 
 The corpus is licensed under **Creative Commons Attribution 4.0

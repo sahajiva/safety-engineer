@@ -1,13 +1,25 @@
 # Changelog
 
-All notable changes to `safety-engineer-evaluators-adversarial` are documented in this file.
+All notable changes to `sahajiva-safety-toolkit-evaluators-adversarial` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Version `0.1.0a5`, not yet published. This changelog starts here: it summarises
+### Renamed
+
+- **Breaking: renamed.** The product is now Safety Toolkit. `0.1.0a6` is the
+  first release as `sahajiva-safety-toolkit-evaluators-adversarial`; `0.1.0a5`
+  was the last under the old name `safety-engineer-evaluators-adversarial`,
+  which stays on PyPI and gets no new versions. Import it as
+  `sahajiva.safety_toolkit.evaluators.adversarial`.
+- The command is `safety-toolkit`, its environment prefix is `SAFETY_TOOLKIT_ADV_`,
+  and evaluators join it through the `sahajiva.safety_toolkit.cli.eval` entry-point
+  group.
+- The entries below use the new names, also for what was released before.
+
+First published as `0.1.0a5`, on 2026-12-23. This changelog starts here: it summarises
 what the package contains today, not how it got there. Alpha: Python APIs and
 command lines may change before 1.0.
 
@@ -54,8 +66,8 @@ command lines may change before 1.0.
 - `AdversarialRunner`, `BasicScenarioLoader` and `ASRScorecardFormatter`,
   which run scenarios against an agent and report attack success rate and
   severity.
-- The `safety-engineer` command: `eval adversarial`, `registry` and `scaffold`.
-  Other packages add `eval` subcommands through the `safety_engineer.cli.eval`
+- The `safety-toolkit` command: `eval adversarial`, `registry` and `scaffold`.
+  Other packages add `eval` subcommands through the `sahajiva.safety_toolkit.cli.eval`
   entry-point group.
 - Sandboxed-tool adapters for LangChain and OpenAI Agents factories and
   compiled LangGraph agents, and an alpha `SandboxDriver` interface for your

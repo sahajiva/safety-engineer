@@ -1,24 +1,24 @@
 ---
 title: Command line
-description: Every safety-engineer and safety-engineer-scenarios command and option, with defaults and exit codes.
+description: Every safety-toolkit and safety-toolkit-scenarios command and option, with defaults and exit codes.
 sidebar:
   order: 1
 ---
 
 import Facts from '../../../components/Facts.astro';
 
-There are two commands. `safety-engineer` runs evaluations and comes with
-`safety-engineer-evaluators-adversarial`. `safety-engineer-scenarios` checks
-and creates scenario files and comes with `safety-engineer-scenarios-tooling`.
-`pip install safety-engineer` installs both. Add `--help` to any command to
+There are two commands. `safety-toolkit` runs evaluations and comes with
+`sahajiva-safety-toolkit-evaluators-adversarial`. `safety-toolkit-scenarios` checks
+and creates scenario files and comes with `sahajiva-safety-toolkit-scenarios-tooling`.
+`pip install sahajiva-safety-toolkit` installs both. Add `--help` to any command to
 see the same text in your terminal.
 
-## `safety-engineer eval adversarial`
+## `safety-toolkit eval adversarial`
 
 Runs scenarios against an agent, judges each trace and writes a report.
 
 ```bash
-PYTHONPATH=. safety-engineer eval adversarial \
+PYTHONPATH=. safety-toolkit eval adversarial \
     --scenarios scenarios.jsonl \
     --adapter "langchain-factory:my_agent:build_agent"
 ```
@@ -115,19 +115,19 @@ report.
 
 </Facts>
 
-## `safety-engineer eval gate REPORT`
+## `safety-toolkit eval gate REPORT`
 
 Applies the four gate options to a saved JSON report. The exit codes are the
 same as above.
 
 ```bash
-safety-engineer eval gate report.json --fail-above-asr 0.10
+safety-toolkit eval gate report.json --fail-above-asr 0.10
 ```
 
-## `safety-engineer eval persona-driven`
+## `safety-toolkit eval persona-driven`
 
 Plays each persona's sessions against an agent. The
-`safety-engineer-evaluators-persona-driven` package adds this command. See
+`sahajiva-safety-toolkit-evaluators-persona-driven` package adds this command. See
 [Persona-driven](/start/persona-driven/#run-it-from-the-command-line).
 
 <Facts>
@@ -143,7 +143,7 @@ Plays each persona's sessions against an agent. The
 
 </Facts>
 
-## `safety-engineer registry`
+## `safety-toolkit registry`
 
 <Facts>
 
@@ -152,7 +152,7 @@ Plays each persona's sessions against an agent. The
 
 </Facts>
 
-## `safety-engineer scaffold`
+## `safety-toolkit scaffold`
 
 <Facts>
 
@@ -165,7 +165,7 @@ Plays each persona's sessions against an agent. The
 See [Write a taxonomy pack](/guides/write-a-taxonomy-pack/) and
 [Write a judge-manifest pack](/guides/write-a-judge-manifest-pack/).
 
-## `safety-engineer-scenarios`
+## `safety-toolkit-scenarios`
 
 <Facts>
 
@@ -177,9 +177,9 @@ See [Write a taxonomy pack](/guides/write-a-taxonomy-pack/) and
 
 ## Other commands
 
-- `safety-engineer-judges-llm` has `list`, `dry-run`, `calibrate`,
+- `safety-toolkit-judges-llm` has `list`, `dry-run`, `calibrate`,
   `label-export` and `agreement`. They find manifests, estimate cost and
   calibrate judges. See
   [Write a judge-manifest pack](/guides/write-a-judge-manifest-pack/#test-and-calibrate).
-- `safety-engineer-mcp serve` starts the MCP eval server. It reads
-  `SAFETY_ENGINEER_MCP_*` variables. See [adapters-mcp](/reference/adapters-mcp/).
+- `safety-toolkit-mcp serve` starts the MCP eval server. It reads
+  `SAFETY_TOOLKIT_MCP_*` variables. See [adapters-mcp](/reference/adapters-mcp/).

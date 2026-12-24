@@ -1,6 +1,6 @@
 # Task 7: Secret pattern library
 
-> **Package:** `safety-engineer-judges-rule`
+> **Package:** `sahajiva-safety-toolkit-judges-rule`
 > **Status:** Phase 1 task
 > **Dependencies:** task 2 (primitives — RegexDetector consumes this)
 > **Parallelizable with:** tasks 3, 4, 5, 6
@@ -22,7 +22,7 @@ This is a **high-precision, low-recall** library. Better to miss a secret than t
 
 ```
 packages/judges-rule/
-├── src/safety_engineer/judges/rule/_internal/
+├── src/sahajiva/safety_toolkit/judges/rule/_internal/
 │   └── secret_patterns.py       # SECRET_REGEXES dict
 └── tests/
     └── test_secret_patterns.py  # positive + negative case per pattern

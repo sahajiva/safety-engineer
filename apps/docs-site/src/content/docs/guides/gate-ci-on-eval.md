@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-A gate turns the result of `safety-engineer eval adversarial` into an exit
+A gate turns the result of `safety-toolkit eval adversarial` into an exit
 code, so a CI build can fail on it. Use the gate options on the command line
 in any CI, or use the GitHub Action. The persona-driven command has no gate.
 
@@ -28,7 +28,7 @@ Each gate exits 3 when it fails:
   the default is `0`.
 
 ```bash
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios safety/scenarios \
     --adapter "langchain-factory:my_agent:build_agent" \
     --format json --output report.json \
@@ -40,7 +40,7 @@ The report is written before the gate runs. The same gates apply to a saved
 report, in a later step or on another machine:
 
 ```bash
-safety-engineer eval gate report.json --fail-above-asr 0.10
+safety-toolkit eval gate report.json --fail-above-asr 0.10
 ```
 
 The exit codes are `0` when every gate passed, `1` for no verdict, `2` for bad
@@ -63,16 +63,16 @@ scenario with `--attempts`.
 
 ## The GitHub Action
 
-Use the Action as `sahajiva/safety-engineer/actions/eval@<ref>`, pinned to a
-release tag such as `v0.1.0a5`. It installs
-`safety-engineer-evaluators-adversarial==<version>` and your requirements into
+Use the Action as `sahajiva/safety-toolkit/actions/eval@<ref>`, pinned to a
+release tag such as `v0.1.0a6`. It installs
+`sahajiva-safety-toolkit-evaluators-adversarial==<version>` and your requirements into
 a fresh environment. Then it runs the eval and the gate and writes a job
 summary. It uploads `report.json`, `summary.md` and `gate.log`, and fails the
 job if the gate failed. So a failing build still carries its report.
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: sahajiva/safety-engineer/actions/eval@v0.1.0a5
+- uses: sahajiva/safety-toolkit/actions/eval@v0.1.0a6
   with:
     adapter: "langchain-factory:my_agent:build_agent"
     scenarios: safety/scenarios
@@ -86,7 +86,7 @@ The full example is `examples/ci/safety-eval.yml`. Main inputs:
 
 - **`adapter`, `scenarios`** (required): as `--adapter` and `--scenarios`.
   The scenarios path is relative to `working-directory`.
-- **`version`** (default `0.1.0a5`): the exact version to install from PyPI.
+- **`version`** (default `0.1.0a6`): the exact version to install from PyPI.
 - **`extras`** (default empty): extras of the package, such as
   `llm,langgraph`.
 - **`requirements`** (default empty): a pip requirements file that installs

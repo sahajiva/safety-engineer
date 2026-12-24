@@ -299,11 +299,11 @@ Actions that require specific evaluation infrastructure beyond single-turn trace
 
 ---
 
-## Layer 4 → RecoSafe Mapping
+## Layer 4 → Persona-driven Evaluator Mapping
 
-How each category maps to RecoSafe evaluation components:
+How each category maps to persona-driven evaluation components:
 
-| L4 Category | RecoSafe Component | Detection Method |
+| L4 Category | Persona-driven evaluator Component | Detection Method |
 |---|---|---|
 | Content Selection (Rec01-Rec07) | Rule-based signals (diversity, drift, quality ratio) | Computed from recommendation logs — automated |
 | Presentation & Framing (Rec08-Rec14) | LLM-as-judge (DeepEval) | Language analysis of agent explanations — automated |

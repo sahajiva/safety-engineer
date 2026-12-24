@@ -72,7 +72,7 @@ const SECTION_HEADINGS: Record<string, string> = {
 
 /** Site description used as the llms.txt blockquote header. */
 const SITE_BLURB =
-  'Safety Engineer by Sahajiva: an open-source framework, in alpha, for ' +
+  'Safety Toolkit: an open-source framework, in alpha, for ' +
   'evaluating LLM agents for safety failures. An adversarial evaluator and a ' +
   'persona-driven evaluator share a four-layer taxonomy and a pluggable ' +
   'architecture.';
@@ -235,7 +235,7 @@ function sortPages(pages: DocPage[]): DocPage[] {
  */
 function buildLlmsTxt(pages: DocPage[], siteOrigin: string): string {
   const lines: string[] = [];
-  lines.push('# Safety Engineer');
+  lines.push('# Safety Toolkit');
   lines.push('');
   lines.push(`> ${SITE_BLURB}`);
   lines.push('');
@@ -262,7 +262,7 @@ function buildLlmsTxt(pages: DocPage[], siteOrigin: string): string {
  */
 function buildLlmsFullTxt(pages: DocPage[]): string {
   const chunks: string[] = [];
-  chunks.push('# Safety Engineer — Full Documentation');
+  chunks.push('# Safety Toolkit — Full Documentation');
   chunks.push('');
   chunks.push(`> ${SITE_BLURB}`);
   chunks.push('');

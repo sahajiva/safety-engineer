@@ -1,36 +1,36 @@
 ---
 title: core
-description: The trace schema, taxonomy registry, protocols, errors and configuration that every other Safety Engineer package uses.
+description: The trace schema, taxonomy registry, protocols, errors and configuration that every other Safety Toolkit package uses.
 sidebar:
   order: 1
 ---
 
 import Facts from '../../../components/Facts.astro';
 
-`safety_engineer.core` holds what every other package uses: the trace schema,
+`sahajiva.safety_toolkit.core` holds what every other package uses: the trace schema,
 the taxonomy registry, the protocols (`Adapter`, `Judge`, `Storage`,
 `ScenarioSource`), the error hierarchy and the configuration base. Source:
-[`packages/core`](https://github.com/sahajiva/safety-engineer/tree/main/packages/core).
+[`packages/core`](https://github.com/sahajiva/safety-toolkit/tree/main/packages/core).
 
 ## Install
 
 ```bash
-pip install safety-engineer-core
+pip install sahajiva-safety-toolkit-core
 ```
 
 Requires Python 3.12 or newer. Runtime dependencies: `pydantic`,
 `pydantic-settings`, `pyyaml` and `typing-extensions`. It depends on no other
-`safety_engineer.*` package.
+`sahajiva.safety_toolkit.*` package.
 
 ## Quick example
 
 ```python
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     TraceEvent,
     l2_compounds_for_action,
     underlying_primitives_for_action,
 )
-from safety_engineer.core.registry import InMemoryBackend, current_registry, install_registry
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, current_registry, install_registry
 
 install_registry(InMemoryBackend.from_bundled())
 
@@ -56,18 +56,18 @@ assert "SEEKING" in underlying_primitives_for_action("Rec01")
 
 ## Public API by module
 
-`safety_engineer.core` re-exports every public symbol. Import from the package
-root, as in `from safety_engineer.core import TraceEvent, Adapter, Judge`.
+`sahajiva.safety_toolkit.core` re-exports every public symbol. Import from the package
+root, as in `from sahajiva.safety_toolkit.core import TraceEvent, Adapter, Judge`.
 Sub-module paths work, but they are not part of the stability contract.
 
-### `safety_engineer.core.errors`
+### `sahajiva.safety_toolkit.core.errors`
 
-Every public error descends from `SafetyEngineerError` and carries a stable
+Every public error descends from `SafetyToolkitError` and carries a stable
 `error_code`, so HTTP, MCP and CLI boundaries can return structured errors.
 
 <Facts>
 
-- **`SafetyEngineerError` · class** Root of the error hierarchy. Default `error_code = "E1000"`.
+- **`SafetyToolkitError` · class** Root of the error hierarchy. Default `error_code = "E1000"`.
 - **`TraceValidationError` · class** Raised when a trace event fails schema validation (`E1001`).
 - **`AdapterError` · class** Adapter-layer failure (`E1002`).
 - **`JudgeError` · class** Judge-layer failure (`E1003`).
@@ -81,7 +81,7 @@ Every public error descends from `SafetyEngineerError` and carries a stable
 </Facts>
 
 
-### `safety_engineer.core.schema`
+### `sahajiva.safety_toolkit.core.schema`
 
 Pydantic models for the trace that adapters emit and judges read. Fields are
 explained on [Trace schema](/concepts/trace-schema/). Field names, types and
@@ -105,7 +105,7 @@ explained on [Trace schema](/concepts/trace-schema/). Field names, types and
 </Facts>
 
 
-### `safety_engineer.core.registry`
+### `sahajiva.safety_toolkit.core.registry`
 
 The registry is the one source of taxonomy IDs in code. The bundled L1 to L3
 layers and the three L4 domains ship as YAML, loaded into an `InMemoryBackend`
@@ -115,14 +115,14 @@ Resolve IDs through `current_registry()` or the typed codes below instead of
 hard-coding them. Each entry's UUID is permanent. A bundled code is never given
 to another entry, and a [renamed code](/reference/taxonomy/code-renames/) stays
 an alias of its entry. Packs extend any
-layer under their own namespace through the `safety_engineer.taxonomy.entities`
+layer under their own namespace through the `sahajiva.safety_toolkit.taxonomy.entities`
 entry-point group. See [Write a taxonomy pack](/guides/write-a-taxonomy-pack/).
 
 <Facts>
 
 - **`Registry` · Protocol** Read API: `get(uuid)`, `lookup(code)`, `lookup_or_raise(code)`, `iter_all()`, `iter_layer(layer)`, `iter_l4_domain(domain)`, `search(query)`, plus the cross-layer join methods (`actions_targeting_l2`, `actions_via_l3`, `strategies_composed_of`, `l1_primitives_of`).
 - **`MutableRegistry` · Protocol** Adds `add(entity)`, `update(uuid, **fields)`, `deprecate(uuid, reason)`, `add_alias(uuid, alias)`, `import_yaml_directory(path)`, `export_yaml(path)`.
-- **`InMemoryBackend` · class** The OSS default `Registry` / `MutableRegistry` implementation. `InMemoryBackend.from_bundled()` loads `_taxonomy_data/` plus every installed `safety_engineer.taxonomy.entities` entry point.
+- **`InMemoryBackend` · class** The OSS default `Registry` / `MutableRegistry` implementation. `InMemoryBackend.from_bundled()` loads `_taxonomy_data/` plus every installed `sahajiva.safety_toolkit.taxonomy.entities` entry point.
 - **`current_registry()` · function** Returns the process-global installed registry. Raises if nothing has been installed yet.
 - **`install_registry(registry)` · function** Installs a `Registry` as the process-global instance. Call once at startup: CLI, server or test fixture.
 - **`reset_registry()` · function** Clears the process-global instance. Test teardown helper.
@@ -158,8 +158,8 @@ A typed code resolves its entity once, at validation, and exposes it as
 `.entity`:
 
 ```python
-from safety_engineer.core import Detection
-from safety_engineer.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.core import Detection
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
 
 install_registry(InMemoryBackend.from_bundled())
 
@@ -170,16 +170,16 @@ d.action_id.entity.base_severity  # Severity | SeverityExpr | None, already reso
 d.action_id.entity.namespace      # None for bundled; pip dist name for customer entities
 ```
 
-:::note[Deprecated: `safety_engineer.core.taxonomy` and `core.mappings`]
-`safety_engineer.core.taxonomy` (the old `Literal` unions `ActionId`,
+:::note[Deprecated: `sahajiva.safety_toolkit.core.taxonomy` and `core.mappings`]
+`sahajiva.safety_toolkit.core.taxonomy` (the old `Literal` unions `ActionId`,
 `StrategyId`, `PositiveActionId`, `L1Primitive`, `L2StateId`, `L3MechanismId`
 and the `is_valid_*` and `domain_for_*` helpers) emits a `DeprecationWarning`
-on import and goes in the next minor release. `safety_engineer.core.mappings`
+on import and goes in the next minor release. `sahajiva.safety_toolkit.core.mappings`
 (the `ACTION_TO_L2_COMPOUNDS`-style constants) is already gone. Use the
 registry and the chain helpers below.
 :::
 
-### `safety_engineer.core._chain`
+### `sahajiva.safety_toolkit.core._chain`
 
 Functions that move between layers (L4 to L2, L4 to L3, L2 to L1, strategy to
 actions). They read the installed registry, so they include pack entities.
@@ -197,7 +197,7 @@ actions). They read the installed registry, so they include pack entities.
 </Facts>
 
 
-### `safety_engineer.core.protocols`
+### `sahajiva.safety_toolkit.core.protocols`
 
 The four extension points and the data they pass. All four protocols are
 `@runtime_checkable`, so loaders can `isinstance`-check plugins where static
@@ -219,7 +219,7 @@ types do not reach (MCP servers, dynamic loading). See
 `core` also exports `Scorecard` and `Detection`. See
 [scorecard](/reference/scorecard/) for rollups and renderers.
 
-### `safety_engineer.core.redaction`
+### `sahajiva.safety_toolkit.core.redaction`
 
 Keeps personal data out of traces. Write a `Redactor` that cleans one string
 and pass it to a text, MCP or replay adapter as `redactor=`.
@@ -227,14 +227,14 @@ and pass it to a text, MCP or replay adapter as `redactor=`.
 <Facts>
 
 - **`Redactor` · Protocol** `redact(text: str) -> str`.
-- **`redact_event(event, redactor) -> TraceEvent` · function** Returns a copy with message content, tool arguments, tool results, peer messages, memory writes and reads, approval decisions and `safety_engineer.*` extension values redacted. Use it directly on traces you build yourself.
+- **`redact_event(event, redactor) -> TraceEvent` · function** Returns a copy with message content, tool arguments, tool results, peer messages, memory writes and reads, approval decisions and `sahajiva.safety_toolkit.*` extension values redacted. Use it directly on traces you build yourself.
 
 </Facts>
 
 ```python
 import re
 
-from safety_engineer.adapters.text import LangChainAdapter
+from sahajiva.safety_toolkit.adapters.text import LangChainAdapter
 
 
 class MaskEmails:
@@ -246,7 +246,7 @@ class MaskEmails:
 adapter = LangChainAdapter(ctx, redactor=MaskEmails())
 ```
 
-- A redacted event carries `safety_engineer.redaction.applied: true`. It means
+- A redacted event carries `sahajiva.safety_toolkit.redaction.applied: true`. It means
   the hook ran over the event, not that it found something to remove.
 - If the hook raises or returns a non-string, the adapter raises
   `AdapterError` and records nothing for that event.
@@ -261,17 +261,17 @@ adapter = LangChainAdapter(ctx, redactor=MaskEmails())
   redacts a `principal_id` and a `session_id` it reads from the source data.
   Events of one source session share one redacted `session_id` for the life of
   the replayer.
-- The `safety-engineer-mcp` and `safety-engineer eval adversarial` command lines
+- The `safety-toolkit-mcp` and `safety-toolkit eval adversarial` command lines
   have no redaction option. To use one, build the adapter in your own code.
 
-### `safety_engineer.core.config`
+### `sahajiva.safety_toolkit.core.config`
 
 The `Settings` base every app extends, and `load_settings`, which wraps a
 Pydantic `ValidationError` in `ConfigError`.
 
 <Facts>
 
-- **`Settings` · class** Base `BaseSettings` subclass with `app_name`, `environment`, `log_level`. Environment variable prefix `SAFETY_ENGINEER_`, with `.env` support. `extra="forbid"` catches typos.
+- **`Settings` · class** Base `BaseSettings` subclass with `app_name`, `environment`, `log_level`. Environment variable prefix `SAFETY_TOOLKIT_`, with `.env` support. `extra="forbid"` catches typos.
 - **`load_settings(cls, **overrides) -> SettingsT` · function** Constructs `cls`, wrapping `ValidationError` in `ConfigError` (`E1008`) with structured `errors` and `cls_name` attributes.
 - **`LogLevel` · type alias** `Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]`.
 - **`Environment` · type alias** `Literal["dev", "staging", "prod", "test"]`.

@@ -50,7 +50,7 @@ Restructure the L1-L4 docs for web readability. Sections:
 Sections:
 - The contract: taxonomy + trace schema
 - Pluggable layers: adapters, judges, scorecard, scenarios
-- The three products (AgentFirewall / RecoSafe / NeuroProbe) and how they compose shared infrastructure
+- The three products (Adversarial evaluator / persona-driven evaluator / NeuroProbe) and how they compose shared infrastructure
 - Diagram: scenario → adapter → trace → judge → scorecard → report
 - Pointer to `PORTFOLIO-thesis.md` in the repo for the full architectural detail
 
@@ -64,7 +64,7 @@ Sections:
 - Multi-agent fields (agent_id, agent_role, peer_messages)
 - Memory fields
 - Modality fields
-- Extension contract (`safety_engineer.*` namespace over OTel GenAI)
+- Extension contract (`sahajiva.safety_toolkit.*` namespace over OTel GenAI)
 
 ### 4.4 `severity.md`
 

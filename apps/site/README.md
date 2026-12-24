@@ -1,4 +1,4 @@
-# @safety-engineer/site
+# @sahajiva/safety-toolkit-site
 
 The landing site for `https://sahajiva.org`: plain HTML and CSS, system fonts,
 no JavaScript, no cookies, no external requests. The documentation lives in
@@ -19,8 +19,8 @@ no JavaScript, no cookies, no external requests. The documentation lives in
 
 ```bash
 pnpm install
-pnpm --filter @safety-engineer/site build   # writes apps/site/dist
-pnpm --filter @safety-engineer/site test
+pnpm --filter @sahajiva/safety-toolkit-site build   # writes apps/site/dist
+pnpm --filter @sahajiva/safety-toolkit-site test
 ```
 
 Open `dist/index.html` in a browser, or serve `dist/` with any static server.

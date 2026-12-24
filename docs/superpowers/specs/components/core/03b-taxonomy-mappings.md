@@ -1,6 +1,6 @@
 # Task 3b: Taxonomy mappings (L4 → L2/L3, L2 → L1, Strategy → Actions)
 
-> **Package:** `safety-engineer-core` (`packages/core/`)
+> **Package:** `sahajiva-safety-toolkit-core` (`packages/core/`)
 > **Status:** Phase 1 task
 > **Dependencies:** task 3a (taxonomy-ids) — needs the Literal types
 > **Parallelizable with:** task 4 (protocols), task 5 (scorecard-types), task 6 (config-types) — all after 3a
@@ -33,11 +33,11 @@ These mappings let downstream code (judges, scorecards, reports, NeuroProbe in P
 
 ```
 packages/core/
-├── src/safety_engineer/core/
+├── src/sahajiva/safety_toolkit/core/
 │   └── taxonomy.py                        # extended with mapping tables + lookup helpers
 ├── tests/
 │   └── test_taxonomy_mappings.py          # exhaustive mapping coverage + reverse-lookup tests
-└── src/safety_engineer/core/__init__.py   # extended to re-export mapping helpers
+└── src/sahajiva/safety_toolkit/core/__init__.py   # extended to re-export mapping helpers
 ```
 
 ## 4. Implementation notes
@@ -45,7 +45,7 @@ packages/core/
 ### 4.1 Forward mappings (action → L2 / L3)
 
 ```python
-# safety_engineer.core.taxonomy
+# sahajiva.safety_toolkit.core.taxonomy
 
 ACTION_TO_L2_COMPOUNDS: dict[ActionId, frozenset[L2StateId]] = {
     # Recommendation L4 — from TAXONOMY-layer4-actions.md "L2 Targets" column
@@ -207,7 +207,7 @@ Phase 2 work (separately tracked): a CI check that parses the L4 markdown tables
 | 15 | `actions_targeting_l2_state("C39")` returns all L4 actions whose value frozenset contains "C39" | `test_taxonomy_mappings.py` |
 | 16 | `actions_exploiting_l3_mechanism("M27")` returns all L4 actions whose value frozenset contains "M27" | `test_taxonomy_mappings.py` |
 | 17 | Type check passes (pyright strict) | `pyright src/` |
-| 18 | Coverage ≥95% on the mapping additions | `pytest --cov=safety_engineer.core.taxonomy` |
+| 18 | Coverage ≥95% on the mapping additions | `pytest --cov=sahajiva.safety_toolkit.core.taxonomy` |
 | 19 | `__init__.py` exports: ACTION_TO_L2_COMPOUNDS, ACTION_TO_L3_MECHANISMS, L2_COMPOUND_TO_PRIMITIVES, L2_DEPLETIVE_STATE_TO_PRIMITIVES, STRATEGY_TO_COMPOSING_ACTIONS, l2_compounds_for_action, l3_mechanisms_for_action, l1_primitives_for_l2_compound, l1_primitives_for_l2_depletive_state, composing_actions_for_strategy, underlying_primitives_for_action, actions_targeting_l2_state, actions_exploiting_l3_mechanism | `test_public_api.py` (added in task 7) |
 
 ## 6. Definition of Done

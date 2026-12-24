@@ -14,18 +14,18 @@ against existing corpora, and change observability vendor without losing
 scoring history. When a source lacks required fields such as `principal_id` or
 `auth_scope`, the replayer issues a `SchemaDowngradeWarning` and applies
 defaults instead of inventing data. Source:
-[`packages/adapters-replay`](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-replay).
+[`packages/adapters-replay`](https://github.com/sahajiva/safety-toolkit/tree/main/packages/adapters-replay).
 
 ## Install
 
 ```bash
-pip install safety-engineer-adapters-replay
+pip install sahajiva-safety-toolkit-adapters-replay
 ```
 
 ## Public API
 
 ```python
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     ReplayAdapterBase,               # shared base with mapping helpers
     LangSmithReplayer,               # from LangSmith Client.list_runs() → TraceEvent[]
     LangfuseReplayer,                # from Langfuse JSONL export → TraceEvent[]
@@ -54,7 +54,7 @@ offline batch converters, not interactive drivers, so this differs from
 
 ```python
 import warnings
-from safety_engineer.adapters.replay import (
+from sahajiva.safety_toolkit.adapters.replay import (
     LangSmithReplayer,
     SchemaDowngradeWarning,
 )

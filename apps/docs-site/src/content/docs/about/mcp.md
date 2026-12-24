@@ -1,12 +1,12 @@
 ---
 title: Docs over MCP
-description: Run the Safety Engineer docs MCP server locally and point Claude Desktop, Cursor, Continue or your own MCP client at it.
+description: Run the Safety Toolkit docs MCP server locally and point Claude Desktop, Cursor, Continue or your own MCP client at it.
 ---
 
 Search these docs and look up taxonomy IDs from your editor or chat client
 through a [Model Context Protocol](https://modelcontextprotocol.io/) (MCP)
 server. It reads the docs in your clone at startup. The source is in
-[`apps/docs-mcp/`](https://github.com/sahajiva/safety-engineer/tree/main/apps/docs-mcp).
+[`apps/docs-mcp/`](https://github.com/sahajiva/safety-toolkit/tree/main/apps/docs-mcp).
 It is not a PyPI package.
 
 :::caution[No hosted endpoint]
@@ -18,8 +18,8 @@ There is no public endpoint. Run the server from a clone, as below.
 You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
+git clone https://github.com/sahajiva/safety-toolkit.git
+cd safety-toolkit
 uv sync --frozen --directory apps/docs-mcp
 ```
 
@@ -32,8 +32,8 @@ There are two ways to connect:
 To start the HTTP server:
 
 ```bash
-SAFETY_ENGINEER_DOCS_MCP_HTTP_HOST=127.0.0.1 \
-  uv run --frozen --directory apps/docs-mcp python -m safety_engineer_docs_mcp.main
+SAFETY_TOOLKIT_DOCS_MCP_HTTP_HOST=127.0.0.1 \
+  uv run --frozen --directory apps/docs-mcp python -m safety_toolkit_docs_mcp.main
 ```
 
 `curl http://127.0.0.1:8080/health` then returns `{"status":"ok"}`. The server
@@ -55,18 +55,18 @@ Add an entry under `mcpServers` with the absolute path of your clone:
 ```json
 {
   "mcpServers": {
-    "safety-engineer-docs": {
+    "safety-toolkit-docs": {
       "command": "uv",
       "args": [
         "run",
         "--frozen",
         "--directory",
-        "/absolute/path/to/safety-engineer/apps/docs-mcp",
+        "/absolute/path/to/safety-toolkit/apps/docs-mcp",
         "python",
         "-m",
-        "safety_engineer_docs_mcp.main"
+        "safety_toolkit_docs_mcp.main"
       ],
-      "env": { "SAFETY_ENGINEER_DOCS_MCP_TRANSPORT": "stdio" }
+      "env": { "SAFETY_TOOLKIT_DOCS_MCP_TRANSPORT": "stdio" }
     }
   }
 }
@@ -83,7 +83,7 @@ With the HTTP server running, edit `.cursor/mcp.json` in your project (or
 ```json
 {
   "mcpServers": {
-    "safety-engineer-docs": {
+    "safety-toolkit-docs": {
       "url": "http://127.0.0.1:8080/mcp/"
     }
   }
@@ -138,7 +138,7 @@ async def main() -> None:
 
             # Read a specific docs page.
             page = await session.read_resource(
-                "docs://safety-engineer/concepts/taxonomy"
+                "docs://safety-toolkit/concepts/taxonomy"
             )
             print(page.contents[0].text[:500])
 
@@ -155,9 +155,9 @@ if __name__ == "__main__":
 
 ## Resources and tools
 
-Every docs page is a text resource at `docs://safety-engineer/<path>`, for
-example `docs://safety-engineer/start/adversarial/quickstart` or
-`docs://safety-engineer/reference/taxonomy/l4-tool-calling`. `list_resources`
+Every docs page is a text resource at `docs://safety-toolkit/<path>`, for
+example `docs://safety-toolkit/start/adversarial/quickstart` or
+`docs://safety-toolkit/reference/taxonomy/l4-tool-calling`. `list_resources`
 returns them all.
 
 There are two tools:
@@ -165,7 +165,7 @@ There are two tools:
 - **`search(query: str, limit: int = 10)`** returns a JSON list of
   `{path, title, score, snippet}`, ranked by BM25.
 - **`get_page(path: str)`** returns the markdown of
-  `docs://safety-engineer/<path>`.
+  `docs://safety-toolkit/<path>`.
 
 ## Troubleshooting
 
@@ -174,9 +174,9 @@ There are two tools:
   `/mcp/`. For stdio, run the configured command in a terminal and read the
   error.
 - **The model never uses the server.** Ask for it by name, for example
-  *"Use the `safety-engineer-docs` MCP server to look up taxonomy ID Rec01."*
+  *"Use the `safety-toolkit-docs` MCP server to look up taxonomy ID Rec01."*
 - **Anything else.** Open an issue on the
-  [GitHub tracker](https://github.com/sahajiva/safety-engineer/issues) with
+  [GitHub tracker](https://github.com/sahajiva/safety-toolkit/issues) with
   the client, its version and the exact error.
 
 To evaluate an agent that speaks MCP, see [adapters-mcp](/reference/adapters-mcp/).

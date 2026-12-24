@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 const here = dirname(fileURLToPath(import.meta.url));
 const examples = resolve(here, '../src/content/docs/examples.md');
 const repo = resolve(here, '../../..');
-const blob = 'https://github.com/sahajiva/safety-engineer/blob/main/';
+const blob = 'https://github.com/sahajiva/safety-toolkit/blob/main/';
 
 describe('examples page', () => {
   it.each([

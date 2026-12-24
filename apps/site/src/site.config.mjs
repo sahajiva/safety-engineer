@@ -11,4 +11,4 @@ export const DOCS_URL = 'https://docs.sahajiva.org';
  * public: while it is empty, every block marked with repo:start and repo:end
  * comments is removed from the built pages, so no link to it appears.
  */
-export const REPO_URL = 'https://github.com/sahajiva/safety-engineer';
+export const REPO_URL = 'https://github.com/sahajiva/safety-toolkit';

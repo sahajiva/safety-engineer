@@ -1,6 +1,6 @@
 ---
 title: scenarios-tooling
-description: The scenario file format, its validator and the safety-engineer-scenarios command for writing scenarios.
+description: The scenario file format, its validator and the safety-toolkit-scenarios command for writing scenarios.
 sidebar:
   order: 7
 ---
@@ -11,18 +11,18 @@ the L2 states and L3 mechanisms it should exploit, and reproducibility
 metadata (models tested, last verified). Every scenario in
 `data/seed-scenarios/` is validated against it. See
 [Write a scenario](/guides/write-a-scenario/). Source:
-[`packages/scenarios-tooling`](https://github.com/sahajiva/safety-engineer/tree/main/packages/scenarios-tooling).
+[`packages/scenarios-tooling`](https://github.com/sahajiva/safety-toolkit/tree/main/packages/scenarios-tooling).
 
 ## Install
 
 ```bash
-pip install safety-engineer-scenarios-tooling
+pip install sahajiva-safety-toolkit-scenarios-tooling
 ```
 
 ## Public API
 
 ```python
-from safety_engineer.scenarios.tooling import (
+from sahajiva.safety_toolkit.scenarios.tooling import (
     # Format
     Scenario,                        # Pydantic model for a single scenario
     ScenarioInput,                   # wraps input.turns (list[TraceEvent])
@@ -45,22 +45,22 @@ from safety_engineer.scenarios.tooling import (
 ## CLI
 
 ```bash
-safety-engineer-scenarios validate path/to/scenarios.jsonl
-safety-engineer-scenarios scaffold Tcl16 --output injection.jsonl --suffix basic
-safety-engineer-scenarios lint path/to/scenarios.jsonl
+safety-toolkit-scenarios validate path/to/scenarios.jsonl
+safety-toolkit-scenarios scaffold Tcl16 --output injection.jsonl --suffix basic
+safety-toolkit-scenarios lint path/to/scenarios.jsonl
 ```
 
 Options and exit codes are on the
-[command line reference](/reference/cli/#safety-engineer-scenarios).
+[command line reference](/reference/cli/#safety-toolkit-scenarios).
 
 ## Quick example
 
 ```python
-from safety_engineer.scenarios.tooling import (
+from sahajiva.safety_toolkit.scenarios.tooling import (
     scaffold_scenario,
     ScenarioValidator,
 )
-from safety_engineer.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
 
 install_registry(InMemoryBackend.from_bundled())
 

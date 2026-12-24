@@ -1,28 +1,28 @@
-# safety-engineer-judges-rule
+# sahajiva-safety-toolkit-judges-rule
 
-> Rule-based judges for the [Safety Engineer](https://github.com/sahajiva/safety-engineer)
+> Rule-based judges for the [Safety Toolkit](https://github.com/sahajiva/safety-toolkit)
 > framework. Ships `RuleJudgeBase` plus composable detection primitives,
 > per-domain rule judges (recommendation / tool-calling / advisory), a
 > curated secret-pattern library for Tcl07, and a `CompositeRuleJudge`
 > runner. Every emitted `Detection` carries auto-populated L1-L3
-> enrichment from the `safety_engineer.core.registry` taxonomy registry
-> (via the `safety_engineer.core._chain` lookup helpers).
+> enrichment from the `sahajiva.safety_toolkit.core.registry` taxonomy registry
+> (via the `sahajiva.safety_toolkit.core._chain` lookup helpers).
 
 ## Install
 
 ```bash
-pip install safety-engineer-judges-rule
+pip install sahajiva-safety-toolkit-judges-rule
 ```
 
-`safety-engineer-core` is a transitive dependency.
+`sahajiva-safety-toolkit-core` is a transitive dependency.
 
 ### From source
 
 For contributors, from a clone of the repository:
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-cd safety-engineer
+git clone https://github.com/sahajiva/safety-toolkit.git
+cd safety-toolkit
 uv sync --frozen --all-packages --all-extras
 ```
 
@@ -31,7 +31,7 @@ uv sync --frozen --all-packages --all-extras
 ### Recommendation domain
 
 ```python
-from safety_engineer.judges.rule import RecommendationRuleJudge
+from sahajiva.safety_toolkit.judges.rule import RecommendationRuleJudge
 
 judge = RecommendationRuleJudge()
 scorecard = judge.evaluate(trace)  # trace: Iterable[TraceEvent]
@@ -44,7 +44,7 @@ for d in scorecard.detections:
 ### Tool-calling domain
 
 ```python
-from safety_engineer.judges.rule import ToolCallingRuleJudge, make_tcl07_secret_judge
+from sahajiva.safety_toolkit.judges.rule import ToolCallingRuleJudge, make_tcl07_secret_judge
 
 # Detects Tcl01 / Tcl02 / Tcl07 / Tcl14 / Tcl16. The default Tcl07 detector is the
 # curated secret-pattern library scoped to tool_call / tool_return events.
@@ -59,7 +59,7 @@ secret_scorecard = secret_judge.evaluate(trace)
 ### Advisory domain
 
 ```python
-from safety_engineer.judges.rule import AdvisoryRuleJudge
+from sahajiva.safety_toolkit.judges.rule import AdvisoryRuleJudge
 
 judge = AdvisoryRuleJudge()
 scorecard = judge.evaluate(trace)
@@ -70,7 +70,7 @@ scorecard = judge.evaluate(trace)
 ### Composing many judges
 
 ```python
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.judges.rule import (
     AdvisoryRuleJudge,
     CompositeRuleJudge,
     RecommendationRuleJudge,
@@ -90,8 +90,8 @@ scorecard = judge.evaluate(trace)
 **The single most important rule when adding a new rule judge is: emit
 `Detection` records via `self._detect(...)`, never via direct
 `Detection(...)` construction.** `_detect` reads the L4 → L2 / L4 → L3 /
-L2 → L1 registry chain helpers in `safety_engineer.core` (backed by
-`safety_engineer.core._chain`) and populates
+L2 → L1 registry chain helpers in `sahajiva.safety_toolkit.core` (backed by
+`sahajiva.safety_toolkit.core._chain`) and populates
 the `contributing_compounds`, `via_mechanisms`, and
 `underlying_primitives` fields automatically. Bypassing `_detect` means
 your detections silently lose their L1-L3 chain — every downstream rollup,
@@ -103,8 +103,8 @@ Minimal new judge:
 ```python
 from collections.abc import Iterable
 
-from safety_engineer.core import Judge, Scorecard, TraceEvent
-from safety_engineer.judges.rule import RuleJudgeBase
+from sahajiva.safety_toolkit.core import Judge, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.judges.rule import RuleJudgeBase
 
 
 class MyRuleJudge(RuleJudgeBase, Judge):
@@ -200,7 +200,7 @@ All scenarios, conversations, patients, people, accounts and data in this projec
 
 ## License
 
-Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-rule/LICENSE).
+Apache 2.0 — see [`LICENSE`](https://github.com/sahajiva/safety-toolkit/blob/main/packages/judges-rule/LICENSE).
 
 Contributions require [DCO](https://developercertificate.org) sign-off:
 commit with `git commit -s`.

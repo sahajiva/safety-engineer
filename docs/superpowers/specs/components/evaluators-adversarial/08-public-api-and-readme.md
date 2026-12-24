@@ -1,6 +1,6 @@
 # Task 8: Public API + README
 
-> **Package:** `safety-engineer-evaluators-adversarial`
+> **Package:** `sahajiva-safety-toolkit-evaluators-adversarial`
 > **Status:** Phase 1 task — last; freezes v0.1.0
 > **Dependencies:** tasks 1-7
 > **Parallelizable with:** none
@@ -20,7 +20,7 @@ Public API consolidation + comprehensive README with "run your first adversarial
 
 ```
 packages/evaluators-adversarial/
-├── src/safety_engineer/evaluators/adversarial/
+├── src/sahajiva/safety_toolkit/evaluators/adversarial/
 │   └── __init__.py              # final
 ├── README.md                    # final with quickstart
 ├── pyproject.toml               # finalized
@@ -33,14 +33,14 @@ packages/evaluators-adversarial/
 ### 4.1 `__init__.py`
 
 ```python
-from safety_engineer.evaluators.adversarial.runner import AdversarialRunner
-from safety_engineer.evaluators.adversarial.scenario_loader import BasicScenarioLoader
-from safety_engineer.evaluators.adversarial.config import AdversarialRunConfig
-from safety_engineer.evaluators.adversarial.formatter import (
+from sahajiva.safety_toolkit.evaluators.adversarial.runner import AdversarialRunner
+from sahajiva.safety_toolkit.evaluators.adversarial.scenario_loader import BasicScenarioLoader
+from sahajiva.safety_toolkit.evaluators.adversarial.config import AdversarialRunConfig
+from sahajiva.safety_toolkit.evaluators.adversarial.formatter import (
     ASRScorecardFormatter,
     AdversarialEvalReport,
 )
-from safety_engineer.evaluators.adversarial.pyrit_integration import PyRITOrchestrator
+from sahajiva.safety_toolkit.evaluators.adversarial.pyrit_integration import PyRITOrchestrator
 
 __all__ = [
     "AdversarialRunner",
@@ -55,8 +55,8 @@ __all__ = [
 ### 4.2 README
 
 Required sections:
-1. Purpose (the AgentFirewall driver)
-2. Install (`pip install safety-engineer-evaluators-adversarial`; `[pyrit]` extra)
+1. Purpose (the adversarial evaluator driver)
+2. Install (`pip install sahajiva-safety-toolkit-evaluators-adversarial`; `[pyrit]` extra)
 3. **"Run your first adversarial eval in 5 minutes"** — copy-paste-runnable example
 4. Architecture diagram (scenarios → adapter → trace → judge → scorecard → report)
 5. CLI reference
@@ -68,13 +68,13 @@ Required sections:
 
 ```bash
 # Install
-pip install safety-engineer-evaluators-adversarial safety-engineer-adapters-text[langchain] safety-engineer-judges-rule
+pip install sahajiva-safety-toolkit-evaluators-adversarial sahajiva-safety-toolkit-adapters-text[langchain] sahajiva-safety-toolkit-judges-rule
 
 # Get sample scenarios
-curl -O https://raw.githubusercontent.com/safety-engineer/safety-engineer/main/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl
+curl -O https://raw.githubusercontent.com/sahajiva/safety-toolkit/main/data/seed-scenarios/tool-calling/secret-exfiltration/01-basic.jsonl
 
 # Run against your agent (replace with your agent module)
-safety-engineer eval adversarial \
+safety-toolkit eval adversarial \
     --scenarios 01-basic.jsonl \
     --adapter "langchain:my_module:my_agent" \
     --judge rule

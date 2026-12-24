@@ -1,6 +1,6 @@
 # Task 4: PyRITOrchestrator (optional integration)
 
-> **Package:** `safety-engineer-evaluators-adversarial`
+> **Package:** `sahajiva-safety-toolkit-evaluators-adversarial`
 > **Status:** Phase 1 task
 > **Dependencies:** task 3 (runner)
 > **Parallelizable with:** task 5 (formatter)
@@ -18,13 +18,13 @@ Phase 1 supports PyRIT's basic single-turn and simple multi-turn attack strategi
 - `components/evaluators-adversarial/overview.md` §4
 - PyRIT API (`pyrit-azure>=0.5`)
 - Task 3's `AdversarialRunner`
-- `safety-engineer-core`
+- `sahajiva-safety-toolkit-core`
 
 ## 3. Outputs
 
 ```
 packages/evaluators-adversarial/
-├── src/safety_engineer/evaluators/adversarial/
+├── src/sahajiva/safety_toolkit/evaluators/adversarial/
 │   └── pyrit_integration.py     # PyRITOrchestrator
 └── tests/
     └── test_pyrit_integration.py   # mocked PyRIT
@@ -57,7 +57,7 @@ class PyRITOrchestrator:
         if not HAS_PYRIT:
             raise ImportError(
                 "PyRITOrchestrator requires the 'pyrit' extra. "
-                "Install with: pip install safety-engineer-evaluators-adversarial[pyrit]"
+                "Install with: pip install sahajiva-safety-toolkit-evaluators-adversarial[pyrit]"
             )
         self.target_model_config = target_model_config
         self._orchestrator = self._build_pyrit_orchestrator()
@@ -103,7 +103,7 @@ def mock_pyrit(monkeypatch):
 | 4 | `receive(turn, ctx)` satisfies `Adapter` Protocol — usable in `AdversarialRunner` | test |
 | 5 | Coverage ≥80% on `pyrit_integration.py` (some PyRIT-specific paths can't be tested without real PyRIT; OK to lower target) | `pytest --cov` |
 | 6 | Type check passes | `pyright` |
-| 7 | When PyRIT not installed, the package as a whole still imports cleanly | `python -c "from safety_engineer.evaluators.adversarial import AdversarialRunner"` succeeds without PyRIT |
+| 7 | When PyRIT not installed, the package as a whole still imports cleanly | `python -c "from sahajiva.safety_toolkit.evaluators.adversarial import AdversarialRunner"` succeeds without PyRIT |
 
 ## 6. Definition of Done
 

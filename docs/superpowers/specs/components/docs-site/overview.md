@@ -57,7 +57,7 @@ docs.sahajiva.org/
 └── /llms-full.txt                 # auto-generated full content
 ```
 
-Footer everywhere: **"Powered by safety-engineer — try the docs over MCP"** → links to `/community/connect-via-mcp` with the `mcp.sahajiva.org` setup snippet.
+Footer everywhere: **"Powered by safety-toolkit — try the docs over MCP"** → links to `/community/connect-via-mcp` with the `mcp.sahajiva.org` setup snippet.
 
 ## 3. Repo layout
 
@@ -82,7 +82,7 @@ apps/docs-site/
 │   │       ├── research/
 │   │       └── community/
 │   ├── components/
-│   │   └── MCPFooter.astro        # the "Powered by safety-engineer" footer
+│   │   └── MCPFooter.astro        # the "Powered by safety-toolkit" footer
 │   └── lib/
 │       └── llms-txt-generator.ts  # build-time llms.txt generation
 ├── tests/
@@ -120,7 +120,7 @@ Coverage target: not measured (Astro/TS site; we measure build success + link in
 
 | Phase | What changes |
 |---|---|
-| **Phase 1** | Full site at launch with: landing, quickstart, concepts, reference (per package), 3 demo notebooks, llms.txt; "Powered by safety-engineer" footer |
+| **Phase 1** | Full site at launch with: landing, quickstart, concepts, reference (per package), 3 demo notebooks, llms.txt; "Powered by safety-toolkit" footer |
 | Phase 2 | Analytics (Plausible) integration |
 | Phase 3 | Per-domain guides |
 | Phase 5 | i18n (likely Japanese first) |
@@ -130,7 +130,7 @@ Coverage target: not measured (Astro/TS site; we measure build success + link in
 The docs site **documents** the taxonomy; it doesn't reason about it programmatically (that's `apps/docs-mcp`'s job). Specific content:
 
 - `/concepts/taxonomy` is the public-facing version of `TAXONOMY-layer1-primitives.md` through `TAXONOMY-layer4-advisory.md`, restructured for readability
-- Code examples on `/reference/*` reference `safety_engineer.core.taxonomy` (`ActionId`, `L2StateId`, etc.) so consumers see typed examples
+- Code examples on `/reference/*` reference `sahajiva.safety_toolkit.core.taxonomy` (`ActionId`, `L2StateId`, etc.) so consumers see typed examples
 - `/demos/*` use real L4 actions in detection examples
 
 The taxonomy markdown docs in `TAXONOMY-*.md` are the source of truth; the docs site renders them with cross-linking + nicer typography. Don't rewrite the taxonomy on the docs site — link to (or include via Astro content collections) the canonical markdown.
@@ -161,7 +161,7 @@ Total: 9 tasks, ~25h. Tasks 2-7 partially parallelizable but content authoring t
 6. No broken internal links
 7. `/llms.txt` and `/llms-full.txt` accessible and well-formed
 8. Pagefind search returns relevant results for common queries ("taxonomy", "judge", "adapter", "MCP", "scenarios")
-9. "Powered by safety-engineer — try via MCP" footer present on every page; links to working `mcp.sahajiva.org`
+9. "Powered by safety-toolkit — try via MCP" footer present on every page; links to working `mcp.sahajiva.org`
 10. Mobile-responsive (Starlight handles this by default; verify with Lighthouse)
 11. Lighthouse scores: Performance ≥90, Accessibility ≥95, Best Practices ≥95, SEO ≥95
 12. No in-scope TODOs

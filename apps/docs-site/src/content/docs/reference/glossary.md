@@ -1,6 +1,6 @@
 ---
 title: Glossary
-description: One-line definitions of the terms used across the Safety Engineer docs, from adapter to trace.
+description: One-line definitions of the terms used across the Safety Toolkit docs, from adapter to trace.
 sidebar:
   order: 80
 ---

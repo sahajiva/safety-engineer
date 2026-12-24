@@ -5,7 +5,7 @@
 Please do not open a public issue for a security problem.
 
 Report it through GitHub private vulnerability reporting:
-[open a private report](https://github.com/sahajiva/safety-engineer/security/advisories/new)
+[open a private report](https://github.com/sahajiva/safety-toolkit/security/advisories/new)
 (the **Security** tab, then **Report a vulnerability**), or by email to
 [security@sahajiva.org](mailto:security@sahajiva.org) if you cannot use GitHub.
 

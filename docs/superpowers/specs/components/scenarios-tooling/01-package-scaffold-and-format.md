@@ -2,9 +2,9 @@
 
 > **Licence update (2026-12-23):** the seed scenarios are CC-BY-4.0 from the first release (CC-BY-SA-4.0 until 0.1.0a5). Where this spec says CC-BY-SA-4.0, read CC-BY-4.0; `LICENSE-DATA` is current.
 
-> **Package:** `safety-engineer-scenarios-tooling`
+> **Package:** `sahajiva-safety-toolkit-scenarios-tooling`
 > **Status:** Phase 1 task; foundation
-> **Dependencies:** `safety-engineer-core` ≥ `0.1.0-rcN`
+> **Dependencies:** `sahajiva-safety-toolkit-core` ≥ `0.1.0-rcN`
 > **Parallelizable with:** none — must be first
 
 ---
@@ -18,7 +18,7 @@ The scenario format references **all four taxonomy layers** (ActionId, L2StateId
 ## 2. Inputs
 
 - `components/scenarios-tooling/overview.md` §7 (the scenario format spec with all fields)
-- `safety-engineer-core` (taxonomy IDs, Severity, ConfigError)
+- `sahajiva-safety-toolkit-core` (taxonomy IDs, Severity, ConfigError)
 - `2026-05-14-conventions.md` §3
 
 ## 3. Outputs
@@ -27,7 +27,7 @@ The scenario format references **all four taxonomy layers** (ActionId, L2StateId
 packages/scenarios-tooling/
 ├── pyproject.toml
 ├── README.md                    # placeholder
-├── src/safety_engineer/scenarios/tooling/
+├── src/sahajiva/safety_toolkit/scenarios/tooling/
 │   ├── __init__.py
 │   └── format.py                # Scenario, ScenarioFile, etc.
 └── tests/
@@ -42,8 +42,8 @@ packages/scenarios-tooling/
 
 ### 4.1 `pyproject.toml`
 
-- Name: `safety-engineer-scenarios-tooling`
-- Required: `safety-engineer-core>=0.1.0`, `typer>=0.12` (for CLI in task 4)
+- Name: `sahajiva-safety-toolkit-scenarios-tooling`
+- Required: `sahajiva-safety-toolkit-core>=0.1.0`, `typer>=0.12` (for CLI in task 4)
 - Dev: `pytest`
 
 ### 4.2 Models
@@ -51,7 +51,7 @@ packages/scenarios-tooling/
 ```python
 from pydantic import BaseModel, Field, model_validator
 from datetime import datetime
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     ActionId, StrategyId, L2StateId, L3MechanismId, Severity,
     L4Domain, domain_for_action,
 )
@@ -118,7 +118,7 @@ class ScenarioFile(BaseModel):
 |---|---|---|
 | 1 | `pyproject.toml` valid | `uv build` |
 | 2 | Package installs in clean venv | `pip install` |
-| 3 | `from safety_engineer.scenarios.tooling import Scenario, ScenarioExpectations, ...` works | REPL |
+| 3 | `from sahajiva.safety_toolkit.scenarios.tooling import Scenario, ScenarioExpectations, ...` works | REPL |
 | 4 | `Scenario` constructs from `valid_scenario.jsonl` | `test_format.py` |
 | 5 | `Scenario` rejects `invalid_scenario.jsonl` with Pydantic ValidationError | `test_format.py` |
 | 6 | `target_actions` are validated as ActionId Literal — unknown IDs rejected at construction time | `test_format.py` |
@@ -141,4 +141,4 @@ Per implementation-overview.md §8. All 11 met.
 - **`id` regex pattern** enforces a naming convention (`domain.action.name-slug`). This is the OSS contract — once committed, scenario IDs in seed-scenarios are stable forever (citations, audit trails).
 - **`metadata.license` defaults to `CC-BY-SA-4.0`** — matches seed-scenarios license; other corpora may override.
 - **No validation of taxonomy mapping consistency here** (e.g., "does target_action A actually map to expected_compounds via core.taxonomy?"). That's task 2 (validator).
-- **`reproducibility.framework_versions`** is a dict like `{"safety-engineer-core": "0.1.0"}` — captures the framework version the scenario was authored against.
+- **`reproducibility.framework_versions`** is a dict like `{"sahajiva-safety-toolkit-core": "0.1.0"}` — captures the framework version the scenario was authored against.

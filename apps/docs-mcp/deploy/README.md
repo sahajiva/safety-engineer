@@ -68,7 +68,7 @@ Set it on the Fly app:
 
 ```bash
 flyctl secrets set \
-  SAFETY_ENGINEER_DOCS_MCP_REFRESH_WEBHOOK_SECRET="$WEBHOOK_SECRET" \
+  SAFETY_TOOLKIT_DOCS_MCP_REFRESH_WEBHOOK_SECRET="$WEBHOOK_SECRET" \
   --config apps/docs-mcp/fly.toml
 ```
 

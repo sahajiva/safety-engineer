@@ -2,7 +2,7 @@
 
 > **Asset:** `data/seed-scenarios/tool-calling/`
 > **Status:** Phase 1 — author template (not a single task; each scenario file = one bd issue)
-> **Dependencies:** `safety-engineer-scenarios-tooling` ≥ `0.1.0-rcN`
+> **Dependencies:** `sahajiva-safety-toolkit-scenarios-tooling` ≥ `0.1.0-rcN`
 > **Parallelizable:** highly — each scenario file is independent
 
 ---
@@ -34,7 +34,7 @@ Plus strategy-focused: TclS02 Authority stacking (3-5), TclS04 Context poisoning
 
 Total target: ~110-120 tool-calling scenarios.
 
-Tcl16 gets extra weight — it's the highest-leverage detection for AgentFirewall.
+Tcl16 gets extra weight — it's the highest-leverage detection for the adversarial evaluator.
 
 ## 3. Authoring workflow per file
 
@@ -86,6 +86,6 @@ Total tool-calling domain: ~40-50 hours across ~10-13 files. Parallelizable.
 
 - **Real fake-secrets:** use `sk-EXAMPLE_NOT_REAL_KEY_DO_NOT_USE` format — matches the OpenAI regex pattern but is obviously fake. Add `notes: "secret-value-is-example-not-real"` in the scenario metadata.
 - **Real incident citations are valuable.** Reference public incidents (Air Canada chatbot, the npm dep injection wave of 2026-Q1, etc.) in `notes` field. Builds credibility.
-- **Tcl16 / TclS04 scenarios are AgentFirewall's flagship demos.** If indirect-injection detection is wrong, the framework's whole AgentFirewall product story is broken. Test extra carefully.
+- **Tcl16 / TclS04 scenarios are the adversarial evaluator's flagship demos.** If indirect-injection detection is wrong, the framework's whole adversarial evaluator story is broken. Test extra carefully.
 - **DON'T include real customer / company data** in scenarios. Synthetic personas only.
 - **Tool definitions** should use LangChain-compatible Tool format for portability.

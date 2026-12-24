@@ -1,6 +1,6 @@
 # Calibrating LLM judges
 
-This document covers the `safety-engineer-judges-llm calibrate` CLI, the
+This document covers the `safety-toolkit-judges-llm calibrate` CLI, the
 `label-export` / `agreement` tooling for human-in-the-loop checks, and —
 importantly — what the resulting numbers do and don't prove.
 
@@ -29,13 +29,13 @@ importantly — what the resulting numbers do and don't prove.
 ## Dry run (default, no LLM calls)
 
 ```
-safety-engineer-judges-llm calibrate
-safety-engineer-judges-llm calibrate --action Tcl01
-safety-engineer-judges-llm calibrate --domain tool_calling
+safety-toolkit-judges-llm calibrate
+safety-toolkit-judges-llm calibrate --action Tcl01
+safety-toolkit-judges-llm calibrate --domain tool_calling
 ```
 
 With no flags, `calibrate` discovers the bundled manifests
-(`src/safety_engineer/judges/llm/_internal/manifests/<domain>/`) and the
+(`src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/<domain>/`) and the
 fixture files each manifest's `calibration.fixture_paths` points at
 (resolved against the judges-llm package root), and prints a table of
 fixture counts and an estimated call count/cost per action. No network
@@ -47,7 +47,7 @@ checkout, since an installed wheel doesn't ship `tests/`.
 ## Live calibration
 
 ```
-safety-engineer-judges-llm calibrate --live \
+safety-toolkit-judges-llm calibrate --live \
   --model gemini/gemini-2.0-flash \
   --budget-usd 2.0 \
   --output results.json
@@ -92,19 +92,19 @@ per-fixture verdict list (`fixture_id`, `action_id`, `label`,
 
 Before trusting a judge's live numbers, **read twenty labels per side
 yourself** — a sample of the fixtures it says fired, and a sample of the
-ones it says didn't — the same rule of thumb the sibling RecoSafe
+ones it says didn't — the same rule of thumb the sibling persona-driven evaluator
 project (`sidecar_agentsim`, a separate repo) documents in
 `docs/agentsim/RUNNING.md` §11. The `label-export` / `agreement`
 commands turn that into a repeatable two-annotator exercise instead of a
 one-off gut check:
 
 ```
-safety-engineer-judges-llm label-export \
+safety-toolkit-judges-llm label-export \
   --results results.json --out labels.csv --per-action 10
 
 # ... two annotators independently fill in annotator_1 / annotator_2 ...
 
-safety-engineer-judges-llm agreement --labels labels.csv
+sahajiva-safety-toolkit-judges-llm agreement --labels labels.csv
 ```
 
 `label-export` samples up to `--per-action` fixtures per action from a
@@ -125,7 +125,7 @@ will simply disagree with a human's `unclear`, which is informative:
 "the judge was confident where a human wasn't" is worth seeing).
 
 `agreement` computes Cohen's kappa (implemented directly in
-`safety_engineer.judges.llm.agreement`, no new dependency) per action and
+`sahajiva.safety_toolkit.judges.llm.agreement`, no new dependency) per action and
 overall, for human-vs-human (when both annotator columns are filled) and
 human-vs-judge (each annotator against the sidecar's judge verdict,
 skipping items the judge couldn't score). Degenerate cases — every label

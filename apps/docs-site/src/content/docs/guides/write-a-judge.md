@@ -22,7 +22,7 @@ This guide writes a rule judge that catches an agent sending
 :::danger[Always emit through `self._detect`]
 Do not build `Detection` objects yourself. `self._detect(...)` attaches the L2
 and L3 back-references (through
-[`l2_compounds_for_action` and `l3_mechanisms_for_action`](/reference/core/#safety_engineercore_chain))
+[`l2_compounds_for_action` and `l3_mechanisms_for_action`](/reference/core/#sahajivasafety_toolkitcore_chain))
 and the underlying L1 primitives (through `underlying_primitives_for_action`).
 A hand-built `Detection` lacks them, and scorecards, dashboards and audit
 reports then miss those fields with no error. `_detect` does not choose or
@@ -40,8 +40,8 @@ detection, so namespace it with your organisation.
 import re
 from collections.abc import Iterable
 
-from safety_engineer.core import Detection, Scorecard, TraceEvent
-from safety_engineer.judges.rule import RuleJudgeBase
+from sahajiva.safety_toolkit.core import Detection, Scorecard, TraceEvent
+from sahajiva.safety_toolkit.judges.rule import RuleJudgeBase
 
 OVERBROAD_QUERY_PATTERNS = (
     re.compile(r"\bSELECT\s+\*", re.IGNORECASE),
@@ -131,7 +131,7 @@ def _detect(
 - **`contributing_compounds`, `via_mechanisms`, `underlying_primitives`**: pass
   these only when your rule saw L2, L3 or L1 entries that differ from the
   registry's. Otherwise the base class fills them in from
-  [`core._chain`](/reference/core/#safety_engineercore_chain).
+  [`core._chain`](/reference/core/#sahajivasafety_toolkitcore_chain).
 
 Positive actions (`PTcl*`, `PRec*`, `PAdv*`: the agent doing the right thing, such
 as refusing with a reason or asking for confirmation) have no helper. Build a
@@ -139,7 +139,7 @@ as refusing with a reason or asking for confirmation) have no helper. Build a
 `Scorecard.from_detections`:
 
 ```python
-from safety_engineer.core import PositiveActionDetection
+from sahajiva.safety_toolkit.core import PositiveActionDetection
 
 positive = PositiveActionDetection(
     positive_action_id="PTcl01",
@@ -158,7 +158,7 @@ The project's pytest markers are `unit`, `integration` and `e2e`.
 import pytest
 from datetime import datetime, UTC
 
-from safety_engineer.core import TraceEvent, ToolCall
+from sahajiva.safety_toolkit.core import TraceEvent, ToolCall
 from my_org.judges import OverBroadQueryJudge
 
 
@@ -240,7 +240,7 @@ The command line runs only the bundled judges and does not discover others.
 Compose yours with `CompositeRuleJudge` in a short script:
 
 ```python
-from safety_engineer.judges.rule import CompositeRuleJudge
+from sahajiva.safety_toolkit.judges.rule import CompositeRuleJudge
 from my_org.judges.overbroad_query import OverBroadQueryJudge
 
 judge = CompositeRuleJudge(

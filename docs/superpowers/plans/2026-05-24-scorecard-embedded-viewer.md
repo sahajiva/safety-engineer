@@ -229,9 +229,9 @@ Expected: `Cannot find module '../../src/components/ScorecardViewer/types'`.
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * TypeScript mirror of safety_engineer.core Pydantic models.
+ * TypeScript mirror of sahajiva.safety_toolkit.core Pydantic models.
  *
- * Kept manually in sync with packages/core/src/safety_engineer/core/{schema,scorecard}.py
+ * Kept manually in sync with packages/core/src/sahajiva/safety_toolkit/core/{schema,scorecard}.py
  * (no codegen). The mirror is intentional: the viewer is read-only and
  * the surface is small, so a hand-maintained type file is simpler than
  * a build-time codegen pipeline.
@@ -354,7 +354,7 @@ git add apps/docs-site/src/components/ScorecardViewer/types.ts apps/docs-site/te
 git commit -s -m "feat(scorecard-viewer): TS types mirroring core Pydantic models (se-jzc task 2)
 
 Manual mirror (no codegen) of Scorecard/Detection/TraceEvent/Severity
-types from safety_engineer.core. Includes runtime isScorecard and
+types from sahajiva.safety_toolkit.core. Includes runtime isScorecard and
 isScorecardBundle type guards used by loaders to validate untrusted
 JSON before rendering."
 ```
@@ -2580,7 +2580,7 @@ export function ScorecardViewer(): JSX.Element {
 ```mdx
 ---
 title: Scorecard Viewer
-description: Paste a Safety Engineer scorecard JSON (or load a sample) and click through every detection to see the conversation turn that triggered it and the L4 → L3 → L2 → L1 taxonomy chain that explains why.
+description: Paste a Safety Toolkit scorecard JSON (or load a sample) and click through every detection to see the conversation turn that triggered it and the L4 → L3 → L2 → L1 taxonomy chain that explains why.
 ---
 
 import { ScorecardViewer } from '../../components/ScorecardViewer';

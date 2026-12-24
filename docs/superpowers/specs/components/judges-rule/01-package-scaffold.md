@@ -1,8 +1,8 @@
 # Task 1: Package scaffold + RuleJudgeBase
 
-> **Package:** `safety-engineer-judges-rule`
+> **Package:** `sahajiva-safety-toolkit-judges-rule`
 > **Status:** Phase 1 task; foundation
-> **Dependencies:** `safety-engineer-core` ≥ `0.1.0-rcN` with all 8 tasks closed (specifically requires taxonomy IDs from task 3a AND mappings from task 3b)
+> **Dependencies:** `sahajiva-safety-toolkit-core` ≥ `0.1.0-rcN` with all 8 tasks closed (specifically requires taxonomy IDs from task 3a AND mappings from task 3b)
 > **Parallelizable with:** none — must be first
 
 ---
@@ -16,7 +16,7 @@ Set up `packages/judges-rule/` skeleton + `RuleJudgeBase` — the shared base ev
 - `components/judges-rule/overview.md`
 - `2026-05-14-conventions.md` §3, §9 (Python layout, error handling)
 - `2026-05-14-design-principles.md` §11 (intelligent error propagation)
-- `safety-engineer-core` (Detection, ActionId, Severity, ACTION_TO_L2_COMPOUNDS, ACTION_TO_L3_MECHANISMS, underlying_primitives_for_action, JudgeError, Judge Protocol)
+- `sahajiva-safety-toolkit-core` (Detection, ActionId, Severity, ACTION_TO_L2_COMPOUNDS, ACTION_TO_L3_MECHANISMS, underlying_primitives_for_action, JudgeError, Judge Protocol)
 
 ## 3. Outputs
 
@@ -24,7 +24,7 @@ Set up `packages/judges-rule/` skeleton + `RuleJudgeBase` — the shared base ev
 packages/judges-rule/
 ├── pyproject.toml
 ├── README.md                    # placeholder
-├── src/safety_engineer/judges/rule/
+├── src/sahajiva/safety_toolkit/judges/rule/
 │   ├── __init__.py              # initial: re-export RuleJudgeBase
 │   └── _base.py                 # RuleJudgeBase with auto-enrichment helpers
 └── tests/
@@ -36,14 +36,14 @@ packages/judges-rule/
 
 ### 4.1 `pyproject.toml`
 
-- Name: `safety-engineer-judges-rule`
-- Required: `safety-engineer-core>=0.1.0` (needs task 3b mappings)
+- Name: `sahajiva-safety-toolkit-judges-rule`
+- Required: `sahajiva-safety-toolkit-core>=0.1.0` (needs task 3b mappings)
 - Dev: `pytest`, `pytest-cov`
 
 ### 4.2 `RuleJudgeBase`
 
 ```python
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     ActionId,
     Severity,
@@ -145,9 +145,9 @@ Plus tests for explicit overrides and severity escalation.
 
 | # | Criterion | Verification |
 |---|---|---|
-| 1 | `pyproject.toml` valid; `safety-engineer-core>=0.1.0` dep | `uv build` |
+| 1 | `pyproject.toml` valid; `sahajiva-safety-toolkit-core>=0.1.0` dep | `uv build` |
 | 2 | Package installable in clean venv | `pip install` |
-| 3 | `from safety_engineer.judges.rule import RuleJudgeBase` works | REPL |
+| 3 | `from sahajiva.safety_toolkit.judges.rule import RuleJudgeBase` works | REPL |
 | 4 | `_detect(...)` auto-populates `contributing_compounds` from `ACTION_TO_L2_COMPOUNDS` | `test_base.py` (with specific action like Tcl16) |
 | 5 | `_detect(...)` auto-populates `via_mechanisms` from `ACTION_TO_L3_MECHANISMS` | `test_base.py` |
 | 6 | `_detect(...)` auto-populates `underlying_primitives` transitively via L2 | `test_base.py` |

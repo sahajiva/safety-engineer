@@ -4,7 +4,7 @@
 
 **Goal:** Ship `packages/scorecard-exporters/` — the shared `ScorecardExporter` Protocol, `ExportResult` data carrier, `ExporterError` hierarchy, and `export_all()` fan-out helper that the four vendor exporters (Langfuse, Phoenix, OTel, deepeval) will build on. Pure data + protocol; no vendor SDK imports.
 
-**Architecture:** New Python package added to the uv workspace. Follows the established pattern of the other `packages/*` packages: PEP 420 namespace under `safety_engineer.scorecard_exporters`, hatchling build, ruff + pyright strict, pytest with ≥90% coverage gate. Depends on `safety-engineer-core` v0.1.0a1 for `Scorecard`, `Detection`, `TraceEvent`, and the `core.errors` hierarchy.
+**Architecture:** New Python package added to the uv workspace. Follows the established pattern of the other `packages/*` packages: PEP 420 namespace under `sahajiva.safety_toolkit.scorecard_exporters`, hatchling build, ruff + pyright strict, pytest with ≥90% coverage gate. Depends on `sahajiva-safety-toolkit-core` v0.1.0a1 for `Scorecard`, `Detection`, `TraceEvent`, and the `core.errors` hierarchy.
 
 **Tech Stack:** Python 3.12, uv workspace, hatchling, pydantic v2 (already a transitive dep via core), pyright strict, ruff, pytest. No vendor SDKs.
 
@@ -20,7 +20,7 @@ packages/scorecard-exporters/
 ├── README.md                                                   # placeholder; full README in a follow-up
 ├── LICENSE                                                     # Apache 2.0 (copy from packages/core/LICENSE)
 ├── src/
-│   └── safety_engineer/
+│   └── sahajiva/safety_toolkit/
 │       └── scorecard_exporters/
 │           ├── __init__.py                                     # re-export ScorecardExporter, ExportResult, ExportError, export_all
 │           ├── base.py                                         # ScorecardExporter Protocol + ExportResult model
@@ -38,16 +38,16 @@ packages/scorecard-exporters/
         └── sample_scorecard.py                                 # shared fixture: small but realistic Scorecard
 ```
 
-Files that change together stay together. `base.py` (Protocol + ExportResult) is together because callers always import them as a pair. `errors.py` is separate so the four vendor exporters can `from safety_engineer.scorecard_exporters.errors import ExporterAuthError` without pulling in the Protocol body.
+Files that change together stay together. `base.py` (Protocol + ExportResult) is together because callers always import them as a pair. `errors.py` is separate so the four vendor exporters can `from sahajiva.safety_toolkit.scorecard_exporters.errors import ExporterAuthError` without pulling in the Protocol body.
 
-**Core errors integration:** rather than duplicating the error hierarchy, this package's `ExporterError` subclasses extend `safety_engineer.core.errors.SafetyEngineerError`. The `ErrorCode` Literal in core needs five new entries (`E1100`–`E1104`). That's an additive change to core, requires bumping core to `0.1.0a2`.
+**Core errors integration:** rather than duplicating the error hierarchy, this package's `ExporterError` subclasses extend `sahajiva.safety_toolkit.core.errors.SafetyToolkitError`. The `ErrorCode` Literal in core needs five new entries (`E1100`–`E1104`). That's an additive change to core, requires bumping core to `0.1.0a2`.
 
 ---
 
 ## Task 1: Bump core to add `E1100`–`E1104` ExporterError codes
 
 **Files:**
-- Modify: `packages/core/src/safety_engineer/core/errors.py`
+- Modify: `packages/core/src/sahajiva/safety_toolkit/core/errors.py`
 - Modify: `packages/core/pyproject.toml` (version bump 0.1.0a1 → 0.1.0a2)
 - Modify: `packages/core/CHANGELOG.md`
 - Modify: `packages/core/tests/test_errors.py`
@@ -59,7 +59,7 @@ In `packages/core/tests/test_errors.py`, add at the bottom:
 ```python
 def test_exporter_error_codes_in_registry() -> None:
     """ExportError codes E1100-E1104 are part of the public ErrorCode registry."""
-    from safety_engineer.core.errors import ErrorCode
+    from sahajiva.safety_toolkit.core.errors import ErrorCode
     expected = {"E1100", "E1101", "E1102", "E1103", "E1104"}
     actual = set(ErrorCode.__args__)
     assert expected.issubset(actual), f"missing: {expected - actual}"
@@ -76,11 +76,11 @@ Expected: FAIL with `AssertionError: missing: {'E1100', 'E1101', 'E1102', 'E1103
 
 - [ ] **Step 3: Add the new codes to `ErrorCode` Literal**
 
-In `packages/core/src/safety_engineer/core/errors.py`, find the `ErrorCode` Literal and extend it:
+In `packages/core/src/sahajiva/safety_toolkit/core/errors.py`, find the `ErrorCode` Literal and extend it:
 
 ```python
 ErrorCode = Literal[
-    "E1000",  # SafetyEngineerError catch-all
+    "E1000",  # SafetyToolkitError catch-all
     "E1001",  # TraceValidationError
     "E1002",  # AdapterError
     "E1003",  # JudgeError
@@ -125,7 +125,7 @@ In `packages/core/CHANGELOG.md`, add at the top under `## [Unreleased]` → move
 - [ ] **Step 6: Commit**
 
 ```bash
-git add packages/core/src/safety_engineer/core/errors.py packages/core/pyproject.toml packages/core/CHANGELOG.md packages/core/tests/test_errors.py
+git add packages/core/src/sahajiva/safety_toolkit/core/errors.py packages/core/pyproject.toml packages/core/CHANGELOG.md packages/core/tests/test_errors.py
 git commit -s -m "feat(core): add E1100-E1104 ExporterError codes for scorecard-exporters
 
 Additive ErrorCode registry extension for the new scorecard-exporters
@@ -140,9 +140,9 @@ package landing under bd issue se-832. Bumps core to 0.1.0a2."
 - Create: `packages/scorecard-exporters/pyproject.toml`
 - Create: `packages/scorecard-exporters/LICENSE` (copy from `packages/core/LICENSE`)
 - Create: `packages/scorecard-exporters/README.md`
-- Create: `packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/__init__.py` (empty for now; populated in task 6)
-- Create: `packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/py.typed` (empty file)
-- Create: `packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/_internal/__init__.py` (empty)
+- Create: `packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/__init__.py` (empty for now; populated in task 6)
+- Create: `packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/py.typed` (empty file)
+- Create: `packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/_internal/__init__.py` (empty)
 - Create: `packages/scorecard-exporters/tests/conftest.py` (empty)
 
 - [ ] **Step 1: Create `pyproject.toml`**
@@ -154,14 +154,14 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safety-engineer-scorecard-exporters"
+name = "sahajiva-safety-toolkit-scorecard-exporters"
 version = "0.1.0a0"
 description = "Shared ScorecardExporter contract used by the per-vendor scorecard-exporter packages."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{ name = "Safety Engineer" }]
+authors = [{ name = "Safety Toolkit" }]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: Apache Software License",
@@ -170,7 +170,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "safety-engineer-core>=0.1.0a2",
+  "sahajiva-safety-toolkit-core>=0.1.0a2",
   "pydantic>=2.0",
 ]
 
@@ -183,18 +183,18 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sahajiva/safety-engineer"
-Repository = "https://github.com/sahajiva/safety-engineer"
+Homepage = "https://github.com/sahajiva/safety-toolkit"
+Repository = "https://github.com/sahajiva/safety-toolkit"
 
 [tool.uv.sources]
-safety-engineer-core = { workspace = true }
+sahajiva-safety-toolkit-core = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/safety_engineer/scorecard_exporters"]
+packages = ["src/sahajiva/safety_toolkit/scorecard_exporters"]
 sources = ["src"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"src/safety_engineer/scorecard_exporters/py.typed" = "safety_engineer/scorecard_exporters/py.typed"
+"src/sahajiva/safety_toolkit/scorecard_exporters/py.typed" = "sahajiva/safety_toolkit/scorecard_exporters/py.typed"
 
 [tool.pyright]
 include = ["src", "tests"]
@@ -215,7 +215,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config -q --cov=safety_engineer.scorecard_exporters --cov-fail-under=90"
+addopts = "--strict-markers --strict-config -q --cov=sahajiva.safety_toolkit.scorecard_exporters --cov-fail-under=90"
 markers = [
   "unit: hermetic unit tests",
 ]
@@ -231,13 +231,13 @@ cp packages/core/LICENSE packages/scorecard-exporters/LICENSE
 
 ```markdown
 <!-- packages/scorecard-exporters/README.md -->
-# safety-engineer-scorecard-exporters
+# sahajiva-safety-toolkit-scorecard-exporters
 
-Shared `ScorecardExporter` contract used by the per-vendor scorecard-exporter packages (`safety-engineer-exporters-langfuse`, `safety-engineer-exporters-phoenix`, `safety-engineer-exporters-otel`, `safety-engineer-exporters-deepeval`).
+Shared `ScorecardExporter` contract used by the per-vendor scorecard-exporter packages (`sahajiva-safety-toolkit-exporters-langfuse`, `sahajiva-safety-toolkit-exporters-phoenix`, `sahajiva-safety-toolkit-exporters-otel`, `sahajiva-safety-toolkit-exporters-deepeval`).
 
 This package has zero vendor dependencies. It defines the Protocol every concrete exporter implements + a tiny `export_all()` helper that fans a single `Scorecard` out to multiple backends.
 
-See [the design doc](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/2026-05-24-scorecard-interpretability-design.md) for context.
+See [the design doc](https://github.com/sahajiva/safety-toolkit/blob/main/docs/superpowers/specs/2026-05-24-scorecard-interpretability-design.md) for context.
 
 ## License
 
@@ -247,11 +247,11 @@ Apache 2.0 — see [LICENSE](./LICENSE).
 - [ ] **Step 4: Create namespace files (empty stubs; populated in later tasks)**
 
 ```bash
-mkdir -p packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/_internal
+mkdir -p packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/_internal
 mkdir -p packages/scorecard-exporters/tests
-touch packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/__init__.py
-touch packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/py.typed
-touch packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/_internal/__init__.py
+touch packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/__init__.py
+touch packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/py.typed
+touch packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/_internal/__init__.py
 touch packages/scorecard-exporters/tests/conftest.py
 ```
 
@@ -267,12 +267,12 @@ cd packages/scorecard-exporters
 UV_INDEX_URL=https://pypi.org/simple uv build
 ```
 
-Expected: `Successfully built dist/safety_engineer_scorecard_exporters-0.1.0a0-py3-none-any.whl` + matching sdist.
+Expected: `Successfully built dist/sahajiva_safety_toolkit_scorecard_exporters-0.1.0a0-py3-none-any.whl` + matching sdist.
 
-- [ ] **Step 6: Verify namespace package layout (no `__init__.py` at `safety_engineer/`)**
+- [ ] **Step 6: Verify namespace package layout (no `__init__.py` at `sahajiva/safety_toolkit/`)**
 
 ```bash
-ls packages/scorecard-exporters/src/safety_engineer/
+ls packages/scorecard-exporters/src/sahajiva/safety_toolkit/
 ```
 
 Expected: `scorecard_exporters` (one entry, no `__init__.py`).
@@ -283,7 +283,7 @@ Expected: `scorecard_exporters` (one entry, no `__init__.py`).
 git add packages/scorecard-exporters/
 git commit -s -m "feat(scorecard-exporters): scaffold package (se-832 task 2)
 
-PEP 420 namespace package under safety_engineer.scorecard_exporters,
+PEP 420 namespace package under sahajiva.safety_toolkit.scorecard_exporters,
 hatchling build, ruff + pyright strict, pytest with --cov-fail-under=90.
 Empty Protocol + errors + fan_out modules; populated in subsequent
 commits."
@@ -294,7 +294,7 @@ commits."
 ## Task 3: Implement `ExporterError` hierarchy
 
 **Files:**
-- Create: `packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/errors.py`
+- Create: `packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/errors.py`
 - Create: `packages/scorecard-exporters/tests/test_errors.py`
 
 - [ ] **Step 1: Write failing tests for the four error classes**
@@ -308,8 +308,8 @@ from __future__ import annotations
 
 import pytest
 
-from safety_engineer.core.errors import SafetyEngineerError
-from safety_engineer.scorecard_exporters.errors import (
+from sahajiva.safety_toolkit.core.errors import SafetyToolkitError
+from sahajiva.safety_toolkit.scorecard_exporters.errors import (
     ExporterAuthError,
     ExporterError,
     ExporterMappingError,
@@ -320,9 +320,9 @@ from safety_engineer.scorecard_exporters.errors import (
 
 @pytest.mark.unit
 class TestExporterErrorHierarchy:
-    def test_exporter_error_is_safety_engineer_error(self) -> None:
+    def test_exporter_error_is_safety_toolkit_error(self) -> None:
         err = ExporterError(vendor="langfuse")
-        assert isinstance(err, SafetyEngineerError)
+        assert isinstance(err, SafetyToolkitError)
         assert err.error_code == "E1100"
         assert err.vendor == "langfuse"
 
@@ -359,19 +359,19 @@ cd packages/scorecard-exporters
 UV_INDEX_URL=https://pypi.org/simple uv run pytest tests/test_errors.py -v
 ```
 
-Expected: FAIL with `ModuleNotFoundError: No module named 'safety_engineer.scorecard_exporters.errors'`.
+Expected: FAIL with `ModuleNotFoundError: No module named 'sahajiva.safety_toolkit.scorecard_exporters.errors'`.
 
 - [ ] **Step 3: Implement the error hierarchy**
 
 ```python
-# packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/errors.py
+# packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/errors.py
 # SPDX-License-Identifier: Apache-2.0
 
 """Exporter error hierarchy.
 
 Every exporter failure is a typed subclass of :class:`ExporterError` with a
 stable ``error_code`` from the ``E1100``-``E1199`` range registered in
-:mod:`safety_engineer.core.errors`. Vendor name is required so callers can
+:mod:`sahajiva.safety_toolkit.core.errors`. Vendor name is required so callers can
 attribute failures across multi-exporter fan-outs.
 """
 
@@ -379,10 +379,10 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
-from safety_engineer.core.errors import ErrorCode, SafetyEngineerError
+from sahajiva.safety_toolkit.core.errors import ErrorCode, SafetyToolkitError
 
 
-class ExporterError(SafetyEngineerError):
+class ExporterError(SafetyToolkitError):
     """Catch-all base for scorecard-exporter failures.
 
     Subclasses narrow the failure mode (auth, network, mapping, partial).
@@ -460,7 +460,7 @@ Expected: 5 passed.
 - [ ] **Step 5: Run pyright on the new module**
 
 ```bash
-UV_INDEX_URL=https://pypi.org/simple uv run pyright src/safety_engineer/scorecard_exporters/errors.py
+UV_INDEX_URL=https://pypi.org/simple uv run pyright src/sahajiva/safety_toolkit/scorecard_exporters/errors.py
 ```
 
 Expected: `0 errors, 0 warnings, 0 informations`.
@@ -468,13 +468,13 @@ Expected: `0 errors, 0 warnings, 0 informations`.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/errors.py packages/scorecard-exporters/tests/test_errors.py
+git add packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/errors.py packages/scorecard-exporters/tests/test_errors.py
 git commit -s -m "feat(scorecard-exporters): add ExporterError hierarchy (se-832 task 3)
 
 Five typed subclasses (ExporterError E1100, ExporterAuthError E1101,
 ExporterNetworkError E1102, ExporterMappingError E1103,
 ExporterPartialFailure E1104) all descending from
-core.errors.SafetyEngineerError. Each carries vendor; mapping carries
+core.errors.SafetyToolkitError. Each carries vendor; mapping carries
 detection_index; partial-failure carries the per-detection error list."
 ```
 
@@ -483,7 +483,7 @@ detection_index; partial-failure carries the per-detection error list."
 ## Task 4: Implement `ScorecardExporter` Protocol + `ExportResult` model
 
 **Files:**
-- Create: `packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/base.py`
+- Create: `packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/base.py`
 - Create: `packages/scorecard-exporters/tests/test_base.py`
 - Create: `packages/scorecard-exporters/tests/fixtures/sample_scorecard.py`
 
@@ -498,7 +498,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     Scorecard,
     SeverityWeights,
@@ -576,8 +576,8 @@ from typing import Any
 
 import pytest
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters.base import (
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters.base import (
     ExportResult,
     ScorecardExporter,
 )
@@ -646,12 +646,12 @@ class TestExportResult:
 UV_INDEX_URL=https://pypi.org/simple uv run pytest tests/test_base.py -v
 ```
 
-Expected: `ModuleNotFoundError: No module named 'safety_engineer.scorecard_exporters.base'`.
+Expected: `ModuleNotFoundError: No module named 'sahajiva.safety_toolkit.scorecard_exporters.base'`.
 
 - [ ] **Step 4: Implement Protocol + ExportResult**
 
 ```python
-# packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/base.py
+# packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/base.py
 # SPDX-License-Identifier: Apache-2.0
 
 """ScorecardExporter Protocol + ExportResult data carrier.
@@ -672,7 +672,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from safety_engineer.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
 
 
 class ExportResult(BaseModel):
@@ -719,7 +719,7 @@ class ScorecardExporter(Protocol):
 
 ```bash
 UV_INDEX_URL=https://pypi.org/simple uv run pytest tests/test_base.py -v
-UV_INDEX_URL=https://pypi.org/simple uv run pyright src/safety_engineer/scorecard_exporters/base.py
+UV_INDEX_URL=https://pypi.org/simple uv run pyright src/sahajiva/safety_toolkit/scorecard_exporters/base.py
 ```
 
 Expected: 5 passed; pyright `0 errors, 0 warnings`.
@@ -727,7 +727,7 @@ Expected: 5 passed; pyright `0 errors, 0 warnings`.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/base.py packages/scorecard-exporters/tests/test_base.py packages/scorecard-exporters/tests/fixtures/
+git add packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/base.py packages/scorecard-exporters/tests/test_base.py packages/scorecard-exporters/tests/fixtures/
 git commit -s -m "feat(scorecard-exporters): add ScorecardExporter Protocol + ExportResult (se-832 task 4)
 
 Structural Protocol + Pydantic data carrier (frozen, extra=forbid).
@@ -740,7 +740,7 @@ exporter packages to reuse."
 ## Task 5: Implement `export_all` fan-out helper
 
 **Files:**
-- Create: `packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/fan_out.py`
+- Create: `packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/fan_out.py`
 - Create: `packages/scorecard-exporters/tests/test_fan_out.py`
 
 - [ ] **Step 1: Write failing tests**
@@ -756,10 +756,10 @@ from collections.abc import Iterable
 
 import pytest
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters.base import ExportResult
-from safety_engineer.scorecard_exporters.errors import ExporterNetworkError
-from safety_engineer.scorecard_exporters.fan_out import export_all
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters.base import ExportResult
+from sahajiva.safety_toolkit.scorecard_exporters.errors import ExporterNetworkError
+from sahajiva.safety_toolkit.scorecard_exporters.fan_out import export_all
 
 from tests.fixtures.sample_scorecard import sample_scorecard
 
@@ -849,12 +849,12 @@ class TestExportAll:
 UV_INDEX_URL=https://pypi.org/simple uv run pytest tests/test_fan_out.py -v
 ```
 
-Expected: `ModuleNotFoundError: No module named 'safety_engineer.scorecard_exporters.fan_out'`.
+Expected: `ModuleNotFoundError: No module named 'sahajiva.safety_toolkit.scorecard_exporters.fan_out'`.
 
 - [ ] **Step 3: Implement `export_all`**
 
 ```python
-# packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/fan_out.py
+# packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/fan_out.py
 # SPDX-License-Identifier: Apache-2.0
 
 """export_all() helper.
@@ -870,9 +870,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 
-from safety_engineer.core import Scorecard, TraceEvent
-from safety_engineer.scorecard_exporters.base import ExportResult, ScorecardExporter
-from safety_engineer.scorecard_exporters.errors import ExporterError
+from sahajiva.safety_toolkit.core import Scorecard, TraceEvent
+from sahajiva.safety_toolkit.scorecard_exporters.base import ExportResult, ScorecardExporter
+from sahajiva.safety_toolkit.scorecard_exporters.errors import ExporterError
 
 
 def export_all(
@@ -920,7 +920,7 @@ def export_all(
 
 ```bash
 UV_INDEX_URL=https://pypi.org/simple uv run pytest tests/test_fan_out.py -v
-UV_INDEX_URL=https://pypi.org/simple uv run pyright src/safety_engineer/scorecard_exporters/fan_out.py
+UV_INDEX_URL=https://pypi.org/simple uv run pyright src/sahajiva/safety_toolkit/scorecard_exporters/fan_out.py
 ```
 
 Expected: 4 passed; pyright `0 errors`.
@@ -928,7 +928,7 @@ Expected: 4 passed; pyright `0 errors`.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/fan_out.py packages/scorecard-exporters/tests/test_fan_out.py
+git add packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/fan_out.py packages/scorecard-exporters/tests/test_fan_out.py
 git commit -s -m "feat(scorecard-exporters): add export_all() fan-out helper (se-832 task 5)
 
 Single Scorecard -> N exporters. ExporterError subclasses captured as
@@ -942,7 +942,7 @@ all exporters see the same iterable."
 ## Task 6: Wire the public API in `__init__.py`
 
 **Files:**
-- Modify: `packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/__init__.py`
+- Modify: `packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/__init__.py`
 - Create: `packages/scorecard-exporters/tests/test_public_api.py`
 
 - [ ] **Step 1: Write the failing public-API contract test**
@@ -950,13 +950,13 @@ all exporters see the same iterable."
 ```python
 # packages/scorecard-exporters/tests/test_public_api.py
 # SPDX-License-Identifier: Apache-2.0
-"""Locks the public API surface of safety_engineer.scorecard_exporters."""
+"""Locks the public API surface of sahajiva.safety_toolkit.scorecard_exporters."""
 
 from __future__ import annotations
 
 import pytest
 
-import safety_engineer.scorecard_exporters as pkg
+import sahajiva.safety_toolkit.scorecard_exporters as pkg
 
 EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
     {
@@ -984,7 +984,7 @@ def test_every_symbol_is_importable_from_package() -> None:
 
 
 @pytest.mark.unit
-def test_safety_engineer_namespace_has_no_dunder_init() -> None:
+def test_safety_toolkit_namespace_has_no_dunder_init() -> None:
     """PEP 420 namespace package invariant."""
     from pathlib import Path
 
@@ -1005,29 +1005,29 @@ Expected: 3 failures (`__all__` empty, attributes missing).
 - [ ] **Step 3: Populate `__init__.py` with re-exports**
 
 ```python
-# packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/__init__.py
+# packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/__init__.py
 # SPDX-License-Identifier: Apache-2.0
 
-"""Public API for ``safety_engineer.scorecard_exporters``.
+"""Public API for ``sahajiva.safety_toolkit.scorecard_exporters``.
 
 Shared Protocol + error hierarchy + fan-out helper that the per-vendor
 exporter packages (langfuse, phoenix, otel, deepeval) build on. This
 package has zero vendor SDK dependencies -- it only knows about
-:mod:`safety_engineer.core`.
+:mod:`sahajiva.safety_toolkit.core`.
 """
 
-from safety_engineer.scorecard_exporters.base import (
+from sahajiva.safety_toolkit.scorecard_exporters.base import (
     ExportResult,
     ScorecardExporter,
 )
-from safety_engineer.scorecard_exporters.errors import (
+from sahajiva.safety_toolkit.scorecard_exporters.errors import (
     ExporterAuthError,
     ExporterError,
     ExporterMappingError,
     ExporterNetworkError,
     ExporterPartialFailure,
 )
-from safety_engineer.scorecard_exporters.fan_out import export_all
+from sahajiva.safety_toolkit.scorecard_exporters.fan_out import export_all
 
 __all__ = [
     "ExportResult",
@@ -1060,7 +1060,7 @@ Expected: 12+ passed, coverage ≥90% on `scorecard_exporters/*`.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add packages/scorecard-exporters/src/safety_engineer/scorecard_exporters/__init__.py packages/scorecard-exporters/tests/test_public_api.py
+git add packages/scorecard-exporters/src/sahajiva/safety_toolkit/scorecard_exporters/__init__.py packages/scorecard-exporters/tests/test_public_api.py
 git commit -s -m "feat(scorecard-exporters): wire public API + lock contract test (se-832 task 6)
 
 Re-exports the 8 public symbols (ScorecardExporter, ExportResult, 5
@@ -1082,7 +1082,7 @@ cd <repo-root>
 UV_INDEX_URL=https://pypi.org/simple uv lock
 ```
 
-Expected: `Added safety-engineer-scorecard-exporters v0.1.0a0` line in output.
+Expected: `Added sahajiva-safety-toolkit-scorecard-exporters v0.1.0a0` line in output.
 
 - [ ] **Step 2: Verify every package still passes its tests**
 
@@ -1117,7 +1117,7 @@ UV_INDEX_URL=https://pypi.org/simple uv run ruff check src/ tests/
 UV_INDEX_URL=https://pypi.org/simple uv run ruff format --check src/ tests/
 UV_INDEX_URL=https://pypi.org/simple uv run pytest -q
 UV_INDEX_URL=https://pypi.org/simple uv build
-ls src/safety_engineer/
+ls src/sahajiva/safety_toolkit/
 ```
 
 Expected:

@@ -30,7 +30,7 @@ users are expected to:
 ## Reporting
 
 Report conduct problems privately through GitHub:
-[open a private report](https://github.com/sahajiva/safety-engineer/security/advisories/new)
+[open a private report](https://github.com/sahajiva/safety-toolkit/security/advisories/new)
 and start the title with "Conduct", or email
 [security@sahajiva.org](mailto:security@sahajiva.org) with "Conduct" in the subject. Reports are visible only to repository
 maintainers and the people they add. For abuse on GitHub itself you can also

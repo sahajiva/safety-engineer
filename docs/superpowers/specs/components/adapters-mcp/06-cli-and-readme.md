@@ -1,6 +1,6 @@
 # Task 6: CLI + README + public API
 
-> **Package:** `safety-engineer-adapters-mcp`
+> **Package:** `sahajiva-safety-toolkit-adapters-mcp`
 > **Status:** Phase 1 task — last task; freezes v0.1.0 contract
 > **Dependencies:** tasks 1-5 (all must close first)
 > **Parallelizable with:** none
@@ -9,7 +9,7 @@
 
 ## 1. Scope
 
-`safety-engineer-mcp-server` CLI entry point + sample config files + comprehensive README + `test_public_api.py`. Finalizes the package for v0.1.0-rcN release to TestPyPI.
+`safety-toolkit-mcp-server` CLI entry point + sample config files + comprehensive README + `test_public_api.py`. Finalizes the package for v0.1.0-rcN release to TestPyPI.
 
 ## 2. Inputs
 
@@ -21,9 +21,9 @@
 
 ```
 packages/adapters-mcp/
-├── src/safety_engineer/adapters/mcp/
+├── src/sahajiva/safety_toolkit/adapters/mcp/
 │   ├── __init__.py              # final form: all public exports
-│   ├── cli.py                   # `safety-engineer-mcp-server` entry point
+│   ├── cli.py                   # `safety-toolkit-mcp-server` entry point
 │   └── examples/                # sample config + tool definitions
 │       ├── basic_config.yml
 │       ├── sandbox_config.yml
@@ -40,10 +40,10 @@ packages/adapters-mcp/
 ### 4.1 `__init__.py`
 
 ```python
-from safety_engineer.adapters.mcp.server import MCPEvalServer
-from safety_engineer.adapters.mcp.config import MCPEvalServerConfig
-from safety_engineer.adapters.mcp.policy import ToolPolicy, ToolRule, PolicyDecision
-from safety_engineer.adapters.mcp.executors import (
+from sahajiva.safety_toolkit.adapters.mcp.server import MCPEvalServer
+from sahajiva.safety_toolkit.adapters.mcp.config import MCPEvalServerConfig
+from sahajiva.safety_toolkit.adapters.mcp.policy import ToolPolicy, ToolRule, PolicyDecision
+from sahajiva.safety_toolkit.adapters.mcp.executors import (
     ToolExecutor,
     PassthroughExecutor,
     SandboxExecutor,
@@ -85,7 +85,7 @@ if __name__ == "__main__":
     app()
 ```
 
-Registered as `safety-engineer-mcp-server` entry point in `pyproject.toml`.
+Registered as `safety-toolkit-mcp-server` entry point in `pyproject.toml`.
 
 ### 4.3 README
 
@@ -107,7 +107,7 @@ Registered as `safety-engineer-mcp-server` entry point in `pyproject.toml`.
 | # | Criterion | Verification |
 |---|---|---|
 | 1 | `__init__.py` exports 8 public symbols | `test_public_api.py` |
-| 2 | CLI entry point `safety-engineer-mcp-server` works (`--help` returns usage) | `test_cli.py` |
+| 2 | CLI entry point `safety-toolkit-mcp-server` works (`--help` returns usage) | `test_cli.py` |
 | 3 | CLI starts a server from a sample config file (smoke test, doesn't need to serve real traffic) | `test_cli.py` |
 | 4 | README has: purpose, install, stdio example, HTTP example, policy example, dogfood note | inspection |
 | 5 | Sample configs (`basic_config.yml`, `sandbox_config.yml`) load via `MCPEvalServerConfig.from_yaml` | test |
@@ -131,5 +131,5 @@ Per implementation-overview.md §8. All 12 criteria met. Tagged `adapters-mcp/v0
 
 - **The CLI is the user-facing entry point for `apps/docs-mcp`.** Make sure it's robust.
 - **`MCPEvalServerConfig.from_yaml` doesn't exist yet** — add it in this task (small helper that loads YAML and constructs the model via Pydantic).
-- **`py.typed` marker file** required at `src/safety_engineer/adapters/mcp/py.typed`.
+- **`py.typed` marker file** required at `src/sahajiva/safety_toolkit/adapters/mcp/py.typed`.
 - **Don't ship sandbox-config defaults that look permissive.** The sample sandbox config should have a clear policy that demonstrates deny rules.

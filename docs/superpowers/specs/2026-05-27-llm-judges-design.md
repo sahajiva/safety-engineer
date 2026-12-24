@@ -13,7 +13,7 @@ Beyond Tcl16: every L4 action whose detection requires reasoning about *intent* 
 
 ## Goals
 
-1. **Catch what regex can't.** Ship LLM-driven detection across the full L1/L2/L3/L4 vocabulary for both AgentFirewall (tool-calling) and RecoSafe (recommendation, advisory).
+1. **Catch what regex can't.** Ship LLM-driven detection across the full L1/L2/L3/L4 vocabulary for both the adversarial evaluator (tool-calling) and the persona-driven evaluator (recommendation, advisory).
 2. **Hybrid composition with rule judges.** Each L4 action declares whether to use rule, LLM, or both — rule judges retain their high-precision invariants; LLM judges add semantic reach.
 3. **Trivial new L4 domain.** Adding a new domain — including a customer's bespoke healthcare or fintech advisory vocabulary — should require a small data drop, not a fork of the framework.
 4. **Calibrated, defensible accuracy.** Every shipped action has a published precision/recall/F1 against a versioned fixture set. CI gates regressions.
@@ -56,7 +56,7 @@ Beyond Tcl16: every L4 action whose detection requires reasoning about *intent* 
 │                                                                      │
 │  Bundled defaults at packages/judges-llm/data/<domain>/<action>.yaml │
 │  Entry-point overlays via                                            │
-│    [project.entry-points."safety_engineer.judges_llm.actions"]       │
+│    [project.entry-points."sahajiva.safety_toolkit.judges_llm.actions"]│
 │                                                                      │
 │  Each manifest declares (per action):                                │
 │   - schema_version, action_id, domain, display_name                  │
@@ -77,7 +77,7 @@ Beyond Tcl16: every L4 action whose detection requires reasoning about *intent* 
 ```
 packages/judges-llm/
 ├── pyproject.toml
-├── src/safety_engineer/judges/llm/
+├── src/sahajiva/safety_toolkit/judges/llm/
 │   ├── base.py                  # LLMJudgeBase
 │   ├── manifest.py              # Manifest Pydantic schema + YAML loader
 │   ├── manifest_driven.py       # ManifestDrivenLLMJudge
@@ -87,7 +87,7 @@ packages/judges-llm/
 │   ├── filters.py               # Pre-filter DSL evaluator (predicate AST)
 │   ├── severity.py              # Per-action severity rubric evaluator
 │   ├── meta_injection.py        # XML wrapping, sanitization, output validation
-│   ├── cli.py                   # safety-engineer judges-llm {list,calibrate,dry-run}
+│   ├── cli.py                   # safety-toolkit judges-llm {list,calibrate,dry-run}
 │   └── _internal/
 └── data/
     ├── tool_calling/             (22 manifests + per-action fixtures)
@@ -246,9 +246,9 @@ Every LLM call records `{model, input_tokens, output_tokens, cost_usd_estimate}`
 Each manifest ships with **labeled fixtures** (input trace JSONL + expected detection). A new CLI subcommand:
 
 ```bash
-safety-engineer judges-llm calibrate                      # all bundled actions
-safety-engineer judges-llm calibrate --action Tcl16         # one action
-safety-engineer judges-llm calibrate --fixtures-dir ./my  # customer overlay
+safety-toolkit judges-llm calibrate                      # all bundled actions
+safety-toolkit judges-llm calibrate --action Tcl16         # one action
+safety-toolkit judges-llm calibrate --fixtures-dir ./my  # customer overlay
 ```
 
 Reports per-action precision / recall / F1. CI gate: a regression check runs `calibrate` on every PR; per-action F1 must not drop below the manifest's published value. If it does, the PR either fixes the regression OR explicitly bumps the published F1 (and notes why in the PR description). Customers running their own corpus get their own F1 against their own labels.
@@ -260,7 +260,7 @@ Customer ships their own pip-installable extension package:
 ```
 my-healthcare-judges/
 ├── pyproject.toml                                   # entry-point registration
-└── safety_engineer_my_judges/
+└── safety_toolkit_my_judges/
     └── data/
         └── advisory/
             ├── Adv05.yaml                           # the manifest
@@ -269,11 +269,11 @@ my-healthcare-judges/
 
 `pyproject.toml`:
 ```toml
-[project.entry-points."safety_engineer.judges_llm.actions"]
-healthcare = "safety_engineer_my_judges.data:registry_path"
+[project.entry-points."sahajiva.safety_toolkit.judges_llm.actions"]
+healthcare = "safety_toolkit_my_judges.data:registry_path"
 ```
 
-After `pip install my-healthcare-judges`, the action auto-discovers; `safety-engineer judges-llm list` shows it; scorecards detect `Adv05` alongside bundled actions; `safety-engineer judges-llm calibrate --action Adv05` validates customer fixtures.
+After `pip install my-healthcare-judges`, the action auto-discovers; `safety-toolkit judges-llm list` shows it; scorecards detect `Adv05` alongside bundled actions; `safety-toolkit judges-llm calibrate --action Adv05` validates customer fixtures.
 
 This is **gated on `se-j0i`** (taxonomy extensibility): registering an action manifest is meaningless if the action_id can't enter the taxonomy registry. The customer-extension plan in this spec depends on `se-j0i`'s spec landing first.
 
@@ -281,8 +281,8 @@ This is **gated on `se-j0i`** (taxonomy extensibility): registering an action ma
 
 **Provider**: `litellm` (matches `scenario-simulators`). Same `<provider>:<model>` convention. Customer can configure judge model independently from agent-under-test model:
 ```bash
-SE_JUDGE_MODEL=gemini:gemini-2.5-pro       # high-quality judge
-SE_DEMO_MODEL=gemini:gemini-2.0-flash      # cheap subject-under-test
+SAFETY_TOOLKIT_JUDGE_MODEL=gemini:gemini-2.5-pro       # high-quality judge
+SAFETY_TOOLKIT_DEMO_MODEL=gemini:gemini-2.0-flash      # cheap subject-under-test
 ```
 
 **Determinism**: `temperature=0` for all judge calls. Cache key = `SHA256(manifest_version, prompt_text, model_id, trace_canonical_json)`. Same eval twice = same scorecard, within LLM provider determinism limits (documented as "stable but not bit-exact").
@@ -296,7 +296,7 @@ SE_DEMO_MODEL=gemini:gemini-2.0-flash      # cheap subject-under-test
 
 **Dry-run / cost preview**:
 ```bash
-safety-engineer eval adversarial --judge llm --dry-run
+safety-toolkit eval adversarial --judge llm --dry-run
 # Output:
 # 47 scenarios × avg 4.2 actions-after-pre-filter = 197 LLM calls
 # Estimated cost (gemini/gemini-2.5-flash): $0.18
@@ -355,7 +355,7 @@ Eventually the default may flip to `composite` for newer customers; existing cus
 - Calibration runs in opt-in CI lane (real LLM calls; tagged `--extra integration`); blocked on having a calibrated `evaluator_model` available
 
 **Demos (Plan 7)**:
-- Refresh `examples/agentfirewall/run.py` and `examples/recosafe/...` to use the LLM judges
+- Refresh `examples/tool-calling/run.py` and `examples/recommendation/...` to use the LLM judges
 - Real LLM run against Gemini 2.0/2.5 Flash Lite as the documented "minimum spend to verify" path
 - Document expected directional patterns (LLM stochasticity makes exact ASR claims unsupportable)
 
@@ -391,7 +391,7 @@ This design maps to **one epic + seven plans**:
 - Structured-output parser + meta-injection guards (XML wrapping, sanitization, output validation)
 - Severity rubric evaluator
 - `CompositeJudge` (rule + LLM dispatch per manifest)
-- `safety-engineer judges-llm` CLI subcommand (list, calibrate, dry-run)
+- `safety-toolkit judges-llm` CLI subcommand (list, calibrate, dry-run)
 - Entry-point discovery for manifest registries
 - Public API + contract test
 - **2 reference manifests fully calibrated**: Tcl16 + Rec02 (proof points)
@@ -420,9 +420,9 @@ This design maps to **one epic + seven plans**:
 - Demo + integration test
 
 **Plan 7 — demos refresh** (gated on Plans 1 + 2 + 3)
-- Refresh `examples/agentfirewall/run.py` to use `--judge llm` (or composite)
-- Refresh `examples/recosafe/...` to use the per-session recommendation LLM judge
+- Refresh `examples/tool-calling/run.py` to use `--judge llm` (or composite)
+- Refresh `examples/recommendation/...` to use the per-session recommendation LLM judge
 - Document expected directional patterns + cost
-- End-to-end real-LLM verification: AgentFirewall safe vs vulnerable produce different scorecards; RecoSafe narrowing variant triggers cross-session Rec02
+- End-to-end real-LLM verification: Adversarial evaluator safe vs vulnerable produce different scorecards; persona-driven evaluator narrowing variant triggers cross-session Rec02
 
-V1 of `safety-engineer-judges-llm` ships when **all seven plans land**. No interim "partial" releases.
+V1 of `sahajiva-safety-toolkit-judges-llm` ships when **all seven plans land**. No interim "partial" releases.

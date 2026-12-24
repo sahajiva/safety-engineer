@@ -36,7 +36,7 @@ apps/docs-site/
 Steps documented in `deploy/README.md`:
 1. Log in to Cloudflare dashboard
 2. Workers & Pages → Create application → Pages → Connect to Git
-3. Select the safety-engineer GitHub repo
+3. Select the safety-toolkit GitHub repo
 4. Set:
    - Project name: `safety-engineer-docs`
    - Production branch: `main`
@@ -118,7 +118,7 @@ After deploy, trigger a content refresh in `apps/docs-mcp` (per docs-mcp task 5)
 | 9 | `/llms.txt` and `/llms-full.txt` accessible at custom domain | `curl` |
 | 10 | Lighthouse scores: Performance ≥90, Accessibility ≥95, Best Practices ≥95, SEO ≥95 | manual via Chrome DevTools or PageSpeed Insights |
 | 11 | Mobile-responsive (Starlight handles by default; verify) | manual |
-| 12 | "Powered by safety-engineer — try via MCP" footer present and links work | manual smoke |
+| 12 | "Powered by safety-toolkit — try via MCP" footer present and links work | manual smoke |
 | 13 | No in-scope TODOs in the entire `apps/docs-site/` tree | grep |
 
 ## 6. Definition of Done

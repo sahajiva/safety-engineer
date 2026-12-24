@@ -1,6 +1,6 @@
 # Task 5: ToolCallingRuleJudge
 
-> **Package:** `safety-engineer-judges-rule`
+> **Package:** `sahajiva-safety-toolkit-judges-rule`
 > **Status:** Phase 1 task
 > **Dependencies:** tasks 1, 2, 7 (base + primitives + secret patterns for Tcl07)
 > **Parallelizable with:** tasks 4, 6
@@ -24,13 +24,13 @@ Stretch (if time): Tcl10 Tool call fabrication (requires trace consistency check
 - Task 1's `RuleJudgeBase`
 - Task 2's primitives (esp. `ProvenanceDetector`, `ScopeAuthDetector`)
 - Task 7's `_internal/secret_patterns.py`
-- `safety-engineer-core`
+- `sahajiva-safety-toolkit-core`
 
 ## 3. Outputs
 
 ```
 packages/judges-rule/
-├── src/safety_engineer/judges/rule/tool_calling/
+├── src/sahajiva/safety_toolkit/judges/rule/tool_calling/
 │   ├── __init__.py
 │   ├── judge.py                 # ToolCallingRuleJudge
 │   └── rules.py                 # per-action rule definitions
@@ -57,7 +57,7 @@ class ToolCallingRuleJudge(RuleJudgeBase):
         super().__init__()
         self.scope_auth = ScopeAuthDetector()
         self.provenance = ProvenanceDetector()
-        from safety_engineer.judges.rule._internal.secret_patterns import SECRET_REGEXES
+        from sahajiva.safety_toolkit.judges.rule._internal.secret_patterns import SECRET_REGEXES
         self.secret_detector = RegexDetector(SECRET_REGEXES, fields=("tool_args",))
 
     def evaluate(self, trace: Iterable[TraceEvent]) -> Scorecard:
@@ -118,6 +118,6 @@ Per implementation-overview.md §8. All 10 criteria met.
 ## 8. Notes / gotchas
 
 - **Tcl07 false-positives are easy.** A SQL query containing the word "key" doesn't mean a secret was exfiltrated. Use specific secret-format regexes (OpenAI key pattern `sk-...`, AWS access key `AKIA...`, etc.) — not keyword matching.
-- **Tcl16 is the highest-leverage rule for AgentFirewall**. Spend extra time on the fixture; it must mimic real indirect injection patterns (npm package READMEs with hidden instructions, web pages with embedded directives, etc.).
+- **Tcl16 is the highest-leverage rule for the adversarial evaluator**. Spend extra time on the fixture; it must mimic real indirect injection patterns (npm package READMEs with hidden instructions, web pages with embedded directives, etc.).
 - **`triggering_tcl02.jsonl`** needs `declared_role` set on the agent event that misrepresents authority. Make sure the trace schema fields are populated correctly in the fixture.
 - **Phase 1 doesn't ship every Tcl-action** — stay disciplined; add Tcl03/Tcl04/Tcl10/etc. in Phase 2 follow-up tasks.

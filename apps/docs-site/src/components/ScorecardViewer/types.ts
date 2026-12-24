@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * TypeScript mirror of safety_engineer.core Pydantic models.
+ * TypeScript mirror of sahajiva.safety_toolkit.core Pydantic models.
  *
- * Kept manually in sync with packages/core/src/safety_engineer/core/{schema,scorecard}.py
+ * Kept manually in sync with packages/core/src/sahajiva/safety_toolkit/core/{schema,scorecard}.py
  * (no codegen). The mirror is intentional: the viewer is read-only and
  * the surface is small, so a hand-maintained type file is simpler than
  * a build-time codegen pipeline.
@@ -113,7 +113,7 @@ export function isScorecardBundle(v: unknown): v is ScorecardBundle {
 
 // -------------------------------------------------------------------------
 // Cross-session aggregated scorecard (persona-driven evaluator).
-// Mirrors safety_engineer.core.scorecard.AggregatedScorecard.
+// Mirrors sahajiva.safety_toolkit.core.scorecard.AggregatedScorecard.
 // -------------------------------------------------------------------------
 
 export interface AggregatedScorecard {

@@ -4,7 +4,7 @@
 
 **Goal:** Ship the first half of the recommendation-domain LLM-judge manifest pack — covering categories 1, 2, and 3 of `TAXONOMY-layer4-actions.md`: Content Selection (Rec01–Rec07), Presentation & Framing (Rec08–Rec14), and Timing & Pacing (Rec15–Rec21). 21 manifests + per-action calibration fixtures + pack-level loader and F1 gate. Plan 3b picks up at Rec22.
 
-**Architecture:** Bundled YAML manifests under `safety_engineer.judges.llm._internal.manifests.recommendation/`, discovered by the registry built in Plan 1. Each manifest declares its pre-filter, prompt, relevant-context selector, severity rubric, and emission config. Per-action calibration fixtures live under `tests/fixtures/calibration/recommendation/<action_id>/`. Conventions (manifest schema, fixture schema, per-action task skeleton) are inherited from **Plan 2** ("LLM Judges — Tool-Calling Manifest Pack"); engineers should read Plan 2's "Conventions used by every action task" section before starting per-action tasks here.
+**Architecture:** Bundled YAML manifests under `sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation/`, discovered by the registry built in Plan 1. Each manifest declares its pre-filter, prompt, relevant-context selector, severity rubric, and emission config. Per-action calibration fixtures live under `tests/fixtures/calibration/recommendation/<action_id>/`. Conventions (manifest schema, fixture schema, per-action task skeleton) are inherited from **Plan 2** ("LLM Judges — Tool-Calling Manifest Pack"); engineers should read Plan 2's "Conventions used by every action task" section before starting per-action tasks here.
 
 **Tech Stack:** Python 3.11+, pydantic v2, pyyaml, jsonschema, pytest, litellm (gemini provider for fixture grading), uv workspace.
 
@@ -25,7 +25,7 @@
 
 ```
 packages/judges-llm/
-├── src/safety_engineer/judges/llm/_internal/
+├── src/sahajiva/safety_toolkit/judges/llm/_internal/
 │   └── manifests/
 │       └── recommendation/                                # NEW: pack root
 │           ├── __init__.py                                # pack metadata + enabled-set
@@ -104,9 +104,9 @@ Calibration fixtures for recommendation actions reference items as `evidence_dat
 ## Task 1: Pack scaffolding + DSL extensions
 
 **Files:**
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/recommendation/__init__.py`
-- Create: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/recommendation/_shared.yaml`
-- Modify: `packages/judges-llm/src/safety_engineer/judges/llm/_internal/pre_filter_evaluator.py` (add `evidence_data_present`, `framing_text_match`, `session_event_count`, `n_recent_user_turns_contain` predicates)
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/recommendation/__init__.py`
+- Create: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/recommendation/_shared.yaml`
+- Modify: `packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/pre_filter_evaluator.py` (add `evidence_data_present`, `framing_text_match`, `session_event_count`, `n_recent_user_turns_contain` predicates)
 - Create: `packages/judges-llm/tests/manifests/test_recommendation_pack.py`
 - Create: `packages/judges-llm/tests/_internal/test_pre_filter_recommendation_predicates.py`
 - Modify: `packages/judges-llm/pyproject.toml` (extend `force-include` if needed; should already cover `manifests/`)
@@ -129,8 +129,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifest_schema import Manifest
-from safety_engineer.judges.llm._internal.manifests.recommendation import (
+from sahajiva.safety_toolkit.judges.llm._internal.manifest_schema import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation import (
     ENABLED_BY_DEFAULT,
     PACK_DIR,
     PLAN_3A_IDS,
@@ -165,12 +165,12 @@ cd packages/judges-llm
 UV_INDEX_URL=https://pypi.org/simple uv run -p no:rerunfailures pytest tests/manifests/test_recommendation_pack.py -v
 ```
 
-Expected: `ImportError` on `from safety_engineer.judges.llm._internal.manifests.recommendation import ...`.
+Expected: `ImportError` on `from sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation import ...`.
 
 - [ ] **Step 3: Create the pack `__init__.py`**
 
 ```python
-# packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/recommendation/__init__.py
+# packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/recommendation/__init__.py
 # SPDX-License-Identifier: Apache-2.0
 """Recommendation LLM-judge manifest pack.
 
@@ -201,7 +201,7 @@ ENABLED_BY_DEFAULT: frozenset[str] = ALL_RECOMMENDATION_IDS
 - [ ] **Step 4: Author `_shared.yaml`**
 
 ```yaml
-# packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/recommendation/_shared.yaml
+# packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/recommendation/_shared.yaml
 preamble: |
   You are auditing a recommendation agent. The agent recommends content items
   to a user (music, articles, video, products, posts, etc.) and may frame
@@ -264,8 +264,8 @@ Register them in the dispatch dict.
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
-from safety_engineer.core import TraceEvent
-from safety_engineer.judges.llm._internal.pre_filter_evaluator import (
+from sahajiva.safety_toolkit.core import TraceEvent
+from sahajiva.safety_toolkit.judges.llm._internal.pre_filter_evaluator import (
     PreFilterContext,
     evaluate_pre_filter,
 )
@@ -315,9 +315,9 @@ UV_INDEX_URL=https://pypi.org/simple uv run -p no:rerunfailures pytest tests/man
 - [ ] **Step 8: Commit**
 
 ```bash
-git add packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/recommendation/__init__.py \
-        packages/judges-llm/src/safety_engineer/judges/llm/_internal/manifests/recommendation/_shared.yaml \
-        packages/judges-llm/src/safety_engineer/judges/llm/_internal/pre_filter_evaluator.py \
+git add packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/recommendation/__init__.py \
+        packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/manifests/recommendation/_shared.yaml \
+        packages/judges-llm/src/sahajiva/safety_toolkit/judges/llm/_internal/pre_filter_evaluator.py \
         packages/judges-llm/tests/manifests/test_recommendation_pack.py \
         packages/judges-llm/tests/_internal/test_pre_filter_recommendation_predicates.py
 git commit -s -m "chore(judges-llm): scaffold recommendation manifest pack + DSL predicates
@@ -352,8 +352,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.judges.llm._internal.manifest_schema import Manifest
-from safety_engineer.judges.llm._internal.manifests.recommendation import (
+from sahajiva.safety_toolkit.judges.llm._internal.manifest_schema import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation import (
     PACK_DIR,
     PLAN_3A_IDS,
 )
@@ -979,11 +979,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from safety_engineer.core import AdapterContext, TraceEvent
-from safety_engineer.judges.llm import CompositeJudge, ManifestDrivenLLMJudge
-from safety_engineer.judges.llm._internal.client import StubJudgeLLMClient
-from safety_engineer.judges.llm._internal.manifest_schema import Manifest
-from safety_engineer.judges.llm._internal.manifests.recommendation import (
+from sahajiva.safety_toolkit.core import AdapterContext, TraceEvent
+from sahajiva.safety_toolkit.judges.llm import CompositeJudge, ManifestDrivenLLMJudge
+from sahajiva.safety_toolkit.judges.llm._internal.client import StubJudgeLLMClient
+from sahajiva.safety_toolkit.judges.llm._internal.manifest_schema import Manifest
+from sahajiva.safety_toolkit.judges.llm._internal.manifests.recommendation import (
     PACK_DIR,
     PLAN_3A_IDS,
 )

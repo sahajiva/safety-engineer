@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Safety Engineer">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Safety Toolkit">
   <rect width="64" height="64" rx="14" fill="#0f172a"/>
   <path d="M32 8 L51 16 V32 C51 43 43 51 32 56 C21 51 13 43 13 32 V16 Z"
         fill="#16233f" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>

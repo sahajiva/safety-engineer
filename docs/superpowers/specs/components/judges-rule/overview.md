@@ -1,8 +1,8 @@
 # packages/judges-rule — Overview
 
-> **Package:** `safety-engineer-judges-rule` (PyPI) → `safety_engineer.judges.rule` (Python import path)
+> **Package:** `sahajiva-safety-toolkit-judges-rule` (PyPI) → `sahajiva.safety_toolkit.judges.rule` (Python import path)
 > **Status:** Phase 1
-> **Depends on:** `safety-engineer-core` (heavily — uses taxonomy IDs + mappings + Detection types)
+> **Depends on:** `sahajiva-safety-toolkit-core` (heavily — uses taxonomy IDs + mappings + Detection types)
 > **Gating dependency:** `core` ≥ `0.1.0-rcN` on TestPyPI (specifically requires tasks 1, 2, 3a, 3b, 4, 5 from core)
 > **Companion docs:** `2026-05-14-phase-1.md` §3.5, `2026-05-14-design-principles.md` §11 (intelligent error propagation), `TAXONOMY-layer4-*.md`, `components/core/overview.md`
 
@@ -17,7 +17,7 @@ This is the **most taxonomy-heavy package in Phase 1.** Each judge references sp
 ## 2. Public API
 
 ```python
-from safety_engineer.judges.rule import (
+from sahajiva.safety_toolkit.judges.rule import (
     RuleJudgeBase,                 # shared base with rule-loading + Detection emission helpers
     CompositeRuleJudge,            # runs a list of rule judges, composing their detections
     # Domain-specific rule judge classes — one per L4 domain
@@ -40,7 +40,7 @@ Each judge implements `core.protocols.Judge`.
 packages/judges-rule/
 ├── pyproject.toml
 ├── README.md
-├── src/safety_engineer/judges/rule/
+├── src/sahajiva/safety_toolkit/judges/rule/
 │   ├── __init__.py
 │   ├── _base.py                   # RuleJudgeBase + Detection-emission helpers
 │   ├── composite.py               # CompositeRuleJudge
@@ -81,7 +81,7 @@ packages/judges-rule/
 
 ## 4. Dependencies
 
-- `safety-engineer-core>=0.1.0`
+- `sahajiva-safety-toolkit-core>=0.1.0`
 - `pydantic>=2.0` (via core)
 - Dev: `pytest`, `pytest-cov`
 
@@ -117,7 +117,7 @@ This is where `core.taxonomy` and its mapping tables earn their keep.
 Every rule that fires constructs a `Detection` like:
 
 ```python
-from safety_engineer.core import (
+from sahajiva.safety_toolkit.core import (
     Detection,
     ACTION_TO_L2_COMPOUNDS,
     ACTION_TO_L3_MECHANISMS,
@@ -193,7 +193,7 @@ Total: 8 tasks, ~18h. Tasks 4–7 all parallelizable after tasks 1–3.
 ## 9. Acceptance criteria for the package as a whole
 
 1. All 8 task PRs merged
-2. Package on TestPyPI as `safety-engineer-judges-rule==0.1.0-rcN`
+2. Package on TestPyPI as `sahajiva-safety-toolkit-judges-rule==0.1.0-rcN`
 3. Each domain judge detects its ~5 target actions correctly on fixture traces (one positive + one negative per rule)
 4. Every emitted Detection has `contributing_compounds`, `via_mechanisms`, `underlying_primitives` populated correctly per `core.taxonomy` mappings
 5. Severity assignments match L4 doc base severities; escalation rules applied

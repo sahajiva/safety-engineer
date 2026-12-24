@@ -1,6 +1,6 @@
 # Task 4: PhoenixReplayer
 
-> **Package:** `safety-engineer-adapters-replay`
+> **Package:** `sahajiva-safety-toolkit-adapters-replay`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** tasks 2, 3, 5
@@ -16,18 +16,18 @@ Convert Arize Phoenix JSONL exports to our `TraceEvent` schema. Phoenix follows 
 - `components/adapters-replay/overview.md`
 - Phoenix / OpenInference schema (`arize-phoenix>=4.0`)
 - `ReplayAdapterBase` from task 1
-- `safety-engineer-core`
+- `sahajiva-safety-toolkit-core`
 
 ## 3. Outputs
 
 ```
 packages/adapters-replay/
-├── src/safety_engineer/adapters/replay/
+├── src/sahajiva/safety_toolkit/adapters/replay/
 │   └── phoenix.py
 ├── tests/
 │   ├── test_phoenix.py
 │   └── fixtures/phoenix_sample.jsonl
-└── src/safety_engineer/adapters/replay/__init__.py  # extended
+└── src/sahajiva/safety_toolkit/adapters/replay/__init__.py  # extended
 ```
 
 ## 4. Implementation notes

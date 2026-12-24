@@ -22,7 +22,7 @@ Phase 1: in-memory BM25 (via `rank-bm25` library or hand-rolled). Phase 2 consid
 
 ```
 apps/docs-mcp/
-├── src/safety_engineer_docs_mcp/
+├── src/safety_toolkit_docs_mcp/
 │   └── search.py                # SearchEngine + tool integration
 └── tests/
     └── test_search.py

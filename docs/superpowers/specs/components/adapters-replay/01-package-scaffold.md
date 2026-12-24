@@ -1,8 +1,8 @@
 # Task 1: Package scaffold + ReplayAdapterBase
 
-> **Package:** `safety-engineer-adapters-replay`
+> **Package:** `sahajiva-safety-toolkit-adapters-replay`
 > **Status:** Phase 1 task; foundation
-> **Dependencies:** `safety-engineer-core` ≥ `0.1.0-rcN`
+> **Dependencies:** `sahajiva-safety-toolkit-core` ≥ `0.1.0-rcN`
 > **Parallelizable with:** none — must be first
 
 ---
@@ -14,7 +14,7 @@ Set up `packages/adapters-replay/` skeleton + `ReplayAdapterBase` (shared base) 
 ## 2. Inputs
 
 - `components/adapters-replay/overview.md`
-- `safety-engineer-core` (TraceEvent, AdapterError, AdapterContext, ALL provenance values)
+- `sahajiva-safety-toolkit-core` (TraceEvent, AdapterError, AdapterContext, ALL provenance values)
 - `2026-05-14-conventions.md` §3, §11
 
 ## 3. Outputs
@@ -23,7 +23,7 @@ Set up `packages/adapters-replay/` skeleton + `ReplayAdapterBase` (shared base) 
 packages/adapters-replay/
 ├── pyproject.toml               # core + optional extras per source
 ├── README.md                    # placeholder
-├── src/safety_engineer/adapters/replay/
+├── src/sahajiva/safety_toolkit/adapters/replay/
 │   ├── __init__.py              # initial exports
 │   ├── _base.py                 # ReplayAdapterBase + mapping helpers
 │   └── _internal/
@@ -37,7 +37,7 @@ packages/adapters-replay/
 
 ### 4.1 `pyproject.toml`
 
-- Required: `safety-engineer-core>=0.1.0`
+- Required: `sahajiva-safety-toolkit-core>=0.1.0`
 - Optional extras:
   - `langsmith` → `langsmith>=0.2`
   - `langfuse` → `langfuse>=2.0`
@@ -104,7 +104,7 @@ DEFAULTS = {
 |---|---|---|
 | 1 | `pyproject.toml` valid; optional extras defined | `uv build` |
 | 2 | Package installable in clean venv (without extras) | `pip install` |
-| 3 | `from safety_engineer.adapters.replay import ReplayAdapterBase, SchemaDowngradeWarning` works | REPL |
+| 3 | `from sahajiva.safety_toolkit.adapters.replay import ReplayAdapterBase, SchemaDowngradeWarning` works | REPL |
 | 4 | `SchemaDowngradeWarning` is a `UserWarning` subclass | test |
 | 5 | `_downgrade()` emits the warning and returns the default | test |
 | 6 | Default `redact` is identity (no-op) | test |

@@ -1,6 +1,6 @@
 # Task 2: LangSmithReplayer
 
-> **Package:** `safety-engineer-adapters-replay`
+> **Package:** `sahajiva-safety-toolkit-adapters-replay`
 > **Status:** Phase 1 task
 > **Dependencies:** task 1 (package-scaffold)
 > **Parallelizable with:** tasks 3, 4, 5
@@ -16,19 +16,19 @@ Implement `LangSmithReplayer` that converts LangSmith runs (from `langsmith.Clie
 - `components/adapters-replay/overview.md`
 - LangSmith API (`langsmith>=0.2`, `Run` model)
 - `ReplayAdapterBase` from task 1
-- `safety-engineer-core`
+- `sahajiva-safety-toolkit-core`
 
 ## 3. Outputs
 
 ```
 packages/adapters-replay/
-├── src/safety_engineer/adapters/replay/
+├── src/sahajiva/safety_toolkit/adapters/replay/
 │   └── langsmith.py             # LangSmithReplayer
 ├── tests/
 │   ├── test_langsmith.py
 │   └── fixtures/
 │       └── langsmith_sample.json    # representative LangSmith Run export
-└── src/safety_engineer/adapters/replay/__init__.py  # extended
+└── src/sahajiva/safety_toolkit/adapters/replay/__init__.py  # extended
 ```
 
 ## 4. Implementation notes

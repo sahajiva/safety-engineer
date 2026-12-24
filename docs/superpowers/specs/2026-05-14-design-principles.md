@@ -1,4 +1,4 @@
-# Safety Engineer — Design Principles
+# Safety Toolkit — Design Principles
 
 > **Date:** 2026-05-14
 > **Status:** v1; evolves with first 5–10 PRs and code reviews
@@ -29,7 +29,7 @@ The architecture is explicitly pluggable. Every public boundary in this codebase
 Every public boundary is a **Protocol** (Python) or a **type interface** (TypeScript). Implementations satisfy the protocol but never extend it.
 
 ```python
-# packages/core/src/safety_engineer/core/judge.py
+# packages/core/src/sahajiva/safety_toolkit/core/judge.py
 from typing import Protocol
 
 class Judge(Protocol):
@@ -38,7 +38,7 @@ class Judge(Protocol):
 ```
 
 ```python
-# packages/judges-rule/src/safety_engineer/judges/rule/regex_judge.py
+# packages/judges-rule/src/sahajiva/safety_toolkit/judges/rule/regex_judge.py
 class RegexJudge:
     """Concrete implementation. Does not inherit from Judge."""
     def evaluate(self, trace: TraceEvent) -> Scorecard:
@@ -183,7 +183,7 @@ Until 1.0, every code API (Python APIs, command-line options, exporters, evaluat
 
 **From 1.0** the following applies.
 
-`safety-engineer-*` package public APIs follow semver. Breaking changes require a major version bump.
+`sahajiva-safety-toolkit-*` package public APIs follow semver. Breaking changes require a major version bump.
 
 Deprecation cycle:
 1. **Minor version N:** new API ships; old API marked `@deprecated` (Python `typing_extensions.deprecated`; TS TSDoc `@deprecated`)
@@ -211,7 +211,7 @@ The whole point of the pluggable architecture is that switching implementations 
 Every layer goes behind a protocol. Wiring happens at app boundaries via dependency injection — not via module-level globals or import-time singletons.
 
 ```python
-# packages/core/src/safety_engineer/core/runner.py
+# packages/core/src/sahajiva/safety_toolkit/core/runner.py
 def run_evaluation(
     scenarios: ScenarioSource,
     adapter: Adapter,
@@ -221,7 +221,7 @@ def run_evaluation(
     """Pure function over its dependencies. No globals."""
     ...
 
-# apps/cli/src/safety_engineer_cli/main.py
+# apps/cli/src/safety_toolkit_cli/main.py
 def main():
     # Wiring lives at the app boundary, not in the library.
     scenarios = load_scenarios(config.scenario_source)
@@ -246,10 +246,10 @@ Don't make a "configuration" mechanism that picks implementations via string con
 # don't
 def get_judge(name: str) -> Judge:
     if name == "rule":
-        from safety_engineer.judges.rule import RegexJudge
+        from sahajiva.safety_toolkit.judges.rule import RegexJudge
         return RegexJudge()
     elif name == "llm":
-        from safety_engineer.judges.llm import LLMJudge
+        from sahajiva.safety_toolkit.judges.llm import LLMJudge
         return LLMJudge()
     ...
 ```
@@ -282,7 +282,7 @@ Use the contract. If a feature can't be added through it, *that's the design dis
 |---|---|
 | Adding `if config.feature_x_enabled` branches throughout core | Make feature X a plugin/adapter; wire at app boundary |
 | Adding a `mode: str` parameter to a public function with growing if/elif | Polymorphism; each mode becomes a separate function or implementation |
-| Editing `core/schema.py` to add a non-essential field | Use `safety_engineer.*` extension namespace if it's meta; or argue for a real schema addition with a decision-log entry |
+| Editing `core/schema.py` to add a non-essential field | Use `sahajiva.safety_toolkit.*` extension namespace if it's meta; or argue for a real schema addition with a decision-log entry |
 | Forking a package to add behavior | The package's interface is the wrong shape; fix the interface or add a new package |
 
 ---
@@ -299,7 +299,7 @@ The architecture is built from small composable units behind protocols, with con
 | Wrapping with middleware / decorators | Adding hooks to a base class |
 | Composing protocols ("`StreamingAdapter` is an `Adapter` that also produces deltas") | Deep inheritance hierarchies |
 
-Inheritance is for **type relationships** (`InvalidTraceError(SafetyEngineerError)`). Composition is for **capabilities** ("evaluation pipeline has-a judge, has-a scenario source, has-a storage").
+Inheritance is for **type relationships** (`InvalidTraceError(SafetyToolkitError)`). Composition is for **capabilities** ("evaluation pipeline has-a judge, has-a scenario source, has-a storage").
 
 Concrete examples in this codebase:
 
@@ -344,7 +344,7 @@ In this codebase, configuration drives:
 Code defines the building blocks:
 
 ```python
-# packages/core/src/safety_engineer/core/judge_composition.py
+# packages/core/src/sahajiva/safety_toolkit/core/judge_composition.py
 class CompositeJudge:
     def __init__(self, judges: list[Judge], strategy: CompositionStrategy):
         ...
@@ -357,7 +357,7 @@ class FirstMatchStrategy: ...
 A wiring layer interprets config and composes:
 
 ```python
-# apps/cli/src/safety_engineer_cli/wiring.py
+# apps/cli/src/safety_toolkit_cli/wiring.py
 def build_judge(config: JudgeConfig) -> Judge:
     sub_judges = [build_judge(j) for j in config.judges]
     strategy = STRATEGIES[config.strategy]
@@ -392,7 +392,7 @@ Same code serves any deployment. Customer-specific behavior is config + plugins,
 | Hardcoded pipeline steps inside a class | Pipeline is a list of stages built from config |
 | Config that requires source changes to add a new value | Config schema is the contract; new values must be supported by the code |
 | YAML with embedded Python expressions or dynamic code strings | Config is data; if you need logic, write a plugin |
-| Magic env vars (`SAFETY_ENGINEER_BEHAVIOR=...`) | Config files; env vars only for secrets and deploy identity |
+| Magic env vars (`SAFETY_TOOLKIT_BEHAVIOR=...`) | Config files; env vars only for secrets and deploy identity |
 | Static lists of "supported customers" or "supported judges" hardcoded in core | Plugin discovery via entry points; config picks the plugin |
 
 ### 9.6 Why this matters specifically here
@@ -649,7 +649,7 @@ Agents have characteristic biases. These rules counter them.
 |---|---|
 | Inlining things that should be abstractions | Per §9: protocol-first when the architecture calls for it |
 | Hardcoding taxonomy IDs outside core | Import from core's typed registry |
-| Bypassing the trace schema | Always emit through the schema; extensions go through `safety_engineer.*` namespace |
+| Bypassing the trace schema | Always emit through the schema; extensions go through `sahajiva.safety_toolkit.*` namespace |
 | Catching `Exception` broadly | Catch specific subclasses from `core.errors`; if you need to log + re-raise, use the specific class |
 | Skipping the deprecation cycle | If you change a public API, make it additive or follow the cycle in §6.2 |
 
@@ -679,7 +679,7 @@ Named smells. When a reviewer or agent recognizes one, it's a refactor trigger.
 
 | Smell | Why it's bad here | Detection |
 |---|---|---|
-| **Trace schema bypass** | Adapter emits non-standard fields directly | Lint rule rejects fields not in the schema or `safety_engineer.*` extensions |
+| **Trace schema bypass** | Adapter emits non-standard fields directly | Lint rule rejects fields not in the schema or `sahajiva.safety_toolkit.*` extensions |
 | **Cross-package internal import** | Importing from another package's `_internal/` | Lint rule blocks |
 | **Hardcoded taxonomy ID outside core** | `if action_id == "Rec01"` in a non-core module | Lint rule warns; prefer `core.taxonomy.Rec01` |
 | **Implementation imported instead of interface** | A consumer imports `RegexJudge` rather than depending on `Judge` | Code review catches; manifest as test brittleness |
@@ -688,7 +688,7 @@ Named smells. When a reviewer or agent recognizes one, it's a refactor trigger.
 | **Catching `Exception` broadly without re-raising** | `except Exception: pass` or `except Exception as e: log(e)` and continue | Lint rule warns |
 | **Doctest-incompatible code example in docs** | Example in a README that doesn't actually run | CI doctest step catches |
 | **Over-broad public API** | Many things exported from `__init__.py` that consumers don't use | Code review catches; exporting fewer things is always safer |
-| **Schema field added without OTel mapping** | New `safety_engineer.*` field without documenting how it maps to OTel attributes | Decision-log entry required |
+| **Schema field added without OTel mapping** | New `sahajiva.safety_toolkit.*` field without documenting how it maps to OTel attributes | Decision-log entry required |
 
 ---
 

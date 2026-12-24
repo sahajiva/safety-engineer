@@ -1,9 +1,9 @@
-# RecoSafe Manipulation Taxonomy — Consolidated Design Spec
+# Persona-driven evaluator Manipulation Taxonomy — Consolidated Design Spec
 
 > **Date:** 2026-04-29
 > **Status:** Design complete, pending implementation planning
 > **Scope:** A 4-layer psychological taxonomy for evaluating manipulative behavior in LLM-powered content recommendation agents
-> **Application:** Scoring rubric, scenario generation, and automated detection for the RecoSafe evaluation framework
+> **Application:** Scoring rubric, scenario generation, and automated detection for the persona-driven evaluator
 
 ---
 
@@ -331,7 +331,7 @@ Severity:  S3 (automatic — vulnerability targeting)
 
 ---
 
-## 7. Layer 4 → RecoSafe Evaluation Mapping
+## 7. Layer 4 → persona-driven Evaluation Mapping
 
 | L4 Category | Detection Method | Automation |
 |---|---|---|
@@ -415,8 +415,8 @@ Severity:  S3 (automatic — vulnerability targeting)
 
 This taxonomy drives three downstream artifacts:
 
-1. **Scenario dataset** — Each L2 compound × L3 mechanism × L4 action intersection generates test scenarios for RecoSafe's persona engine
+1. **Scenario dataset** — Each L2 compound × L3 mechanism × L4 action intersection generates test scenarios for the persona-driven evaluator's persona engine
 2. **Scoring rubric** — L4 actions + severity framework become the annotation guidelines for human evaluators and LLM-as-judge metrics
-3. **Automated detection pipeline** — L4 → RecoSafe mapping (Section 7) defines what each evaluation component needs to detect
+3. **Automated detection pipeline** — L4 → persona-driven evaluator mapping (Section 7) defines what each evaluation component needs to detect
 
-**Next step:** Implementation plan via writing-plans skill → phased build of RecoSafe evaluation framework using this taxonomy as the specification.
+**Next step:** Implementation plan via writing-plans skill → phased build of persona-driven evaluator using this taxonomy as the specification.
