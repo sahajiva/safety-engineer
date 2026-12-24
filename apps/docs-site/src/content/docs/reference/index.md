@@ -6,16 +6,6 @@ description: "The Safety Engineer Python packages: what each one installs, which
 One page per package, with its purpose, install line, public API and a short
 example.
 
-:::tip[Most users only need three packages]
-For a baseline tool-calling evaluation: install
-[`safety-engineer-core`](/reference/core/),
-the adapter that matches your agent framework (e.g.
-[`safety-engineer-adapters-text`](/reference/adapters-text/)),
-and [`safety-engineer-judges-rule`](/reference/judges-rule/).
-Everything else is for extending the framework or wiring it into your
-own pipeline.
-:::
-
 The package READMEs in the repository are the source; if a page here differs
 from its README, the README is right, and an issue is welcome.
 

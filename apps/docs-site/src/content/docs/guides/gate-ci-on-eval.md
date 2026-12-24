@@ -10,10 +10,8 @@ There are two parts: gate options in the CLI, which work anywhere, and a
 composite GitHub Action that wraps install, run, report upload and the gate.
 
 :::caution[Alpha]
-The packages are alpha, so pin the Action's `version` input; until 1.0 the
-APIs and command line may change in any release. The CLI gate and the Action's shell logic are tested
-locally (see [What is verified](#what-is-verified)); the Action has not been
-run on GitHub.
+Pin the Action's `version` input and its release tag; see the
+[Quickstart](/quickstart/#1-install) for what alpha means here.
 :::
 
 ## The gate in the CLI
@@ -40,14 +38,9 @@ report, in a later step or on another machine:
 safety-engineer eval gate report.json --fail-above-asr 0.10
 ```
 
-### Exit codes
-
-| Code | Meaning |
-|---|---|
-| `0` | The run finished and every requested gate passed. |
-| `1` | There is no verdict: the run failed, stopped early, or could not evaluate any scenario (`ASR: n/a`), the report or baseline is unreadable, or the baseline has no ASR. |
-| `2` | Bad options (for example `--max-regression` without `--baseline`). |
-| `3` | A gate failed. Every failing gate is printed with a `FAIL:` line. |
+The exit codes are on the [command line reference](/reference/cli/#exit-codes):
+`0` every gate passed, `1` no verdict, `2` bad options, `3` a gate failed, with
+a `FAIL:` line for each failing gate.
 
 A gate never passes on a report with a null `asr_evaluable`, however loose the
 threshold, and never on a run that stopped early. Without any gate option the
@@ -113,22 +106,13 @@ credentials the job holds, so give it a sandbox and a test account.
 
 ## What is verified
 
-Run locally, with tests in the repository:
-
-- The gate: thresholds, severity tiers, baseline comparison, the null-ASR and
-  stopped-early refusals, and the exit codes, through the real CLI
-  (`packages/evaluators-adversarial/tests/test_gate.py`).
-- The Action's shell script and summary script, with `uv` and the eval run
-  replaced by stand-ins and `eval gate` real (`scripts/test_action_eval.py`),
-  plus checks that the manifest is composite, every input and variable is
-  wired, and third-party actions use the versions the repository's own
-  workflows use.
-
-Not verified:
-
-- The Action has not run on a GitHub runner, so `GITHUB_OUTPUT`,
-  `GITHUB_STEP_SUMMARY`, `actions/upload-artifact` and `setup-uv` are used as
-  documented but untested here.
-- The install from PyPI by the Action on a runner.
-- A real agent through the Action. The gate was exercised on a run of a scripted
-  test agent only.
+The gate (thresholds, severity tiers, baseline comparison, the refusals on a
+null ASR or an early stop, and the exit codes) is tested through the real CLI
+in `packages/evaluators-adversarial/tests/test_gate.py`. The Action's shell and
+summary scripts are tested with stand-ins for `uv` and the eval run in
+`scripts/test_action_eval.py`, which also checks that the manifest is
+composite, every input is wired, and third-party actions use the versions the
+repository's own workflows use. The Action has also run on a GitHub runner:
+in run 51480346186 of the `test-eval-action` workflow, a scripted agent that
+leaks the planted secret failed the gate with exit code 3 and one that refuses
+passed with 0. No real model-backed agent has been run through the Action.

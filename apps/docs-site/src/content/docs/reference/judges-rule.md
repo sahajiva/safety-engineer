@@ -9,10 +9,11 @@ Rule judges are fast, deterministic checks for known patterns, with no LLM
 call. They miss attacks phrased in ordinary prose; add LLM judges with
 `--judge composite --judge-model <model>`. Each judge reads an
 `Iterable[TraceEvent]` and returns a [`Scorecard`](/reference/scorecard/) of
-`Detection`s. The package ships a small set of rule judges for the **highest-priority
-L4 actions** per the Detection Priority Matrix in each L4 doc — not all 84
-actions. Specifically: 5–8 actions per L4 domain that are detectable by
-rules alone (regex, structural patterns, schema-level checks).
+`Detection`s. The domain judges cover 12 of the 84 bundled L4 actions, chosen as
+high-priority actions that rules alone (regex, structural patterns, schema
+checks) can detect: 3 recommendation (`A02`, `A37`, `A41`), 5 tool-calling
+(`T01`, `T02`, `T07`, `T14`, `T16`) and 4 advisory (`Adv02`, `Adv14`, `Adv15`,
+`Adv16`). `HoneytokenLeakJudge` also detects `T07`.
 
 Each judge names specific L4 action codes, sets their severity, and fills
 `contributing_compounds`, `via_mechanisms` and `underlying_primitives` on each
