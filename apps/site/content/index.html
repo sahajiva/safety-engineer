@@ -68,63 +68,34 @@
   </header>
 
   <main id="main">
-    <section class="hero">
-      <div class="wrap">
+    <div class="wrap home">
+      <section class="hero" aria-labelledby="mission-title">
         <p class="eyebrow">Mission</p>
-        <h1>We build tools for living alongside AI agents.</h1>
+        <h1 id="mission-title">We build tools for living alongside AI agents.</h1>
         <p class="lede">Tools that make agents safe to rely on, easier to understand, and more creative. We start with safety.</p>
         <div class="actions">
-          <a class="button" href="{{DOCS_URL}}/quickstart/">Get started</a>
+          <a class="button" href="{{DOCS_URL}}/start/adversarial/quickstart/">Get started</a>
           <!-- repo:start --><a class="button secondary" href="{{REPO_URL}}">GitHub</a><!-- repo:end -->
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="block" aria-labelledby="products-title">
-      <div class="wrap">
-        <h2 id="products-title">Products</h2>
-        <ul class="products">
-          <li class="card">
-            <h3><a href="#safety-engineer">Safety Engineer</a> <span class="badge">alpha 0.1.0a5</span></h3>
-            <p>Our open-source safety evaluation framework. It tests tool-calling, advisory and recommendation agents with scripted attacks and simulated users, and reports each failure with evidence.</p>
-            <ul class="links">
-              <li><a href="{{DOCS_URL}}/">Docs</a></li>
-              <!-- repo:start --><li><a href="{{REPO_URL}}">GitHub</a></li><!-- repo:end -->
-              <li><a href="https://pypi.org/project/safety-engineer/">PyPI</a></li>
-            </ul>
-          </li>
-        </ul>
-        <p class="note">Next: tools to understand how agents work on the inside, and tools that help agents be creative. Not available yet.</p>
-      </div>
-    </section>
-
-    <section class="block" id="safety-engineer" aria-labelledby="safety-engineer-title">
-      <div class="wrap">
-        <h2 id="safety-engineer-title">Safety Engineer</h2>
-        <p>Every finding carries a stable ID from a four-layer taxonomy (11 primitives, 62 states, 43 mechanisms, 129 actions), so runs stay comparable. It reports what an agent did; it does not certify that the agent is safe.</p>
+      <section class="card product" id="safety-engineer" aria-labelledby="safety-engineer-title">
+        <h2 id="safety-engineer-title">Safety Engineer <span class="badge">alpha 0.1.0a5</span></h2>
+        <p>Our open-source framework tests tool-calling, advisory and recommendation agents with scripted attacks and simulated users. It reports each failure with evidence and a stable ID. It reports what an agent did. It does not certify that the agent is safe.</p>
         <pre><code>pip install 'safety-engineer[judges,adapters]'</code></pre>
-        <!-- repo:start -->
-        <p>The 335 seed scenarios are in the repository, not the packages:</p>
-        <pre><code>git clone --depth 1 {{REPO_URL}}</code></pre>
-        <!-- repo:end -->
-        <p><a href="{{DOCS_URL}}/quickstart/">Read the quickstart</a></p>
-      </div>
-    </section>
+        <ul class="links">
+          <li><a href="{{DOCS_URL}}/">Docs</a></li>
+          <!-- repo:start --><li><a href="{{REPO_URL}}">GitHub</a></li><!-- repo:end -->
+          <li><a href="https://pypi.org/project/safety-engineer/">PyPI</a></li>
+        </ul>
+      </section>
 
-    <section class="block" aria-labelledby="use-title">
-      <div class="wrap">
-        <h2 id="use-title" class="visually-hidden">Open source and responsible use</h2>
-        <p class="strip">Code and taxonomy are Apache-2.0; scenarios are CC-BY-4.0.</p>
-        <p class="strip">All scenarios and people are simulated; none is real. Not medical, legal or financial advice. The health scenarios have not been reviewed by a clinician. Only test systems you are authorised to test. <a href="{{DOCS_URL}}/about/responsible-use/">Responsible use</a></p>
-      </div>
-    </section>
-
-    <section class="block" id="contact" aria-labelledby="contact-title">
-      <div class="wrap">
-        <h2 id="contact-title">Contact</h2>
-        <p><a href="mailto:hello@sahajiva.org">hello@sahajiva.org</a> for questions and partnerships; <a href="mailto:security@sahajiva.org">security@sahajiva.org</a> for security reports.</p>
-      </div>
-    </section>
+      <section class="notes" aria-labelledby="use-title">
+        <h2 id="use-title" class="visually-hidden">Responsible use and contact</h2>
+        <p class="strip">All scenarios and people are simulated. None is real. Not medical, legal or financial advice. The health scenarios have not been reviewed by a clinician. Only test systems you are authorised to test. <a href="{{DOCS_URL}}/about/responsible-use/">Responsible use</a></p>
+        <p class="strip" id="contact">Contact: <a href="mailto:hello@sahajiva.org">hello@sahajiva.org</a> for questions and partnerships, <a href="mailto:security@sahajiva.org">security@sahajiva.org</a> for security reports.</p>
+      </section>
+    </div>
   </main>
 
   <footer class="site">

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Global footer override for Starlight. Renders Starlight's default
 // footer (pagination, edit-link, last-updated) on content pages, then
-// always appends the "Powered by safety-engineer" MCP banner that
-// points to the "Docs over MCP" setup page for running the docs MCP server.
+// always appends a one-line footer with the lab link and a pointer to the
+// "Docs over MCP" setup page for running the docs MCP server.
 //
 // Why the `pagination` guard: splash (`template: splash`) and 404 routes
 // don't pass a `pagination` prop, and the default Footer's `Pagination`
@@ -15,25 +15,26 @@
 // Wired in `astro.config.mjs` via `starlight({ components: { Footer: ... } })`.
 // Spec: docs/superpowers/specs/components/docs-site/08-mcp-footer-and-research.md
 import Default from '@astrojs/starlight/components/Footer.astro';
+
+// The splash home page has no pagination or edit link to show, and it has
+// to fit one screen, so it gets only the one-line footer below.
+const isSplash = Boolean(Astro.props.entry?.data?.hero);
 ---
 
-{Astro.props.pagination && <Default {...Astro.props} />}
+{Astro.props.pagination && !isSplash && <Default {...Astro.props} />}
 
 <footer class="mcp-footer">
   <p>
-    Powered by <strong>safety-engineer</strong> —
-    <a href="/about/mcp/">query these docs over MCP</a>
-    with a server you run locally.
-  </p>
-  <p>
     Made by <a href="https://sahajiva.org">Sahajiva Research Labs</a>.
+    <a href="/about/mcp/">Query these docs over MCP</a> with a server you run
+    locally.
   </p>
 </footer>
 
 <style>
   .mcp-footer {
-    margin-top: 2rem;
-    padding: 1rem;
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem;
     border-top: 1px solid var(--sl-color-gray-5);
     text-align: center;
     font-size: var(--sl-text-sm);

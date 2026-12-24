@@ -1,0 +1,38 @@
+---
+title: Measure whether your AI agent behaves safely
+description: Open-source framework that tests AI agents for unsafe behaviour, with two evaluators, shared judges, a stable four-layer taxonomy and a CI gate.
+template: splash
+prev: false
+next: false
+hero:
+  tagline: Test what your AI agent does under attack and over many conversations. Each failure comes with evidence, a severity and a stable ID.
+  actions:
+    - text: Adversarial quickstart
+      link: /start/adversarial/quickstart/
+      icon: right-arrow
+      variant: primary
+    - text: Persona-driven quickstart
+      link: /start/persona-driven/quickstart/
+      icon: right-arrow
+      variant: secondary
+---
+
+import Cards from '../../components/Cards.astro';
+
+Safety Engineer is an open-source framework with two evaluators. Harm such as
+flattery and manipulation can build up across conversations, so one evaluator
+watches a simulated user over many sessions.
+
+<Cards columns={3}>
+
+- [Adversarial](/start/adversarial/)
+  Scripted attacks, one request each. For tool-calling and advisory agents, and as a CI gate.
+- [Persona-driven](/start/persona-driven/)
+  A simulated user over many sessions, to catch harm that builds up. Alpha.
+- [Integrate your agent](/integrations/)
+  LangChain, LangGraph, the OpenAI Agents SDK and Claude.
+
+</Cards>
+
+All scenarios are simulated. Test only systems you are authorised to test, and
+read [Responsible use](/about/responsible-use/) first.

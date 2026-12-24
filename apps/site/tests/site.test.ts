@@ -10,6 +10,7 @@ const BANNED = [/pre-release/i, /coming soon/i, /lorem/i, /\bTODO\b/, /\bTBD\b/,
 const DOCS_URL = 'https://docs.sahajiva.org';
 const DOCS_CONTENT = resolve(__dirname, '../../docs-site/src/content/docs');
 const MAX_HOME_WORDS = 260;
+const MAX_MAIN_WORDS = 130;
 const LAB_NAME = 'Sahajiva Research Labs';
 
 let out = '';
@@ -122,10 +123,36 @@ describe('landing site', () => {
     }
   });
 
-  it('shows the install and clone commands', () => {
+  it('shows the install command', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
     expect(html).toContain("pip install 'safety-engineer[judges,adapters]'");
-    expect(html).toContain('git clone --depth 1 https://github.com/sahajiva/safety-engineer');
+  });
+
+  // The home page fits one desktop screen (1280x720 and 1440x900, header and
+  // footer included; checked with screenshots). A browser is not available in
+  // CI, so this holds the markup to the budget that fit: the hero, one product
+  // card, two short lines and nothing else.
+  it('keeps the home page to the blocks that fit one screen', () => {
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+    const blocks = [...main.matchAll(/<section\b[^>]*class="([^"]+)"/g)].map((m) => m[1]);
+    expect(blocks).toEqual(['hero', 'card product', 'notes']);
+    expect(main.match(/<p\b/g) ?? []).toHaveLength(5);
+    expect(main.match(/<pre\b/g) ?? []).toHaveLength(1);
+    const words = visibleText(main).split(/\s+/).filter(Boolean);
+    expect(words.length).toBeLessThanOrEqual(MAX_MAIN_WORDS);
+  });
+
+  it('uses no semicolons and at most one em dash in the prose of each page', () => {
+    for (const file of pages()) {
+      const html = readFileSync(file, 'utf8').replace(
+        /<(pre|code|script|style)\b[\s\S]*?<\/\1>/g,
+        ' ',
+      );
+      const text = visibleText(html);
+      expect(text, file).not.toContain(';');
+      expect((text.match(/\u2014/g) ?? []).length, file).toBeLessThanOrEqual(1);
+    }
   });
 
   it('keeps the home page short', () => {
@@ -137,7 +164,7 @@ describe('landing site', () => {
   it('states the mission in the hero', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
     expect(html).toContain('<p class="eyebrow">Mission</p>');
-    expect(html).toContain('<h1>We build tools for living alongside AI agents.</h1>');
+    expect(html).toContain('>We build tools for living alongside AI agents.</h1>');
     expect(html).toContain('We start with safety.');
     expect(visibleText(html)).toContain('does not certify that the agent is safe');
   });
@@ -168,15 +195,15 @@ describe('landing site', () => {
     }
   });
 
-  it('lists only products that exist, and says the next ones are not available', () => {
+  it('lists only the product that exists', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
-    expect(html.match(/<li class="card">/g) ?? []).toHaveLength(1);
-    expect(html).toContain('Not available yet.');
+    expect(html.match(/class="card product"/g) ?? []).toHaveLength(1);
+    expect(visibleText(html)).not.toMatch(/not available yet|coming next|roadmap/i);
   });
 
   it('carries the responsible-use strip and links the full notice', () => {
     const text = visibleText(readFileSync(join(out, 'index.html'), 'utf8'));
-    expect(text).toMatch(/simulated; none is real/);
+    expect(text).toMatch(/simulated\. None is real\./);
     expect(text).toContain('Not medical, legal or financial advice');
     expect(text).toContain('not been reviewed by a clinician');
     expect(text).toContain('authorised to test');

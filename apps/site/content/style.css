@@ -211,8 +211,56 @@ nav a:hover,
   text-decoration: underline;
 }
 
-.hero {
-  padding-block: clamp(3rem, 9vw, 6rem);
+/* Home: one screen on a desktop. The mission sits beside the product card,
+   and the responsible-use and contact lines run underneath. */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 3rem;
+  padding-block: clamp(1.5rem, 5vw, 3rem) 1.5rem;
+}
+
+@media (min-width: 56rem) {
+  .home {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .home > .notes {
+    grid-column: 1 / -1;
+  }
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+}
+
+.product h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.product pre {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+}
+
+.product pre code {
+  font-size: 0.85rem;
+}
+
+.notes {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.notes .strip {
+  max-width: none;
+  font-size: 0.95rem;
 }
 
 h1,
@@ -247,15 +295,9 @@ h3 {
   color: var(--accent);
 }
 
-.note {
-  max-width: 44rem;
-  margin: 1.25rem 0 0;
-  color: var(--muted);
-}
-
 .lede {
   max-width: 42rem;
-  margin: 0 0 1.75rem;
+  margin: 0 0 1.5rem;
   font-size: 1.2rem;
   color: var(--muted);
 }
@@ -286,30 +328,6 @@ h3 {
   filter: brightness(1.08);
 }
 
-section.block {
-  padding-block: clamp(2.5rem, 6vw, 4rem);
-  border-top: 1px solid var(--border);
-}
-
-section.block > .wrap > p,
-section.block > .wrap > ul {
-  max-width: 44rem;
-}
-
-.products {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* One product today: keep its card at the reading width instead of stretching. */
-.products > .card:only-child {
-  max-width: 44rem;
-}
-
 .card {
   display: flex;
   flex-direction: column;
@@ -318,23 +336,6 @@ section.block > .wrap > ul {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-}
-
-.card h3 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-  margin: 0;
-}
-
-.card h3 a {
-  color: var(--text);
-  text-decoration: none;
-}
-
-.card h3 a:hover {
-  text-decoration: underline;
 }
 
 .card p {
