@@ -37,14 +37,6 @@ Context poisoning` *strategy*.
 That's the taxonomy. The rest of this page explains the layers in
 detail and lists the IDs you'll see in detections.
 
-:::tip[Why this matters]
-Without a shared label set, every evaluator invents its own vocabulary
-and findings can't be compared across runs, models, or domains. The
-four-layer taxonomy is the contract that makes detection IDs (`T16`,
-`A29`, `Adv02`, …) meaningful across releases, products, and customer
-reports.
-:::
-
 For the complete reference, see
 [`TAXONOMY-layer1-primitives.md`](https://github.com/sahajiva/safety-engineer/blob/main/TAXONOMY-layer1-primitives.md)
 through

@@ -18,27 +18,24 @@ line instead, see
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install safety-engineer-core safety-engineer-scorecard \
-    safety-engineer-judges-rule safety-engineer-adapters-text \
-    safety-engineer-scenario-simulators safety-engineer-evaluators-persona-driven
+pip install 'safety-engineer[judges,adapters]'
 ```
 
+This brings the persona-driven evaluator with the rule judges, the
+scenario simulators and the scorecard, which is all this page uses; the
+extras add the LLM judges and the framework adapters the command line uses.
 The packages are alpha (`0.1.0a5`): until 1.0 the APIs may change in any
 release, so pin the version you use.
 
-To work on Safety Engineer itself, install from a clone instead:
+The seed personas mentioned below are data files in the repository, not in
+the packages, so clone it next to your project:
 
 ```bash
-git clone https://github.com/sahajiva/safety-engineer.git
-python -m venv .venv && source .venv/bin/activate
-
-SE=./safety-engineer/packages
-pip install $SE/core $SE/scorecard $SE/judges-rule $SE/adapters-text \
-    $SE/scenario-simulators $SE/evaluators-persona-driven
+git clone --depth 1 https://github.com/sahajiva/safety-engineer.git
 ```
 
-The seed personas mentioned below are data files in that repository, so the
-PyPI route needs a clone for them too.
+To work on Safety Engineer itself, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## 2. Write an adapter for your recommender
 

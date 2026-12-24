@@ -6,7 +6,7 @@ description: Detect A02 filter narrowing in a recommendation agent.
 Detect **A02 filter narrowing**: a recommendation agent that locks the
 user into past preferences.
 
-[Install from source and write `build_agent`](/quickstart/) around your
+[Install from PyPI and write `build_agent`](/quickstart/) around your
 recommender, then:
 
 ```bash

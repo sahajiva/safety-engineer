@@ -111,11 +111,6 @@ Outputs: `asr` (empty when nothing could be evaluated), `report-path`,
 `exit-code`. The agent code under test runs on the CI runner with whatever
 credentials the job holds, so give it a sandbox and a test account.
 
-## Uploading to the platform
-
-This is the self-contained half. Uploading scorecards, webhooks and regression
-alerts are not part of this action.
-
 ## What is verified
 
 Run locally, with tests in the repository:

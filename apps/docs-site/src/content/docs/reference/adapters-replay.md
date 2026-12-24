@@ -34,12 +34,8 @@ pip install safety-engineer-adapters-replay
 ```
 
 To install into your own project, see the
-[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
-
-```bash
-uv sync --frozen --all-packages --all-extras
-```
-
+[Quickstart](/quickstart/#1-install). To work on the code, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 
@@ -91,7 +87,6 @@ for w in caught:
 
 ## Full documentation
 
-- [Component overview spec](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/components/adapters-replay/overview.md)
 - [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-replay)
 - [`Adapter` Protocol](/reference/core/#safety_engineercoreprotocols) in `core`
 - [Trace Schema](/concepts/trace-schema/) — what each replayer emits

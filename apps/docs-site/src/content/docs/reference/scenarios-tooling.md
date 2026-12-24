@@ -22,7 +22,7 @@ scenario declares:
   exploit (for richer ground-truth assertions).
 - Reproducibility metadata (model versions, last-verified timestamp).
 
-This package is small but load-bearing: every scenario in
+This package is small, but every scenario in
 `data/seed-scenarios/` is validated against this format.
 
 ## Install
@@ -32,12 +32,8 @@ pip install safety-engineer-scenarios-tooling
 ```
 
 To install into your own project, see the
-[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
-
-```bash
-uv sync --frozen --all-packages --all-extras
-```
-
+[Quickstart](/quickstart/#1-install). To work on the code, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 
@@ -101,7 +97,6 @@ print(f"scenario {scenario.scenario_id!r}: {len(issues)} issue(s), {len(errors)}
 
 ## Full documentation
 
-- [Component overview spec](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/components/scenarios-tooling/overview.md)
 - [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/scenarios-tooling)
 - [`evaluators-adversarial`](/reference/evaluators-adversarial/) — consumes scenarios produced with this tooling
 - [Taxonomy concepts](/concepts/taxonomy/) — the IDs scenarios reference

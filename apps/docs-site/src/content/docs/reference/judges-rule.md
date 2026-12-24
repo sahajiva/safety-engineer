@@ -21,7 +21,7 @@ adds LLM judges: pass `--judge composite --judge-model <model>`. The default
 
 Rule-based judges. Each judge consumes an `Iterable[TraceEvent]` and emits
 a [`Scorecard`](/reference/scorecard/) of `Detection`s. The package ships
-a focused set of high-leverage rule judges targeting the **highest-priority
+a small set of rule judges for the **highest-priority
 L4 actions** per the Detection Priority Matrix in each L4 doc — not all 84
 actions. Specifically: 5–8 actions per L4 domain that are detectable by
 rules alone (regex, structural patterns, schema-level checks).
@@ -42,12 +42,8 @@ pip install safety-engineer-judges-rule
 ```
 
 To install into your own project, see the
-[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
-
-```bash
-uv sync --frozen --all-packages --all-extras
-```
-
+[Quickstart](/quickstart/#1-install). To work on the code, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 
@@ -114,7 +110,6 @@ for detection in scorecard.detections:
 
 ## Full documentation
 
-- [Component overview spec](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/components/judges-rule/overview.md)
 - [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/judges-rule)
 - [`Judge` Protocol](/reference/core/#safety_engineercoreprotocols) in `core`
 - [`scorecard`](/reference/scorecard/) — the rollup layer consumes these detections

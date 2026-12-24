@@ -29,12 +29,8 @@ pip install safety-engineer-scorecard
 ```
 
 To install into your own project, see the
-[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
-
-```bash
-uv sync --frozen --all-packages --all-extras
-```
-
+[Quickstart](/quickstart/#1-install). To work on the code, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 
@@ -97,7 +93,6 @@ print(rollup_by_l1_primitive(scorecard))
 
 ## Full documentation
 
-- [Component overview spec](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/components/scorecard/overview.md)
 - [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/scorecard)
 - [Scorecard primitives in `core`](/reference/core/#safety_engineercoreprotocols) — `Detection`, `Scorecard`, `SeverityWeights`
 - [Severity concepts](/concepts/severity/) — how individual detections roll into S1 / S2 / S3

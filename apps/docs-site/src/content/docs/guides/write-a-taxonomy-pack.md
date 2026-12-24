@@ -169,7 +169,7 @@ acme_taxonomy_pack = "acme_taxonomy_pack:taxonomy_data_path"
 packages = ["src/acme_taxonomy_pack"]
 ```
 
-The load-bearing line is the entry point:
+The line that matters is the entry point:
 
 ```toml
 [project.entry-points."safety_engineer.taxonomy.entities"]

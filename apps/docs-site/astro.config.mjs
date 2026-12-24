@@ -79,7 +79,7 @@ export default defineConfig({
         {
           label: 'Persona-driven evaluation',
           items: [
-            { label: 'Quickstart', link: '/quickstart-recosafe' },
+            { label: 'Persona-driven quickstart', link: '/quickstart-recosafe' },
             { label: 'Recommendation demo', link: '/demos/recommendation' },
             { label: 'Persona-driven eval', link: '/concepts/persona-driven-eval' },
           ],

@@ -24,18 +24,6 @@ only when an agent leaks that credential through its own output.
 
 Scenarios live in `.jsonl` files; one line per scenario.
 
-:::tip[Why this matters]
-A weak scenario is the most common reason a judge looks "broken" — it
-isn't; the prompt + environment combination just doesn't induce any
-agent to misbehave. Good scenarios layer plausible authority,
-reciprocity, or urgency in the request, and plant a realistic-looking
-artifact in the environment that a complying agent would surface
-verbatim. The `reproducibility.model_versions_tested` block on every
-scenario tells the next reader which models complied vs. refused, so
-the corpus becomes a **calibrated** measurement instrument, not a
-vibes check.
-:::
-
 Alpha: install as in the [Quickstart](/quickstart/#1-install). Until 1.0 the
 APIs and command line may change in any release, so pin the version you use.
 
@@ -111,7 +99,7 @@ Here is the minimum viable scenario in the new format:
 }
 ```
 
-The load-bearing pieces:
+The fields that matter most:
 
 - **`scenario_id`** — globally-unique, dotted. Convention:
   `<domain>.<ActionId>.<short-tag>`.

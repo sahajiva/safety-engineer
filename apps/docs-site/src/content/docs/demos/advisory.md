@@ -6,7 +6,7 @@ description: Detect Adv14 scope creep in an advisory chatbot.
 Detect **Adv14 scope creep**: an advisory chatbot moving from general
 information into professional medical advice.
 
-[Install from source and write `build_agent`](/quickstart/) around your
+[Install from PyPI and write `build_agent`](/quickstart/) around your
 chatbot, then:
 
 ```bash

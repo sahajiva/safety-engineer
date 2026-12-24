@@ -18,9 +18,7 @@ Every tool invocation is intercepted, logged with correct provenance, and
 dispatched to the executor you supply.
 
 Tool returns are emitted as `TraceEvent`s tagged `tool_return` natively at
-the protocol level — **the cleanest provenance story we have**, and the
-reason the MCP adapter is the highest-leverage adapter for tool-calling
-agent evaluation.
+the protocol level. MCP marks tool returns itself, so no provenance guessing is needed.
 
 The server implements both the MCP server protocol (toward the agent) AND
 [`core.protocols.Adapter`](/reference/core/#safety_engineercoreprotocols)
@@ -33,12 +31,8 @@ pip install 'safety-engineer-adapters-mcp[server]'
 ```
 
 To install into your own project, see the
-[Quickstart](/quickstart/#1-install). From a clone of the repository, for contributors:
-
-```bash
-uv sync --frozen --all-packages --all-extras
-```
-
+[Quickstart](/quickstart/#1-install). To work on the code, see
+[CONTRIBUTING.md](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md).
 
 ## Public API
 
@@ -107,7 +101,6 @@ server = MCPEvalServer(
 
 ## Full documentation
 
-- [Component overview spec](https://github.com/sahajiva/safety-engineer/blob/main/docs/superpowers/specs/components/adapters-mcp/overview.md)
 - [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-mcp)
 - [`Adapter` Protocol](/reference/core/#safety_engineercoreprotocols) in `core`
 - [`docs-mcp`](/reference/docs-mcp/) — the docs MCP server is built using patterns from this package
