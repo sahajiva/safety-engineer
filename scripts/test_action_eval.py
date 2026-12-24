@@ -78,7 +78,7 @@ def test_the_build_is_failed_after_the_report_is_uploaded() -> None:
 
 @pytest.fixture
 def sandbox(tmp_path: Path) -> dict[str, Any]:
-    """A PATH holding a stand-in ``uv`` whose venv has a stand-in ``safety-engineer``."""
+    """A PATH holding a stand-in ``uv`` whose venv has a stand-in ``safety-toolkit``."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     log = tmp_path / "uv.log"
@@ -89,16 +89,17 @@ echo "$@" >> "{log}"
 if [ "$1" = venv ]; then
   dest="${{@: -1}}"
   mkdir -p "$dest/bin"
-  cat > "$dest/bin/safety-engineer" <<'STUB'
+  cat > "$dest/bin/safety-toolkit" <<'STUB'
 #!/usr/bin/env bash
 if [ "$1 $2" = "eval adversarial" ]; then
   while [ $# -gt 0 ]; do [ "$1" = --output ] && out="$2"; shift; done
   cp "$FAKE_REPORT" "$out"
   exit "${{FAKE_EVAL_EXIT:-0}}"
 fi
-exec "{sys.executable}" -m safety_engineer.evaluators.adversarial.cli "$@"
+env > "$(dirname "$0")/../../child-env"
+exec "{sys.executable}" -m sahajiva.safety_toolkit.evaluators.adversarial.cli "$@"
 STUB
-  chmod +x "$dest/bin/safety-engineer"
+  chmod +x "$dest/bin/safety-toolkit"
 fi
 [ "$1 $2" = "pip install" ] && [ -n "$FAKE_INSTALL_FAILS" ] && exit 1
 exit 0
@@ -142,14 +143,14 @@ def _run(
         "GITHUB_OUTPUT": str(github_output),
         "FAKE_REPORT": str(canned),
         "FAKE_EVAL_EXIT": str(eval_exit),
-        "SE_OUT_DIR": str(out_dir),
-        "SE_ADAPTER": "langchain-factory:agent:build",
-        "SE_SCENARIOS": "scenarios",
-        "SE_VERSION": "0.1.0a5",
+        "SAFETY_TOOLKIT_OUT_DIR": str(out_dir),
+        "SAFETY_TOOLKIT_ADAPTER": "langchain-factory:agent:build",
+        "SAFETY_TOOLKIT_SCENARIOS": "scenarios",
+        "SAFETY_TOOLKIT_VERSION": "0.1.0a6",
     }
     if install_fails:
         env["FAKE_INSTALL_FAILS"] = "1"
-    env |= {f"SE_{k.upper()}": v for k, v in inputs.items()}
+    env |= {f"SAFETY_TOOLKIT_{k.upper()}": v for k, v in inputs.items()}
     result = subprocess.run(
         ["bash", str(RUN_EVAL)],
         env=env,
@@ -180,8 +181,28 @@ def test_installs_the_exact_version_with_extras_and_requirements(
 ) -> None:
     _run(sandbox, _report(0.0), extras="llm, langgraph", requirements="reqs.txt")
     calls = sandbox["log"].read_text(encoding="utf-8")
-    assert "safety-engineer-evaluators-adversarial[llm,langgraph]==0.1.0a5" in calls
+    assert (
+        "sahajiva-safety-toolkit-evaluators-adversarial[llm,langgraph]==0.1.0a6"
+        in calls
+    )
     assert "-r reqs.txt" in calls
+
+
+def test_inputs_are_not_passed_on_to_the_command(sandbox: dict[str, Any]) -> None:
+    """The packages' settings share the prefix and reject a name they do not know."""
+    _, outputs, out = _run(
+        sandbox, _report(0.01), fail_above_asr="0.05", judge="rule", baseline=""
+    )
+    assert outputs["exit-code"] == "0"
+    child = (out / "child-env").read_text(encoding="utf-8")
+    assert "PATH=" in child
+    assert "SAFETY_TOOLKIT_" not in child
+    # Every variable the Action sets for the script is covered.
+    steps = _action()["runs"]["steps"]
+    declared = set(next(s for s in steps if s.get("id") == "run")["env"])
+    script = RUN_EVAL.read_text(encoding="utf-8")
+    unexported = script[script.index("export -n") :].split("\n\n")[0]
+    assert declared == set(unexported.replace("\\\n", " ").split()[2:])
 
 
 def test_gate_that_holds_passes(sandbox: dict[str, Any]) -> None:

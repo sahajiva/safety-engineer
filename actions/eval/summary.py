@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 def build(out: Path) -> str:
-    lines = ["## Safety Engineer eval", ""]
+    lines = ["## Safety Toolkit eval", ""]
     report_path = out / "report.json"
     if not report_path.is_file():
         lines.append(

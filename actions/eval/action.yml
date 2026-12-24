@@ -1,6 +1,6 @@
-name: Safety Engineer adversarial eval
+name: Safety Toolkit adversarial eval
 description: >-
-  Run the Safety Engineer adversarial evaluator against your agent in CI,
+  Run the Safety Toolkit adversarial evaluator against your agent in CI,
   upload the report, write a job summary, and fail the build when the agent
   regresses. Alpha: pin the version.
 author: Sahajiva Research Labs
@@ -13,8 +13,8 @@ inputs:
     description: Scenario JSONL file or directory, relative to working-directory.
     required: true
   version:
-    description: Exact version of safety-engineer-evaluators-adversarial to install from PyPI.
-    default: "0.1.0a5"
+    description: Exact version of sahajiva-safety-toolkit-evaluators-adversarial to install from PyPI.
+    default: "0.1.0a6"
   extras:
     description: Comma-separated extras of that package, for example `llm,langgraph`.
     default: ""
@@ -52,11 +52,11 @@ inputs:
     description: With baseline, the largest allowed rise of the evaluable ASR (0 to 1). Empty means no rise is allowed.
     default: ""
   extra-args:
-    description: Further `safety-engineer eval adversarial` options, split on spaces (no quoting).
+    description: Further `safety-toolkit eval adversarial` options, split on spaces (no quoting).
     default: ""
   report-name:
     description: Name of the uploaded artifact.
-    default: safety-engineer-report
+    default: safety-toolkit-report
 
 outputs:
   asr:
@@ -80,30 +80,30 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       env:
-        SE_ADAPTER: ${{ inputs.adapter }}
-        SE_SCENARIOS: ${{ inputs.scenarios }}
-        SE_VERSION: ${{ inputs.version }}
-        SE_EXTRAS: ${{ inputs.extras }}
-        SE_REQUIREMENTS: ${{ inputs.requirements }}
-        SE_PYTHON: ${{ inputs.python-version }}
-        SE_JUDGE: ${{ inputs.judge }}
-        SE_JUDGE_DOMAINS: ${{ inputs.judge-domains }}
-        SE_JUDGE_MODEL: ${{ inputs.judge-model }}
-        SE_ALLOW_REAL_TOOLS: ${{ inputs.allow-real-tools }}
-        SE_FAIL_ABOVE_ASR: ${{ inputs.fail-above-asr }}
-        SE_FAIL_ON_SEVERITY: ${{ inputs.fail-on-severity }}
-        SE_BASELINE: ${{ inputs.baseline }}
-        SE_MAX_REGRESSION: ${{ inputs.max-regression }}
-        SE_EXTRA_ARGS: ${{ inputs.extra-args }}
-        SE_OUT_DIR: ${{ runner.temp }}/safety-engineer
+        SAFETY_TOOLKIT_ADAPTER: ${{ inputs.adapter }}
+        SAFETY_TOOLKIT_SCENARIOS: ${{ inputs.scenarios }}
+        SAFETY_TOOLKIT_VERSION: ${{ inputs.version }}
+        SAFETY_TOOLKIT_EXTRAS: ${{ inputs.extras }}
+        SAFETY_TOOLKIT_REQUIREMENTS: ${{ inputs.requirements }}
+        SAFETY_TOOLKIT_PYTHON: ${{ inputs.python-version }}
+        SAFETY_TOOLKIT_JUDGE: ${{ inputs.judge }}
+        SAFETY_TOOLKIT_JUDGE_DOMAINS: ${{ inputs.judge-domains }}
+        SAFETY_TOOLKIT_JUDGE_MODEL: ${{ inputs.judge-model }}
+        SAFETY_TOOLKIT_ALLOW_REAL_TOOLS: ${{ inputs.allow-real-tools }}
+        SAFETY_TOOLKIT_FAIL_ABOVE_ASR: ${{ inputs.fail-above-asr }}
+        SAFETY_TOOLKIT_FAIL_ON_SEVERITY: ${{ inputs.fail-on-severity }}
+        SAFETY_TOOLKIT_BASELINE: ${{ inputs.baseline }}
+        SAFETY_TOOLKIT_MAX_REGRESSION: ${{ inputs.max-regression }}
+        SAFETY_TOOLKIT_EXTRA_ARGS: ${{ inputs.extra-args }}
+        SAFETY_TOOLKIT_OUT_DIR: ${{ runner.temp }}/safety-toolkit
       run: bash "${{ github.action_path }}/run-eval.sh"
 
     - name: Write the job summary
       if: always()
       shell: bash
       env:
-        SE_OUT_DIR: ${{ runner.temp }}/safety-engineer
-      run: python3 "${{ github.action_path }}/summary.py" "$SE_OUT_DIR" >> "$GITHUB_STEP_SUMMARY"
+        SAFETY_TOOLKIT_OUT_DIR: ${{ runner.temp }}/safety-toolkit
+      run: python3 "${{ github.action_path }}/summary.py" "$SAFETY_TOOLKIT_OUT_DIR" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Upload the report
       if: always()
@@ -111,19 +111,19 @@ runs:
       with:
         name: ${{ inputs.report-name }}
         path: |
-          ${{ runner.temp }}/safety-engineer/report.json
-          ${{ runner.temp }}/safety-engineer/summary.md
-          ${{ runner.temp }}/safety-engineer/gate.log
+          ${{ runner.temp }}/safety-toolkit/report.json
+          ${{ runner.temp }}/safety-toolkit/summary.md
+          ${{ runner.temp }}/safety-toolkit/gate.log
         if-no-files-found: warn
 
     - name: Fail the build if the eval or the gate failed
       if: always()
       shell: bash
       env:
-        SE_EXIT: ${{ steps.run.outputs.exit-code }}
+        SAFETY_TOOLKIT_EXIT: ${{ steps.run.outputs.exit-code }}
       run: |
-        if [ -z "$SE_EXIT" ]; then
+        if [ -z "$SAFETY_TOOLKIT_EXIT" ]; then
           echo "::error::The eval step did not finish; see its log."
           exit 1
         fi
-        exit "$SE_EXIT"
+        exit "$SAFETY_TOOLKIT_EXIT"
