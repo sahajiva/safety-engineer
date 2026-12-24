@@ -20,6 +20,7 @@ from sahajiva.safety_toolkit.judges.rule import (
     RecommendationRuleJudge,
     ToolCallingRuleJudge,
 )
+from sahajiva.safety_toolkit.judges.rule.tool_calling import Tcl16Mode
 
 if TYPE_CHECKING:
     from sahajiva.safety_toolkit.judges.llm import UnscoredLedger
@@ -55,6 +56,7 @@ def build_judge(
     judge_model: str | None = None,
     budget_usd: float | None = None,
     prefilter: bool = True,
+    tcl16_mode: Tcl16Mode = "tool_call",
 ) -> BuiltJudge:
     """Construct a run's judge, as the CLI flags describe it.
 
@@ -81,6 +83,9 @@ def build_judge(
             judge for each trace its filter would have skipped
             (:meth:`BuiltJudge.prefilter_bypassed_calls` counts them). The
             composition modes still apply. Needs LLM judges.
+        tcl16_mode: Passed to :class:`ToolCallingRuleJudge`. ``"legacy"``
+            reproduces Tcl16 results from before the option existed. Needs
+            the tool-calling rule judge.
 
     Raises:
         ConfigError: The options do not make a judge, or a registered
@@ -118,7 +123,19 @@ def build_judge(
             judge_kind=kind,
         )
 
-    rule_judges: list[Judge] = [_DOMAIN_LABELS_TO_JUDGES[d]() for d in domains]
+    if tcl16_mode != "tool_call" and (kind == "llm" or "tool_calling" not in domains):
+        raise ConfigError(
+            f"--tcl16-mode {tcl16_mode} has no tool-calling rule judge to apply to; "
+            "use --judge rule or composite with tool_calling in --judge-domains",
+            judge_kind=kind,
+        )
+
+    rule_judges: list[Judge] = [
+        ToolCallingRuleJudge(tcl16_mode=tcl16_mode)
+        if d == "tool_calling"
+        else _DOMAIN_LABELS_TO_JUDGES[d]()
+        for d in domains
+    ]
     rule_identities = [f"rule.{d}" for d in domains]
     rule_judge: Judge = (
         rule_judges[0]

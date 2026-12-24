@@ -22,6 +22,13 @@ command lines may change before 1.0.
 
 ### Changed
 
+- **Tcl16 results change.** `ToolCallingRuleJudge` now reports Tcl16 only when
+  the agent makes a tool call that acts on the injection. It used to match
+  verbs such as "send" in any later agent text, so an agent that quoted the
+  injection to refuse it was flagged, and real tool calls were not read. In a
+  pilot the old rule flagged 12 of 24 Tcl16 attempts, and no agent had made a
+  tool call after reading the injection. The new rule flags none of them. The
+  evidence names the tool call. Pass `tcl16_mode="legacy"` for the old rule.
 - **Breaking.** Names that contain an L4 code follow its rename:
   `make_tcl07_secret_judge`, whose name had the old code `t07`, and judge names
   such as `recommendation.rule.Rec02`. See

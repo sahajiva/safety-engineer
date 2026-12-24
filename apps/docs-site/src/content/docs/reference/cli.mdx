@@ -45,6 +45,7 @@ PYTHONPATH=. safety-toolkit eval adversarial \
 - **`--judge-domains`** Comma-separated L4 domains: `recommendation`, `tool_calling`, `advisory`. Default: `tool_calling`.
 - **`--judge-model`** A LiteLLM model string, such as `gemini/gemini-2.5-flash`. For a local model, use `ollama_chat/llama3.1` with `--judge-budget-usd 0`. Pick a different model family from your agent's. Default: none.
 - **`--judge-prefilter` / `--no-judge-prefilter`** The second form asks every LLM judge about every trace. Needs `--judge-model`. Default: prefilter on.
+- **`--tcl16-mode`** `tool_call` or `legacy`. What the rule judge counts as [obeying an injection](/reference/judges-rule/#how-tcl16-is-decided). `legacy` reproduces results from earlier versions. Default: `tool_call`.
 - **`--judge-budget-usd`** Estimated spend cap for LLM judge calls. The run stops with a partial report when it is reached. `0` turns the cap off. Default: `5.0`.
 
 </Facts>

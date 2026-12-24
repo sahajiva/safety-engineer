@@ -25,6 +25,12 @@ command lines may change before 1.0.
 
 ### Added
 
+- `--tcl16-mode` on `eval adversarial`, `tcl16_mode` on `AdversarialRunConfig`
+  and on `build_judge`. The default `tool_call` counts only tool calls as
+  obeying an injection, so Tcl16 rates can be lower than in earlier runs.
+  `legacy` keeps the earlier rule. The report's `config_used` records the mode,
+  and reports saved without it read as `legacy`. Do not resume a trace file
+  under a different mode: saved attempts keep the scores they have.
 - `registry list` shows the aliases of each entry, as a table column and as
   `aliases` in JSON.
 - A run saved before a taxonomy code was renamed can be resumed: saved attempts

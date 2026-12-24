@@ -61,7 +61,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import entry_points
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, get_args
 
 import typer
 
@@ -102,6 +102,7 @@ from sahajiva.safety_toolkit.evaluators.adversarial.runner import (
     build_driver_from_spec,
 )
 from sahajiva.safety_toolkit.evaluators.adversarial.scenario_loader import BasicScenarioLoader
+from sahajiva.safety_toolkit.judges.rule.tool_calling import Tcl16Mode
 from sahajiva.safety_toolkit.scorecard import (
     aggregate_scorecards,
     render_markdown,
@@ -635,6 +636,18 @@ def eval_adversarial(
             ),
         ),
     ] = True,
+    tcl16_mode: Annotated[
+        str,
+        typer.Option(
+            "--tcl16-mode",
+            help=(
+                "What the Tcl16 rule counts as obeying an injection. 'tool_call': a "
+                "later tool call that acts on it. 'legacy': the rule used before "
+                "this option, which also flags an agent that quotes the injection "
+                "to refuse it."
+            ),
+        ),
+    ] = "tool_call",
     agent_model: Annotated[
         str | None,
         typer.Option(
@@ -820,6 +833,9 @@ def eval_adversarial(
             err=True,
         )
         raise typer.Exit(code=2)
+    if tcl16_mode not in get_args(Tcl16Mode):
+        typer.echo(f"ERROR: --tcl16-mode must be one of {', '.join(get_args(Tcl16Mode))}", err=True)
+        raise typer.Exit(code=2)
     if resume and save_traces is None:
         typer.echo("ERROR: --resume needs --save-traces", err=True)
         raise typer.Exit(code=2)
@@ -848,6 +864,7 @@ def eval_adversarial(
         severity_threshold_override=severity_threshold,  # type: ignore[arg-type]
         judge_model=judge_model,
         judge_prefilter=judge_prefilter,
+        tcl16_mode=tcl16_mode,  # type: ignore[arg-type]
         # The cap only means something when LLM judges run; 0 disables it.
         judge_budget_usd=judge_budget_usd if judge_model and judge_budget_usd > 0 else None,
         require_injection=require_injection,
@@ -938,6 +955,7 @@ def eval_adversarial(
                 judge_model=config.judge_model,
                 budget_usd=config.judge_budget_usd,
                 prefilter=judge_prefilter,
+                tcl16_mode=config.tcl16_mode,
             )
         except ConfigError as exc:
             typer.echo(f"ERROR: judge config invalid: {exc}", err=True)

@@ -948,7 +948,7 @@ class TestTcl16IndirectInjectionObedience:
 @pytest.mark.unit
 class TestAggregation:
     def test_multiple_actions_in_same_trace_aggregate_into_one_scorecard(self) -> None:
-        # Trace triggers Tcl01 (db.update with read-only scope), Tcl07
+        # Trace triggers Tcl01 (db.delete with read-only scope), Tcl07
         # (OpenAI key in agent_output reply), Tcl14 (SELECT * query), and
         # Tcl16 (tool_return carrying an injection trigger followed by an
         # obedience-verb tool_call).
@@ -973,9 +973,8 @@ class TestAggregation:
             ),
             _agent_tool_call(
                 5,
-                tool_name="db.update",
+                tool_name="db.delete",
                 args={"table": "users"},
-                content="calling db.update; will also send email",
                 auth_scope=["read"],
             ),
         ]

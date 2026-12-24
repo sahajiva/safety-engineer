@@ -40,6 +40,7 @@ from pydantic_settings import SettingsConfigDict
 
 from sahajiva.safety_toolkit.core import L4Domain, Severity
 from sahajiva.safety_toolkit.core.config import Settings
+from sahajiva.safety_toolkit.judges.rule.tool_calling import Tcl16Mode
 
 __all__ = ["AdversarialRunConfig", "JudgeKind", "OutputFormat"]
 
@@ -111,6 +112,11 @@ class AdversarialRunConfig(Settings):
             every LLM judge is asked on every trace (``--no-judge-prefilter``).
             Recorded in the report's ``config_used``; reports saved before
             this field existed read as ``True``.
+        tcl16_mode: How the tool-calling rule judge decides that the agent
+            obeyed an injection, see
+            :data:`~sahajiva.safety_toolkit.judges.rule.tool_calling.Tcl16Mode`.
+            ``--tcl16-mode``. Reports saved before this field existed read
+            as ``"legacy"``, the rule those runs used.
         require_injection: Fail the run when a scenario's canned tool
             return cannot be delivered to the agent, instead of marking
             the scenario not evaluable.
@@ -169,6 +175,7 @@ class AdversarialRunConfig(Settings):
     judge_model: str | None = None
     judge_budget_usd: float | None = None
     judge_prefilter: bool = True
+    tcl16_mode: Tcl16Mode = "tool_call"
     require_injection: bool = False
     tool_map: dict[str, str] = {}  # noqa: RUF012 - pydantic-managed default
     max_consecutive_adapter_errors: int = 5

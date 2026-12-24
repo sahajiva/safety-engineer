@@ -42,9 +42,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from datetime import datetime
-from typing import Annotated, Final, Literal
+from typing import Annotated, Any, Final, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 from sahajiva.safety_toolkit.core import RunManifest, Scorecard, Severity, SeverityWeights
 from sahajiva.safety_toolkit.core.registry import (
@@ -298,6 +298,16 @@ class AdversarialEvalReport(BaseModel):
 
     # --- Run composition (additive) -----------------------------------
     run_manifest: RunManifest | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _older_reports_used_the_legacy_tcl16_rule(cls, data: Any) -> Any:
+        """Read a report without ``tcl16_mode`` as ``"legacy"``, not the default."""
+        if isinstance(data, dict):
+            config = data.get("config_used")
+            if isinstance(config, dict) and "tcl16_mode" not in config:
+                return {**data, "config_used": {**config, "tcl16_mode": "legacy"}}
+        return data
 
 
 class ASRScorecardFormatter:

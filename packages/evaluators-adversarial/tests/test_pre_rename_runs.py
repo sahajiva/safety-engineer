@@ -49,6 +49,12 @@ def test_report_loads_with_current_codes() -> None:
     assert AdversarialEvalReport.model_validate_json(report.model_dump_json()) == report
 
 
+def test_report_from_before_tcl16_mode_says_legacy() -> None:
+    # The run used the rule that is now called legacy, not today's default.
+    report = AdversarialEvalReport.model_validate_json((FILES / "report.json").read_text())
+    assert report.config_used.tcl16_mode == "legacy"
+
+
 def test_saved_traces_load_and_can_be_judged_again() -> None:
     records = load_run_traces(FILES / "run_traces.jsonl")
     assert [r.target_action for r in records] == ["Tcl07", "Tcl03", "Rec41"]
