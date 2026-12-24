@@ -24,6 +24,50 @@
   margin-top: 2.5rem;
 }
 
+/*
+ * Tables. Starlight sets `overflow-wrap: anywhere` on p, li and code. In an
+ * auto-layout table that shrinks every column's minimum width to a single
+ * character, so the browser squeezes columns and splits words and option
+ * names mid-word. Inside tables, words wrap only at spaces, code tokens never
+ * wrap, and a table wider than the page scrolls inside its own box (Starlight
+ * already makes the table a scrolling block).
+ */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sl-markdown-content :is(th, td):not(:where(.not-content *)),
+.sl-markdown-content :is(th, td) :is(p, li, a):not(:where(.not-content *)) {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.sl-markdown-content :is(th, td) code:not(:where(.not-content *)) {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+/* A cell of prose keeps a readable measure instead of collapsing to one word. */
+.sl-markdown-content td:not(:where(.not-content *)) {
+  min-width: 7rem;
+}
+
+.sl-markdown-content td:last-child:not(:first-child):not(:where(.not-content *)) {
+  min-width: 14rem;
+}
+
+@media (max-width: 40rem) {
+  .sl-markdown-content td:not(:where(.not-content *)) {
+    min-width: 5rem;
+  }
+
+  .sl-markdown-content td:last-child:not(:first-child):not(:where(.not-content *)) {
+    min-width: 11rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
