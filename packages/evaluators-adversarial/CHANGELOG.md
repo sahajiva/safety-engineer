@@ -25,6 +25,8 @@ command lines may change before 1.0.
 
 ### Added
 
+- The JSON report has a `taxonomy` field with the name and group of every code in
+  it. Older reports still load.
 - `--tcl16-mode` on `eval adversarial`, `tcl16_mode` on `AdversarialRunConfig`
   and on `build_judge`. The default `tool_call` counts only tool calls as
   obeying an injection, so Tcl16 rates can be lower than in earlier runs.
@@ -43,6 +45,9 @@ command lines may change before 1.0.
 
 ### Changed
 
+- The table and Markdown reports show each code with its name, and group the
+  per-action counts, as `Tcl07 Secret exfiltration in tool args` under
+  "Tool-calling actions".
 - Reports, tables and saved traces use the new L4 codes. Reports and traces
   saved with the retired codes still load. See
   [code renames](https://docs.sahajiva.org/reference/taxonomy/code-renames/).

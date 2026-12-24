@@ -30,6 +30,12 @@ from sahajiva.safety_toolkit.scorecard.aggregate import (
     aggregate_scorecards,
 )
 from sahajiva.safety_toolkit.scorecard.builder import SessionScorecardBuilder
+from sahajiva.safety_toolkit.scorecard.labels import (
+    TaxonomyLabel,
+    code_label,
+    describe_codes,
+    group_codes,
+)
 from sahajiva.safety_toolkit.scorecard.manifest import (
     build_run_manifest,
     combine_run_manifests,
@@ -52,9 +58,13 @@ __all__ = [
     "AggregatedScorecard",
     "SessionScorecardBuilder",
     "StrategyDetector",
+    "TaxonomyLabel",
     "aggregate_scorecards",
     "build_run_manifest",
+    "code_label",
     "combine_run_manifests",
+    "describe_codes",
+    "group_codes",
     "l1l2l3_coverage",
     "render_json",
     "render_markdown",

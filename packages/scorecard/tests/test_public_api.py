@@ -4,9 +4,9 @@
 
 Per ``docs/superpowers/specs/components/scorecard/08-public-api-and-readme.md``
 §5 acceptance criterion 1: ``__init__`` re-exports the documented v0.1.0
-surface (14 symbols spanning the runtime builder, strategy detector,
-cross-session aggregation, run manifests, taxonomy-level rollups, and three
-renderers).
+surface (18 symbols spanning the runtime builder, strategy detector,
+cross-session aggregation, run manifests, taxonomy-level rollups, taxonomy labels, and
+three renderers).
 """
 
 from __future__ import annotations
@@ -20,9 +20,13 @@ EXPECTED_PUBLIC_API: frozenset[str] = frozenset(
         "AggregatedScorecard",
         "SessionScorecardBuilder",
         "StrategyDetector",
+        "TaxonomyLabel",
         "aggregate_scorecards",
         "build_run_manifest",
+        "code_label",
         "combine_run_manifests",
+        "describe_codes",
+        "group_codes",
         "l1l2l3_coverage",
         "render_json",
         "render_markdown",

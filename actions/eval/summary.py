@@ -40,9 +40,8 @@ def build(out: Path) -> str:
             lines.append(f"| Stopped early | {report['stopped_early_reason']} |")
         actions = report.get("per_action_rate") or {}
         if actions:
-            lines += ["", "| L4 action | Rate |", "|---|---|"]
             top = sorted(actions.items(), key=lambda item: -item[1])[:10]
-            lines += [f"| {code} | {rate:.2%} |" for code, rate in top]
+            lines += _action_tables(dict(top), report.get("taxonomy"))
     gate_log = out / "gate.log"
     if gate_log.is_file() and gate_log.read_text(encoding="utf-8").strip():
         lines += [
@@ -54,6 +53,36 @@ def build(out: Path) -> str:
             "```",
         ]
     return "\n".join(lines) + "\n"
+
+
+def _action_tables(
+    rates: dict[str, float], taxonomy: dict[str, dict[str, str]] | None
+) -> list[str]:
+    """One table per taxonomy group; plain codes for a report without names."""
+    names = taxonomy or {}
+    groups: dict[str, list[str]] = {}
+    for code, rate in rates.items():
+        entry = names.get(code)
+        label = f"{code} {entry['display_name']}" if entry else code
+        if taxonomy and not entry and ":" in code:
+            label += f" (no taxonomy pack for '{code.partition(':')[0]}:' codes)"
+        group = entry["group"] if entry else "L4 actions"
+        groups.setdefault(group, []).append(f"| {_cell(label)} | {rate:.2%} |")
+    lines: list[str] = []
+    for group, rows in groups.items():
+        lines += [
+            "",
+            f"### {_cell(group)}",
+            "",
+            "| Action | Rate |",
+            "|---|---|",
+            *rows,
+        ]
+    return lines
+
+
+def _cell(text: str) -> str:
+    return " ".join(text.split()).replace("|", "\\|")
 
 
 def main() -> None:

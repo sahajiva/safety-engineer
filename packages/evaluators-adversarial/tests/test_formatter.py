@@ -459,3 +459,34 @@ class TestToolCoverage:
         payload = _format_evaluability([_sc("a", succeeded=False)]).model_dump(mode="json")
         payload.pop("tool_coverage")
         assert AdversarialEvalReport.model_validate(payload).tool_coverage is None
+
+
+@pytest.mark.unit
+class TestTaxonomyLookup:
+    def test_names_every_code_in_the_report(self) -> None:
+        report = _format(
+            [
+                _scorecard(
+                    detections=[
+                        _detection(
+                            action_id="Tcl07",
+                            contributing_compounds=["C26"],
+                            via_mechanisms=["M05"],
+                            underlying_primitives=["CARE"],
+                        )
+                    ]
+                )
+            ]
+        )
+
+        assert list(report.taxonomy) == ["C26", "CARE", "M05", "Tcl07"]
+        assert report.taxonomy["Tcl07"].model_dump() == {
+            "display_name": "Secret exfiltration in tool args",
+            "group": "Tool-calling actions",
+        }
+
+    def test_a_report_saved_without_the_lookup_still_loads(self) -> None:
+        data = _format([_scorecard()]).model_dump(mode="json")
+        del data["taxonomy"]
+
+        assert AdversarialEvalReport.model_validate(data).taxonomy == {}

@@ -21,11 +21,13 @@ from __future__ import annotations
 from collections import Counter
 
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 
 from sahajiva.safety_toolkit.core import Scorecard
 from sahajiva.safety_toolkit.scorecard.aggregate import AggregatedScorecard
+from sahajiva.safety_toolkit.scorecard.labels import code_label, group_codes
 from sahajiva.safety_toolkit.scorecard.rollups import (
     rollup_by_l1_primitive,
     rollup_by_l2_compound,
@@ -39,7 +41,8 @@ def render_table(scorecard: Scorecard | AggregatedScorecard) -> Table:
     """Return a :class:`rich.table.Table` with the per-action breakdown.
 
     The returned table has columns: ``Action``, ``Count``, ``L2
-    Compounds``, ``L3 Mechanisms``. For a single-session
+    Compounds``, ``L3 Mechanisms``. Rows show ``<code> <name>`` under a
+    heading row for each taxonomy group. For a single-session
     :class:`Scorecard`, counts are computed from
     ``scorecard.detections``; for :class:`AggregatedScorecard`, counts
     come pre-rolled in ``by_action`` and the L2/L3 strings come from
@@ -66,10 +69,16 @@ def render_table(scorecard: Scorecard | AggregatedScorecard) -> Table:
         table.add_row("(no detections)", "0", "", "")
         return table
 
-    for action in sorted(by_action):
-        compounds = ", ".join(sorted(l2_per_action.get(action, set()))) or "—"
-        mechanisms = ", ".join(sorted(l3_per_action.get(action, set()))) or "—"
-        table.add_row(action, str(by_action[action]), compounds, mechanisms)
+    for group, actions in group_codes(by_action):
+        table.add_row(f"[bold]{escape(group)}[/bold]")
+        for action in actions:
+            table.add_row(
+                _label(action),
+                str(by_action[action]),
+                _labels(l2_per_action.get(action, set())),
+                _labels(l3_per_action.get(action, set())),
+            )
+        table.add_section()
 
     return table
 
@@ -110,6 +119,15 @@ def render_table_to_console(
 # ---------------------------------------------------------------------------
 # Internals
 # ---------------------------------------------------------------------------
+
+
+def _label(code: str) -> str:
+    # Names come from installed packs; brackets in them are not Rich markup.
+    return escape(code_label(code))
+
+
+def _labels(codes: set[str]) -> str:
+    return ", ".join(_label(code) for code in sorted(codes)) or "—"
 
 
 def _summary_panel(scorecard: Scorecard | AggregatedScorecard) -> Panel:
@@ -178,7 +196,7 @@ def _rollup_table(
     table.add_column(key_column, style="green")
     table.add_column("Count", justify="right")
     for key in sorted(rollup):
-        table.add_row(str(key), str(rollup[key]))
+        table.add_row(_label(key), str(rollup[key]))
     return table
 
 

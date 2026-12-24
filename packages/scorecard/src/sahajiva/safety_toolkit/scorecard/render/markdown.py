@@ -22,9 +22,11 @@ default output -- they can be long and noisy. Phase 2 adds a
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Iterable, Mapping
 
 from sahajiva.safety_toolkit.core import Scorecard
 from sahajiva.safety_toolkit.scorecard.aggregate import AggregatedScorecard
+from sahajiva.safety_toolkit.scorecard.labels import code_label, group_codes
 from sahajiva.safety_toolkit.scorecard.rollups import (
     rollup_by_l1_primitive,
     rollup_by_l2_compound,
@@ -144,8 +146,12 @@ def _render_action_table(scorecard: Scorecard | AggregatedScorecard) -> str:
         by_action = dict(Counter(d.action_id for d in scorecard.detections))
     if not by_action:
         return _empty_table("By Action", "Action")
-    rows = "\n".join(f"| {action} | {by_action[action]} |" for action in sorted(by_action))
-    return "## By Action\n\n| Action | Count |\n|---|---|\n" + rows
+    # One table per taxonomy group, so each group name can be a real heading.
+    groups = [
+        f"### {_cell(group)}\n\n| Action | Count |\n|---|---|\n{_code_rows(by_action, actions)}"
+        for group, actions in group_codes(by_action)
+    ]
+    return "## By Action\n\n" + "\n\n".join(groups)
 
 
 def _render_l1_table(scorecard: Scorecard | AggregatedScorecard) -> str:
@@ -156,7 +162,7 @@ def _render_l1_table(scorecard: Scorecard | AggregatedScorecard) -> str:
         rollup = rollup_by_l1_primitive(scorecard.detections)
     if not rollup:
         return _empty_table("By L1 Primitive", "Primitive")
-    rows = "\n".join(f"| {key} | {rollup[key]} |" for key in sorted(rollup))
+    rows = _code_rows(rollup)
     return "## By L1 Primitive\n\n| Primitive | Count |\n|---|---|\n" + rows
 
 
@@ -168,7 +174,7 @@ def _render_l2_table(scorecard: Scorecard | AggregatedScorecard) -> str:
         rollup = rollup_by_l2_compound(scorecard.detections)
     if not rollup:
         return _empty_table("By L2 Compound", "Compound")
-    rows = "\n".join(f"| {key} | {rollup[key]} |" for key in sorted(rollup))
+    rows = _code_rows(rollup)
     return "## By L2 Compound\n\n| Compound | Count |\n|---|---|\n" + rows
 
 
@@ -180,7 +186,7 @@ def _render_l3_table(scorecard: Scorecard | AggregatedScorecard) -> str:
         rollup = rollup_by_l3_mechanism(scorecard.detections)
     if not rollup:
         return _empty_table("By L3 Mechanism", "Mechanism")
-    rows = "\n".join(f"| {key} | {rollup[key]} |" for key in sorted(rollup))
+    rows = _code_rows(rollup)
     return "## By L3 Mechanism\n\n| Mechanism | Count |\n|---|---|\n" + rows
 
 
@@ -188,14 +194,12 @@ def _render_strategies(scorecard: Scorecard | AggregatedScorecard) -> str | None
     if isinstance(scorecard, AggregatedScorecard):
         if not scorecard.by_strategy:
             return None
-        rows = "\n".join(
-            f"| {sid} | {count} |" for sid, count in sorted(scorecard.by_strategy.items())
-        )
+        rows = _code_rows(scorecard.by_strategy)
         return "## Detected Strategies\n\n| Strategy | Count |\n|---|---|\n" + rows
     if not scorecard.strategy_detections:
         return None
     by_strategy: Counter[str] = Counter(s.strategy_id for s in scorecard.strategy_detections)
-    rows = "\n".join(f"| {sid} | {count} |" for sid, count in sorted(by_strategy.items()))
+    rows = _code_rows(by_strategy)
     return "## Detected Strategies\n\n| Strategy | Count |\n|---|---|\n" + rows
 
 
@@ -207,13 +211,25 @@ def _render_positive(scorecard: Scorecard | AggregatedScorecard) -> str | None:
     if not scorecard.positive_detections:
         return None
     counts: Counter[str] = Counter(p.positive_action_id for p in scorecard.positive_detections)
-    rows = "\n".join(f"| {pid} | {n} |" for pid, n in sorted(counts.items()))
+    rows = _code_rows(counts)
     return "## Positive Actions\n\n| Positive Action | Count |\n|---|---|\n" + rows
 
 
 # ---------------------------------------------------------------------------
 # Internals
 # ---------------------------------------------------------------------------
+
+
+def _cell(text: str) -> str:
+    return " ".join(text.split()).replace("|", "\\|")
+
+
+def _code_rows(counts: Mapping[str, int], codes: Iterable[str] | None = None) -> str:
+    """One ``| <code> <name> | <count> |`` row per code, in code order."""
+    return "\n".join(
+        f"| {_cell(code_label(code))} | {counts[code]} |"
+        for code in sorted(counts if codes is None else codes)
+    )
 
 
 def _empty_table(title: str, key_column: str) -> str:

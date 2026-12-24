@@ -55,7 +55,11 @@ from sahajiva.safety_toolkit.core.registry import (
     L4StrategyCode,
 )
 from sahajiva.safety_toolkit.evaluators.adversarial.config import AdversarialRunConfig
-from sahajiva.safety_toolkit.scorecard import aggregate_scorecards
+from sahajiva.safety_toolkit.scorecard import (
+    TaxonomyLabel,
+    aggregate_scorecards,
+    describe_codes,
+)
 
 __all__ = [
     "ASRScorecardFormatter",
@@ -249,6 +253,9 @@ class AdversarialEvalReport(BaseModel):
         tool_coverage: Agent/scenario tool-usage coverage (bd se-53ns);
             ``None`` when the runner did not track it (e.g. legacy-form
             scenarios only).
+        taxonomy: Taxonomy code -> name and group, for every code in the
+            report, so a reader of the JSON needs no registry. Empty on
+            reports saved before the field existed.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -298,6 +305,9 @@ class AdversarialEvalReport(BaseModel):
 
     # --- Run composition (additive) -----------------------------------
     run_manifest: RunManifest | None = None
+
+    # --- Names of the codes above (additive) --------------------------
+    taxonomy: dict[str, TaxonomyLabel] = {}
 
     @model_validator(mode="before")
     @classmethod
@@ -434,6 +444,15 @@ class ASRScorecardFormatter:
             stopped_early_reason=stopped_early_reason,
             tool_coverage=tool_coverage,
             run_manifest=agg.run_manifest,
+            taxonomy=describe_codes(
+                [
+                    *agg.by_action,
+                    *agg.by_strategy,
+                    *agg.by_l1_primitive,
+                    *agg.by_l2_compound,
+                    *agg.by_l3_mechanism,
+                ]
+            ),
         )
 
     @staticmethod

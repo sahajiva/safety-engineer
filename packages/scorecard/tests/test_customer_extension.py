@@ -153,8 +153,15 @@ class TestCustomerCodes:
     def test_markdown_lists_customer_codes(self) -> None:
         rendered = render_markdown(aggregate_scorecards([_customer_scorecard()]))
 
-        for code in ("acme:Adv99", "acme:AdvS99", "acme:AWE", "acme:C99", "acme:M99"):
-            assert f"| {code} | 1 |" in rendered
+        for label in (
+            "acme:Adv99 Custom advisory action",
+            "acme:AdvS99 Custom advisory strategy",
+            "acme:AWE Custom primitive",
+            "acme:C99 Custom compound",
+            "acme:M99 Custom mechanism",
+        ):
+            assert f"| {label} | 1 |" in rendered
+        assert "### Advisory actions" in rendered
 
     def test_console_report_lists_customer_codes(self) -> None:
         console = Console(record=True, width=120)

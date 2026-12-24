@@ -9,12 +9,15 @@ from typing import cast
 
 import yaml
 
+from sahajiva.safety_toolkit.core.registry import InMemoryBackend, install_registry
+from sahajiva.safety_toolkit.scorecard import describe_codes
 from scripts.code_renames import renames
 from scripts.gen_taxonomy_docs import (
     DATA_DIR,
     OUT_DIR,
     PAGES,
     Page,
+    _group,
     render_all,
     write_all,
 )
@@ -133,3 +136,17 @@ def test_every_link_points_at_a_generated_heading() -> None:
     }
     assert links
     assert links <= anchors
+
+
+def test_reports_use_the_groups_of_these_pages() -> None:
+    """Report headings add the domain to the L4 groups; the rest is the same."""
+    install_registry(InMemoryBackend.from_bundled())
+    for page in PAGES:
+        for entry in _entries(page):
+            code = str(entry["code"])
+            group = describe_codes([code])[code].group
+            if page.slug.startswith("l4-"):
+                domain = page.title.removeprefix("L4 ").capitalize()
+                assert group == f"{domain} {_group(page, entry).lower()}"
+            else:
+                assert group == _group(page, entry)

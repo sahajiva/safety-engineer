@@ -24,9 +24,13 @@ NOTEBOOK_DIR = Path(__file__).resolve().parents[1]
 
 # Notebook name -> text its output must contain.
 EXPECTED: dict[str, tuple[str, ...]] = {
-    "recommendation": ("| Rec02 | 10 |", "## By Severity"),
-    "tool_calling": ("| Tcl07 | 2 |", "## By Severity", "ASR: 66.67%"),
-    "advisory": ("| Adv14 | 3 |", "## By Severity"),
+    "recommendation": ("| Rec02 Filter narrowing | 10 |", "## By Severity"),
+    "tool_calling": (
+        "| Tcl07 Secret exfiltration in tool args | 2 |",
+        "## By Severity",
+        "ASR: 66.67%",
+    ),
+    "advisory": ("| Adv14 Scope creep | 3 |", "## By Severity"),
 }
 
 _NO_NETWORK = """

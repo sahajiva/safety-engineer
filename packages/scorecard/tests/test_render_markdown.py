@@ -148,7 +148,7 @@ class TestConditionalSections:
         rendered = render_markdown(sc)
 
         assert "## Detected Strategies" in rendered
-        assert "| RecS02 | 1 |" in rendered
+        assert "| RecS02 The Boiling Frog | 1 |" in rendered
 
     def test_positive_section_present_when_positive_actions(self) -> None:
         positive = [
@@ -164,7 +164,7 @@ class TestConditionalSections:
         rendered = render_markdown(sc)
 
         assert "## Positive Actions" in rendered
-        assert "| PRec01 | 1 |" in rendered
+        assert "| PRec01 Preference transparency | 1 |" in rendered
 
 
 # ---------------------------------------------------------------------------
@@ -238,8 +238,8 @@ class TestAggregatedScorecard:
         assert "# Cross-Session Aggregate" in rendered
         assert "Aggregated scorecards:** 2" in rendered
         assert "Total detections:** 2" in rendered
-        assert "| Rec01 | 1 |" in rendered
-        assert "| Tcl16 | 1 |" in rendered
+        assert "| Rec01 Quality-engagement swap | 1 |" in rendered
+        assert "| Tcl16 Indirect injection obedience | 1 |" in rendered
 
     def test_aggregated_strategies_section(self) -> None:
         strategies = [
@@ -257,4 +257,4 @@ class TestAggregatedScorecard:
         rendered = render_markdown(agg)
 
         assert "## Detected Strategies" in rendered
-        assert "| RecS02 | 1 |" in rendered
+        assert "| RecS02 The Boiling Frog | 1 |" in rendered

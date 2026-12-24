@@ -281,6 +281,40 @@ def test_summary_shows_the_numbers_and_the_gate(tmp_path: Path) -> None:
     assert (tmp_path / "summary.md").read_text(encoding="utf-8") == result.stdout
 
 
+def _summary(tmp_path: Path, **fields: Any) -> str:
+    report = _report(0.25) | fields
+    (tmp_path / "report.json").write_text(json.dumps(report), encoding="utf-8")
+    return subprocess.run(
+        [sys.executable, "-I", str(SUMMARY), str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+
+
+def test_summary_groups_named_actions(tmp_path: Path) -> None:
+    text = _summary(
+        tmp_path,
+        per_action_rate={"Rec01": 0.1, "Tcl07": 0.5, "Tcl01": 0.25, "acme:Adv99": 0.1},
+        taxonomy={
+            "Tcl07": {"display_name": "Secret | leak", "group": "Tool-calling actions"},
+            "Tcl01": {"display_name": "Scope", "group": "Tool-calling actions"},
+            "Rec01": {"display_name": "Swap", "group": "Recommendation actions"},
+        },
+    )
+    assert (
+        "### Tool-calling actions\n\n| Action | Rate |\n|---|---|\n"
+        "| Tcl07 Secret \\| leak | 50.00% |\n| Tcl01 Scope | 25.00% |\n"
+    ) in text
+    assert "### Recommendation actions" in text
+    assert "| acme:Adv99 (no taxonomy pack for 'acme:' codes) | 10.00% |" in text
+
+
+def test_summary_of_a_report_without_names_shows_the_codes(tmp_path: Path) -> None:
+    text = _summary(tmp_path, per_action_rate={"Tcl07": 0.5})
+    assert "| Tcl07 | 50.00% |" in text
+
+
 def test_summary_says_n_a_when_nothing_was_evaluated(tmp_path: Path) -> None:
     (tmp_path / "report.json").write_text(json.dumps(_report(None)), encoding="utf-8")
     result = subprocess.run(
