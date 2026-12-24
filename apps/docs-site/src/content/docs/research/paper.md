@@ -3,9 +3,9 @@ title: The Safety Engineer Taxonomy Paper
 description: Pre-print, abstract, and citation for the Safety Engineer four-layer taxonomy of agent safety failures.
 ---
 
-The Safety Engineer framework is grounded in a four-layer taxonomy of
-agent safety failures — L1 primitives, L2 states, L3 mechanisms,
-L4 actions. This page collects the academic write-up.
+The framework rests on a four-layer taxonomy of agent safety failures: L1
+primitives, L2 states, L3 mechanisms and L4 actions. This page collects the
+academic write-up.
 
 ## Paper
 
@@ -89,6 +89,5 @@ Seed scenarios ship in the same repository under `data/seed-scenarios/`
 [Quickstart](/quickstart/) runs the adversarial evaluator end to end, and the
 [examples](/examples/) cover each L4 domain.
 
-If you extend the taxonomy in your own work, we
-would love to hear about it — open an issue or discussion on the
-GitHub repo.
+If you extend the taxonomy in your own work, open an issue or discussion on
+the GitHub repository.

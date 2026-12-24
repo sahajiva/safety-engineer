@@ -1,24 +1,17 @@
 ---
 title: scenarios-tooling
-description: The scenario file format plus validation, scaffolding, and CLI tooling for authoring scenarios that drive evaluators.
+description: The scenario file format, its validator and the safety-engineer-scenarios command for writing scenarios.
 sidebar:
   order: 7
 ---
 
-## Purpose
-
-Defines the scenario file format and ships the validation + authoring
-tooling for it. Scenarios are the units of input the adversarial evaluator
-feeds to target agents. Each
-scenario declares:
-
-- The target L4 action it's designed to elicit.
-- Optional expected L2 compounds + L3 mechanisms the scenario should
-  exploit (for richer ground-truth assertions).
-- Reproducibility metadata (model versions, last-verified timestamp).
-
-This package is small, but every scenario in
-`data/seed-scenarios/` is validated against this format.
+Defines the scenario format the adversarial evaluator reads and the tools to
+write and validate it. A scenario names the L4 action it targets, optionally
+the L2 states and L3 mechanisms it should exploit, and reproducibility
+metadata (models tested, last verified). Every scenario in
+`data/seed-scenarios/` is validated against it. See
+[Write a scenario](/guides/write-a-scenario/). Source:
+[`packages/scenarios-tooling`](https://github.com/sahajiva/safety-engineer/tree/main/packages/scenarios-tooling).
 
 ## Install
 
@@ -57,8 +50,8 @@ safety-engineer-scenarios scaffold T16 --output injection.jsonl --suffix basic
 safety-engineer-scenarios lint path/to/scenarios.jsonl
 ```
 
-(`scaffold` writes one JSONL line; `--indent` pretty-prints for reading, which
-`validate` does not accept. See [Write a scenario](/guides/write-a-scenario/).)
+Options and exit codes are on the
+[command line reference](/reference/cli/#safety-engineer-scenarios).
 
 ## Quick example
 
@@ -85,9 +78,3 @@ print(f"scenario {scenario.scenario_id!r}: {len(issues)} issue(s), {len(errors)}
 # (the one info-level issue is the 'metadata.difficulty-missing'
 #  reminder the scaffold leaves for the author to fill in)
 ```
-
-## Full documentation
-
-- [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/scenarios-tooling)
-- [`evaluators-adversarial`](/reference/evaluators-adversarial/) — consumes scenarios produced with this tooling
-- [Taxonomy concepts](/concepts/taxonomy/) — the IDs scenarios reference

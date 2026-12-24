@@ -171,14 +171,10 @@ report.
 
 ## Troubleshooting
 
-- **`ASR: n/a` with `Not evaluable: 3`**: your agent raised an error
-  (often a missing API key or package), so nothing was measured. The
-  command exits `1` and the table and markdown output show `n/a`, not
-  `0.00%`. The first traceback is printed above the report. The JSON
-  report still holds `"asr": 0.0`, so read `asr_evaluable` (`null` here)
-  and the exit code, and see `scenarios_not_evaluable` for the scenarios.
-  If only some scenarios are not evaluable, they count as resisted in
-  `ASR` and the report adds an `ASR (evaluable scenarios only)` line.
+- **`ASR: n/a` with `Not evaluable: 3`**: your agent raised an error (often a
+  missing API key or package), so nothing was measured and the command exits
+  1. The first traceback is printed above the report. See
+  [Read a report](/guides/interpret-a-scorecard/#read-these-first).
 - **`safety-engineer: command not found`**: activate the virtual environment.
 - **`Could not import module`**: run from the directory that holds your
   module, with `PYTHONPATH=.`.

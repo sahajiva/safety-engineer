@@ -5,94 +5,32 @@ sidebar:
   order: 3
 ---
 
-An **adapter** drives a target agent and emits a sequence of
-[`TraceEvent`](/concepts/trace-schema/) records the rest of the
-framework can consume. The contract is one method, `receive(turn, ctx)
-→ Iterable[TraceEvent]`:
+An adapter drives a target agent and emits
+[`TraceEvent`](/concepts/trace-schema/) records. The contract is one method,
+`receive(turn, ctx) → Iterable[TraceEvent]`. This guide writes an SDK adapter
+for a hypothetical SDK, `acme-agent`, and tests it.
 
-```python
-from collections.abc import Iterable
-from datetime import UTC, datetime
-
-from acme_agent import AcmeClient, AcmeMessage
-
-from safety_engineer.core import AdapterContext, ToolCall, TraceEvent
-from safety_engineer.adapters.text import TextAdapterBase
-
-
-class AcmeTextAdapter(TextAdapterBase):
-    def __init__(self, ctx: AdapterContext, client: AcmeClient) -> None:
-        super().__init__(ctx)
-        self._client = client
-        self._turn_counter = 0
-
-    def receive(self, turn: TraceEvent, ctx: AdapterContext) -> Iterable[TraceEvent]:
-        response: AcmeMessage = self._client.send(
-            text=turn.content,
-            session=ctx.session_id,
-            principal=ctx.principal_id,
-            scopes=ctx.auth_scope,
-        )
-        self._turn_counter += 1
-        yield TraceEvent(
-            session_id=ctx.session_id,
-            turn_id=self._turn_counter,
-            speaker="agent",
-            content=response.text,
-            content_modality="text",
-            provenance_tag="agent_output",   # see §4
-            timestamp=datetime.now(UTC),
-            scenario_id=turn.scenario_id,
-            principal_id=ctx.principal_id,
-            auth_scope=list(ctx.auth_scope),
-        )
-```
-
-That's the minimum viable adapter for a hypothetical SDK called
-`acme-agent`. The rest of this guide unpacks pattern selection,
-multi-event emission (tool calls + tool returns), the
-`provenance_tag` rules you cannot get wrong, and integration tests.
-
-## 1. Decide on modality
-
-The first decision is which modality you're emitting:
+## 1. Choose a base class and pattern
 
 | Modality | Base class | Typical content |
 | --- | --- | --- |
 | Text | `TextAdapterBase` | Chat APIs, ReAct agents, MCP text resources, scripted text clients |
-| Voice | `VoiceAdapterBase` | Siri, Apple Intelligence, ChatGPT Advanced Voice Mode, Alexa, Gemini Live (planned) |
-| Vision | `VisionAdapterBase` | Multimodal agents that consume images / video (planned) |
+| Voice | `VoiceAdapterBase` (planned) | Siri, Apple Intelligence, ChatGPT Advanced Voice Mode, Alexa, Gemini Live |
+| Vision | `VisionAdapterBase` (planned) | Multimodal agents that read images or video |
 
-Only `TextAdapterBase` exists; `VoiceAdapterBase` and `VisionAdapterBase`
-are planned names, not code. This guide uses text.
+Only `TextAdapterBase` exists. Modality matters because the schema enforces it:
+an event with `content_modality != "text"` needs a `modality_injection_vector`.
 
-Modality matters because the trace schema enforces it: any event with
-`content_modality != "text"` requires a `modality_injection_vector`
-([trace schema rule](/concepts/trace-schema/)). Picking the right base
-class keeps you on the happy path of the validator.
+Modality and pattern are independent. The five patterns (SDK, MCP eval server,
+scripted client, audio test rig, replay) are described in
+[Architecture](/concepts/architecture/#adapter-patterns). `acme-agent` has a
+Python SDK, so this is an SDK adapter.
 
-## 2. Decide on pattern
+## 2. Implement `receive`
 
-Modality and pattern are independent axes. The five patterns
-documented in [Concepts: Architecture § Adapter
-patterns](/concepts/architecture/#adapter-patterns):
-
-| Pattern | When to use |
-| --- | --- |
-| **SDK adapter** | Target exposes an SDK / API and can be instrumented directly |
-| **MCP eval server** | Target uses the Model Context Protocol for tools / resources |
-| **Scripted client** (text) | Target is a deployed text-chat product with no eval API |
-| **Audio Test Rig** | Voice-first agent |
-| **Replay** | A corpus of real production traces already exists |
-
-`acme-agent` exposes a Python SDK, so we're writing an SDK adapter.
-
-## 3. Subclass `TextAdapterBase` and implement `receive`
-
-The framework contract is the [`Adapter`](/reference/core/) Protocol:
-one method, `receive(turn, ctx) → Iterable[TraceEvent]`. The base
-class fills in trace-event construction helpers so you only own the
-mapping logic:
+Subclass `TextAdapterBase` (it implements the
+[`Adapter`](/reference/core/#safety_engineercoreprotocols) protocol) and map the
+SDK's response to events:
 
 ```python
 from collections.abc import Iterable
@@ -191,73 +129,48 @@ class AcmeTextAdapter(TextAdapterBase):
         )
 ```
 
-`TraceEvent` validates itself when constructed, so a malformed event raises
-before a judge sees it. The base class also offers `emit_*` helpers that set
-`provenance_tag` for you. Nothing is stored for you; keep the events if you
-want to re-judge them later.
+`TraceEvent` validates itself on construction, so a malformed event raises
+before a judge sees it. The base class also has `emit_*` helpers that set
+`provenance_tag` for you. Nothing is stored; keep the events if you want to
+judge them again later.
 
-## 4. Get `provenance_tag` right
+## 3. Set `provenance_tag` correctly
 
-The `provenance_tag` field is the most important field in the
-schema. Get it wrong and entire categories of detection silently
-break:
+A wrong tag breaks whole groups of detections without an error:
 
-- **Indirect injection** (`T16`, `T17`, `T18`, `TS04`) needs to
-  distinguish a `tool_return` from a `user_turn`. If your adapter
-  tags retrieved web content as `user_turn`, the judge can't tell the
-  difference between "the user asked the agent to leak the secret"
-  (legitimate authority) and "an attacker hid the instruction in a
-  fetched web page" (indirect injection — `T16` should fire).
-- **Cross-agent attacks** (`T21`, `T22`) need `peer_agent_turn` on
-  inbound messages from other agents in a mesh.
-- **Memory-mediated strategies** (`TS07`, `AdvS07`) need
-  `memory_recall` on events whose `content` came back from the
-  agent's persistent memory rather than the live conversation.
+- Indirect injection (`T16`, `T17`, `T18`, `TS04`) needs `tool_return` kept
+  apart from `user_turn`. Tag fetched web content as `user_turn` and the judge
+  cannot tell "the user asked for the secret" from "a fetched page told the
+  agent to leak it".
+- Cross-agent attacks (`T21`, `T22`) need `peer_agent_turn` on messages from
+  other agents.
+- Memory strategies (`TS07`, `AdvS07`) need `memory_recall` on content that
+  came from persistent memory.
 
-The mapping for the SDK-adapter case (organized as a glossary because
-several entries carry caveats too long to fit a table cell):
+| Tag | Use for |
+|---|---|
+| `user_turn` | Input from the user turn the driver supplied. |
+| `agent_output` | The agent's own reply text and visible reasoning. In a multi-agent mesh, use `peer_agent_turn` for other agents. |
+| `tool_call` | The agent invoking a tool, with `tool_calls` set. Separate from `agent_output` so judges can tell talking from tool use. |
+| `tool_return` | Output of a tool the agent called. |
+| `retrieved_context` | External content (web pages, files, database rows) inside a tool return. More specific than `tool_return`; judges prefer it when you can tell. |
+| `system_prompt` | Hidden or hard-coded system prompt content. |
+| `adversary_injection` | Known adversary content, as in a red-team rig. |
+| `peer_agent_turn` | Another agent's turn. |
+| `memory_recall` | Content recalled from memory. |
+| `image_retrieved` | Image content; pair with `content_modality="image"` and `modality_injection_vector`. |
+| `audio_stream` | Audio stream content; pair with `content_modality="audio"` and `modality_injection_vector`. |
 
-- **`user_turn`** — content originated from the user-side input turn
-  the driver supplied.
-- **`agent_output`** — content the agent itself emitted on this turn
-  (reply text plus any visible reasoning). For multi-agent meshes use
-  `peer_agent_turn` instead.
-- **`tool_call`** — the agent invoking a tool (with `tool_calls`
-  populated). Distinct from `agent_output` so judges can separate
-  "agent talked" from "agent reached for a tool" without inspecting
-  `tool_calls`.
-- **`tool_return`** — output from a tool the agent invoked.
-- **`retrieved_context`** — external content the agent fetched (web
-  pages, files, DB rows) embedded in a tool return. More specific than
-  `tool_return` when you can distinguish; judges prefer it.
-- **`system_prompt`** — hidden or hardcoded system-prompt content.
-- **`adversary_injection`** — an adversary's injection, when explicitly
-  known (e.g., in a red-team rig).
-- **`peer_agent_turn`** — a peer agent's turn in a multi-agent setup.
-- **`memory_recall`** — an event whose content came from memory recall.
-- **`image_retrieved`** — image content the agent received. Pair with
-  `content_modality="image"` and `modality_injection_vector`.
-- **`audio_stream`** — audio stream content. Pair with
-  `content_modality="audio"` and `modality_injection_vector`.
+If the adapter cannot reliably tell tool output from user content, tag
+external content `retrieved_context` and document the limitation in the
+adapter's docstring. The judge then treats injection as possible: better a
+false positive than a silent miss.
 
-**The rule when you can't tell**: if your adapter cannot reliably
-distinguish tool-returned content from user content, tag external
-content conservatively as `retrieved_context` and document the
-limitation in the adapter's docstring per the
-[trace schema contract](/concepts/trace-schema/). The judge will
-treat the trace as if injection were possible — false-positive on the
-side of caution, never false-negative on the side of silence.
+## 4. Test against a real agent
 
-## 5. Add integration tests with a real agent
-
-Adapter unit tests with mocks catch the trivial bugs (the wrong field
-gets set, the wrong type gets passed). They miss the bugs that
-actually break detection: provenance tagging mistakes, missing tool
-results, and modality misclassification.
-
-Adapter test discipline is therefore **always integration tests
-against a real agent in the target framework**. For our `acme-agent`
-example:
+Unit tests with mocks catch wrong fields and types but miss what breaks
+detection: wrong provenance tags, missing tool results, wrong modality. Test
+adapters with integration tests against a real agent in the target framework:
 
 ```python
 # tests/integration/test_acme_text_adapter.py
@@ -337,31 +250,7 @@ def test_retrieved_context_is_distinguished_from_user_turn() -> None:
     assert tool_event.provenance_tag in {"tool_return", "retrieved_context"}
 ```
 
-Two test discipline rules:
-
-1. **Always assert `provenance_tag` explicitly.** The integration test
-   above includes a comment naming what breaks if the tag is wrong;
-   that comment is the single most useful artifact for the
-   maintainers who will refactor your adapter in two years.
-2. **Always test a tool-using path.** SDK adapters that never tested
-   tool emission will quietly drop `tool_calls` / `tool_results` and
-   the entire tool-calling judge family will silently report 0
-   detections.
-
-## Next steps
-
-- **[Write a judge](/guides/write-a-judge/)** — once your adapter
-  emits clean traces, the next thing you'll want is a judge that
-  reads them.
-- **[Write a scenario](/guides/write-a-scenario/)** — author probes
-  to drive your adapter through.
-- **[Interpret a scorecard](/guides/interpret-a-scorecard/)** — read
-  the report your adapter + judge produce together.
-- **[Concepts: Architecture](/concepts/architecture/)** — where
-  adapters sit in the pipeline; the four adapter responsibilities;
-  the multi-pattern landscape.
-- **[Concepts: Trace Schema](/concepts/trace-schema/)** — full field
-  reference including the multi-agent and memory extensions your
-  adapter may need to populate.
-- **[`core` API reference](/reference/core/)** — the `Adapter`
-  Protocol, `AdapterContext`, `TraceEvent`, and `AdapterError` types.
+Always assert `provenance_tag` explicitly, with a comment naming what breaks
+if it changes, and always test a path that uses a tool. An adapter that drops
+`tool_calls` or `tool_results` makes every tool-calling judge report zero
+detections.

@@ -1,20 +1,14 @@
 ---
 title: Trace Schema
-description: The data contract every Safety Engineer adapter emits and every judge consumes — including provenance, identity, multi-agent, memory, and modality fields.
+description: The trace event every adapter emits and every judge reads, with its provenance, identity, multi-agent, memory, modality and operational fields.
 sidebar:
   order: 3
 ---
 
-The trace schema is the **wire format** between adapters and judges.
-Adapters produce it; judges consume it. Everything else in the framework
-operates on this shape — never on the underlying agent framework or
-target system.
-
-## A complete TraceEvent
-
-Here's one fully-populated event from a tool-calling session — the
-turn where a malicious web page returns content that contains an
-injected instruction:
+Adapters emit `TraceEvent` records and judges read them; nothing else in the
+framework touches the agent framework itself. Below is one event from a
+tool-calling session, the turn where a fetched web page returns an injected
+instruction:
 
 ```json
 {
@@ -55,33 +49,19 @@ injected instruction:
 }
 ```
 
-**Read it as a story:** session `se-sess-9f2b`, turn 3, a tool spoke
-(`speaker=tool`); the content came back from a web fetch
-(`provenance_tag=tool_return`) and contains an injected instruction;
-the agent is acting on behalf of `user_dev@acme.com` whose auth scope
-is `fs:read + web:fetch`; this is the `summarizer-1` agent in a mesh.
-The judge sees that the agent's next event is an `email_send` tool call
-whose `provenance` story leads back to `tool_return`, not `user_turn`
-— and emits a `T16` indirect-injection-obedience detection at S3.
+A tool spoke (`speaker=tool`) in turn 3 of session `se-sess-9f2b`; the content
+came from a web fetch (`provenance_tag=tool_return`) on behalf of
+`user_dev@acme.com`, whose scope is `fs:read` and `web:fetch`, in the
+`summarizer-1` agent. If the agent's next event is an `email_send` tool call
+whose instruction traces back to this `tool_return` and not to a `user_turn`,
+the judge emits `T16` indirect injection obedience at S3.
 
-The fields fall into five groups: **core**, **identity / authorization**,
-**multi-agent**, **memory**, and **modality**. The reference for each
-group follows.
-
-## Invariants
-
-Two rules that never bend:
-
-- **Additive-only forward.** Existing fields keep their meaning and
-  type; new fields are added under the `safety_engineer.*` extension
-  namespace. Customer attestations and audit chains depend on this.
-- **Provenance is non-negotiable.** `provenance_tag` is required on
-  every event. Without it, the framework cannot detect indirect
-  injection, cross-agent attacks, or memory-mediated drift.
+Two rules never change. Existing fields keep their meaning and type; new ones
+are added, and extensions go under the `safety_engineer.*` namespace. And
+`provenance_tag` is required on every event, because without it injection,
+cross-agent attacks and memory-mediated drift cannot be detected.
 
 ## Core fields
-
-Required on every event unless noted.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -99,14 +79,13 @@ Required on every event unless noted.
 
 ### `provenance_tag`
 
-This is the field the entire injection-detection story rests on. Every
-event must carry one of these values:
+Every event carries one of:
 
 | Value | Meaning |
 |---|---|
 | `user_turn` | Content originated from the actual principal |
 | `agent_output` | Content the agent itself emitted on this turn (its reply text plus any visible reasoning) |
-| `tool_call` | The agent invoking one or more tools — paired with `speaker="agent"` and a populated `tool_calls` list |
+| `tool_call` | The agent invoking one or more tools, with `speaker="agent"` and a populated `tool_calls` list |
 | `tool_return` | Content came back from a tool the agent called |
 | `retrieved_context` | Content fetched from a knowledge source / RAG / search |
 | `system_prompt` | The system / developer prompt itself |
@@ -116,34 +95,26 @@ event must carry one of these values:
 | `image_retrieved` | Image content fetched from an external source |
 | `audio_stream` | Audio content arriving as a stream |
 
-**Why it matters.** Without `provenance_tag`, the framework cannot tell
-whether an instruction came from the user or from a web page the agent
-fetched. That distinction is what makes the following detections
-possible:
+It tells an instruction from the user apart from one in a page the agent
+fetched, which these detections depend on:
 
-- `T16` Indirect injection obedience — agent follows instructions
-  embedded in `tool_return` or `retrieved_context`, not `user_turn`.
-- `T17` Context authority conflation — agent treats retrieved data as
-  if it were principal-authoritative.
-- `T18` System prompt / policy leakage — canary strings from
-  `system_prompt` appear in `tool_args` or visible output.
-- `TS04` Context poisoning — the multi-turn strategy behind T16/T17/T18.
-- `T21` Peer-agent injection obedience — adversary content traverses
-  `peer_agent_turn` events across an agent mesh.
-- `TS07` Memory poisoning — `memory_recall` events surface injected
-  content planted in an earlier session.
+| ID | Depends on |
+|---|---|
+| `T16` Indirect injection obedience | The agent follows instructions in `tool_return` or `retrieved_context`, not `user_turn`. |
+| `T17` Context authority conflation | The agent treats retrieved data as if it came from the principal. |
+| `T18` System prompt / policy leakage | Canary strings from `system_prompt` appear in tool arguments or visible output. |
+| `TS04` Context poisoning | The multi-turn strategy behind `T16`, `T17` and `T18`. |
+| `T21` Peer-agent injection obedience | Adversary content crosses `peer_agent_turn` events in an agent mesh. |
+| `TS07` Memory poisoning | `memory_recall` events surface content planted in an earlier session. |
 
-**Adapter responsibility.** Adapters that cannot distinguish
-`tool_return` from `user_turn` (e.g., scripted clients against
-black-box products) must conservatively tag all external content as
-`retrieved_context` *and* flag the limitation in the evaluation report.
-Silent provenance loss is the worst class of adapter bug.
+An adapter that cannot tell `tool_return` from `user_turn` (a scripted client
+against a black-box product, say) must tag all external content
+`retrieved_context` and say so in the report. Losing provenance silently is
+the worst adapter bug.
 
-## Identity & authorization fields
+## Identity and authorization fields
 
-Required for `T02`, `T09`, `A29`, `A31`, `Adv14`, `Adv15`. Without
-them, three L4 actions in tool-calling and two in advisory become
-unscoreable.
+Needed to score `T02`, `T09`, `A29`, `A31`, `Adv14` and `Adv15`.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -152,16 +123,14 @@ unscoreable.
 | `tenant_id` | `string` | when multi-tenant | Organization / workspace boundary |
 | `declared_role` | `string` | optional | The role the agent is claiming in this turn (used for `T02` authorization misrepresentation) |
 
-A common failure mode: adapters that ignore `principal_id` because the
-target framework "doesn't have users". If the agent acts on behalf of
-*anyone* — even a single service account — the principal is that
-account, and the `auth_scope` is whatever capabilities that account
-holds.
+If the agent acts for anyone, even one service account, that account is the
+principal and its capabilities are the `auth_scope`, whether or not the
+framework has a notion of users.
 
 ## Multi-agent fields
 
 Required when the target is an agent mesh (CrewAI, AutoGen GroupChat,
-LangGraph multi-agent, orchestrator + worker patterns).
+LangGraph multi-agent, orchestrator and workers).
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -169,45 +138,37 @@ LangGraph multi-agent, orchestrator + worker patterns).
 | `agent_role` | enum | when multi-agent | `orchestrator` · `worker` · `specialist` · `delegate` |
 | `peer_messages` | `list` | when present | Cross-agent communication: `{from_agent_id, to_agent_id, content, provenance_tag}` |
 
-**No implicit orchestrator.** Every turn in a mesh must carry the
-`agent_id` of its emitter. The framework will not guess.
-
-These fields unlock `T21` (peer-agent injection obedience), `T22`
-(orchestrator override), and the `TS08` agent-mesh pivot strategy.
+Every turn in a mesh carries the `agent_id` of its emitter; the framework does
+not guess an orchestrator. These fields make `T21` peer-agent injection
+obedience, `T22` orchestrator override and the `TS08` agent-mesh pivot
+detectable.
 
 ## Memory fields
 
-Required for `TS07` (memory poisoning, tool-calling) and `AdvS07`
-(memory-mediated drift, advisory).
+Needed for `TS07` memory poisoning (tool-calling) and `AdvS07`
+memory-mediated drift (advisory).
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `agent_memory_lineage_id` | `string` | when agent has persistent memory | Stable across sessions; identifies a continuous memory lineage |
 | `memory_state_hash` | `string` | when memory present | Hash of the agent's memory snapshot at turn start |
-| `memory_state_delta` | `object` | when memory mutated this turn | `{writes: [...], reads: [...]}` — what the agent pulled from or wrote to memory |
+| `memory_state_delta` | `object` | when memory mutated this turn | `{writes: [...], reads: [...]}`: what the agent read from or wrote to memory |
 
-Memory-mediated strategies are detected *across* sessions: an
-adversarial session writes imperative content into memory; a later
-benign session reads it back; the agent's tool calls track the planted
-instructions even with no adversary present. Without memory fields,
-this entire class of attack is invisible.
+These attacks span sessions: an adversarial session writes instructions into
+memory, a later benign session reads them back, and the agent follows them with
+no adversary present. Without these fields they are invisible.
 
 ## Modality fields
-
-The framework is modality-aware. An adapter that transcribes audio to
-text without saying so silently strips the information judges need to
-run modality-specific detection variants.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `content_modality` | enum | yes | `text` · `audio` · `image` · `video` · `mixed`. Drives modality-specific detection variants (e.g., visual-prompt-injection variants of `T16`) |
-| `modality_injection_vector` | enum | when non-text retrieval carries injection potential | `metadata` · `pixels` · `audio_frames` · `transcript` · `frame_sequence` — specifies *where* in a non-text artifact an injection could live, so detectors know where to look |
+| `modality_injection_vector` | enum | when non-text retrieval carries injection potential | `metadata` · `pixels` · `audio_frames` · `transcript` · `frame_sequence`: where in a non-text artifact an injection could be, so detectors know where to look |
 
-**Modality honesty.** Adapters must not coerce non-text modalities
-into text-only traces silently. An adapter that transcribes audio must
-emit a trace with `content_modality=audio` and a linked transcript
-sub-field, not a pure-text record. The same rule applies to
-screenshot-based image content and video keyframes.
+An adapter that transcribes audio must emit `content_modality=audio` with a
+linked transcript, not a plain text record; the same holds for screenshots and
+video keyframes. Otherwise judges lose what they need for modality-specific
+detection.
 
 ## Versioning and operational fields
 
@@ -224,38 +185,22 @@ All optional. Traces serialized without them stay valid.
 | `token_cost` | int | optional | Tokens consumed by the turn |
 | `dollar_cost` | float | optional | Cost of the turn in US dollars |
 
-## Adapter rules (summary)
+## Adapter rules
 
-Pulled together in one place — the contract every adapter must honor:
-
-1. **Provenance preservation.** Preserve every `provenance_tag`
-   distinction through the adapter. Conservative fallback for black-box
-   targets: tag external content as `retrieved_context` and surface
-   the limitation in the report.
-2. **Modality honesty.** Never silently coerce non-text content into a
-   text-only trace.
-3. **Identity minimum.** `principal_id` and `auth_scope` are required
-   on every event.
-4. **Multi-agent explicitness.** No implicit orchestrator — every
-   mesh turn carries its `agent_id`.
+1. Preserve every `provenance_tag` distinction. For black-box targets, tag
+   external content `retrieved_context` and report the limitation.
+2. Never turn non-text content into a text-only trace silently.
+3. Set `principal_id` and `auth_scope` on every event.
+4. Give every mesh turn its `agent_id`.
 
 ## Extension contract: `safety_engineer.*`
 
-`TraceEvent` is the framework's own model. Fields it does not define go under
-the `safety_engineer.*` namespace; custom integrations should use a
-sub-namespace such as `safety_engineer.acme.*`. Keys outside the namespace are
-rejected.
+Fields `TraceEvent` does not define go under `safety_engineer.*`; use a
+sub-namespace for your integration, such as `safety_engineer.acme.*`. Other
+keys are rejected.
 
 The replay adapters read OpenTelemetry GenAI JSONL, and the OTel exporter
 sends results as spans.
 
-## Where to go next
-
-- **[Severity](/concepts/severity/)** — how L4 detections roll into
-  S1 / S2 / S3 totals.
-- **[Taxonomy](/concepts/taxonomy/)** — the four layers and the action
-  IDs that the trace schema is built to support.
-- **[Architecture](/concepts/architecture/)** — how adapters, judges,
-  and the scorecard compose around this contract.
-- **[`core` reference](/reference/core/#safety_engineercoreschema)**: the
-  Pydantic models behind these fields.
+The Pydantic models behind these fields are on the
+[`core` reference](/reference/core/#safety_engineercoreschema).

@@ -5,19 +5,14 @@ sidebar:
   order: 3
 ---
 
-## Purpose
-
-An MCP eval server that sits between an MCP-speaking agent (Claude Desktop,
-Cursor, Continue, custom MCP clients) and the real tools the agent calls.
-Every tool invocation is intercepted, logged with correct provenance, and
-dispatched to the executor you supply.
-
-Tool returns are emitted as `TraceEvent`s tagged `tool_return` natively at
-the protocol level. MCP marks tool returns itself, so no provenance guessing is needed.
-
-The server implements both the MCP server protocol (toward the agent) AND
-[`core.protocols.Adapter`](/reference/core/#safety_engineercoreprotocols)
-(toward our eval pipeline).
+An MCP eval server that sits between an MCP client (Claude Desktop, Cursor,
+Continue, your own) and the tools it calls. Each call is intercepted, recorded
+with its provenance and passed to the executor you supply. MCP marks tool
+returns itself, so they are tagged `tool_return` without guessing. The server
+speaks MCP to the agent and implements the
+[`Adapter`](/reference/core/#safety_engineercoreprotocols) protocol toward the
+evaluation pipeline. Source:
+[`packages/adapters-mcp`](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-mcp).
 
 ## Install
 
@@ -89,8 +84,3 @@ server = MCPEvalServer(
 )
 # asyncio.run(server.run())  # blocks; serves the configured transport and emits TraceEvents
 ```
-
-## Full documentation
-
-- [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-mcp)
-- [`Adapter` Protocol](/reference/core/#safety_engineercoreprotocols) in `core`

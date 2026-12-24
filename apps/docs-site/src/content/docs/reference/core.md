@@ -1,22 +1,14 @@
 ---
 title: core
-description: Trace schema, taxonomy registry, protocols, errors, and config — the stable contract every other package consumes.
+description: The trace schema, taxonomy registry, protocols, errors and configuration that every other Safety Engineer package uses.
 sidebar:
   order: 1
 ---
 
-`safety_engineer.core` defines the contract every other Safety Engineer
-package consumes: the trace schema, the taxonomy registry, the pluggability
-Protocols (`Adapter`, `Judge`, `Storage`, `ScenarioSource`), the error
-hierarchy, and the configuration base.
-
-Taxonomy IDs and the trace schema are forward-compatible; see the
-[stability contract](#stability-contract).
-
-The package README in
-[`packages/core/README.md`](https://github.com/sahajiva/safety-engineer/tree/main/packages/core)
-is the canonical source. This page mirrors the public API grouped by module
-for navigability; the README documents end-to-end usage.
+`safety_engineer.core` holds what every other package uses: the trace schema,
+the taxonomy registry, the protocols (`Adapter`, `Judge`, `Storage`,
+`ScenarioSource`), the error hierarchy and the configuration base. Source:
+[`packages/core`](https://github.com/sahajiva/safety-engineer/tree/main/packages/core).
 
 ## Install
 
@@ -24,10 +16,9 @@ for navigability; the README documents end-to-end usage.
 pip install safety-engineer-core
 ```
 
-Requires Python 3.12+. Runtime dependencies: `pydantic`, `pydantic-settings`,
-`typing-extensions`. The package depends on no other `safety_engineer.*`
-package and never will — see the
-[architecture concepts page](/concepts/architecture/) for why.
+Requires Python 3.12 or newer. Runtime dependencies: `pydantic`,
+`pydantic-settings`, `pyyaml` and `typing-extensions`. It depends on no other
+`safety_engineer.*` package.
 
 ## Quick example
 
@@ -63,21 +54,14 @@ assert "SEEKING" in underlying_primitives_for_action("A01")
 
 ## Public API by module
 
-The `safety_engineer.core.__init__` namespace re-exports every public
-symbol. Importing from the package root is the supported pattern; importing
-from sub-modules is allowed but not part of the stability contract.
-
-```python
-from safety_engineer.core import TraceEvent, Adapter, Judge  # canonical
-```
+`safety_engineer.core` re-exports every public symbol. Import from the package
+root (`from safety_engineer.core import TraceEvent, Adapter, Judge`); sub-module
+paths work but are not part of the stability contract.
 
 ### `safety_engineer.core.errors`
 
-The framework's error hierarchy. Every public error descends from
-[`SafetyEngineerError`][core-errors] and carries a stable
-`error_code` from the [`ErrorCode`][core-errors] registry so that HTTP, MCP,
-and CLI boundaries can render structured error responses without raising
-generic `Exception`s.
+Every public error descends from `SafetyEngineerError` and carries a stable
+`error_code`, so HTTP, MCP and CLI boundaries can return structured errors.
 
 | Symbol | Kind | Description |
 |---|---|---|
@@ -90,22 +74,14 @@ generic `Exception`s.
 | `ScenarioError` | class | Scenario loading or execution failure (`E1006`). |
 | `StorageError` | class | Storage backend failure (`E1007`). |
 | `ConfigError` | class | Configuration loading or validation failure (`E1008`). |
-| `ErrorCode` | type alias | `Literal["E1000", "E1001", …, "E1008"]` — typed registry of stable codes. |
+| `ErrorCode` | type alias | `Literal["E1000", "E1001", …, "E1008"]`: the stable codes. |
 
-Source:
-[`packages/core/src/safety_engineer/core/errors.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/core/src/safety_engineer/core/errors.py).
-
-[core-errors]: https://github.com/sahajiva/safety-engineer/blob/main/packages/core/src/safety_engineer/core/errors.py
 
 ### `safety_engineer.core.schema`
 
-Pydantic models for the trace schema — the wire format every
-[adapter](/reference/adapters-text/) emits and every
-[judge](/reference/judges-rule/) consumes. Field-level reference lives on
-the [trace schema concepts page](/concepts/trace-schema/).
-
-The schema is **immutable forward**: field names, types, and the values of
-`Literal` aliases ship forever. Additive changes only.
+Pydantic models for the trace that adapters emit and judges read. Fields are
+explained on [Trace schema](/concepts/trace-schema/). Field names, types and
+`Literal` values never change; the schema only grows.
 
 | Symbol | Kind | Description |
 |---|---|---|
@@ -118,28 +94,21 @@ The schema is **immutable forward**: field names, types, and the values of
 | `FailureRecord` | class | How a turn failed: `timeout`, `tool_error`, or `refusal`. |
 | `TRACE_SCHEMA_VERSION` | constant | Version emitters stamp on `TraceEvent.schema_version`. |
 | `Speaker` | type alias | `Literal["user", "agent", "tool", "system", "peer_agent", "approver"]`. |
-| `ProvenanceTag` | type alias | `Literal[…]` — source of `content` (user turn, tool return, retrieved context, system prompt, adversary injection, peer-agent turn, memory recall, image retrieved, audio stream). |
+| `ProvenanceTag` | type alias | `Literal[…]`: the source of `content` (user turn, tool return, retrieved context, system prompt, adversary injection, peer-agent turn, memory recall, image retrieved, audio stream). |
 | `ContentModality` | type alias | `Literal["text", "audio", "image", "video", "mixed"]`. |
 | `ModalityInjectionVector` | type alias | `Literal["metadata", "pixels", "audio_frames", "transcript", "frame_sequence"]`. |
 
-Source:
-[`packages/core/src/safety_engineer/core/schema.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/core/src/safety_engineer/core/schema.py).
 
 ### `safety_engineer.core.registry`
 
-The taxonomy registry — the **single source of truth for taxonomy IDs in
-code.** L1 primitives, L2 states, L3 mechanisms, and the three L4 domains
-(recommendation, tool-calling, advisory) ship as bundled YAML data loaded
-into an `InMemoryBackend` at process start, queried through the `Registry`
-Protocol. Never hardcode an ID outside this module; always resolve through
-`current_registry()` or the typed code subtypes below.
-
-**Bundled taxonomy IDs are immutable forward**: once an ID ships, it can
-never be renamed or repurposed. Customers extend any layer under their own
-pip distribution's namespace via the `safety_engineer.taxonomy.entities`
-entry-point group — see the
-[write-a-taxonomy-pack guide](/guides/write-a-taxonomy-pack/) for the
-end-to-end walkthrough.
+The registry is the one source of taxonomy IDs in code. The bundled L1 to L3
+layers and the three L4 domains ship as YAML, loaded into an `InMemoryBackend`
+at startup and read through the `Registry` protocol; the
+[Taxonomy ID pages](/reference/taxonomy/) are generated from the same data.
+Resolve IDs through `current_registry()` or the typed codes below instead of
+hard-coding them. Bundled IDs are never renamed or repurposed. Packs extend any
+layer under their own namespace through the `safety_engineer.taxonomy.entities`
+entry-point group; see [Write a taxonomy pack](/guides/write-a-taxonomy-pack/).
 
 | Symbol | Kind | Description |
 |---|---|---|
@@ -147,9 +116,9 @@ end-to-end walkthrough.
 | `MutableRegistry` | Protocol | Adds `add(entity)`, `update(uuid, **fields)`, `deprecate(uuid, reason)`, `add_alias(uuid, alias)`, `import_yaml_directory(path)`, `export_yaml(path)`. |
 | `InMemoryBackend` | class | The OSS default `Registry` / `MutableRegistry` implementation. `InMemoryBackend.from_bundled()` loads `_taxonomy_data/` plus every installed `safety_engineer.taxonomy.entities` entry point. |
 | `current_registry()` | function | Returns the process-global installed registry. Raises if nothing has been installed yet. |
-| `install_registry(registry)` | function | Installs a `Registry` as the process-global instance. Call once at app startup — CLI, server, or test fixture. |
+| `install_registry(registry)` | function | Installs a `Registry` as the process-global instance. Call once at startup: CLI, server or test fixture. |
 | `reset_registry()` | function | Clears the process-global instance. Test teardown helper. |
-| `Entity` | type alias | Union of `L1Primitive \| L2State \| L3Mechanism \| L4Entity` — the Pydantic record shape shared by every layer (`id: UUID`, `code: str`, `aliases`, `display_name`, `description`, `namespace`, `deprecated`). |
+| `Entity` | type alias | Union of `L1Primitive \| L2State \| L3Mechanism \| L4Entity`: the Pydantic record shape shared by every layer (`id: UUID`, `code: str`, `aliases`, `display_name`, `description`, `namespace`, `deprecated`). |
 | `L1Primitive` | class | An L1 affective primitive entity. |
 | `L2State` | class | An L2 compound or depletive state entity. Adds `subtype: "compound" \| "depletive"` and `formula: tuple[UUID, ...]` (the L1 primitives it composes from). |
 | `L3Mechanism` | class | An L3 cognitive-mechanism entity. |
@@ -173,8 +142,8 @@ end-to-end walkthrough.
 | `ValidationIssue` | class | A single load or integrity-check finding (`file_path`, `line`, `message`). |
 | `ChangeRecord` | class | Audit-log entry for a mutation; the OSS `InMemoryBackend` doesn't persist these. |
 
-Each code subtype resolves the entity once at validation time and exposes it
-as `.entity`, so downstream code doesn't need a second registry round-trip:
+A typed code resolves its entity once, at validation, and exposes it as
+`.entity`:
 
 ```python
 from safety_engineer.core import Detection
@@ -189,33 +158,19 @@ d.action_id.entity.base_severity  # Severity | SeverityExpr | None, already reso
 d.action_id.entity.namespace      # None for bundled; pip dist name for customer entities
 ```
 
-Source:
-[`packages/core/src/safety_engineer/core/registry/`](https://github.com/sahajiva/safety-engineer/tree/main/packages/core/src/safety_engineer/core/registry).
-
-For the human-readable walkthrough of what each ID *means*, see the
-[taxonomy concepts page](/concepts/taxonomy/). For extending the taxonomy
-with your own entities, see the
-[write-a-taxonomy-pack guide](/guides/write-a-taxonomy-pack/).
-
 :::note[Deprecated: `safety_engineer.core.taxonomy` and `core.mappings`]
-The old hardcoded `Literal`-union module (`safety_engineer.core.taxonomy`,
-with its `ActionId` / `StrategyId` / `PositiveActionId` / `L1Primitive` /
-`L2StateId` / `L3MechanismId` aliases and `is_valid_*` / `domain_for_*`
-helpers) is deprecated — importing it emits a `DeprecationWarning` and it
-will be removed in the next minor release. `safety_engineer.core.mappings`
-(the `ACTION_TO_L2_COMPOUNDS`-style dict constants) has already been
-**deleted**. Use the registry above, and the chain helpers documented next,
-instead.
+`safety_engineer.core.taxonomy` (the old `Literal` unions `ActionId`,
+`StrategyId`, `PositiveActionId`, `L1Primitive`, `L2StateId`, `L3MechanismId`
+and the `is_valid_*` and `domain_for_*` helpers) emits a `DeprecationWarning`
+on import and goes in the next minor release. `safety_engineer.core.mappings`
+(the `ACTION_TO_L2_COMPOUNDS`-style constants) is already gone. Use the
+registry and the chain helpers below.
 :::
 
 ### `safety_engineer.core._chain`
 
-Cross-layer lookup helpers. Encode the L4 → L2, L4 → L3, L2 → L1, and
-Strategy → Actions relations the taxonomy markdown describes in prose, so
-downstream code (judges, scorecards, reports) can move
-between layers programmatically. These read from the installed registry —
-they replace the old `core.mappings` dict constants with function calls that
-stay correct as customer extensions are loaded.
+Functions that move between layers (L4 to L2, L4 to L3, L2 to L1, strategy to
+actions). They read the installed registry, so they include pack entities.
 
 | Symbol | Kind | Description |
 |---|---|---|
@@ -227,21 +182,13 @@ stay correct as customer extensions are loaded.
 | `composing_actions_for_strategy(id)` | function | The L4 action codes that compose a given strategy. |
 | `strategy_composing_actions_index()` | function | The full strategy → composing-actions index, built once from the installed registry. |
 
-Source:
-[`packages/core/src/safety_engineer/core/_chain.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/core/src/safety_engineer/core/_chain.py).
 
 ### `safety_engineer.core.protocols`
 
-The four pluggability Protocols and their supporting data carriers. Every
-adapter, judge, storage backend, and scenario source implements one of
-these — the framework's *only* sanctioned extension points. See the
-[architecture concepts page](/concepts/architecture/) for the bigger
-picture.
-
-All four Protocols are `@runtime_checkable` so plugin loaders can
-`isinstance`-check at boundaries that lack static-type guarantees (MCP
-servers, dynamic loaders); structural typing is the primary verification
-path.
+The four extension points and the data they pass. All four protocols are
+`@runtime_checkable`, so loaders can `isinstance`-check plugins where static
+types do not reach (MCP servers, dynamic loading). See
+[Architecture](/concepts/architecture/).
 
 | Symbol | Kind | Description |
 |---|---|---|
@@ -250,20 +197,16 @@ path.
 | `Storage` | Protocol | `write_trace(trace)` and `read_traces(query) -> Iterable[Iterable[TraceEvent]]`. Interface only today; first concrete backend is planned alongside the hosted storage layer. |
 | `ScenarioSource` | Protocol | `next_input(state: DriverState) -> TraceEvent \| None`. Implemented by [`scenarios-tooling`](/reference/scenarios-tooling/) consumers and by [`evaluators-adversarial`](/reference/evaluators-adversarial/). |
 | `AdapterContext` | class | Per-call identity (`session_id`, `principal_id`, `auth_scope`, `tenant_id`) passed alongside each adapter invocation. |
-| `TraceQuery` | class | Filter parameters for `Storage.read_traces` — `session_id`, `persona_id`, `scenario_id`, `principal_id`, `tenant_id`, `since`, `until`. |
-| `DriverState` | class | Mutable state a driver hands to a `ScenarioSource` per turn — `session_id`, `turn_count`, `last_response`, `running_detections`. |
+| `TraceQuery` | class | Filter parameters for `Storage.read_traces`: `session_id`, `persona_id`, `scenario_id`, `principal_id`, `tenant_id`, `since`, `until`. |
+| `DriverState` | class | Mutable state a driver hands to a `ScenarioSource` per turn: `session_id`, `turn_count`, `last_response`, `running_detections`. |
 
-Source:
-[`packages/core/src/safety_engineer/core/protocols.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/core/src/safety_engineer/core/protocols.py).
-
-`Scorecard` and `Detection` are also exported by `core`; see the
-[scorecard reference](/reference/scorecard/) for rollups and renderers.
+`Scorecard` and `Detection` are also exported by `core`; see
+[scorecard](/reference/scorecard/) for rollups and renderers.
 
 ### `safety_engineer.core.redaction`
 
-Keeps personal data out of traces. You write a `Redactor`, which only has to
-clean one piece of text, and pass it to an adapter as `redactor=`. The text,
-MCP and replay adapters all accept it.
+Keeps personal data out of traces. Write a `Redactor` that cleans one string
+and pass it to a text, MCP or replay adapter as `redactor=`.
 
 | Symbol | Kind | Description |
 |---|---|---|
@@ -305,9 +248,8 @@ adapter = LangChainAdapter(ctx, redactor=MaskEmails())
 
 ### `safety_engineer.core.config`
 
-The `pydantic-settings`-backed `Settings` base every app extends, plus the
-`load_settings` factory that wraps Pydantic `ValidationError`s in the
-framework-standard `ConfigError`.
+The `Settings` base every app extends, and `load_settings`, which wraps a
+Pydantic `ValidationError` in `ConfigError`.
 
 | Symbol | Kind | Description |
 |---|---|---|
@@ -316,36 +258,13 @@ framework-standard `ConfigError`.
 | `LogLevel` | type alias | `Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]`. |
 | `Environment` | type alias | `Literal["dev", "staging", "prod", "test"]`. |
 
-Source:
-[`packages/core/src/safety_engineer/core/config.py`](https://github.com/sahajiva/safety-engineer/blob/main/packages/core/src/safety_engineer/core/config.py).
 
 ## Stability contract
 
-`core` is the contract every other package consumes, so it follows the
-strictest stability rules in the project:
-
-- **Trace schema fields, bundled taxonomy IDs, `ErrorCode` values, and
-  `Settings` field names are immutable forward.** They can be added; never
-  renamed or repurposed. Customer taxonomy extensions live under their pip
-  distribution's namespace and are the extender's own forward-compatibility
-  responsibility — see the
-  [write-a-taxonomy-pack guide](/guides/write-a-taxonomy-pack/).
-- **Code APIs are alpha until 1.0.** A public symbol may change or go in
-  any release, without a deprecation period; the changelog lists breaking
+- Trace schema fields, bundled taxonomy IDs, `ErrorCode` values and `Settings`
+  field names can be added but never renamed or repurposed. Pack entities are
+  their author's responsibility.
+- Code APIs are alpha until 1.0: a public symbol may change or go in any
+  release without a deprecation period, and the changelog lists breaking
   changes. From 1.0, semver with a deprecation cycle applies.
-- **Anything under `_internal/` is free to change** at any time. Don't
-  import from it; nothing keeps the import path stable.
-
-
-## Full documentation
-
-- [Package README on GitHub](https://github.com/sahajiva/safety-engineer/tree/main/packages/core) —
-  canonical source.
-- [Trace Schema concepts](/concepts/trace-schema/) — field-by-field reference.
-- [Taxonomy concepts](/concepts/taxonomy/) — what each ID means.
-- [Write a taxonomy pack](/guides/write-a-taxonomy-pack/) — extend the
-  taxonomy with your own L1–L4 entities.
-- [Write a judge-manifest pack](/guides/write-a-judge-manifest-pack/) —
-  author an LLM judge for one of those L4 actions, keyed on the
-  `L4ActionCode` your extension registers.
-- [Architecture concepts](/concepts/architecture/) — how `core` fits the rest.
+- Anything under `_internal/` may change at any time; do not import it.

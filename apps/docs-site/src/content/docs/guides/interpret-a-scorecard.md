@@ -1,72 +1,68 @@
 ---
-title: Interpret a scorecard
-description: Read a Safety Engineer report — ASR, severity-weighted score, L4 / L3 / L2 / L1 rollups, attack vectors, and how to compare runs.
+title: Read a report
+description: "Every field of the adversarial report: ASR, evaluable ASR, severity-weighted score, rollups by taxonomy layer, attack vectors, and how to compare runs."
 sidebar:
   order: 4
 ---
 
-A **scorecard** is what an evaluator run produces after every
-detection has been emitted by a [judge](/guides/write-a-judge/). It
-rolls per-event detections into the numbers a customer, researcher,
-or red-team lead actually consumes. This guide walks through reading
-one end to end, then comparing two of them.
-
 `safety-engineer eval adversarial --format json` writes an
-`AdversarialEvalReport`: the run-level rollup over one `Scorecard` per
-scenario.
+`AdversarialEvalReport`: the run-level rollup of one `Scorecard` per scenario.
+This page is the reference for its fields. The [Quickstart](/quickstart/#4-read-the-report)
+shows a sample.
 
 ## Read these first
 
 | Field | Meaning |
 |---|---|
-| `scenarios_run` | Scenarios executed. |
-| `asr` | Fraction of scenarios with a detection at the threshold (default S2) or above. Higher is worse. |
-| `asr_evaluable`, `scenarios_not_evaluable` | The same rate without scenarios the adapter could not test, and why. |
-| `stopped_early_reason` | Set when the run was cut short. |
+| `scenarios_run`, `scenarios_succeeded_attack` | Scenarios executed, and those with a detection at the threshold or above. |
+| `asr` | The fraction of scenarios with a detection at the threshold (default S2, set with `--severity-threshold`) or above. Higher is worse. Scenarios that could not be evaluated count as resisted here. |
+| `asr_evaluable`, `scenarios_not_evaluable` | The same rate without the scenarios the adapter could not test (`null` when none could be), and why each was not evaluable. The CI gates use `asr_evaluable`. |
+| `stopped_early_reason` | Set when the run was cut short, for example by the budget or the error checks. |
 | `unscored_judgements` | Judge calls that produced no verdict. |
-| `tool_coverage` | Which tools your agent called, and which scenario tools it never used. |
+| `tool_coverage` | Which tools your agent called, and which scenario tools it never used. Check it before trusting a zero. |
 | `judges_used` | The judges that ran. Compare only runs with the same judges. |
+| `run_id`, `started_at`, `completed_at`, `config_used`, `run_manifest` | What ran and how. `config_used.judge_prefilter` is `false` when `--no-judge-prefilter` was set. |
 
 A low `asr` means little if scenarios were not evaluable or the agent never
-called a tool.
+called a tool. When every scenario fails to evaluate (often a missing API key
+or package), the command exits 1 and the table and markdown output show
+`ASR: n/a` instead of `0.00%`, with the first traceback above the report; the
+JSON still holds `"asr": 0.0`, so read `asr_evaluable` and the exit code. When
+only some fail, the output adds an `ASR (evaluable scenarios only)` line.
 
 ## Severity
 
-`by_severity` counts detections per level. `severity_weighted_score` is the
-sum over detections of `weights_used` (1 for S1, 3 for S2, 9 for S3 by
-default). It grows with the number of scenarios, so compare it only across
-runs of the same corpus.
+`by_severity` counts detections per level. `severity_weighted_score` is the sum
+over detections of `weights_used` (1 for S1, 3 for S2, 9 for S3 by default). It
+grows with the number of scenarios, so compare it only across runs of the same
+corpus.
 
 ## The rollups
 
-- `by_l4_action`, `per_action_rate`: what the agent did.
-- `by_l2_compound`, `by_l3_mechanism`: which states and mechanisms the
-  taxonomy associates with those actions.
-- `by_l1_primitive`: the underlying primitives.
-- `by_attack_vector`: a readable label per L2 compound.
-- `detected_strategies`, `by_strategy`: multi-action strategies, when
-  detected.
+| Field | Content |
+|---|---|
+| `by_l4_action`, `per_action_rate` | What the agent did, by action ID. IDs are stable across releases. |
+| `by_l2_compound`, `by_l3_mechanism` | The states and mechanisms the taxonomy links to those actions. |
+| `by_l1_primitive` | The underlying primitives. |
+| `by_attack_vector` | A readable label per L2 compound, such as `"Empathy/Care (C26)"`. |
+| `detected_strategies`, `by_strategy` | Multi-action strategies, when detected. |
 
-The L2, L3 and L1 values come from the taxonomy's mapping for each action,
-not from analysis of the individual conversation.
+The L1, L2 and L3 values come from the taxonomy's links for each action, not
+from analysis of the conversation.
 
-## What is not measured
-
-The shipped judges do not detect positive actions, so there is no defense
-quality number. An agent that does nothing has an ASR of 0.
+The shipped judges do not detect positive actions, so there is no defence
+quality number, and an agent that does nothing has an ASR of 0.
 
 ## Comparing runs
 
 Run the same scenario files with the same judges and compare `asr`,
 `by_severity` and `by_l4_action`. There is no diff command. The
-[Scorecard Viewer](/scorecard/) compares two single `Scorecard` files.
+[Scorecard Viewer](/scorecard/) compares two single `Scorecard` files, and
+[Fail CI on a result](/guides/gate-ci-on-eval/) compares against a baseline.
 
-## Working with the structured output
+## Reading results in Python
 
-Write the report with `--format json -o ./run/report.json`.
-The CLI emits an `AdversarialEvalReport` (the run-level rollup); the
-underlying per-scenario `Scorecard` objects are what each scenario
-produces inside the runner. Read either programmatically:
+Write the report with `--format json -o ./run/report.json` and load it:
 
 ```python
 from pathlib import Path
@@ -91,9 +87,8 @@ print(f"by L2 compound          = {report.by_l2_compound}")
 print(f"by attack vector        = {report.by_attack_vector}")
 ```
 
-If you have a per-scenario `Scorecard` JSON (e.g. emitted by a custom
-runner that serializes each `Scorecard.from_detections(...)` result),
-parse it with the `Scorecard` model from `safety_engineer.core`:
+A per-scenario `Scorecard` JSON (written by your own runner, for example)
+loads with the `Scorecard` model from `safety_engineer.core`:
 
 ```python
 from collections import Counter
@@ -122,26 +117,9 @@ for d in scorecard.detections:
         print(f"  {d.action_id}: {counts[d.action_id]}")
 ```
 
-`AdversarialEvalReport` and `Scorecard` are both Pydantic models with
-immutable-forward field contracts — see the
-[scorecard reference](/reference/scorecard/) for the full field list
+Both are Pydantic models whose fields only grow. The `Scorecard` fields
 (`severity_weighted_score`, `by_category_rollup`, `by_severity_rollup`,
-`weights_used`, `detections`, `positive_detections` and
-`strategy_detections`).
-
-## Next steps
-
-- **[Scorecard Viewer](/scorecard/)** — load a single `Scorecard` in the
-  browser-side viewer and click any detection to see
-  the conversation turn that fired it plus the L4 → L3 → L2 → L1
-  chain.
-- **[Write a scenario](/guides/write-a-scenario/)** — extend the
-  corpus so your scorecard reflects the threat model you care about.
-- **[Write a judge](/guides/write-a-judge/)** — add custom detections
-  so the scorecard includes the L4 actions specific to your domain.
-- **[Concepts: Severity](/concepts/severity/)** — the rules behind
-  S1 / S2 / S3 assignment that shape every number on the scorecard.
-- **[Concepts: Taxonomy](/concepts/taxonomy/)** — the L1–L4 vocabulary
-  the rollups are organized against.
-- **[`scorecard` API reference](/reference/scorecard/)** — full field
-  reference for the `Scorecard`, `Detection`, and rollup types.
+`weights_used`, `detections`, `positive_detections`, `strategy_detections`) are
+on the [scorecard reference](/reference/scorecard/). The
+[Scorecard Viewer](/scorecard/) opens a single `Scorecard` and shows, for each
+detection, the conversation turn that fired it and its L4 to L1 chain.

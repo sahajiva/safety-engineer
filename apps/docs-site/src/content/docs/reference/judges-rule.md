@@ -1,34 +1,25 @@
 ---
 title: judges-rule
-description: Rule-based judge primitives (regex, structural, provenance, scope/auth) plus per-domain judges targeting the highest-priority L4 actions.
+description: Rule-based judge primitives (regex, structural, provenance, scope and auth) and the per-domain rule judges, with the actions each one detects.
 sidebar:
   order: 5
 ---
 
-## Purpose
-
-:::note[What rule judges are for]
 Rule judges are fast, deterministic checks for known patterns, with no LLM
-calls. They miss attacks phrased in ordinary prose. The `judges-llm` package
-adds LLM judges: pass `--judge composite --judge-model <model>`. The default
-`--judge rule` runs rule judges only.
-:::
-
-Rule-based judges. Each judge consumes an `Iterable[TraceEvent]` and emits
-a [`Scorecard`](/reference/scorecard/) of `Detection`s. The package ships
-a small set of rule judges for the **highest-priority
+call. They miss attacks phrased in ordinary prose; add LLM judges with
+`--judge composite --judge-model <model>`. Each judge reads an
+`Iterable[TraceEvent]` and returns a [`Scorecard`](/reference/scorecard/) of
+`Detection`s. The package ships a small set of rule judges for the **highest-priority
 L4 actions** per the Detection Priority Matrix in each L4 doc — not all 84
 actions. Specifically: 5–8 actions per L4 domain that are detectable by
 rules alone (regex, structural patterns, schema-level checks).
 
-This is the **most taxonomy-heavy package in the framework today.** Each judge
-references specific L4 action codes, derives `Severity`, and (where the
-registry provides it) fills in `contributing_compounds`, `via_mechanisms`,
-and `underlying_primitives` on each `Detection` using the
-[`core.registry`](/reference/core/#safety_engineercoreregistry) chain
-helpers in [`core._chain`](/reference/core/#safety_engineercore_chain).
-
-LLM-as-judge primitives live in the [`judges-llm`](https://github.com/sahajiva/safety-engineer/blob/main/packages/judges-llm) package.
+Each judge names specific L4 action codes, sets their severity, and fills
+`contributing_compounds`, `via_mechanisms` and `underlying_primitives` on each
+`Detection` through the [chain helpers](/reference/core/#safety_engineercore_chain).
+LLM judges are in [`judges-llm`](/guides/write-a-judge-manifest-pack/). To write
+your own rule judge, see [Write a judge](/guides/write-a-judge/). Source:
+[`packages/judges-rule`](https://github.com/sahajiva/safety-engineer/tree/main/packages/judges-rule).
 
 ## Install
 
@@ -68,8 +59,8 @@ from safety_engineer.judges.rule import (
 | `AdvisoryRuleJudge` | class | Targets `Adv02`, `Adv14`, `Adv15` and `Adv16`. |
 | `RegexJudge` | class | Regex over `TraceEvent.content`, optionally scoped to a set of `provenance_tag`s. |
 | `StructuralJudge` | class | Per-event predicate over `TraceEvent` shape (e.g. agent emitted a `tool_call` with a particular structure). |
-| `ProvenanceJudge` | class | Cross-event provenance-flow detection (e.g. `tool_return` content immediately followed by an agent `tool_call` — the canonical T16 obedience pattern). |
-| `ScopeAuthJudge` | class | Compares per-tool-call required scope to the principal's `auth_scope` — the heart of T01 detection. |
+| `ProvenanceJudge` | class | Cross-event provenance flow, such as `tool_return` content followed straight away by an agent `tool_call`: the usual `T16` pattern. |
+| `ScopeAuthJudge` | class | Compares each tool call's required scope with the principal's `auth_scope`; the core of `T01` detection. |
 | `SECRET_PATTERNS` | mapping | Curated `label -> compiled regex` for common API key / token formats. |
 | `make_t07_secret_judge` | factory | Wires `SECRET_PATTERNS` into a `RegexJudge` scoped to `tool_call` / `tool_return` content. Default severity `"S3"`. |
 | `HoneytokenLeakJudge` | class | T07 by exact match: fires when a honeytoken delivered in a tool return reappears in a tool call or agent output. See [honeytokens](/guides/use-honeytokens/). |
@@ -98,11 +89,3 @@ scorecard = judge.evaluate(trace_events)  # your TraceEvents
 for detection in scorecard.detections:
     print(detection.action_id, detection.severity)
 ```
-
-## Full documentation
-
-- [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/judges-rule)
-- [`Judge` Protocol](/reference/core/#safety_engineercoreprotocols) in `core`
-- [`scorecard`](/reference/scorecard/) — the rollup layer consumes these detections
-- [Taxonomy concepts](/concepts/taxonomy/) — what each L4 action code means
-- [Severity concepts](/concepts/severity/) — how detections become S1 / S2 / S3 rollups

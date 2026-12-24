@@ -150,4 +150,22 @@ describe('built docs site', () => {
     }
     expect(stale).toEqual([]);
   });
+
+  it('links only to heading anchors that exist', () => {
+    const missing: string[] = [];
+    for (const file of htmlFiles(out)) {
+      const html = readFileSync(file, 'utf8');
+      for (const match of html.matchAll(/\bhref="([^"#]*)#([^"]+)"/g)) {
+        const path = match[1] ?? '';
+        const fragment = decodeURIComponent(match[2] ?? '');
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(path)) continue;
+        const target = path === '' ? file : join(targetOf(out, path, file), 'index.html');
+        if (!existsSync(target)) continue;
+        if (!readFileSync(target, 'utf8').includes(`id="${fragment}"`)) {
+          missing.push(`${file.slice(out.length)}: ${path}#${fragment}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
 });

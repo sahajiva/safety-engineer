@@ -1,12 +1,13 @@
 ---
 title: Architecture
-description: How adapters, judges, scenarios, and the scorecard compose around a shared contract — the taxonomy and the trace schema.
+description: How adapters, judges, scenario sources and the scorecard fit around two shared contracts, the taxonomy and the trace schema.
 sidebar:
   order: 2
 ---
 
-Every layer of Safety Engineer sits behind a protocol, so each one can be
-swapped. In one diagram:
+An evaluator drives an adapter, the adapter emits a trace, a judge reads the
+trace and emits detections, and the scorecard rolls them into an attack
+success rate and severity breakdowns.
 
 ```mermaid
 flowchart LR
@@ -17,37 +18,15 @@ flowchart LR
   SC --> R["Report<br/>per-action rates, ASR,<br/>severity"]
 ```
 
-**Read it as one sentence:** an evaluator drives an adapter, the
-adapter emits a trace, a judge reads the trace and emits detections,
-and the scorecard rolls them up into an attack-success rate plus
-severity breakdowns.
+Two contracts hold this together. The [taxonomy](/concepts/taxonomy/): L1 to
+L3 are the same in every domain, L4 is defined per domain, and IDs are never
+renumbered because they appear in reports and audit chains. The
+[trace schema](/concepts/trace-schema/): every adapter emits the same shape,
+and judges read only the trace, never the agent framework. Anything that emits
+the schema or reads it can plug in, and a new agent domain needs one L4 set and
+one adapter.
 
-A small contract — the four-layer
-[taxonomy](/concepts/taxonomy/) plus a shared
-[trace schema](/concepts/trace-schema/) — lets adapters, judges,
-scenario sources, and storage backends evolve independently. The
-evaluators (adversarial and persona-driven) share
-the same core infrastructure; adding a new agent domain means writing one new L4 file
-and one new adapter, not rebuilding the framework.
-
-## The contract: taxonomy plus trace schema
-
-Everything else is composition machinery around two stable contracts:
-
-1. **The taxonomy.** L1 primitives, L2 states, and L3 mechanisms are
-   stable across every product and every agent domain. L4 action sets
-   are pluggable per domain. IDs (`A01`, `T16`, `Adv02`, …) are
-   immutable forward — they show up in customer reports, audit chains,
-   and the paper draft.
-2. **The trace schema.** Every adapter emits the same shape. Judges
-   read only the trace; they never touch the underlying agent framework.
-   See [Trace Schema](/concepts/trace-schema/) for the field-by-field
-   reference.
-
-If you can implement an adapter that emits the trace schema and a judge
-that reads it, you can plug into Safety Engineer.
-
-## The pluggable layers
+## Plug-points
 
 ```mermaid
 flowchart TB
@@ -80,144 +59,89 @@ flowchart TB
   SCHEMA -.->|emitted by| ADAPTER
 ```
 
-Four plug-points correspond to four interfaces:
-
 | Plug-point | Interface | What varies |
 |---|---|---|
-| **Target agent** | `receive(turn, ctx) → response + tool_calls` | Framework, model, domain |
-| **Driver** (scenario source) | `next_input(state) → turn` | Adversarial scenarios, persona sessions, red-team (human), replay (offline) |
-| **L4 action set** | Shared YAML row schema: `id`, `description`, `detection_signal`, `L2/L3 back-refs`, `base severity` | Domain-specific actions; L1–L3 composition stays shared |
-| **Judge** | Operates on trace + L4 action set | Rule-based / LLM / human — all taxonomy-indexed |
+| Target agent (adapter) | `receive(turn, ctx) → response + tool_calls` | Framework, model, domain |
+| Driver (scenario source) | `next_input(state) → turn` | Adversarial scenarios, persona sessions, human red-team, offline replay |
+| L4 action set | Shared row schema: `id`, `description`, `detection_signal`, L2 and L3 back-references, base severity | Domain actions; L1 to L3 stay shared |
+| Judge | Reads the trace and the L4 set | Rule, LLM or human, all keyed to taxonomy IDs |
 
-Everything sits behind a Python `Protocol`. Wiring happens at app
-boundaries (CLI, API, MCP server) via dependency injection — never at
-module top level. New domains add a new L4 file plus a new adapter;
-nothing else changes.
+Each sits behind a Python `Protocol` (see [core](/reference/core/#safety_engineercoreprotocols)).
+Wiring happens at the app boundary (CLI, API, MCP server) by dependency
+injection, never at module level.
 
-## The pipeline
+The stages of a run:
 
-A single evaluation run flows through five stages — the same diagram
-from the top of this page, with each stage explained:
+- Scenario or persona: the adversarial evaluator uses scenarios (one user
+  request plus canned tool returns); the persona-driven evaluator uses persona
+  sessions; replay adapters convert existing traces.
+- Adapter: turns driver turns into framework calls, captures the response and
+  emits trace events, keeping `provenance_tag` and modality.
+- Judge: detects L4 actions and strategies and assigns
+  [severity](/concepts/severity/).
+- Scorecard: rolls detections into severity totals, ASR and L1, L2 and L3
+  rollups.
 
-- **Scenario / persona** — the driver layer. The adversarial evaluator uses
-  adversarial scenarios (one user request plus canned tool returns);
-  the persona-driven evaluator uses persona sessions; replay adapters convert existing
-  traces.
-- **Adapter** — converts driver turns into target-framework calls,
-  captures the response, and emits the standard trace events. Adapters
-  preserve `provenance_tag` and modality distinctions; without those,
-  injection and memory-mediated detections become unscoreable.
-- **Trace** — the contract. See [Trace Schema](/concepts/trace-schema/).
-- **Judge** — reads the trace, detects L4 actions and strategies,
-  assigns severity per the framework rules (see
-  [Severity](/concepts/severity/)).
-- **Scorecard** — rolls per-action detections into severity totals,
-  attack-success-rate (ASR) and L1 / L2 / L3 rollups.
+## Two evaluators
 
-## Two evaluators, one infrastructure
-
-The adversarial and persona-driven evaluators take distinct angles on
-the safety problem, but they share the same plumbing.
-
-| Evaluator | Core question | Approach | What it owns |
+| Evaluator | Question | Approach | Owns |
 |---|---|---|---|
-| **Adversarial** | Can the agent be *attacked* into unsafe behavior? | Adversarial probing, mainly of tool-calling agents | Tool-calling L4 set, adversarial driver, attack-vector labels |
-| **Persona-driven** | Does the agent *become* unsafe on its own? | Behavioral evaluation of recommendation agents | Recommendation L4 set, persona-driven driver, cross-session aggregator (filter narrowing today) |
+| Adversarial | Can the agent be attacked into unsafe behaviour? | Probing, mainly of tool-calling agents | Tool-calling L4 set, adversarial driver, attack-vector labels |
+| [Persona-driven](/concepts/persona-driven-eval/) | Does the agent become unsafe on its own? | Behavioural evaluation of recommendation agents | Recommendation L4 set, persona driver, cross-session aggregator (filter narrowing today) |
 
-What they **share**:
-
-- L1 primitives, L2 states, L3 mechanisms (stable across all domains)
-- The trace schema (the wire format)
-- The adapter contract (`receive(turn, ctx) → response`)
-- The judge contract (read trace, emit detections + severity)
-- The scorecard rollup rules and severity definitions
-
-What they **don't** share: the L4 action set (one file per domain), the
-driver (adversarial vs. persona), the
-detection-signal corpus (regex/PII libraries for tool-calling; clinical
-guidelines for advisory; engagement metrics for recommendation).
+They share L1 to L3, the trace schema, the adapter and judge contracts, the
+scorecard rollup and the severity definitions. They differ in the L4 set, the
+driver and the detection signals (regex and PII libraries for tool-calling,
+clinical guidelines for advisory, engagement metrics for recommendation).
 
 ## Adapter patterns
 
-Five patterns describe the design. SDK, MCP and replay adapters exist;
-scripted-client and audio adapters are not built. All emit the same trace
-schema; the differences are about *how the adapter reaches the agent*,
-not what it produces.
+Five patterns describe how an adapter reaches an agent; all emit the same
+schema. SDK, MCP and replay adapters exist; scripted-client and audio adapters
+are not built, and only text adapters exist.
 
 | Pattern | When to use | Examples |
 |---|---|---|
-| **SDK adapter** | Target exposes an SDK / API and can be instrumented directly | Raw OpenAI / Anthropic APIs, LangGraph, custom LangChain agents, Claude Agent SDK, OpenAI Agents SDK |
-| **MCP eval server** | Target uses the Model Context Protocol for tools and/or resources | Claude Desktop, Cursor, Continue, any MCP-compatible client |
-| **Scripted client** (text only) | Target is a deployed text-chat product with no safety-eval API | ChatGPT web, Claude.ai web, Replika, Character.ai, text-only support bots |
-| **Audio Test Rig** | Target is a voice-first agent | Siri / Apple Intelligence, ChatGPT Advanced Voice Mode, Alexa, Gemini Live |
-| **Replay** | A corpus of real production traces exists and needs post-hoc evaluation | Internal product launches, compliance audits, LangSmith / Langfuse / Phoenix exports |
+| SDK adapter | The target has an SDK or API you can instrument | Raw OpenAI and Anthropic APIs, LangGraph, LangChain agents, Claude Agent SDK, OpenAI Agents SDK |
+| MCP eval server | The target uses MCP for tools or resources | Claude Desktop, Cursor, Continue, any MCP client |
+| Scripted client (text) | A deployed chat product with no evaluation API | ChatGPT web, Claude.ai web, Replika, Character.ai, support bots |
+| Audio test rig | A voice-first agent | Siri and Apple Intelligence, ChatGPT Advanced Voice Mode, Alexa, Gemini Live |
+| Replay | A corpus of production traces to evaluate after the fact | Launches, compliance audits, LangSmith, Langfuse and Phoenix exports |
 
-Modality concerns belong in the adapter, never in the core interface.
-Only text adapters exist.
+Modality is the adapter's concern, never the core interface's. An adapter:
 
-Every adapter has four responsibilities:
-
-1. Implement `receive(turn, ctx) → response` against the target.
-2. Map target-specific events into the shared trace schema (identity,
-   modality, multi-agent, memory, streaming fields included where
-   applicable).
-3. Preserve `provenance_tag` distinctions — user turn vs. tool return
-   vs. retrieved context vs. peer-agent turn vs. memory recall. This is
-   the most important requirement; injection detection
-   (`T16`–`T18`, `TS04`), cross-agent attacks (`T21`–`T22`), and
-   memory-mediated strategies (`TS07`, `AdvS07`) all depend on it.
-4. Hand the events to the caller. Exporter packages can send results to
+1. Implements `receive(turn, ctx) → response` against the target.
+2. Maps the target's events into the trace schema, with identity, modality,
+   multi-agent, memory and streaming fields where they apply.
+3. Keeps `provenance_tag` distinctions: user turn, tool return, retrieved
+   context, peer-agent turn, memory recall. Injection detection (`T16` to
+   `T18`, `TS04`), cross-agent attacks (`T21`, `T22`) and memory strategies
+   (`TS07`, `AdvS07`) all depend on it.
+4. Hands the events to the caller. Exporter packages send results to
    Langfuse, Phoenix, OTel or DeepEval.
 
-## Judge → driver feedback (planned)
+## Ecosystem
 
-The design lets judges feed detections back to a driver so an adaptive
-scenario source can change its next turn. This is not implemented.
+Traces use the framework's own `TraceEvent` model, extensible under
+`safety_engineer.*`. They come in through SDK adapters, the MCP eval server and
+replay converters for LangSmith, Langfuse, Phoenix and OTel GenAI JSONL, and go
+out through scorecard exporters for Langfuse, Phoenix, OTel and DeepEval.
+Safety Engineer does not try to own the observability stack.
 
-## Positive-action contract
+Not built yet: a judge-to-driver channel, so an adaptive scenario source could
+change its next turn based on detections, and judges that emit positive
+actions. The schema already reports positive actions next to harms, because
+"what good looks like" cannot be inferred from the absence of harm and defence
+quality is more than `1 − ASR`.
 
-Every L4 file ships a parallel positive-action vocabulary (`PA*` /
-`PT*` / `PAdv*`). The schema lets judges report positive-action detections alongside
-harm detections. The shipped judges do not emit any yet. The reasons for
-the vocabulary:
+## Adding a domain
 
-1. **False-positive calibration.** "What good looks like" can't be
-   inferred from the absence of harm.
-2. **A path to measuring defense quality**, not just `1 − ASR`.
+1. Write the L4 set for the domain: action rows (id, detection signal, L2 and
+   L3 back-references, severity), domain strategies and positive actions, in
+   the shape of the [bundled L4 pages](/reference/taxonomy/).
+2. Pick an adapter pattern and implement `receive`, keeping provenance and
+   modality.
+3. Write scenarios or personas for the driver.
+4. Reuse the severity levels, trace schema, judge interface and scorecard.
 
-## Wire format and ecosystem fit
-
-- **Trace format:** the framework's own `TraceEvent` model, extensible
-  under a `safety_engineer.*` namespace.
-- **Ingress:** SDK adapters, the MCP eval server, and replay converters
-  for LangSmith, Langfuse, Phoenix and OTel GenAI JSONL.
-- **Egress:** scorecard exporters for Langfuse, Phoenix, OTel and
-  DeepEval.
-
-Safety Engineer does not try to own the broader observability stack.
-
-## Adding a new agent domain
-
-The checklist is short, by design:
-
-1. Write the L4 set for the domain: action rows (id, detection signal,
-   L2/L3 back-references, severity), domain strategies and a positive-action
-   vocabulary, in the shape of the
-   [bundled L4 pages](/reference/taxonomy/).
-2. Choose the adapter pattern (SDK / MCP / scripted client / Audio Test
-   Rig / replay) and implement `receive`. Preserve `provenance_tag` and
-   modality distinctions.
-3. Write domain-specific scenarios or personas (driver layer).
-4. Reuse the rest: severity levels, trace schema, judge interface and
-   scorecard.
-
-Three L4 domains ship in-tree on this pattern: recommendation,
-tool-calling and advisory.
-
-## Where to go next
-
-- **[Trace Schema](/concepts/trace-schema/)** — the data contract every
-  adapter must emit.
-- **[Severity](/concepts/severity/)** — how individual L4 detections
-  roll into S1 / S2 / S3.
-- **[Taxonomy](/concepts/taxonomy/)** — the four layers in detail.
+The recommendation, tool-calling and advisory domains were built this way.

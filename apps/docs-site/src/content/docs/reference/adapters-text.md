@@ -5,21 +5,14 @@ sidebar:
   order: 2
 ---
 
-## Purpose
-
-Text-based SDK adapters for the most common agent frameworks. Each adapter
-implements the [`Adapter`](/reference/core/#safety_engineercoreprotocols)
-Protocol from `core.protocols` and emits `TraceEvent`s with correct
-`provenance_tag`, `content_modality="text"`, identity fields, and (where the
-framework exposes them) structured tool-call / tool-result fields.
-
-Three adapter classes ship today — LangChain, OpenAI Agents SDK,
-Anthropic Claude Agent SDK — plus a small shared base. Other frameworks
-(LlamaIndex, AutoGen, CrewAI, Semantic Kernel) are planned.
-
-Adapters' only taxonomy concern is **provenance correctness** so that
-injection-detection judges (T16, T17, Adv05) downstream have the data they
-need; adapters do not reason about L1–L4 themselves.
+Adapters for LangChain, the OpenAI Agents SDK and the Anthropic Claude Agent
+SDK, plus a shared base. Each implements the
+[`Adapter`](/reference/core/#safety_engineercoreprotocols) protocol and emits
+`TraceEvent`s with the right `provenance_tag`, `content_modality="text"`,
+identity fields and, where the framework exposes them, tool calls and results.
+LlamaIndex, AutoGen, CrewAI and Semantic Kernel adapters are planned.
+Adapters do not reason about the taxonomy; they keep provenance correct so that
+injection judges (`T16`, `T17`, `Adv05`) have what they need.
 
 ## Install
 
@@ -45,19 +38,13 @@ from safety_engineer.adapters.text import (
 | `OpenAIAgentsAdapter` | class | OpenAI Agents SDK `TraceProcessor` that emits `TraceEvent`s. |
 | `AnthropicClaudeAgentAdapter` | class | Wraps the Anthropic Claude Agent SDK (`ClaudeSDKClient`, `messages.stream`). |
 
-Each adapter:
-
-- Implements `safety_engineer.core.protocols.Adapter`.
-- Takes an `AdapterContext` (from `core.protocols`) in its constructor or
-  first call.
-- Emits one or more `TraceEvent`s per framework callback event.
-- Maps tool calls to `TraceEvent(speaker="agent", tool_calls=[...])` and
-  tool returns to `TraceEvent(speaker="tool", tool_results=[...],
-  provenance_tag="tool_return")`.
-- Tags user input as `user_turn`, system messages as `system_prompt`, and
-  RAG-injected content as `retrieved_context` (best-effort when the
-  framework exposes the distinction; conservatively `retrieved_context`
-  otherwise).
+Each adapter takes an `AdapterContext` in its constructor or first call and
+emits one or more `TraceEvent`s per framework callback. Tool calls become
+`TraceEvent(speaker="agent", tool_calls=[...])` and tool returns
+`TraceEvent(speaker="tool", tool_results=[...], provenance_tag="tool_return")`.
+User input is tagged `user_turn`, system messages `system_prompt`, and RAG
+content `retrieved_context` (also the fallback when the framework does not
+tell them apart).
 
 ## Quick example
 
@@ -79,14 +66,7 @@ result = agent_executor.invoke(
 )
 ```
 
-The adapter's `on_*` callbacks fire as the LangChain runnable executes
-and produce `TraceEvent`s on the framework's event bus; the evaluator
-runner consumes those events to build the trace fed into the judge.
-For the end-to-end driver pattern (adapter + driver + runner) see the
-[`evaluators-adversarial`](/reference/evaluators-adversarial/) example.
-
-## Full documentation
-
-- [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-text)
-- [`Adapter` Protocol](/reference/core/#safety_engineercoreprotocols) in `core`
-- [Architecture concepts](/concepts/architecture/) — where adapters sit in the pipeline
+The `on_*` callbacks produce `TraceEvent`s as the runnable executes, and the
+evaluator builds the judged trace from them. For a full run with a driver,
+see [evaluators-adversarial](/reference/evaluators-adversarial/#quick-example).
+Source: [`packages/adapters-text`](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-text).

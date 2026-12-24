@@ -1,26 +1,18 @@
 ---
 title: adapters-replay
-description: Replay adapters for LangSmith, Langfuse, Phoenix, and raw OTel GenAI JSONL — score existing trace corpora without re-running the agent.
+description: Replay adapters that convert LangSmith, Langfuse, Phoenix and OTel GenAI JSONL traces, so existing traces can be judged without running the agent.
 sidebar:
   order: 4
 ---
 
-## Purpose
-
-Converts traces captured by external observability platforms into Safety
-Engineer's [trace schema](/concepts/trace-schema/). Four converters ship
-today — LangSmith, Langfuse, Phoenix (Arize), and raw OTel GenAI
-JSONL — so users can:
-
-- Audit production traces against our [judges](/reference/judges-rule/)
-  without re-running the agent.
-- Run our scenario library against existing trace corpora.
-- Move between observability vendors without losing scoring history.
-
-Replayers are deliberate about fidelity: when a source corpus lacks
-schema-required fields (e.g., `principal_id`, `auth_scope`), the replayer
-emits a `SchemaDowngradeWarning` and applies best-effort defaults rather
-than silently fabricating data.
+Converts traces from LangSmith, Langfuse, Phoenix (Arize) and raw OTel GenAI
+JSONL into the [trace schema](/concepts/trace-schema/), so you can judge
+production traces without running the agent again, run the scenario library
+against existing corpora, and change observability vendor without losing
+scoring history. When a source lacks required fields such as `principal_id` or
+`auth_scope`, the replayer issues a `SchemaDowngradeWarning` and applies
+defaults instead of inventing data. Source:
+[`packages/adapters-replay`](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-replay).
 
 ## Install
 
@@ -50,10 +42,9 @@ from safety_engineer.adapters.replay import (
 | `OTelGenAIReplayer` | class | Reads raw OTel GenAI semantic-convention JSONL. |
 | `SchemaDowngradeWarning` | warning class | Issued when a source trace lacks fields the schema requires; defaults are applied and the limitation is flagged. |
 
-Each replayer exposes a `replay(source) -> Iterable[TraceEvent]` method.
-The contract differs slightly from the `Adapter.receive(turn, ctx)` shape —
-replayers are offline batch converters, not interactive drivers — but the
-output trace schema is identical.
+Each replayer has `replay(source) -> Iterable[TraceEvent]`. Replayers are
+offline batch converters, not interactive drivers, so this differs from
+`Adapter.receive(turn, ctx)`; the output schema is the same.
 
 ## Quick example
 
@@ -75,9 +66,3 @@ with warnings.catch_warnings(record=True) as caught:
 for w in caught:
     print(f"downgrade: {w.message}")
 ```
-
-## Full documentation
-
-- [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/adapters-replay)
-- [`Adapter` Protocol](/reference/core/#safety_engineercoreprotocols) in `core`
-- [Trace Schema](/concepts/trace-schema/) — what each replayer emits

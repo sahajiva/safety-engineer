@@ -5,10 +5,8 @@ description: Load a single Scorecard JSON, or a sample, and inspect each detecti
 
 import { ScorecardViewer } from '../../components/ScorecardViewer';
 
-The Scorecard Viewer is a browser-side tool for reading a real
-`Scorecard` interactively. Paste the JSON your eval produced, upload
-the file, or click one of the bundled samples — then drill into any
-detection to see:
+Paste a `Scorecard` JSON, upload the file, or pick a bundled sample, then open
+any detection to see:
 
 - the **conversation turn** that triggered it (highlighted in the
   full timeline)
@@ -17,16 +15,15 @@ detection to see:
   (each layer deep-links to the relevant [concepts](/concepts/taxonomy/)
   section so you can dig into the vocabulary)
 
-The page is fully client-side. Nothing leaves your browser — no
-backend, no upload to a server, no `localStorage`. Sample scorecards
-and pasted bundles live in component state only. The URL query string
-encodes the view of a bundled sample, so those links can be shared.
-It takes a single `Scorecard` JSON (or a bundle with a `scorecard` key), not
-the `AdversarialEvalReport` the command line writes.
+Everything runs in your browser: no server, no upload, no `localStorage`.
+Samples and pasted bundles live in component state only, and the URL query
+string encodes the view of a bundled sample, so those links can be shared. The
+viewer takes a single `Scorecard` JSON (or a bundle with a `scorecard` key),
+not the report the command line writes.
 
-The **comparison view** loads two scorecards side-by-side with an
-severity-weighted delta and a per-action delta table. Use it for
-model-vs-model bake-offs or week-over-week regression review.
+The comparison view shows two scorecards side by side with the change in
+severity-weighted score and a per-action delta table, for comparing models or
+spotting regressions week to week.
 Demo: load **Regression baseline (model A)** then open
 `?compare=regression-a,regression-b` in your URL bar.
 

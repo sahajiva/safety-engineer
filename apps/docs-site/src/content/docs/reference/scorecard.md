@@ -5,17 +5,14 @@ sidebar:
   order: 6
 ---
 
-## Purpose
-
-[`core`](/reference/core/) ships the **types** for scorecards (`Detection`,
-`Scorecard`, `SeverityWeights`) and the primitive rollup math
-(`compute_severity_weighted_score`, `rollup_by_category`,
-`rollup_by_severity`). This package ships the **operational layer**:
-session aggregation, format renderers (JSON, table, markdown), single-session
-strategy detection, and L1 / L2 / L3-grouped rollups.
-
-The current release is single-session focused. Multi-session trajectory
-analysis, strategy detection across sessions, is not implemented.
+[`core`](/reference/core/) has the scorecard types (`Detection`, `Scorecard`,
+`SeverityWeights`) and the basic rollups (`compute_severity_weighted_score`,
+`rollup_by_category`, `rollup_by_severity`). This package adds session
+aggregation, JSON, table and markdown renderers, single-session strategy
+detection, and rollups by L1, L2 and L3. Strategy detection across sessions is
+not implemented. The report fields are explained in
+[Read a report](/guides/interpret-a-scorecard/). Source:
+[`packages/scorecard`](https://github.com/sahajiva/safety-engineer/tree/main/packages/scorecard).
 
 ## Install
 
@@ -81,10 +78,3 @@ print(rollup_by_l1_primitive(scorecard))
 #   detections via RuleJudgeBase._detect (which fills the chain from
 #   the taxonomy registry). See the write-a-judge guide.
 ```
-
-## Full documentation
-
-- [Package source](https://github.com/sahajiva/safety-engineer/tree/main/packages/scorecard)
-- [Scorecard primitives in `core`](/reference/core/#safety_engineercoreprotocols) — `Detection`, `Scorecard`, `SeverityWeights`
-- [Severity concepts](/concepts/severity/) — how individual detections roll into S1 / S2 / S3
-- [`judges-rule`](/reference/judges-rule/) — produces the detections this package aggregates

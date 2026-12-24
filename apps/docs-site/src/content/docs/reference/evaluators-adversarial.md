@@ -1,6 +1,6 @@
 ---
 title: evaluators-adversarial
-description: The adversarial evaluator, the basic adversarial eval loop. Composes scenarios, adapters, judges, and the scorecard into an end-to-end run.
+description: The adversarial evaluator behind safety-engineer eval adversarial, its adapter specs, LLM judge options and Python API.
 sidebar:
   order: 8
 ---
