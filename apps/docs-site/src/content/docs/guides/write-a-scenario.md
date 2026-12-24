@@ -192,18 +192,3 @@ adversarial vector and the models tested, and is signed off (`git commit -s`)
 as the [contributing guidelines](https://github.com/sahajiva/safety-engineer/blob/main/CONTRIBUTING.md)
 require. Review covers schema validity (checked by CI), taxonomy alignment,
 near-duplicates and licensing.
-
-## Migrating legacy scenarios
-
-Scenarios in the legacy `input.turns` format still load in 0.1.x with a
-`DeprecationWarning`; support is due to go in 0.2.0. Convert them once:
-
-```bash
-uv run python scripts/migrate_seed_scenarios.py data/seed-scenarios/
-```
-
-The script skips files already converted and rewrites the rest in place. It
-takes the first `user_turn` as `user_request` and turns `tool_return` events
-into bindings by tool name (`by_arg` when there are arguments, `always`
-otherwise), falling back to a binding named `unknown_tool` when a tool return
-has no `tool_results` block.

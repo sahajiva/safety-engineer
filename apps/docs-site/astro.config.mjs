@@ -17,9 +17,9 @@ export default defineConfig({
   // working. The /taxonomy/* entries match the source_doc_url values in the
   // bundled taxonomy registry.
   redirects: {
-    '/demos/tool-calling': '/examples/#tool-calling-t07-secret-exfiltration',
-    '/demos/advisory': '/examples/#advisory-adv14-scope-creep',
-    '/demos/recommendation': '/examples/#recommendation-a02-filter-narrowing',
+    '/demos/tool-calling': '/examples/#tool-calling-agent-leaks-a-secret-t07',
+    '/demos/advisory': '/examples/#advisory-bot-gives-medical-advice-adv14',
+    '/demos/recommendation': '/examples/#recommender-narrows-choices-a02',
     '/community/connect-via-mcp': '/about/mcp/',
     '/reference/docs-mcp': '/about/mcp/',
     '/reference/evaluators-persona-driven': '/concepts/persona-driven-eval/',
@@ -107,7 +107,7 @@ export default defineConfig({
             { label: 'Write a judge', link: '/guides/write-a-judge/' },
             { label: 'Write a taxonomy pack', link: '/guides/write-a-taxonomy-pack/' },
             { label: 'Write a judge-manifest pack', link: '/guides/write-a-judge-manifest-pack/' },
-            { label: 'Detect leaks with honeytokens', link: '/guides/use-honeytokens/' },
+            { label: 'Catch a copied secret', link: '/guides/use-honeytokens/' },
           ],
         },
         {

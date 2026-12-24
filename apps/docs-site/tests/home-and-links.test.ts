@@ -18,6 +18,24 @@ const homeSource = resolve(docsSource, 'index.md');
 const LINKABLE_REPO_MARKDOWN =
   /^(?:CONTRIBUTING|SECURITY|CODE_OF_CONDUCT)\.md$|(?:^|\/)README\.md$/;
 
+// Markdown file names a rendered page may show. Readers need the contributing,
+// security and README files; `summary.md` is a file the eval Action writes.
+// Any other name is a planning or source file that means nothing to a reader.
+const SHOWABLE_MARKDOWN_NAMES = new Set([
+  'CONTRIBUTING.md',
+  'SECURITY.md',
+  'README.md',
+  'summary.md',
+]);
+
+function visibleText(html: string): string {
+  return html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z]+;|&#\d+;/gi, ' ');
+}
+
 // Words that would make the home page read as unfinished.
 const BANNED = [/pre-release/i, /coming soon/i, /lorem/i, /\bTODO\b/, /\{\{[^}]*\}\}/, /\bTBD\b/];
 
@@ -113,6 +131,21 @@ describe('built docs site', () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  it('shows no markdown file names outside the allow-list', () => {
+    const found: string[] = [];
+    for (const file of htmlFiles(out)) {
+      if (isRedirect(file)) continue;
+      const text = visibleText(readFileSync(file, 'utf8'));
+      for (const match of text.matchAll(/[\w./-]*?([\w-]+\.mdx?)\b/g)) {
+        const name = match[1] ?? '';
+        if (!SHOWABLE_MARKDOWN_NAMES.has(name)) {
+          found.push(`${file.slice(out.length)}: ${match[0]}`);
+        }
+      }
+    }
+    expect(found).toEqual([]);
   });
 
   it('resolves every internal link and asset reference', () => {

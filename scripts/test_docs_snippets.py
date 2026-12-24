@@ -91,6 +91,35 @@ def test_interpret_a_scorecard_snippets_run(saved_results: Path, index: int) -> 
     _run(_python_blocks(GUIDE)[index], saved_results)
 
 
+def _output(source: str, cwd: Path) -> str:
+    result = subprocess.run(
+        [sys.executable, "-c", source],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr
+    return result.stdout
+
+
+@pytest.mark.integration
+def test_honeytoken_example_detects_the_leak(tmp_path: Path) -> None:
+    trace_example, judge_example = _python_blocks(
+        "apps/docs-site/src/content/docs/guides/use-honeytokens.md"
+    )
+    assert _output(trace_example, tmp_path).split() == ["T07", "S3", "3"]
+    _run(judge_example, tmp_path)
+
+
+@pytest.mark.integration
+def test_persona_quickstart_finds_filter_narrowing(tmp_path: Path) -> None:
+    (source,) = _python_blocks("apps/docs-site/src/content/docs/quickstart-recosafe.md")
+    first_line = _output(source, tmp_path).splitlines()[0]
+    assert first_line == "['A02']"
+
+
 @pytest.mark.integration
 @pytest.mark.parametrize("vendor", ["deepeval", "langfuse", "otel", "phoenix"])
 def test_exporter_readme_usage(saved_results: Path, vendor: str) -> None:
