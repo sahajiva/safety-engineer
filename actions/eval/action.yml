@@ -55,7 +55,7 @@ inputs:
     description: Further `safety-toolkit eval adversarial` options, split on spaces (no quoting).
     default: ""
   html-report:
-    description: Also write report.html, one page to open in a browser, and upload it. It holds the agent's replies as evidence. Needs a version newer than 0.1.0a6.
+    description: Also write report.html, one page to open in a browser, and upload it. It holds the agent's replies as evidence. Needs version 0.1.0a6 or later.
     default: "false"
   report-name:
     description: Name of the uploaded artifact.

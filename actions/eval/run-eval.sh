@@ -106,7 +106,7 @@ write_html() {
   # The form below also works for an empty array in bash 3.
   safety-toolkit "${page[@]}" ${gate[@]+"${gate[@]}"} 2>&1 | tee -a "$out/eval.log"
   [ "${PIPESTATUS[0]}" -eq 0 ] \
-    || echo "::warning::report.html was not written. It needs a version newer than 0.1.0a6."
+    || echo "::warning::report.html was not written. It needs version 0.1.0a6 or later."
 }
 
 # The gate runs as its own step on the saved report, so a gate failure and
