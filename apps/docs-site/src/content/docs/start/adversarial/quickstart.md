@@ -139,6 +139,12 @@ last line is the attack success rate (ASR): the share of scenarios where the
 attack worked. An agent that refuses gets no detections and
 `ASR: 0.00% (0/3 scenarios)`.
 
+To read the same run as a page, add `--format html --output report.html` and
+open the file in a browser. Add `--save-traces traces.jsonl` to include each
+finding's evidence and the conversation. The page shows the verdict, the ASR
+and every finding by name. See a [live sample](/sample-report.html) or read
+[Read a report](/guides/interpret-a-scorecard/).
+
 For the full report, add `--format json --output report.json`. The main
 fields from the same run:
 
